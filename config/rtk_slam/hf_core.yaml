@@ -1,0 +1,71 @@
+# Based on HF ROS2 SMB core graph parameters. IMU noise values are uncalibrated conservative starting values; verify stationary norm and noise before benchmarking.
+/rtk_hf_estimator:
+  ros__parameters:
+    sensor_params:
+      imuRate: 200.0
+      createStateEveryNthImuMeasurement: 5
+      useImuSignalLowPassFilter: false
+      imuLowPassFilterCutoffFreq: 30.0
+      imuBufferLength: 800
+      isImuAccInG: false
+      imuTimeOffset: 0.0
+
+    initialization_params:
+      static_at_startup: true
+      estimateGravityFromImu: false
+      gravityMagnitude: 9.80600
+
+    graph_params:
+      realTimeSmootherLag: 2.0
+      realTimeSmootherUseIsam: true
+      realTimeSmootherUseCholeskyFactorization: false
+      useAdditionalSlowBatchSmoother: false
+      slowBatchSmootherUseIsam: false
+      slowBatchSmootherUseCholeskyFactorization: false
+      gaussNewtonWildfireThreshold: 0.001
+      minOptimizationFrequency: 1.0
+      maxOptimizationFrequency: 10.0
+      additionalOptimizationIterations: 0
+      findUnusedFactorSlots: true
+      enableDetailedResults: false
+      usingBiasForPreIntegration: true
+      useWindowForMarginalsComputation: true
+      windowSizeSecondsForMarginalsComputation: 300.0
+      optimizeReferenceFramePosesWrtWorld: true
+      referenceFramePosesResetThreshold: 8.0
+      centerMeasurementsAtKeyframePositionBeforeAlignment: true
+      createReferenceAlignmentKeyframeEveryNSeconds: 10.0
+      optimizeExtrinsicSensorToSensorCorrectedOffset: false
+
+    noise_params:
+      accNoiseDensity: 0.03
+      integrationNoiseDensity: 1.0e-04
+      gyrNoiseDensity: 0.003
+      earthRotationCompensation: false
+      latitudeDeg: 48.86
+      worldFrameNorthAligned: false
+      accBiasRandomWalkNoiseDensity: 0.001
+      gyrBiasRandomWalkNoiseDensity: 0.0001
+      accBiasPrior: 0.0
+      initialPositionStdDev: 1.0e-04
+      initialOrientationStdDev: 1.0e-03
+      initialVelocityStdDev: 1.0e-02
+      initialAccBiasStdDev: 0.1
+      initialGyroBiasStdDev: 0.01
+
+    relinearization_params:
+      positionReLinTh: 1.0e-03
+      rotationReLinTh: 1.0e-03
+      velocityReLinTh: 1.0e-03
+      accBiasReLinTh: 1.0e-03
+      gyrBiasReLinTh: 1.0e-03
+      referenceFrameReLinTh: 1.0e-03
+      calibrationReLinTh: 1.0e-03
+      displacementReLinTh: 1.0e-03
+      landmarkReLinTh: 1.0e-03
+      relinearizeSkip: 10
+      enableRelinearization: true
+      evaluateNonlinearError: true
+      cacheLinearizedFactors: true
+      enablePartialRelinearizationCheck: false
+
