@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -eo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
-bag="$1"; out="$2"; rate="${3:-1}"
+bag="$1"; out="$2"; rate="${3:-1}"; variant="${4:-baseline}"
 mkdir -p "$out"; out="$(realpath "$out")"
-python3 "$root/scripts/render_params.py" "$root/config/rtk_slam/experiment.yaml" "$out/adapter_params.yaml" "$out"
+python3 "$root/scripts/render_params.py" "$root/config/rtk_slam/experiment.yaml" "$out/adapter_params.yaml" "$out" "$variant"
 export ROS_DOMAIN_ID=42
 export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
 unset ROS_LOCALHOST_ONLY

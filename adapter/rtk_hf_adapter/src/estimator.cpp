@@ -82,6 +82,10 @@ class Estimator : public HolisticFusionRos2 {
     max_yaw_delta_=declare_parameter("adapter.max_yaw_delta_deg",5.)*pi/180.;
     max_dt_=declare_parameter("adapter.max_dt",.02);
     recovery_=declare_parameter("adapter.recovery",3);
+    // Zero preserves the original scheduling; a positive sensor-time delay is an isolated P1 ablation.
+    factor_delay_=declare_parameter("adapter.factor_delay_s",0.0);
+    if(!std::isfinite(factor_delay_)||factor_delay_<0.||factor_delay_>.2)
+      throw std::runtime_error("invalid factor delay");
     lio_huber_=declare_parameter("adapter.lio_huber",3.);
     gnss_huber_=declare_parameter("adapter.gnss_huber",3.);
     if(min_samples_<6||recovery_<1||min_span_<=0||max_dt_<=0||max_rmse_<=0)throw std::runtime_error("invalid adapter parameters");
@@ -89,7 +93,14 @@ class Estimator : public HolisticFusionRos2 {
     std::filesystem::create_directories(dir); outdir_=dir;
     lio_.open(dir+"/lio_local.tum"); local_.open(dir+"/hf_local.tum"); global_.open(dir+"/traj_online.txt");
     diag_.open(dir+"/events.csv"); diag_<<std::setprecision(15)<<"timestamp,event,value\n";
-    if(!lio_||!local_||!global_||!diag_)throw std::runtime_error("open trajectory output failed");
+    optimized_.open(dir+"/hf_optimized.tum");
+    odom_.open(dir+"/hf_odom.tum"); world_odom_.open(dir+"/hf_world_odom.tum");
+    states_.open(dir+"/optimized_state.csv");
+    alignment_.open(dir+"/reference_alignment.csv");
+    states_<<std::setprecision(17)<<"timestamp,report_timestamp,bax,bay,baz,bgx,bgy,bgz,pose_cov0,pose_cov1,pose_cov2,pose_cov3,pose_cov4,pose_cov5,vel_cov0,vel_cov1,vel_cov2\n";
+    alignment_<<std::setprecision(17)<<"timestamp,report_timestamp,tx,ty,tz,qx,qy,qz,qw,keyframe_cov0,keyframe_cov1,keyframe_cov2,keyframe_cov3,keyframe_cov4,keyframe_cov5\n";
+    if(!lio_||!local_||!global_||!diag_||!optimized_||!odom_||!world_odom_||!states_||!alignment_)
+      throw std::runtime_error("open diagnostic output failed");
     HolisticFusionRos2::setup(t);
     Pose a=Pose::Identity(),b=Pose::Identity(); a.translation()=antenna_;b.translation()=base_;
     t->set_T_frame1_frame2_andInverse("imu","gnss_antenna",a);
@@ -99,10 +110,11 @@ class Estimator : public HolisticFusionRos2 {
       Pose T=pose(*m);write(lio_,ts,T); ++lio_count_;
       if(!areRollAndPitchInited())return;
       if(!areYawAndPositionInited())initHeadingAndPositionAsIdentity();
-      UnaryMeasurementXDAbsolute<Pose,6> obs("LioAbsolute",10,"imu","imu_corrected",
-        RobustNorm::Huber(lio_huber_),ts,10.,T,pose_sigma_,"lio_world","hf_world",align_sigma_,walk_);
-      addUnaryPose3AbsoluteMeasurement(obs);
-      if(isGraphInited())++lio_submitted_;
+      if(factor_delay_>0. && isGraphInited()){
+        pending_lio_.emplace_back(ts,T);
+        if(pending_lio_.size()>200) throw std::runtime_error("LIO scheduling queue overflow");
+        drainLio();
+      }else submitLio(ts,T);
     });
     gnss_sub_=create_subscription<Fix>("/rtk/fixed",rclcpp::QoS(100).best_effort(),[this](Fix::ConstSharedPtr m){
       if(!std::isfinite(m->latitude)||!std::isfinite(m->longitude)||!std::isfinite(m->altitude))return;
@@ -122,16 +134,20 @@ class Estimator : public HolisticFusionRos2 {
   }
  protected:
   void publishState(const std::shared_ptr<SafeIntegratedNavState>& st,
-                    const std::shared_ptr<SafeNavStateWithCovarianceAndBias>&) override {
+                    const std::shared_ptr<SafeNavStateWithCovarianceAndBias>& opt) override {
     if(!isGraphInited())return;
     double ts=st->getTimeK();Pose T=st->getT_W_Ik();
     if(!T.matrix().allFinite())throw std::runtime_error("nonfinite HF pose");
     if(!history_.empty()&&ts<=history_.back().first)return;
     history_.push_back({ts,T});
     while(history_.size()>2 && ts-history_.front().first>3.)history_.pop_front();
+    drainLio();
     processFixes();
+    recordOptimized(opt,ts);
     if(ts-last_export_<.049)return; last_export_=ts;
     write(local_,ts,T);
+    write(odom_,ts,st->getT_O_Ik_gravityAligned());
+    write(world_odom_,ts,st->getT_W_O());
     if(locked_){
       Pose G=E_W_*T;G.translation()+=G.linear()*base_;
       write(global_,ts,G);++global_count_;
@@ -147,8 +163,47 @@ class Estimator : public HolisticFusionRos2 {
   static void write(std::ofstream& f,double t,const Pose& T){
     Eigen::Quaterniond q(T.linear()); f<<std::fixed<<std::setprecision(9)<<t<<" "<<T.translation().transpose()<<" "<<q.x()<<" "<<q.y()<<" "<<q.z()<<" "<<q.w()<<"\n";f.flush();
   }
+  template<class Derived>
+  static void csvVector(std::ofstream& f,const Eigen::MatrixBase<Derived>& v){
+    for(Eigen::Index i=0;i<v.size();++i)f<<","<<v(i);
+  }
+  void recordOptimized(const std::shared_ptr<SafeNavStateWithCovarianceAndBias>& opt,double report_t){
+    if(!opt||opt->getTimeK()<=last_opt_)return;
+    const double t=opt->getTimeK(); last_opt_=t;
+    write(optimized_,t,opt->getT_W_Ik());
+    states_<<t<<","<<report_t;
+    csvVector(states_,opt->getAccelerometerBias()); csvVector(states_,opt->getGyroscopeBias());
+    csvVector(states_,opt->getPoseCovariance().diagonal()); csvVector(states_,opt->getVelocityCovariance().diagonal());
+    states_<<"\n";
+    const auto& map=opt->getReferenceFrameTransforms().getTransformsMap();
+    const auto pair=std::make_pair(std::string("hf_world"),std::string("lio_world"));
+    const auto a=map.find(pair);
+    // GraphManager has already removed the reference-keyframe centering offset from this pose.
+    // Its covariance is the original keyframe covariance (not recentered).
+    if(a!=map.end()){
+      Eigen::Quaterniond q(a->second.linear());
+      alignment_<<t<<","<<report_t;
+      csvVector(alignment_,a->second.translation()); csvVector(alignment_,q.coeffs());
+      const auto& cov=opt->getReferenceFrameTransformsCovariance().getTransformsMap();
+      const auto c=cov.find(pair);
+      if(c!=cov.end())csvVector(alignment_,c->second.diagonal());
+      else for(int i=0;i<6;++i)alignment_<<",nan";
+      alignment_<<"\n";
+    }
+  }
+  void submitLio(double t,const Pose& T){
+    UnaryMeasurementXDAbsolute<Pose,6> obs("LioAbsolute",10,"imu","imu_corrected",
+      RobustNorm::Huber(lio_huber_),t,10.,T,pose_sigma_,"lio_world","hf_world",align_sigma_,walk_);
+    addUnaryPose3AbsoluteMeasurement(obs);
+    if(isGraphInited())++lio_submitted_;
+  }
+  void drainLio(){
+    while(!pending_lio_.empty()&&!history_.empty()&&pending_lio_.front().first+factor_delay_<=history_.back().first){
+      auto a=pending_lio_.front();pending_lio_.pop_front();submitLio(a.first,a.second);
+    }
+  }
   void processFixes(){
-    while(!pending_.empty()&&!history_.empty()&&pending_.front().t<=history_.back().first){
+    while(!pending_.empty()&&!history_.empty()&&pending_.front().t+factor_delay_<=history_.back().first){
       auto g=pending_.front();pending_.pop_front();
       auto it=std::lower_bound(history_.begin(),history_.end(),g.t,[](const auto& a,double t){return a.first<t;});
       if(it==history_.end()||it==history_.begin())continue;
@@ -185,12 +240,14 @@ class Estimator : public HolisticFusionRos2 {
     }
   }
   struct Pending{double t;V3 e;Fix msg;};
+  std::deque<std::pair<double,Pose>> pending_lio_;
   std::deque<Pending> pending_;std::deque<std::pair<double,Pose>> history_;std::deque<Pair> pairs_;
   rclcpp::Subscription<Odom>::SharedPtr odom_sub_;rclcpp::Subscription<Fix>::SharedPtr gnss_sub_;
   rclcpp::Publisher<Odom>::SharedPtr global_pub_;
-  std::ofstream lio_,local_,global_,diag_;std::string outdir_;Geo geo_;Pose E_W_=Pose::Identity();
+  std::ofstream lio_,local_,global_,diag_,optimized_,odom_,world_odom_,states_,alignment_;std::string outdir_;Geo geo_;Pose E_W_=Pose::Identity();
   V3 antenna_,base_,min_sigma_,fallback_,last_enu_=V3::Zero();V6 pose_sigma_,align_sigma_,walk_;
   double last_lio_=-1,last_fix_=-1,last_export_=-1,min_span_,max_rmse_,max_yaw_delta_,max_dt_,lio_huber_,gnss_huber_;
+  double last_opt_=-1.,factor_delay_=0.;
   int min_samples_,recovery_,consecutive_=0;bool locked_=false;size_t lio_count_=0,lio_submitted_=0,gnss_submitted_=0,global_count_=0;
 };
 int main(int argc,char**argv){

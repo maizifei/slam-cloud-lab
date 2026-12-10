@@ -10,6 +10,10 @@ on:
         description: 'Download and run Construction Hall Seq 2 after adapter build'
         type: boolean
         default: true
+      run_diagnostic_sweep:
+        description: 'Repeat baseline, screen isolated P0/P1 variants, then regress the eligible candidate'
+        type: boolean
+        default: true
   push:
     paths:
       - '.github/workflows/jazzy-build.yml'
@@ -61,6 +65,8 @@ jobs:
           git clone --branch ros2 https://github.com/Liansheng-Wang/Super-LIO.git ws/src/super-lio
           git -C ws/src/super-lio checkout c13c5de2b7c714f1a7242fb9867d41a9ead53c74
           for d in deps/* ws/src/*; do echo "$d $(git -C "$d" rev-parse HEAD)"; done | tee evidence/source-revisions.txt
+          python3 scripts/instrument_hf.py ws/src/hf
+          git -C ws/src/hf diff > evidence/hf-diagnostic-instrumentation.patch
       - name: Compute cache fingerprints
         id: fingerprints
         if: github.event_name == 'push' || inputs.build_algorithms
@@ -70,7 +76,7 @@ jobs:
           # Cache only installed files; key by actual upstream revisions, ABI and build recipe.
           abi=$( { uname -m; c++ --version; dpkg-query -W -f='${Package}=${Version}\n' | sort; } | sha256sum | cut -d' ' -f1 )
           native=$( { echo native-v1; echo "$abi"; git -C deps/gtsam rev-parse HEAD; git -C deps/livox-sdk2 rev-parse HEAD; sed -n '/^          cmake -S deps\/gtsam /p; /^          cmake -S deps\/livox-sdk2 /p' .github/workflows/jazzy-build.yml; } | sha256sum | cut -d' ' -f1 )
-          ros=$( { echo ros-v1; echo "$native"; cat evidence/source-revisions.txt; git ls-files -s adapter/rtk_hf_adapter; sed -n '/^          colcon build /p' .github/workflows/jazzy-build.yml; } | sha256sum | cut -d' ' -f1 )
+          ros=$( { echo ros-v2; echo "$native"; cat evidence/source-revisions.txt; sha256sum scripts/instrument_hf.py; git ls-files -s adapter/rtk_hf_adapter; sed -n '/^          colcon build /p' .github/workflows/jazzy-build.yml; } | sha256sum | cut -d' ' -f1 )
           data=$( { echo data-v1; git -C ws/src/livox_ros_driver2 rev-parse HEAD; sha256sum scripts/convert_bag.py; echo f2921a58caf5a87c1f4f73b48c6f2a5e35f92924; echo 9e808703a57d7be6afa6a37abb8f5d65c6566f71f4864cd4c24cb01f6ab82af5; } | sha256sum | cut -d' ' -f1 )
           { echo "native=$native"; echo "ros=$ros"; echo "data=$data"; } | tee -a "$GITHUB_OUTPUT" evidence/cache-fingerprints.txt
       - name: Restore native cache
@@ -266,18 +272,25 @@ jobs:
         with:
           path: cache/full.tar.zst
           key: rtkslam-full-${{ steps.fingerprints.outputs.data }}
-      - name: Full sequence and replay-rate comparison
+      - name: Full sequence P0 and P1 diagnostic experiments
         if: github.event_name == 'push' || (inputs.build_algorithms && inputs.run_dataset)
+        env:
+          RUN_DIAGNOSTICS: ${{ github.event_name == 'push' || inputs.run_diagnostic_sweep }}
         run: |
           set -eo pipefail
           source /opt/ros/jazzy/setup.bash
           source ws/install/setup.bash
           rm -f cache/full.tar.zst
-          for rate in 1 3 8; do
-            mkdir -p evidence/full/rate${rate}
-            bash scripts/replay.sh data/full evidence/full/rate${rate} "$rate"
-            python3 scripts/evaluate_online.py evidence/full/rate${rate} data/eval construction_seq2
-          done
+          if [[ "$RUN_DIAGNOSTICS" == true ]]; then
+            bash scripts/run_p0.sh data/full evidence/p0 data/eval
+          else
+            for rate in 1 3 8; do
+              mkdir -p evidence/full/rate${rate}
+              bash scripts/replay.sh data/full evidence/full/rate${rate} "$rate"
+              python3 scripts/evaluate_online.py evidence/full/rate${rate} data/eval construction_seq2
+              python3 scripts/diagnose_p0.py evidence/full/rate${rate} data/eval construction_seq2
+            done
+          fi
       - name: Upload build evidence
         if: always()
         uses: actions/upload-artifact@v4

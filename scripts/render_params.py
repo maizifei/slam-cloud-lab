@@ -12,4 +12,15 @@ params={'common_params':{'verbosity':0,'odomNotJumpAtStart':False,'logRealTimeSt
 'min_samples':a['minimum_fixed_samples'],'min_span':a['minimum_horizontal_span_m'],'max_rmse':a['max_horizontal_fit_rmse_m'],
 'max_yaw_delta_deg':a['max_subwindow_yaw_difference_deg'],'max_dt':a['max_pair_time_difference_s'],
 'recovery':g['recovery_consecutive_fixes'],'lio_huber':l['huber_k'],'gnss_huber':g['huber_k'],'output_dir':sys.argv[3]}}
+variant=sys.argv[4] if len(sys.argv)>4 else 'baseline'
+if variant=='tilt_walk':
+    params['adapter']['walk']=[0.0001,0.0001,*params['adapter']['walk'][2:]]
+elif variant=='rigid_walk':
+    params['adapter']['walk']=[0.0001,0.0001,0.0002,0.001,0.001,0.002]
+elif variant=='single_alignment':
+    params['graph_params']={'createReferenceAlignmentKeyframeEveryNSeconds':10000.0}
+elif variant=='time_gate':
+    params['adapter']['factor_delay_s']=0.030
+elif variant!='baseline':
+    raise ValueError(f'unknown variant {variant}')
 Path(sys.argv[2]).write_text(yaml.safe_dump({'/rtk_hf_estimator':{'ros__parameters':params}}))
