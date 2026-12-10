@@ -46,7 +46,7 @@ jobs:
         run: |
           set -eo pipefail
           apt-get update 2>&1 | tee evidence/apt-update.txt
-          apt-get install -y --no-install-recommends build-essential cmake git libeigen3-dev libboost-all-dev libtbb-dev libpcl-dev libgoogle-glog-dev libgflags-dev libyaml-cpp-dev python3-colcon-common-extensions python3-numpy python3-yaml curl ros-jazzy-pcl-conversions ros-jazzy-tf2-eigen ros-jazzy-urdf ros-jazzy-kdl-parser ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-rosidl-default-generators ros-jazzy-visualization-msgs 2>&1 | tee evidence/dependencies.txt
+          apt-get install -y --no-install-recommends build-essential cmake git libeigen3-dev libboost-all-dev libtbb-dev libpcl-dev libgoogle-glog-dev libgflags-dev libyaml-cpp-dev python3-colcon-common-extensions python3-numpy python3-yaml curl zstd ros-jazzy-pcl-conversions ros-jazzy-tf2-eigen ros-jazzy-urdf ros-jazzy-kdl-parser ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-rosidl-default-generators ros-jazzy-visualization-msgs 2>&1 | tee evidence/dependencies.txt
           df -h . | tee evidence/disk-after-deps.txt
       - name: Fetch pinned algorithm sources
         if: github.event_name == 'push' || inputs.build_algorithms
@@ -61,8 +61,35 @@ jobs:
           git clone --branch ros2 https://github.com/Liansheng-Wang/Super-LIO.git ws/src/super-lio
           git -C ws/src/super-lio checkout c13c5de2b7c714f1a7242fb9867d41a9ead53c74
           for d in deps/* ws/src/*; do echo "$d $(git -C "$d" rev-parse HEAD)"; done | tee evidence/source-revisions.txt
-      - name: Build GTSAM and Livox SDK
+      - name: Compute cache fingerprints
+        id: fingerprints
         if: github.event_name == 'push' || inputs.build_algorithms
+        run: |
+          set -eo pipefail
+          mkdir -p cache
+          # Cache only installed files; key by actual upstream revisions, ABI and build recipe.
+          abi=$( { uname -m; c++ --version; dpkg-query -W -f='${Package}=${Version}\n' | sort; } | sha256sum | cut -d' ' -f1 )
+          native=$( { echo native-v1; echo "$abi"; git -C deps/gtsam rev-parse HEAD; git -C deps/livox-sdk2 rev-parse HEAD; sed -n '/^          cmake -S deps\/gtsam /p; /^          cmake -S deps\/livox-sdk2 /p' .github/workflows/jazzy-build.yml; } | sha256sum | cut -d' ' -f1 )
+          ros=$( { echo ros-v1; echo "$native"; cat evidence/source-revisions.txt; git ls-files -s adapter/rtk_hf_adapter; sed -n '/^          colcon build /p' .github/workflows/jazzy-build.yml; } | sha256sum | cut -d' ' -f1 )
+          data=$( { echo data-v1; git -C ws/src/livox_ros_driver2 rev-parse HEAD; sha256sum scripts/convert_bag.py; echo f2921a58caf5a87c1f4f73b48c6f2a5e35f92924; echo 9e808703a57d7be6afa6a37abb8f5d65c6566f71f4864cd4c24cb01f6ab82af5; } | sha256sum | cut -d' ' -f1 )
+          { echo "native=$native"; echo "ros=$ros"; echo "data=$data"; } | tee -a "$GITHUB_OUTPUT" evidence/cache-fingerprints.txt
+      - name: Restore native cache
+        id: native_cache
+        if: github.event_name == 'push' || inputs.build_algorithms
+        uses: actions/cache/restore@v4
+        with:
+          path: cache/native.tar.zst
+          key: jazzy-native-${{ steps.fingerprints.outputs.native }}
+      - name: Restore native installation
+        if: (github.event_name == 'push' || inputs.build_algorithms) && steps.native_cache.outputs.cache-hit == 'true'
+        run: |
+          set -eo pipefail
+          tar -C / -I zstd -xf cache/native.tar.zst
+          ldconfig
+          echo "Native build cache hit" | tee evidence/native-cache.txt
+      - name: Build GTSAM and Livox SDK
+        id: native_build
+        if: (github.event_name == 'push' || inputs.build_algorithms) && steps.native_cache.outputs.cache-hit != 'true'
         run: |
           set -eo pipefail
           cmake -S deps/gtsam -B deps/gtsam/build -DCMAKE_BUILD_TYPE=Release -DGTSAM_BUILD_TESTS=OFF -DGTSAM_BUILD_EXAMPLES_ALWAYS=OFF -DGTSAM_ALLOW_DEPRECATED_SINCE_V43=OFF -DGTSAM_BUILD_WITH_MARCH_NATIVE=OFF -DGTSAM_POSE3_EXPMAP=ON -DGTSAM_ROT3_EXPMAP=ON -DGTSAM_USE_QUATERNIONS=ON -DGTSAM_USE_SYSTEM_EIGEN=ON 2>&1 | tee evidence/gtsam-configure.txt
@@ -72,8 +99,41 @@ jobs:
           cmake --build deps/livox-sdk2/build --parallel 2
           cmake --install deps/livox-sdk2/build
           ldconfig
-      - name: Build HF and Super-LIO ROS2 packages
+      - name: Package native installation for cache
+        id: native_pack
+        if: steps.native_build.outcome == 'success'
+        continue-on-error: true
+        run: |
+          set -eo pipefail
+          # CMake install manifests may lack a final newline.
+          for f in deps/gtsam/build/install_manifest.txt deps/livox-sdk2/build/install_manifest.txt; do cat "$f"; echo; done | sed '/^$/d' | sort -u > cache/native-manifest.txt
+          if grep -qv '^/usr/local/' cache/native-manifest.txt; then echo "::error::Unexpected native install prefix"; exit 1; fi
+          sed 's|^/||' cache/native-manifest.txt > cache/native-relative.txt
+          tar -C / --no-recursion -I 'zstd -3 -T2' -cf "$PWD/cache/native.tar.zst" -T "$PWD/cache/native-relative.txt"
+          if [ "$(stat -c%s cache/native.tar.zst)" -le 1073741824 ]; then echo "save=true" >> "$GITHUB_OUTPUT"; else echo "::warning::Native cache exceeds 1 GiB budget"; fi
+      - name: Save native cache immediately
+        if: steps.native_pack.outputs.save == 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: cache/native.tar.zst
+          key: jazzy-native-${{ steps.fingerprints.outputs.native }}
+      - name: Restore ros cache
+        id: ros_cache
         if: github.event_name == 'push' || inputs.build_algorithms
+        uses: actions/cache/restore@v4
+        with:
+          path: cache/ros.tar.zst
+          key: jazzy-ros-${{ steps.fingerprints.outputs.ros }}
+      - name: Restore ROS workspace installation
+        if: (github.event_name == 'push' || inputs.build_algorithms) && steps.ros_cache.outputs.cache-hit == 'true'
+        run: |
+          set -eo pipefail
+          tar -I zstd -xf cache/ros.tar.zst
+          echo "ROS workspace cache hit" | tee evidence/ros-cache.txt
+      - name: Build HF and Super-LIO ROS2 packages
+        id: ros_build
+        if: (github.event_name == 'push' || inputs.build_algorithms) && steps.ros_cache.outputs.cache-hit != 'true'
         run: |
           set -eo pipefail
           source /opt/ros/jazzy/setup.bash
@@ -83,31 +143,136 @@ jobs:
           cd ws
           colcon list --base-paths src/hf/holistic_fusion src/hf/ros2 src/super-lio/src src/livox_ros_driver2 src/rtk_hf_adapter | tee ../evidence/packages.txt
           colcon build --base-paths src/hf/holistic_fusion src/hf/ros2 src/super-lio/src src/livox_ros_driver2 src/rtk_hf_adapter --executor sequential --packages-up-to smb_estimator_graph_ros2 super_lio rtk_hf_adapter --cmake-args -DCMAKE_BUILD_TYPE=Release -DROS_EDITION=ROS2 -DDISTRO_ROS=jazzy -DBUILD_TESTING=OFF 2>&1 | tee ../evidence/colcon-build.txt
-          source install/setup.bash
-          ros2 pkg executables super_lio | tee ../evidence/super-lio-executables.txt
-          ros2 run rtk_hf_adapter rtk_hf_estimator --self-test | tee ../evidence/adapter-self-test.txt
-          df -h . | tee ../evidence/disk-after-build.txt
-      - name: Download official dataset and validate short segment
+      - name: Package ROS workspace for cache
+        id: ros_pack
+        if: steps.ros_build.outcome == 'success'
+        continue-on-error: true
+        run: |
+          set -eo pipefail
+          tar -I 'zstd -3 -T2' -cf cache/ros.tar.zst ws/install
+          if [ "$(stat -c%s cache/ros.tar.zst)" -le 1073741824 ]; then echo "save=true" >> "$GITHUB_OUTPUT"; else echo "::warning::ROS cache exceeds 1 GiB budget"; fi
+      - name: Validate ROS workspace installation
+        if: github.event_name == 'push' || inputs.build_algorithms
+        run: |
+          set -eo pipefail
+          source /opt/ros/jazzy/setup.bash
+          source ws/install/setup.bash
+          ros2 pkg executables super_lio | tee evidence/super-lio-executables.txt
+          ros2 run rtk_hf_adapter rtk_hf_estimator --self-test | tee evidence/adapter-self-test.txt
+          df -h . | tee evidence/disk-after-build.txt
+      - name: Save ros cache immediately
+        if: steps.ros_pack.outputs.save == 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: cache/ros.tar.zst
+          key: jazzy-ros-${{ steps.fingerprints.outputs.ros }}
+      - name: Fetch official evaluation metadata
+        if: github.event_name == 'push' || (inputs.build_algorithms && inputs.run_dataset)
+        run: |
+          set -eo pipefail
+          mkdir -p data
+          git clone https://github.com/Willyzw/rtk-slam-eval.git data/eval
+          git -C data/eval checkout f2921a58caf5a87c1f4f73b48c6f2a5e35f92924
+      - name: Restore short cache
+        id: short_cache
+        if: github.event_name == 'push' || (inputs.build_algorithms && inputs.run_dataset)
+        uses: actions/cache/restore@v4
+        with:
+          path: cache/short.tar.zst
+          key: rtkslam-short-${{ steps.fingerprints.outputs.data }}
+      - name: Prepare short dataset
+        id: short_prepare
         if: github.event_name == 'push' || (inputs.build_algorithms && inputs.run_dataset)
         run: |
           set -eo pipefail
           source /opt/ros/jazzy/setup.bash
           source ws/install/setup.bash
-          mkdir -p data evidence/short
-          git clone https://github.com/Willyzw/rtk-slam-eval.git data/eval
-          git -C data/eval checkout f2921a58caf5a87c1f4f73b48c6f2a5e35f92924
-          curl --fail --location --retry 3 --max-time 3600 -o data/construction_seq2.db3 https://huggingface.co/datasets/Willyzw/rtk-slam-dataset/resolve/main/ros2/construction_seq2/construction_seq2.db3
+          mkdir -p evidence/short
+          if [ '${{ steps.short_cache.outputs.cache-hit }}' = true ]; then
+            tar -I zstd -xf cache/short.tar.zst
+            cat evidence/short/conversion.json
+            echo "Restored short converted dataset from cache"
+            exit 0
+          fi
+          if [ ! -f data/construction_seq2.db3 ]; then
+            curl --fail --location --retry 3 --max-time 3600 -o data/construction_seq2.db3 https://huggingface.co/datasets/Willyzw/rtk-slam-dataset/resolve/main/ros2/construction_seq2/construction_seq2.db3
+          fi
+          echo '9e808703a57d7be6afa6a37abb8f5d65c6566f71f4864cd4c24cb01f6ab82af5  data/construction_seq2.db3' | sha256sum -c -
           sha256sum data/construction_seq2.db3 | tee evidence/dataset.sha256
           python3 scripts/convert_bag.py data/construction_seq2.db3 data/eval/data/construction_seq2/rtk.txt data/short --duration 180 --evidence evidence/short/conversion.json
+      - name: Package short dataset for cache
+        id: short_pack
+        if: steps.short_prepare.outcome == 'success' && steps.short_cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        run: |
+          set -eo pipefail
+          tar -I 'zstd -3 -T2' -cf cache/short.tar.zst data/short evidence/short/conversion.json
+          if [ "$(stat -c%s cache/short.tar.zst)" -le 1610612736 ]; then echo "save=true" >> "$GITHUB_OUTPUT"; else echo "::warning::Converted short cache exceeds free storage budget; will download/convert on next miss"; fi
+      - name: Save short cache immediately
+        if: steps.short_pack.outputs.save == 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: cache/short.tar.zst
+          key: rtkslam-short-${{ steps.fingerprints.outputs.data }}
+      - name: Validate short segment
+        if: github.event_name == 'push' || (inputs.build_algorithms && inputs.run_dataset)
+        run: |
+          set -eo pipefail
+          source /opt/ros/jazzy/setup.bash
+          source ws/install/setup.bash
+          rm -f cache/short.tar.zst
           bash scripts/replay.sh data/short evidence/short 1
-      - name: Full sequence and replay-rate comparison
+      - name: Restore full cache
+        id: full_cache
+        if: github.event_name == 'push' || (inputs.build_algorithms && inputs.run_dataset)
+        uses: actions/cache/restore@v4
+        with:
+          path: cache/full.tar.zst
+          key: rtkslam-full-${{ steps.fingerprints.outputs.data }}
+      - name: Prepare full dataset
+        id: full_prepare
         if: github.event_name == 'push' || (inputs.build_algorithms && inputs.run_dataset)
         run: |
           set -eo pipefail
           source /opt/ros/jazzy/setup.bash
           source ws/install/setup.bash
           mkdir -p evidence/full
+          if [ '${{ steps.full_cache.outputs.cache-hit }}' = true ]; then
+            tar -I zstd -xf cache/full.tar.zst
+            cat evidence/full/conversion.json
+            echo "Restored full converted dataset from cache"
+            exit 0
+          fi
+          if [ ! -f data/construction_seq2.db3 ]; then
+            curl --fail --location --retry 3 --max-time 3600 -o data/construction_seq2.db3 https://huggingface.co/datasets/Willyzw/rtk-slam-dataset/resolve/main/ros2/construction_seq2/construction_seq2.db3
+          fi
+          echo '9e808703a57d7be6afa6a37abb8f5d65c6566f71f4864cd4c24cb01f6ab82af5  data/construction_seq2.db3' | sha256sum -c -
+          sha256sum data/construction_seq2.db3 | tee evidence/dataset.sha256
           python3 scripts/convert_bag.py data/construction_seq2.db3 data/eval/data/construction_seq2/rtk.txt data/full --duration 0 --evidence evidence/full/conversion.json
+      - name: Package full dataset for cache
+        id: full_pack
+        if: steps.full_prepare.outcome == 'success' && steps.full_cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        run: |
+          set -eo pipefail
+          tar -I 'zstd -3 -T2' -cf cache/full.tar.zst data/full evidence/full/conversion.json
+          if [ "$(stat -c%s cache/full.tar.zst)" -le 5368709120 ]; then echo "save=true" >> "$GITHUB_OUTPUT"; else echo "::warning::Converted full cache exceeds free storage budget; will download/convert on next miss"; fi
+      - name: Save full cache immediately
+        if: steps.full_pack.outputs.save == 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: cache/full.tar.zst
+          key: rtkslam-full-${{ steps.fingerprints.outputs.data }}
+      - name: Full sequence and replay-rate comparison
+        if: github.event_name == 'push' || (inputs.build_algorithms && inputs.run_dataset)
+        run: |
+          set -eo pipefail
+          source /opt/ros/jazzy/setup.bash
+          source ws/install/setup.bash
+          rm -f cache/full.tar.zst
           for rate in 1 3 8; do
             mkdir -p evidence/full/rate${rate}
             bash scripts/replay.sh data/full evidence/full/rate${rate} "$rate"
