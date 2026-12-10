@@ -1,4 +1,5 @@
 #include <cmath>
+#include "long_alignment.h"
 #include <deque>
 #include <fstream>
 #include <iomanip>
@@ -86,12 +87,19 @@ class Estimator : public HolisticFusionRos2 {
     factor_delay_=declare_parameter("adapter.factor_delay_s",0.0);
     if(!std::isfinite(factor_delay_)||factor_delay_<0.||factor_delay_>.2)
       throw std::runtime_error("invalid factor delay");
+    alignment_policy_=declare_parameter("adapter.alignment_policy",std::string("baseline"));
+    anchor_window_=declare_parameter("adapter.anchor_window_s",60.);
+    reserve_fixes_=(alignment_policy_=="split_hold" || alignment_policy_=="long");
+    if(alignment_policy_!="baseline" && alignment_policy_!="hold" && alignment_policy_!="posterior" &&
+       alignment_policy_!="split_hold" && alignment_policy_!="long") throw std::runtime_error("invalid alignment policy");
     lio_huber_=declare_parameter("adapter.lio_huber",3.);
     gnss_huber_=declare_parameter("adapter.gnss_huber",3.);
     if(min_samples_<6||recovery_<1||min_span_<=0||max_dt_<=0||max_rmse_<=0)throw std::runtime_error("invalid adapter parameters");
     const auto dir=declare_parameter("adapter.output_dir",std::string("evidence"));
     std::filesystem::create_directories(dir); outdir_=dir;
     lio_.open(dir+"/lio_local.tum"); local_.open(dir+"/hf_local.tum"); global_.open(dir+"/traj_online.txt");
+    anchor_log_.open(dir+"/anchor_events.csv");
+    anchor_log_<<std::setprecision(17)<<"timestamp,event,n,span,minor,major,rms,sigma,tgt_qx,tgt_qy,tgt_qz,tgt_qw\n";
     diag_.open(dir+"/events.csv"); diag_<<std::setprecision(15)<<"timestamp,event,value\n";
     optimized_.open(dir+"/hf_optimized.tum");
     odom_.open(dir+"/hf_odom.tum"); world_odom_.open(dir+"/hf_world_odom.tum");
@@ -108,6 +116,11 @@ class Estimator : public HolisticFusionRos2 {
     odom_sub_=create_subscription<Odom>("/lio/odom",rclcpp::QoS(100).best_effort(),[this](Odom::ConstSharedPtr m){
       double ts=stamp(m->header.stamp);if(ts<=last_lio_)return;last_lio_=ts;
       Pose T=pose(*m);write(lio_,ts,T); ++lio_count_;
+      if(reserve_fixes_){
+        lio_history_.emplace_back(ts,T);
+        while(lio_history_.size()>2 && ts-lio_history_.front().first>3.)lio_history_.pop_front();
+        matchReservedFixes();
+      }
       if(!areRollAndPitchInited())return;
       if(!areYawAndPositionInited())initHeadingAndPositionAsIdentity();
       if(factor_delay_>0. && isGraphInited()){
@@ -123,6 +136,7 @@ class Estimator : public HolisticFusionRos2 {
       bool continuous=ts-last_fix_<=.25 && (enu-last_enu_).norm()<2.;
       consecutive_=continuous?consecutive_+1:1;last_fix_=ts;last_enu_=enu;
       if(consecutive_<recovery_)return;
+      last_reliable_fix_=ts;
       pending_.push_back({ts,enu,*m}); if(pending_.size()>100)pending_.pop_front();
       processFixes();
     });
@@ -181,6 +195,10 @@ class Estimator : public HolisticFusionRos2 {
     // GraphManager has already removed the reference-keyframe centering offset from this pose.
     // Its covariance is the original keyframe covariance (not recentered).
     if(a!=map.end()){
+      // Capture a causal reference from the last healthy epoch, not from the outage.
+      if(locked_ && last_reliable_fix_>=0 && t<=last_reliable_fix_+0.1 && report_t-last_reliable_fix_<=0.3){
+        last_healthy_rotation_=a->second.linear();healthy_rotation_valid_=true;
+      }
       Eigen::Quaterniond q(a->second.linear());
       alignment_<<t<<","<<report_t;
       csvVector(alignment_,a->second.translation()); csvVector(alignment_,q.coeffs());
@@ -194,6 +212,24 @@ class Estimator : public HolisticFusionRos2 {
   void submitLio(double t,const Pose& T){
     UnaryMeasurementXDAbsolute<Pose,6> obs("LioAbsolute",10,"imu","imu_corrected",
       RobustNorm::Huber(lio_huber_),t,10.,T,pose_sigma_,"lio_world","hf_world",align_sigma_,walk_);
+    if(alignment_policy_!="baseline" && locked_ && last_reliable_fix_>0){
+      const bool outage=t-last_reliable_fix_>.5;
+      obs.holdReferenceKeyframe=outage;
+      if(outage && !in_outage_){
+        AlignmentFit f;
+        if(alignment_policy_=="long")f=longFit(anchor_pairs_,last_reliable_fix_,anchor_window_);
+        if(f.valid){obs.referenceTiltTarget=f.rotation;obs.referenceTiltSigma=f.sigma;}
+        else if(alignment_policy_=="posterior" && healthy_rotation_valid_){
+          obs.referenceTiltTarget=last_healthy_rotation_;obs.referenceTiltSigma=.005;
+        }
+        Eigen::Quaterniond q(obs.referenceTiltTarget.value_or(Eigen::Matrix3d::Identity()));
+        anchor_log_<<t<<","<<(obs.referenceTiltTarget?"anchor_requested":"hold_only")<<","<<f.n<<","<<f.span<<","<<f.minor<<","<<f.major<<","<<f.rms<<","<<obs.referenceTiltSigma<<","<<q.x()<<","<<q.y()<<","<<q.z()<<","<<q.w()<<"\n";
+        anchor_log_.flush();
+      }else if(!outage && in_outage_){
+        anchor_log_<<t<<",recovered,0,0,0,0,0,0,0,0,0,1\n";anchor_log_.flush();
+      }
+      in_outage_=outage;
+    }
     addUnaryPose3AbsoluteMeasurement(obs);
     if(isGraphInited())++lio_submitted_;
   }
@@ -226,6 +262,12 @@ class Estimator : public HolisticFusionRos2 {
         RCLCPP_INFO(get_logger(),"Motion heading locked: yaw %.3f rad span %.2f rmse %.3f",f.yaw,f.span,f.rmse);
         continue;
       }
+      // Reserve at most 2 Hz after motion-heading lock. Do not also add these fixes
+      // as HF GNSS factors. The split_hold control uses exactly the same partition.
+      if(reserve_fixes_ && g.t-last_reserved_fix_>=.499){
+        last_reserved_fix_=g.t;reserved_.emplace_back(g.t,E_W_.inverse()*g.e);
+        matchReservedFixes();continue;
+      }
       V3 sigma=fallback_;
       Eigen::Matrix3d C;for(int i=0;i<3;i++)for(int j=0;j<3;j++)C(i,j)=g.msg.position_covariance[3*i+j];
       if(g.msg.position_covariance_type!=Fix::COVARIANCE_TYPE_UNKNOWN && C.allFinite() && C.diagonal().minCoeff()>0){
@@ -239,7 +281,26 @@ class Estimator : public HolisticFusionRos2 {
       diag_<<std::setprecision(15)<<g.t<<",gnss_submitted,"<<(z-w).norm()<<"\n";diag_.flush();
     }
   }
+  void matchReservedFixes(){
+    while(!reserved_.empty() && lio_history_.size()>1 && reserved_.front().first<=lio_history_.back().first){
+      auto a=reserved_.front();reserved_.pop_front();
+      auto hi=std::lower_bound(lio_history_.begin(),lio_history_.end(),a.first,[](const auto& b,double t){return b.first<t;});
+      if(hi==lio_history_.begin()||hi==lio_history_.end())continue;
+      auto lo=std::prev(hi);if(a.first-lo->first>.15||hi->first-a.first>.15)continue;
+      double u=(a.first-lo->first)/(hi->first-lo->first);
+      V3 m=(1-u)*(lo->second*antenna_)+u*(hi->second*antenna_);
+      anchor_pairs_.push_back({a.first,m,a.second});
+      while(anchor_pairs_.size()>2 && a.first-anchor_pairs_.front().t>120.)anchor_pairs_.pop_front();
+    }
+  }
   struct Pending{double t;V3 e;Fix msg;};
+  std::deque<std::pair<double,Pose>> lio_history_;
+  std::deque<std::pair<double,V3>> reserved_;
+  std::deque<AlignmentPair> anchor_pairs_;
+  std::ofstream anchor_log_;std::string alignment_policy_;
+  double anchor_window_=60.,last_reliable_fix_=-1.,last_reserved_fix_=-1.;
+  Eigen::Matrix3d last_healthy_rotation_=Eigen::Matrix3d::Identity();
+  bool reserve_fixes_=false,healthy_rotation_valid_=false,in_outage_=false;
   std::deque<std::pair<double,Pose>> pending_lio_;
   std::deque<Pending> pending_;std::deque<std::pair<double,Pose>> history_;std::deque<Pair> pairs_;
   rclcpp::Subscription<Odom>::SharedPtr odom_sub_;rclcpp::Subscription<Fix>::SharedPtr gnss_sub_;
@@ -255,6 +316,12 @@ if(argc==2 && std::string(argv[1])=="--self-test"){
   std::deque<Pair> p; double yaw=.7; Eigen::Matrix3d R=Eigen::AngleAxisd(yaw,V3::UnitZ()).toRotationMatrix();V3 t(10,20,3);
   for(int i=0;i<20;i++){V3 w(i*.4,std::sin(i*.2),i*.01);p.push_back({double(i),w,R*w+t});}
   Fit f=fit(p,0,p.size());if(!f.valid||std::abs(f.yaw-yaw)>1e-9||(f.trans-t).norm()>1e-9||f.rmse>1e-9)return 1;
-  std::cout<<"motion heading synthetic test passed"<<std::endl;return 0;
+  std::deque<AlignmentPair> ap;
+  const Eigen::Matrix3d ar=(Eigen::AngleAxisd(.3,V3::UnitZ())*Eigen::AngleAxisd(.025,V3::UnitY())).toRotationMatrix();
+  for(int i=0;i<80;++i){V3 x(i*.5,8.*std::sin(i*.08),.1*std::sin(i*.2));ap.push_back({double(i),x,ar*x+V3(3.,2.,1.)});}
+  auto af=longFit(ap,79.,120.);if(!af.valid||(af.rotation-ar).norm()>1e-8)return 2;
+  for(auto& a:ap){a.m.y()=0.;a.w=ar*a.m+V3(3.,2.,1.);}
+  if(longFit(ap,79.,120.).valid)return 3;
+  std::cout<<"motion heading and long-baseline synthetic tests passed"<<std::endl;return 0;
 }
 rclcpp::init(argc,argv);try{auto n=std::make_shared<Estimator>();n->start();rclcpp::spin(n);n.reset();}catch(const std::exception&e){std::cerr<<e.what()<<std::endl;rclcpp::shutdown();return 1;}rclcpp::shutdown();return 0;}

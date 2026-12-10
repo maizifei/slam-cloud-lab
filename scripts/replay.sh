@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -eo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
-bag="$1"; out="$2"; rate="${3:-1}"; variant="${4:-baseline}"
+bag="$1"; out="$2"; rate="${3:-1}"; variant="${4:-baseline}"; gravity="${5:-baseline}"
 mkdir -p "$out"; out="$(realpath "$out")"
 python3 "$root/scripts/render_params.py" "$root/config/rtk_slam/experiment.yaml" "$out/adapter_params.yaml" "$out" "$variant"
 export ROS_DOMAIN_ID=42
@@ -12,7 +12,7 @@ lio_bin="$(ros2 pkg prefix super_lio)/lib/super_lio/super_lio_node"
 hf_bin="$(ros2 pkg prefix rtk_hf_adapter)/lib/rtk_hf_adapter/rtk_hf_estimator"
 test -x "$lio_bin"; test -x "$hf_bin"
 echo "[$(date -Is)] Starting LIO and HF nodes"
-"$lio_bin" --ros-args --params-file "$root/config/rtk_slam/super_lio.yaml" -p use_sim_time:=true > "$out/lio.log" 2>&1 &
+HF_GRAVITY_MODE="$gravity" HF_LIO_STATE_FILE="$out/lio_filter_state.csv" "$lio_bin" --ros-args --params-file "$root/config/rtk_slam/super_lio.yaml" -p use_sim_time:=true > "$out/lio.log" 2>&1 &
 lio=$!
 "$hf_bin" --ros-args --params-file "$root/config/rtk_slam/hf_core.yaml" --params-file "$out/adapter_params.yaml" -p use_sim_time:=true -r /imu_topic:=/livox/imu > "$out/hf.log" 2>&1 &
 hf=$!

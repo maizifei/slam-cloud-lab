@@ -21,6 +21,12 @@ elif variant=='single_alignment':
     params['graph_params']={'createReferenceAlignmentKeyframeEveryNSeconds':10000.0}
 elif variant=='time_gate':
     params['adapter']['factor_delay_s']=0.030
+elif variant=='single_alignment_time_gate':
+    params['graph_params']={'createReferenceAlignmentKeyframeEveryNSeconds':10000.0}
+    params['adapter']['factor_delay_s']=0.030
+elif variant in ('hold','posterior','split_hold','long30','long60','long120'):
+    params['adapter']['alignment_policy']='long' if variant.startswith('long') else variant
+    if variant.startswith('long'): params['adapter']['anchor_window_s']=float(variant[4:])
 elif variant!='baseline':
     raise ValueError(f'unknown variant {variant}')
 Path(sys.argv[2]).write_text(yaml.safe_dump({'/rtk_hf_estimator':{'ros__parameters':params}}))
