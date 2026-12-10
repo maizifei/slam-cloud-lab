@@ -1,0 +1,90 @@
+name: SLAM Cloud Lab - ROS2 Jazzy build
+on:
+  workflow_dispatch:
+    inputs:
+      build_algorithms:
+        description: 'Compile GTSAM, HF and Super-LIO (no dataset download)'
+        type: boolean
+        default: true
+  push:
+    paths:
+      - '.github/workflows/jazzy-build.yml'
+permissions:
+  contents: read
+concurrency:
+  group: jazzy-build-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base
+    timeout-minutes: 180
+    defaults:
+      run:
+        shell: bash
+    env:
+      CMAKE_BUILD_PARALLEL_LEVEL: '2'
+      MAKEFLAGS: '-j2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify ROS2 environment
+        run: |
+          set -eo pipefail
+          mkdir -p evidence
+          source /opt/ros/jazzy/setup.bash
+          { cat /etc/os-release; nproc; free -h; df -h .; ros2 doctor --report; } 2>&1 | tee evidence/ros-environment.txt
+      - name: Install signed package dependencies
+        run: |
+          set -eo pipefail
+          apt-get update 2>&1 | tee evidence/apt-update.txt
+          apt-get install -y --no-install-recommends build-essential cmake git libeigen3-dev libboost-all-dev libtbb-dev libpcl-dev libgoogle-glog-dev libgflags-dev libyaml-cpp-dev python3-colcon-common-extensions ros-jazzy-pcl-conversions ros-jazzy-tf2-eigen ros-jazzy-urdf ros-jazzy-kdl-parser ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-rosidl-default-generators ros-jazzy-visualization-msgs 2>&1 | tee evidence/dependencies.txt
+          df -h . | tee evidence/disk-after-deps.txt
+      - name: Fetch pinned algorithm sources
+        if: github.event_name == 'workflow_dispatch' && inputs.build_algorithms
+        run: |
+          set -eo pipefail
+          mkdir -p deps ws/src
+          git clone --branch 4.3.0 --depth 1 https://github.com/borglab/gtsam.git deps/gtsam
+          git clone --depth 1 https://github.com/Livox-SDK/Livox-SDK2.git deps/livox-sdk2
+          git clone --depth 1 https://github.com/Livox-SDK/livox_ros_driver2.git ws/src/livox_ros_driver2
+          git clone https://github.com/leggedrobotics/holistic_fusion.git ws/src/hf
+          git -C ws/src/hf checkout 6e2b3a8841d022552f83cfa90149ff2044645723
+          git clone --branch ros2 https://github.com/Liansheng-Wang/Super-LIO.git ws/src/super-lio
+          git -C ws/src/super-lio checkout c13c5de2b7c714f1a7242fb9867d41a9ead53c74
+          for d in deps/* ws/src/*; do echo "$d $(git -C "$d" rev-parse HEAD)"; done | tee evidence/source-revisions.txt
+      - name: Build GTSAM and Livox SDK
+        if: github.event_name == 'workflow_dispatch' && inputs.build_algorithms
+        run: |
+          set -eo pipefail
+          cmake -S deps/gtsam -B deps/gtsam/build -DCMAKE_BUILD_TYPE=Release -DGTSAM_BUILD_TESTS=OFF -DGTSAM_BUILD_EXAMPLES_ALWAYS=OFF -DGTSAM_ALLOW_DEPRECATED_SINCE_V43=OFF -DGTSAM_BUILD_WITH_MARCH_NATIVE=OFF -DGTSAM_POSE3_EXPMAP=ON -DGTSAM_ROT3_EXPMAP=ON -DGTSAM_USE_QUATERNIONS=ON -DGTSAM_USE_SYSTEM_EIGEN=ON 2>&1 | tee evidence/gtsam-configure.txt
+          cmake --build deps/gtsam/build --parallel 2 2>&1 | tee evidence/gtsam-build.txt
+          cmake --install deps/gtsam/build
+          cmake -S deps/livox-sdk2 -B deps/livox-sdk2/build -DCMAKE_BUILD_TYPE=Release
+          cmake --build deps/livox-sdk2/build --parallel 2
+          cmake --install deps/livox-sdk2/build
+          ldconfig
+      - name: Build HF and Super-LIO ROS2 packages
+        if: github.event_name == 'workflow_dispatch' && inputs.build_algorithms
+        run: |
+          set -eo pipefail
+          source /opt/ros/jazzy/setup.bash
+          cp ws/src/livox_ros_driver2/package_ROS2.xml ws/src/livox_ros_driver2/package.xml
+          cp -r ws/src/livox_ros_driver2/launch_ROS2 ws/src/livox_ros_driver2/launch
+          cd ws
+          colcon list --base-paths src/hf/holistic_fusion src/hf/ros2 src/super-lio/src src/livox_ros_driver2 | tee ../evidence/packages.txt
+          colcon build --base-paths src/hf/holistic_fusion src/hf/ros2 src/super-lio/src src/livox_ros_driver2 --executor sequential --packages-up-to smb_estimator_graph_ros2 super_lio --cmake-args -DCMAKE_BUILD_TYPE=Release -DROS_EDITION=ROS2 -DDISTRO_ROS=jazzy -DBUILD_TESTING=OFF 2>&1 | tee ../evidence/colcon-build.txt
+          source install/setup.bash
+          ros2 pkg executables super_lio | tee ../evidence/super-lio-executables.txt
+          df -h . | tee ../evidence/disk-after-build.txt
+      - name: Upload build evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jazzy-build-evidence
+          path: |
+            evidence/
+            ws/log/
+          if-no-files-found: warn
+          retention-days: 7
