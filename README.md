@@ -4,8 +4,8 @@ Public-data-only cloud experiment workspace. Do not upload proprietary source, l
 
 ## Workflows
 
-- **Runner smoke test**: `.github/workflows/runner-smoke.yml`. Probes Ubuntu hardware, GitHub upstreams, Hugging Face metadata and ROS package endpoint. The initial run confirmed compute, upstream access and artifact upload; the direct HTTPS ROS endpoint check failed with a certificate hostname mismatch. Do not disable TLS verification.
-- **ROS2 Jazzy build**: `.github/workflows/jazzy-build.yml`. Uses official `ros:jazzy-ros-base` container. Changes to this workflow trigger dependency preflight only. Manual Run workflow with `build_algorithms=true` builds GTSAM 4.3.0, Livox SDK2, Livox ROS driver2, upstream HF and Super-LIO. Build is not yet validated. No full dataset is downloaded and no fusion adapter is implemented.
+- **Runner smoke test**: `.github/workflows/runner-smoke.yml`. Probes Ubuntu hardware, GitHub upstreams, Hugging Face metadata and ROS package endpoint. The initial run confirmed compute, upstream access and artifact upload; the direct HTTPS ROS endpoint check failed with a certificate hostname mismatch. The separate Jazzy container dependency preflight subsequently passed. Do not disable TLS verification.
+- **ROS2 Jazzy build**: `.github/workflows/jazzy-build.yml`. Uses official `ros:jazzy-ros-base` container. Changes to this workflow trigger the full build; manual runs with `build_algorithms=false` perform dependency preflight only. Manual Run workflow with `build_algorithms=true` builds GTSAM 4.3.0, Livox SDK2, Livox ROS driver2, upstream HF and Super-LIO. Build is not yet validated. No full dataset is downloaded and no fusion adapter is implemented.
 
 ## How to run
 
