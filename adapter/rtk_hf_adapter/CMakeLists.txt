@@ -9,6 +9,8 @@ find_package(sensor_msgs REQUIRED)
 find_package(std_srvs REQUIRED)
 find_package(visualization_msgs REQUIRED)
 find_package(tf2_eigen REQUIRED)
+# HF ROS2's exported target references the core target without loading it.
+find_package(holistic_fusion REQUIRED)
 find_package(holistic_fusion_ros2 REQUIRED)
 add_executable(rtk_hf_estimator src/estimator.cpp)
 target_link_libraries(rtk_hf_estimator holistic_fusion_ros2::holistic_fusion_ros2)
