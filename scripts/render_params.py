@@ -15,6 +15,10 @@ params={'common_params':{'verbosity':0,'odomNotJumpAtStart':False,'logRealTimeSt
 variant=sys.argv[4] if len(sys.argv)>4 else 'baseline'
 if variant=='tilt_walk':
     params['adapter']['walk']=[0.0001,0.0001,*params['adapter']['walk'][2:]]
+elif variant in ('tilt_hold','tilt_hold_time_gate'):
+    params['adapter']['walk']=[0.0001,0.0001,*params['adapter']['walk'][2:]]
+    params['adapter']['alignment_policy']='hold'
+    if variant=='tilt_hold_time_gate': params['adapter']['factor_delay_s']=0.030
 elif variant=='rigid_walk':
     params['adapter']['walk']=[0.0001,0.0001,0.0002,0.001,0.001,0.002]
 elif variant=='single_alignment':

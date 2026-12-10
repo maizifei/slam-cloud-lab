@@ -7,7 +7,7 @@ on:
         type: boolean
         default: true
       run_dataset:
-        description: 'Download and run Construction Hall Seq 2 after adapter build'
+        description: 'Download and run dataset(s) after adapter build'
         type: boolean
         default: true
       run_diagnostic_sweep:
@@ -29,7 +29,7 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     container: ros:jazzy-ros-base
-    timeout-minutes: 180
+    timeout-minutes: 300
     defaults:
       run:
         shell: bash
@@ -82,7 +82,7 @@ jobs:
           native=$( { echo native-v1; echo "$abi"; git -C deps/gtsam rev-parse HEAD; git -C deps/livox-sdk2 rev-parse HEAD; sed -n '/^          cmake -S deps\/gtsam /p; /^          cmake -S deps\/livox-sdk2 /p' .github/workflows/jazzy-build.yml; } | sha256sum | cut -d' ' -f1 )
           ros=$( { echo ros-v2; echo "$native"; cat evidence/source-revisions.txt; sha256sum scripts/instrument_hf.py scripts/patch_alignment.py scripts/patch_gravity.py; git ls-files -s adapter/rtk_hf_adapter; sed -n '/^          colcon build /p' .github/workflows/jazzy-build.yml; } | sha256sum | cut -d' ' -f1 )
           data=$( { echo data-v1; git -C ws/src/livox_ros_driver2 rev-parse HEAD; sha256sum scripts/convert_bag.py; echo f2921a58caf5a87c1f4f73b48c6f2a5e35f92924; echo 9e808703a57d7be6afa6a37abb8f5d65c6566f71f4864cd4c24cb01f6ab82af5; } | sha256sum | cut -d' ' -f1 )
-          { echo "native=$native"; echo "ros=$ros"; echo "data=$data"; } | tee -a "$GITHUB_OUTPUT" evidence/cache-fingerprints.txt
+          { echo "native=$native"; echo "ros=$ros"; echo "data=$data"; echo "stage=$(cat scripts/experiment_stage.txt)"; } | tee -a "$GITHUB_OUTPUT" evidence/cache-fingerprints.txt
       - name: Restore native cache
         id: native_cache
         if: github.event_name == 'push' || inputs.build_algorithms
@@ -276,7 +276,9 @@ jobs:
         with:
           path: cache/full.tar.zst
           key: rtkslam-full-${{ steps.fingerprints.outputs.data }}
-      - name: Full sequence Run 7 or Run 8 controlled experiments
+      - name: Full sequence controlled experiments (Construction Hall Seq 2)
+        id: full_experiment
+        continue-on-error: ${{ steps.fingerprints.outputs.stage == 'run9' && (github.event_name == 'push' || inputs.run_diagnostic_sweep) }}
         if: github.event_name == 'push' || (inputs.build_algorithms && inputs.run_dataset)
         env:
           RUN_DIAGNOSTICS: ${{ github.event_name == 'push' || inputs.run_diagnostic_sweep }}
@@ -289,6 +291,8 @@ jobs:
             stage=$(cat scripts/experiment_stage.txt)
             if [[ "$stage" == run7 || "$stage" == run8 ]]; then
               bash scripts/run_next.sh data/full "evidence/$stage" data/eval "$stage"
+            elif [[ "$stage" == run9 ]]; then
+              bash scripts/run9.sh data/full evidence/run9/construction_seq2 data/eval construction_seq2
             else
               echo "Unknown experiment stage: $stage"; exit 1
             fi
@@ -300,6 +304,110 @@ jobs:
               python3 scripts/diagnose_p0.py evidence/full/rate${rate} data/eval construction_seq2
             done
           fi
+      - name: Prepare Run 9 cross-sequence data
+        id: stadtgarten_setup
+        if: steps.fingerprints.outputs.stage == 'run9' && (github.event_name == 'push' || (inputs.build_algorithms && inputs.run_dataset && inputs.run_diagnostic_sweep))
+        run: |
+          set -eo pipefail
+          test -s evidence/run9/construction_seq2/transfer.txt
+          # Release Construction Hall bags and cache archives; preserve evidence and installations.
+          rm -rf data/short data/full
+          rm -f data/construction_seq2.db3 cache/native.tar.zst cache/ros.tar.zst
+          mkdir -p evidence/run9/stadtgarten_seq1
+          df -h . | tee evidence/run9/stadtgarten_seq1/disk-before.txt
+          key=$( { echo stadtgarten-v1; echo "${{ steps.fingerprints.outputs.data }}"; echo 6f674fff7182e54d2aa12cac36b0be36d022f67e8624b3df4d1acf8018fa6e5b; } | sha256sum | cut -d' ' -f1 )
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+      - name: Restore Stadtgarten converted data cache
+        id: stadtgarten_cache
+        if: steps.stadtgarten_setup.outcome == 'success'
+        uses: actions/cache/restore@v4
+        with:
+          path: cache/stadtgarten.tar.zst
+          key: rtkslam-stadtgarten-${{ steps.stadtgarten_setup.outputs.key }}
+      - name: Convert full Stadtgarten Seq 1
+        id: stadtgarten_prepare
+        if: steps.stadtgarten_setup.outcome == 'success'
+        run: |
+          set -eo pipefail
+          source /opt/ros/jazzy/setup.bash
+          source ws/install/setup.bash
+          if [[ '${{ steps.stadtgarten_cache.outputs.cache-hit }}' == true ]]; then
+            tar -I zstd -xf cache/stadtgarten.tar.zst
+            rm -f cache/stadtgarten.tar.zst
+            cat evidence/run9/stadtgarten_seq1/conversion.json
+          else
+            # The official source file is 30.3 GB; verify its published SHA-256.
+            curl --fail --location --retry 3 --max-time 3600 -o data/stadtgarten_seq1.db3 https://huggingface.co/datasets/Willyzw/rtk-slam-dataset/resolve/main/ros2/stadtgarten_seq1/stadtgarten_seq1.db3
+            echo '6f674fff7182e54d2aa12cac36b0be36d022f67e8624b3df4d1acf8018fa6e5b  data/stadtgarten_seq1.db3' | sha256sum -c -
+            sha256sum data/stadtgarten_seq1.db3 | tee evidence/run9/stadtgarten_seq1/dataset.sha256
+            python3 scripts/convert_bag.py data/stadtgarten_seq1.db3 data/eval/data/stadtgarten_seq1/rtk.txt data/stadtgarten --duration 0 --evidence evidence/run9/stadtgarten_seq1/conversion.json
+            rm -f data/stadtgarten_seq1.db3
+          fi
+          df -h . | tee evidence/run9/stadtgarten_seq1/disk-after-conversion.txt
+      - name: Package Stadtgarten cache within small shared budget
+        id: stadtgarten_pack
+        if: steps.stadtgarten_prepare.outcome == 'success' && steps.stadtgarten_cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        run: |
+          set -eo pipefail
+          # Limit extra cache to 1 GiB to avoid displacing existing compilation and Seq2 caches.
+          # Stream compression through head; oversized transfers are discarded before saving.
+          limit=1073741824
+          set +e
+          tar -I 'zstd -3 -T2' -cf - data/stadtgarten evidence/run9/stadtgarten_seq1/conversion.json evidence/run9/stadtgarten_seq1/dataset.sha256 | head -c "$((limit+1))" > cache/stadtgarten.tar.zst
+          rc=( "${PIPESTATUS[@]}" )
+          set -e
+          if [ "$(stat -c%s cache/stadtgarten.tar.zst)" -gt "$limit" ]; then
+            echo "::notice::Stadtgarten cache exceeds 1 GiB shared budget; do not evict existing caches"
+            rm -f cache/stadtgarten.tar.zst
+          elif [[ "${rc[0]}" == 0 && "${rc[1]}" == 0 ]]; then
+            echo "save=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Stadtgarten cache packaging failed"
+            rm -f cache/stadtgarten.tar.zst
+          fi
+      - name: Save small Stadtgarten cache
+        if: steps.stadtgarten_pack.outputs.save == 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: cache/stadtgarten.tar.zst
+          key: rtkslam-stadtgarten-${{ steps.stadtgarten_setup.outputs.key }}
+      - name: Run 9 independent cross-sequence regression (Stadtgarten Seq 1)
+        id: stadtgarten_experiment
+        if: steps.stadtgarten_prepare.outcome == 'success'
+        run: |
+          set -eo pipefail
+          source /opt/ros/jazzy/setup.bash
+          source ws/install/setup.bash
+          rm -f cache/stadtgarten.tar.zst
+          bash scripts/run9.sh data/stadtgarten evidence/run9/stadtgarten_seq1 data/eval stadtgarten_seq1 "$(cat evidence/run9/construction_seq2/transfer.txt)"
+      - name: Verify Run 9 completion and transfer decision
+        if: ${{ !cancelled() && steps.stadtgarten_setup.outcome != 'skipped' && steps.fingerprints.outputs.stage == 'run9' }}
+        run: |
+          set -eo pipefail
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          root=Path('evidence/run9')
+          seqs=['construction_seq2','stadtgarten_seq1']
+          reports={s:json.loads((root/s/'comparison.json').read_text()) for s in seqs}
+          a,b=(reports[s] for s in seqs)
+          selected=a['screening']['selected']
+          transfer=a['transferred_candidate']
+          assert transfer==b['transferred_candidate']
+          expected={'baseline_rate8','baseline_repeat_rate8','tilt_walk_rate8','single_alignment_time_gate_rate8','hold_rate8','tilt_hold_rate8','tilt_hold_time_gate_rate8','baseline_rate1',transfer+'_rate1'}
+          cases_complete=all(expected.issubset(r['runs']) and all(v is not None for v in r['runs'].values()) for r in reports.values()) and a['runs'].get('tilt_walk_rate1') is not None
+          result={'selected_on_seq2':selected,'transferred':transfer,'all_cases_complete':cases_complete,
+                  'seq2_rate1_gates':a['rate1_gates'],'stadtgarten_rate1_gates':b['rate1_gates'],
+                  'eligible_for_review':bool(selected and cases_complete and a['rate1_pass'] and b['rate1_pass']),
+                  'default_config_changed':False}
+          (root/'cross_sequence_report.json').write_text(json.dumps(result,indent=2))
+          print(json.dumps(result,indent=2))
+          assert cases_complete,"one or more Run 9 cases failed"
+          PY
+          test '${{ steps.full_experiment.outcome }}' = success
+          test '${{ steps.stadtgarten_experiment.outcome }}' = success
       - name: Upload build evidence
         if: always()
         uses: actions/upload-artifact@v4
