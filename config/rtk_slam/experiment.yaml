@@ -1,0 +1,62 @@
+# Experiment contract; application-specific keys require a fusion adapter.
+# This file is NOT an upstream HF ROS parameter file.
+sequence: construction_seq2
+mode: mapping
+coupling: absolute_pose
+initialize:
+  method: motion_heading
+  static_imu_window_s: 1.0
+  minimum_fixed_samples: 10
+  minimum_horizontal_span_m: 5.0
+  max_horizontal_fit_rmse_m: 0.20
+  max_subwindow_yaw_difference_deg: 5.0
+  max_pair_time_difference_s: 0.02
+  alignment: gravity_aligned_yaw_translation
+  use_control_points: false
+  reuse_initialization_fixes_as_factors: false
+frames:
+  hf_world: hf_world
+  lio_reference: lio_world
+  imu: imu
+  antenna: gnss_antenna
+  base: base_center
+  global: enu
+  t_imu_lidar_m: [-0.011, -0.023, 0.044]
+  r_imu_lidar_row_major: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+  t_imu_antenna_m: [0.023, -0.023, 0.090]
+  t_imu_base_m: [-0.073, -0.023, -0.172]
+lio:
+  topic: /lio/odom
+  measurement: UnaryPose3Absolute
+  rate_hz: 10.0
+  timestamp: scan_updated_state
+  # Empirical per-measurement sigmas, GTSAM order rotation (rad) then translation (m).
+  pose_sigma: [0.03, 0.03, 0.03, 0.10, 0.10, 0.15]
+  huber_k: 3.0
+  initial_reference_alignment_sigma: [0.05, 0.05, 0.10, 0.30, 0.30, 0.50]
+  # Provisional; reference alignment keyframe interval 10 s. Verify upstream scaling.
+  reference_alignment_random_walk: [0.005, 0.005, 0.01, 0.03, 0.03, 0.05]
+gnss:
+  topic: /gnss/fix
+  rate_hz: 10.0
+  quality_source: official_rtk_txt
+  accepted_quality_codes: [4]
+  max_quality_match_dt_s: 0.02
+  min_sigma_enu_m: [0.03, 0.03, 0.06]
+  fallback_sigma_enu_m: [0.05, 0.05, 0.10]
+  huber_k: 3.0
+  recovery_consecutive_fixes: 3
+  # GNSS ENU converted to fixed HF world after causal initialization; rotate covariance.
+  measurement_frame: hf_world
+  independent_heading_factor: false
+imu:
+  topic: /livox/imu
+  rate_hz: 200
+  unit: verify_static_norm_before_run
+evaluation:
+  frame: enu
+  position_reference: base_center
+  online_only_first_run: true
+  replay_rates: [1, 3, 8]
+  primary_metric: unaligned_checkpoint_rmse
+  secondary_metric: se3_aligned_checkpoint_rmse
