@@ -1,0 +1,47 @@
+name: SLAM Cloud Lab - runner smoke test
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/runner-smoke.yml'
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Collect environment and verify upstream access
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          {
+            date -u
+            cat /etc/os-release
+            uname -m
+            nproc
+            free -h
+            df -h .
+            gcc --version
+            cmake --version
+            git ls-remote https://github.com/leggedrobotics/holistic_fusion.git HEAD
+            git ls-remote https://github.com/Liansheng-Wang/Super-LIO.git refs/heads/ros2
+          } 2>&1 | tee evidence/environment.txt
+          curl --fail --location --retry 2 --max-time 60 \
+            https://huggingface.co/datasets/Willyzw/rtk-slam-dataset/resolve/main/ros2/construction_seq2/metadata.yaml \
+            -o evidence/metadata.yaml
+          curl --fail --location --retry 2 --max-time 60 \
+            https://packages.ros.org/ros2/ubuntu/dists/noble/Release \
+            -o evidence/ros2-noble-release.txt
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: runner-smoke-evidence
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 7
