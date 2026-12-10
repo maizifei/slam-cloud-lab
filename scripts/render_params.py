@@ -1,0 +1,15 @@
+#!/usr/bin/env python3
+import sys,yaml
+from pathlib import Path
+cfg=yaml.safe_load(Path(sys.argv[1]).read_text())
+assert cfg['coupling']=='absolute_pose' and cfg['initialize']['method']=='motion_heading'
+a=cfg['initialize'];f=cfg['frames'];l=cfg['lio'];g=cfg['gnss']
+params={'common_params':{'verbosity':0,'odomNotJumpAtStart':False,'logRealTimeStateToMemory':False,'logLatencyAndUpdateDurationToMemory':False},
+'extrinsics':{'worldFrame':'hf_world','odomFrame':'hf_odom','imuFrame':'imu','baseLinkFrame':'base_center','initializeZeroYawAndPositionOfFrame':'imu'},
+'name_ids':{'referenceFrameAligned':'_holistic_fusion_aligned','sensorFrameCorrected':'_corrected'},
+'adapter':{'antenna':f['t_imu_antenna_m'],'base':f['t_imu_base_m'],'pose_sigma':l['pose_sigma'],'align_sigma':l['initial_reference_alignment_sigma'],
+'walk':l['reference_alignment_random_walk'],'min_sigma':g['min_sigma_enu_m'],'fallback_sigma':g['fallback_sigma_enu_m'],
+'min_samples':a['minimum_fixed_samples'],'min_span':a['minimum_horizontal_span_m'],'max_rmse':a['max_horizontal_fit_rmse_m'],
+'max_yaw_delta_deg':a['max_subwindow_yaw_difference_deg'],'max_dt':a['max_pair_time_difference_s'],
+'recovery':g['recovery_consecutive_fixes'],'lio_huber':l['huber_k'],'gnss_huber':g['huber_k'],'output_dir':sys.argv[3]}}
+Path(sys.argv[2]).write_text(yaml.safe_dump({'/rtk_hf_estimator':{'ros__parameters':params}}))

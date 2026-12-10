@@ -1,18 +1,22 @@
 # SLAM Cloud Lab
 
-Public-data-only cloud experiment workspace. Do not upload proprietary source, local logs, credentials, or private datasets.
+Public-data-only experiment repository. Never upload proprietary code, logs, credentials or datasets.
 
-## Workflows
+## Build and experiment
 
-- **Runner smoke test**: `.github/workflows/runner-smoke.yml`. Probes Ubuntu hardware, GitHub upstreams, Hugging Face metadata and ROS package endpoint. The initial run confirmed compute, upstream access and artifact upload; the direct HTTPS ROS endpoint check failed with a certificate hostname mismatch. The separate Jazzy container dependency preflight subsequently passed. Do not disable TLS verification.
-- **ROS2 Jazzy build**: `.github/workflows/jazzy-build.yml`. Uses official `ros:jazzy-ros-base` container. Changes to this workflow trigger the full build; manual runs with `build_algorithms=false` perform dependency preflight only. Manual Run workflow with `build_algorithms=true` builds GTSAM 4.3.0, Livox SDK2, Livox ROS driver2, upstream HF and Super-LIO. Build is not yet validated. No full dataset is downloaded and no fusion adapter is implemented.
+The Jazzy build workflow compiles pinned HF and Super-LIO plus GTSAM 4.3.0 and Livox SDK/driver. The previous upstream build passed (run 48490403491). This revision adds the experimental ROS2 adapter and a real-data replay pipeline; its runtime validation is pending.
 
-## How to run
+Pushes touching the build workflow, adapter, scripts or RTK-SLAM configuration trigger build, synthetic motion-heading check, download of public Construction Hall Seq. 2, short 180-second replay, then full replay at 1x, 3x and 8x if the previous gates pass. Manual runs can disable dataset download or build. Results and logs are saved as Actions artifacts, not committed to Git.
 
-Open Actions, select the ROS2 Jazzy build workflow, click Run workflow on main, and select build_algorithms. Inspect job logs and download the evidence artifact. Start with preflight if diagnosing dependency access.
+Adapter uses scan-updated absolute Pose3 in a distinct LIO reference frame with HF alignment optimization, stationary IMU startup, causal yaw+translation alignment of HF antenna trajectory to GNSS fixed positions, and position factors in HF world after lock. Exported ENU trajectory refers to the base center. No offline smoother in baseline. No control points used in estimation. All noise and heading thresholds are provisional, not calibrated.
 
-HF and Super-LIO commits are pinned in the workflow. Livox dependency revisions and image version are recorded or resolved at run time; pin these before formal benchmarking. Runner filesystem is ephemeral; workflow artifacts contain evidence, not a persistent development installation.
+The converter validates raw CDR using driver2 message structure, checks selected point fields, preserves header and bag timestamps, normalizes IMU to SI and uses official RTK quality sidecar to admit fixed-only GNSS. A raw full bag is downloaded once; camera and duplicate point cloud topics are not rewritten.
 
-## Next milestone
+Results must pass actual runtime gates; the presence of a YAML file or a successful compile alone is not evidence of estimator performance. Check logs and association coverage before comparing checkpoint RMSE. The first pass stops at a failing gate.
 
-Once independent builds succeed, implement a dataset adapter and HF fusion node/configuration, validate a short Construction Hall Seq. 2 replay, and then benchmark the full sequence. Keep the same timestamps and calibration. This repository currently contains infrastructure only, not a completed fusion system.
+## Entry points
+
+- .github/workflows/jazzy-build.yml
+- adapter/rtk_hf_adapter
+- config/rtk_slam/experiment.yaml
+- scripts/convert_bag.py, scripts/replay.sh, scripts/evaluate_online.py
