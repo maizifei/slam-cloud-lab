@@ -13,6 +13,16 @@ params={'common_params':{'verbosity':0,'odomNotJumpAtStart':False,'logRealTimeSt
 'max_yaw_delta_deg':a['max_subwindow_yaw_difference_deg'],'max_dt':a['max_pair_time_difference_s'],
 'recovery':g['recovery_consecutive_fixes'],'lio_huber':l['huber_k'],'gnss_huber':g['huber_k'],'output_dir':sys.argv[3]}}
 variant=sys.argv[4] if len(sys.argv)>4 else 'baseline'
+# C3 changes only fixed-lag duration for nominal and positive-phase E2.
+lag_override=None
+for suffix,lag in (('_lag1',1.0),('_lag4',4.0)):
+    if variant.endswith(suffix):
+        variant=variant[:-len(suffix)]
+        if variant not in ('tilt_hold_recovery_hybrid','tilt_hold_recovery_phase_plus'):
+            raise ValueError('C3 lag override only for nominal or positive-phase recovery')
+        lag_override=lag
+        break
+
 if variant=='tilt_walk':
     params['adapter']['walk']=[0.0001,0.0001,*params['adapter']['walk'][2:]]
 elif variant in ('tilt_hold','tilt_hold_time_gate','tilt_hold_innovation','tilt_hold_recovery','tilt_hold_recovery_raw_clock','tilt_hold_tape','tilt_hold_recovery_boundary','tilt_hold_recovery_hybrid','tilt_hold_recovery_phase_minus','tilt_hold_recovery_phase_plus','tilt_hold_recovery_vertical'):
@@ -47,4 +57,6 @@ elif variant in ('hold','posterior','split_hold','long30','long60','long120'):
     if variant.startswith('long'): params['adapter']['anchor_window_s']=float(variant[4:])
 elif variant!='baseline':
     raise ValueError(f'unknown variant {variant}')
+if lag_override is not None:
+    params.setdefault('graph_params',{})['realTimeSmootherLag']=lag_override
 Path(sys.argv[2]).write_text(yaml.safe_dump({'/rtk_hf_estimator':{'ros__parameters':params}}))
