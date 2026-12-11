@@ -322,6 +322,8 @@ jobs:
               bash scripts/run10.sh data/full evidence/run10/construction_seq2 data/eval construction_seq2
             elif [[ "$stage" == run11b ]]; then
               bash scripts/run11.sh data/full evidence/run11/construction_seq2 data/eval construction_seq2
+            elif [[ "$stage" == run11c ]]; then
+              bash scripts/run11c.sh data/full evidence/run11c/construction_seq2 data/eval construction_seq2
             else
               echo "Unknown experiment stage: $stage"; exit 1
             fi

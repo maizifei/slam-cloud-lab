@@ -10,6 +10,7 @@ def edit(p,old,new):
 p=root/'measurements/UnaryMeasurementAbsolute.h'
 edit(p,'  // Getters\n','''  // Optional experimental policy, copied with this measurement by HF.
   bool holdReferenceKeyframe = false;
+  bool forceReferenceKeyframe = false;  // one-shot experiment; default off
   std::optional<Eigen::Matrix3d> referenceTiltTarget;
   double referenceTiltSigma = 0.005;
   // Getters
@@ -17,7 +18,11 @@ edit(p,'  // Getters\n','''  // Optional experimental policy, copied with this m
 p=root/'factors/gmsf_expression/GmsfUnaryExpressionAbsolut.h'
 edit(p,'#include <mutex>','#include <mutex>\n#include <cstdio>')
 edit(p,'if (this->measuresPosition() && keyframeAge > createReferenceAlignmentKeyframeEveryNSeconds_) {',
-       'if (this->measuresPosition() && !gmsfUnaryAbsoluteMeasurementPtr_->holdReferenceKeyframe && keyframeAge > createReferenceAlignmentKeyframeEveryNSeconds_) {')
+       '''const bool forceBoundaryKeyframe = gmsfUnaryAbsoluteMeasurementPtr_->forceReferenceKeyframe &&
+                                       !newGraphKeyAddedFlag && keyframeAge > 0.0;
+    if (this->measuresPosition() &&
+        (forceBoundaryKeyframe || (!gmsfUnaryAbsoluteMeasurementPtr_->holdReferenceKeyframe &&
+                                  keyframeAge > createReferenceAlignmentKeyframeEveryNSeconds_))) {''')
 edit(p,'    // F: Initial values and priors if needed -----------------------------------------------------',
 '''    // A single experimental regularizer at an outage transition, with loose yaw and translation.
     // Pose3 local rotation tangent yaw direction is R^T e_z, NOT necessarily its third coordinate.
@@ -40,3 +45,19 @@ edit(p,'    // F: Initial values and priors if needed --------------------------
           gmsfUnaryAbsoluteMeasurementPtr_->timeK(), static_cast<unsigned long long>(graphKey.key()), s);
     }
     // F: Initial values and priors if needed -----------------------------------------------------''')
+
+edit(p,'  }\n\n  // ii).B Adding Landmark State in Dynamic Memory',
+'''    if (introducedNewKeyframeDisplacement) {
+      const auto delta = T_fixedFrameOld_fixedFrame.translation();
+      std::fprintf(stderr, "HF_ALIGN_KEY,%s,%.9f,%llu,%llu,%.9f,%d,%d,%d,%.9f,%.9f,%.9f\\n",
+          gmsfUnaryAbsoluteMeasurementPtr_->fixedFrameName().c_str(),
+          gmsfUnaryAbsoluteMeasurementPtr_->timeK(),
+          static_cast<unsigned long long>(oldGtsamKey),
+          static_cast<unsigned long long>(graphKey.key()), keyframeAge,
+          static_cast<int>(forceBoundaryKeyframe),
+          static_cast<int>(gmsfUnaryAbsoluteMeasurementPtr_->holdReferenceKeyframe),
+          static_cast<int>(oldVariableWasActive), delta.x(), delta.y(), delta.z());
+    }
+  }
+
+  // ii).B Adding Landmark State in Dynamic Memory''')

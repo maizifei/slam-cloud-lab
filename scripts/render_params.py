@@ -15,13 +15,15 @@ params={'common_params':{'verbosity':0,'odomNotJumpAtStart':False,'logRealTimeSt
 variant=sys.argv[4] if len(sys.argv)>4 else 'baseline'
 if variant=='tilt_walk':
     params['adapter']['walk']=[0.0001,0.0001,*params['adapter']['walk'][2:]]
-elif variant in ('tilt_hold','tilt_hold_time_gate','tilt_hold_innovation','tilt_hold_recovery','tilt_hold_recovery_raw_clock','tilt_hold_tape'):
+elif variant in ('tilt_hold','tilt_hold_time_gate','tilt_hold_innovation','tilt_hold_recovery','tilt_hold_recovery_raw_clock','tilt_hold_tape','tilt_hold_recovery_boundary','tilt_hold_recovery_hybrid'):
     params['adapter']['walk']=[0.0001,0.0001,*params['adapter']['walk'][2:]]
     params['adapter']['alignment_policy']='hold'
     if variant=='tilt_hold_time_gate': params['adapter']['factor_delay_s']=0.030
     if variant=='tilt_hold_innovation': params['adapter']['gnss_quality_mode']='innovation'
-    if variant in ('tilt_hold_recovery','tilt_hold_recovery_raw_clock'): params['adapter']['gnss_quality_mode']='recovery'
+    if variant in ('tilt_hold_recovery','tilt_hold_recovery_raw_clock','tilt_hold_recovery_boundary','tilt_hold_recovery_hybrid'): params['adapter']['gnss_quality_mode']='recovery'
     if variant=='tilt_hold_recovery_raw_clock': params['adapter']['hold_clock_mode']='raw_eligible'
+    if variant=='tilt_hold_recovery_boundary': params['adapter']['force_outage_boundary_keyframe']=True
+    if variant=='tilt_hold_recovery_hybrid': params['adapter']['hold_clock_mode']='raw_entry_trusted_exit'
     if variant=='tilt_hold_tape':
         tape=yaml.safe_load((Path(sys.argv[1]).parent/'run11_hold_tape.yaml').read_text())
         assert tape['sequence']=='construction_seq2'

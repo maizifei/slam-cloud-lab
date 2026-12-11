@@ -102,10 +102,14 @@ class Estimator : public HolisticFusionRos2 {
     hold_clock_.configure(hold_clock_mode,declare_parameter("adapter.hold_tape_s",std::vector<double>{}));
     if(hold_clock_.mode!=hold_clock::Clock::Mode::Legacy && alignment_policy_!="hold")
       throw std::runtime_error("experimental hold clock requires hold alignment policy");
-    if(hold_clock_.mode==hold_clock::Clock::Mode::RawEligible && quality_.mode!=rtk_quality::Mode::Recovery)
+    if((hold_clock_.mode==hold_clock::Clock::Mode::RawEligible || hold_clock_.mode==hold_clock::Clock::Mode::RawEntryTrustedExit) && quality_.mode!=rtk_quality::Mode::Recovery)
       throw std::runtime_error("raw-eligible ablation expects recovery GNSS");
     if(hold_clock_.mode==hold_clock::Clock::Mode::DiagnosticTape && quality_.mode!=rtk_quality::Mode::Off)
       throw std::runtime_error("diagnostic tape ablation expects baseline GNSS");
+    force_boundary_key_=declare_parameter("adapter.force_outage_boundary_keyframe",false);
+    if(force_boundary_key_ && (alignment_policy_!="hold" || quality_.mode!=rtk_quality::Mode::Recovery ||
+                              hold_clock_.mode!=hold_clock::Clock::Mode::Legacy))
+      throw std::runtime_error("Run11-C boundary ablation expects legacy trusted recovery Hold");
     lio_huber_=declare_parameter("adapter.lio_huber",3.);
     gnss_huber_=declare_parameter("adapter.gnss_huber",3.);
     if(min_samples_<6||recovery_<1||min_span_<=0||max_dt_<=0||max_rmse_<=0)throw std::runtime_error("invalid adapter parameters");
@@ -118,7 +122,7 @@ class Estimator : public HolisticFusionRos2 {
     quality_log_<<std::setprecision(17)<<"timestamp,state,reason,accepted,sigma_scale,residual_m,nis_proxy,cov_valid,cov_age_s,bridge_error_m,bridge_limit_m,relative_error_m,lio_age_s,sigma_x,sigma_y,sigma_z\n";
     if(!quality_log_) throw std::runtime_error("open GNSS quality log failed");
     hold_log_.open(dir+"/hold_decisions.csv");
-    hold_log_<<std::setprecision(17)<<"timestamp,hold,last_raw_fixed,last_raw_eligible,last_legacy_reliable,last_submitted,last_quality_trusted\n";
+    hold_log_<<std::setprecision(17)<<"timestamp,hold,last_raw_fixed,last_raw_eligible,last_legacy_reliable,last_submitted,last_quality_trusted,force_keyframe_request\n";
     if(!hold_log_) throw std::runtime_error("open Hold diagnostic log failed");
     diag_.open(dir+"/events.csv"); diag_<<std::setprecision(15)<<"timestamp,event,value\n";
     optimized_.open(dir+"/hf_optimized.tum");
@@ -235,9 +239,13 @@ class Estimator : public HolisticFusionRos2 {
     UnaryMeasurementXDAbsolute<Pose,6> obs("LioAbsolute",10,"imu","imu_corrected",
       RobustNorm::Huber(lio_huber_),t,10.,T,pose_sigma_,"lio_world","hf_world",align_sigma_,walk_);
     if(alignment_policy_!="baseline" && locked_ && last_reliable_fix_>0){
-      const bool outage=hold_clock_.outage(t,last_reliable_fix_,last_raw_eligible_fix_);
+      const bool outage=hold_clock_.outage(t,last_reliable_fix_,last_raw_eligible_fix_,in_outage_);
+      // One LIO measurement at the rising Hold edge. No new GNSS factor, no prior.
+      // Graph-level logging verifies that the request actually creates a key.
+      const bool boundary=force_boundary_key_ && outage && !in_outage_;
+      obs.forceReferenceKeyframe=boundary;
       hold_log_<<t<<","<<int(outage)<<","<<last_fix_<<","<<last_raw_eligible_fix_<<","<<last_reliable_fix_
-               <<","<<last_submitted_fix_<<","<<last_quality_trusted_fix_<<"\n";
+               <<","<<last_submitted_fix_<<","<<last_quality_trusted_fix_<<","<<int(boundary)<<"\n";
       obs.holdReferenceKeyframe=outage;
       if(outage && !in_outage_){
         AlignmentFit f;
@@ -377,7 +385,7 @@ class Estimator : public HolisticFusionRos2 {
   std::ofstream anchor_log_;std::string alignment_policy_;
   double anchor_window_=60.,last_reliable_fix_=-1.,last_reserved_fix_=-1.;
   Eigen::Matrix3d last_healthy_rotation_=Eigen::Matrix3d::Identity();
-  bool reserve_fixes_=false,healthy_rotation_valid_=false,in_outage_=false;
+  bool reserve_fixes_=false,healthy_rotation_valid_=false,in_outage_=false,force_boundary_key_=false;
   std::deque<std::pair<double,Pose>> pending_lio_;
   std::deque<Pending> pending_;std::deque<std::pair<double,Pose>> history_;std::deque<Pair> pairs_;
   rclcpp::Subscription<Odom>::SharedPtr odom_sub_;rclcpp::Subscription<Fix>::SharedPtr gnss_sub_;
