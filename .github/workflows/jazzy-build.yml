@@ -84,7 +84,11 @@ jobs:
           # Run9 observed fingerprint omitted git index records; use only as a core underlay and ALWAYS rebuild adapter.
           legacy_ros=$( { echo ros-v2; echo "$native"; cat evidence/source-revisions.txt; sha256sum scripts/instrument_hf.py scripts/patch_alignment.py scripts/patch_gravity.py; sed -n '/^          colcon build /p' .github/workflows/jazzy-build.yml; } | sha256sum | cut -d' ' -f1 )
           data=$( { echo data-v1; git -C ws/src/livox_ros_driver2 rev-parse HEAD; sha256sum scripts/convert_bag.py; echo f2921a58caf5a87c1f4f73b48c6f2a5e35f92924; echo 9e808703a57d7be6afa6a37abb8f5d65c6566f71f4864cd4c24cb01f6ab82af5; } | sha256sum | cut -d' ' -f1 )
-          { echo "native=$native"; echo "ros=$ros"; echo "legacy_ros=$legacy_ros"; echo "data=$data"; echo "stage=$(cat scripts/experiment_stage.txt)"; } | tee -a "$GITHUB_OUTPUT" evidence/cache-fingerprints.txt
+          compatible_ros="$legacy_ros"
+          if [[ "$legacy_ros" == b1e46e0a022e169210ba9b02114342e91b5b9cd0de37a0bbcf4d95d4db73e696 ]]; then
+            compatible_ros=b3a87ababbc209c1a39c7e66dc14ba8366dfdb1321129283ced44ccd4f15b131
+          fi
+          { echo "native=$native"; echo "ros=$ros"; echo "legacy_ros=$legacy_ros"; echo "compatible_ros=$compatible_ros"; echo "data=$data"; echo "stage=$(cat scripts/experiment_stage.txt)"; } | tee -a "$GITHUB_OUTPUT" evidence/cache-fingerprints.txt
       - name: Restore native cache
         id: native_cache
         if: github.event_name == 'push' || inputs.build_algorithms
@@ -143,13 +147,13 @@ jobs:
           set -eo pipefail
           tar -I zstd -xf cache/ros.tar.zst
           echo "ROS workspace cache hit" | tee evidence/ros-cache.txt
-      - name: Restore Run 9 compatible ROS cache (adapter changed)
+      - name: Restore verified compatible ROS cache (adapter changed)
         id: legacy_ros_cache
         if: (github.event_name == 'push' || inputs.build_algorithms) && steps.ros_cache.outputs.cache-hit != 'true'
         uses: actions/cache/restore@v4
         with:
           path: cache/ros.tar.zst
-          key: jazzy-ros-${{ steps.fingerprints.outputs.legacy_ros }}
+          key: jazzy-ros-${{ steps.fingerprints.outputs.compatible_ros }}
       - name: Rebuild only changed adapter over compatible installation
         id: adapter_rebuild
         if: steps.legacy_ros_cache.outputs.cache-hit == 'true'
@@ -316,6 +320,8 @@ jobs:
               bash scripts/run9.sh data/full evidence/run9/construction_seq2 data/eval construction_seq2
             elif [[ "$stage" == run10 ]]; then
               bash scripts/run10.sh data/full evidence/run10/construction_seq2 data/eval construction_seq2
+            elif [[ "$stage" == run11b ]]; then
+              bash scripts/run11.sh data/full evidence/run11/construction_seq2 data/eval construction_seq2
             else
               echo "Unknown experiment stage: $stage"; exit 1
             fi

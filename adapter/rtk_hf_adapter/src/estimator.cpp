@@ -1,6 +1,7 @@
 #include <cmath>
 #include "long_alignment.h"
 #include "gnss_quality.h"
+#include "hold_clock.h"
 #include <deque>
 #include <fstream>
 #include <iomanip>
@@ -97,6 +98,14 @@ class Estimator : public HolisticFusionRos2 {
     if(quality_mode=="innovation") quality_.mode=rtk_quality::Mode::Innovation;
     else if(quality_mode=="recovery") quality_.mode=rtk_quality::Mode::Recovery;
     else if(quality_mode!="off") throw std::runtime_error("invalid GNSS quality mode");
+    const auto hold_clock_mode=declare_parameter("adapter.hold_clock_mode",std::string("legacy"));
+    hold_clock_.configure(hold_clock_mode,declare_parameter("adapter.hold_tape_s",std::vector<double>{}));
+    if(hold_clock_.mode!=hold_clock::Clock::Mode::Legacy && alignment_policy_!="hold")
+      throw std::runtime_error("experimental hold clock requires hold alignment policy");
+    if(hold_clock_.mode==hold_clock::Clock::Mode::RawEligible && quality_.mode!=rtk_quality::Mode::Recovery)
+      throw std::runtime_error("raw-eligible ablation expects recovery GNSS");
+    if(hold_clock_.mode==hold_clock::Clock::Mode::DiagnosticTape && quality_.mode!=rtk_quality::Mode::Off)
+      throw std::runtime_error("diagnostic tape ablation expects baseline GNSS");
     lio_huber_=declare_parameter("adapter.lio_huber",3.);
     gnss_huber_=declare_parameter("adapter.gnss_huber",3.);
     if(min_samples_<6||recovery_<1||min_span_<=0||max_dt_<=0||max_rmse_<=0)throw std::runtime_error("invalid adapter parameters");
@@ -108,6 +117,9 @@ class Estimator : public HolisticFusionRos2 {
     quality_log_.open(dir+"/gnss_quality.csv");
     quality_log_<<std::setprecision(17)<<"timestamp,state,reason,accepted,sigma_scale,residual_m,nis_proxy,cov_valid,cov_age_s,bridge_error_m,bridge_limit_m,relative_error_m,lio_age_s,sigma_x,sigma_y,sigma_z\n";
     if(!quality_log_) throw std::runtime_error("open GNSS quality log failed");
+    hold_log_.open(dir+"/hold_decisions.csv");
+    hold_log_<<std::setprecision(17)<<"timestamp,hold,last_raw_fixed,last_raw_eligible,last_legacy_reliable,last_submitted,last_quality_trusted\n";
+    if(!hold_log_) throw std::runtime_error("open Hold diagnostic log failed");
     diag_.open(dir+"/events.csv"); diag_<<std::setprecision(15)<<"timestamp,event,value\n";
     optimized_.open(dir+"/hf_optimized.tum");
     odom_.open(dir+"/hf_odom.tum"); world_odom_.open(dir+"/hf_world_odom.tum");
@@ -144,6 +156,7 @@ class Estimator : public HolisticFusionRos2 {
       bool continuous=ts-last_fix_<=.25 && (enu-last_enu_).norm()<2.;
       consecutive_=continuous?consecutive_+1:1;last_fix_=ts;last_enu_=enu;
       if(consecutive_<recovery_)return;
+      last_raw_eligible_fix_=ts;
       if(!locked_ || quality_.mode==rtk_quality::Mode::Off) last_reliable_fix_=ts;
       pending_.push_back({ts,enu,*m}); if(pending_.size()>100)pending_.pop_front();
       processFixes();
@@ -222,7 +235,9 @@ class Estimator : public HolisticFusionRos2 {
     UnaryMeasurementXDAbsolute<Pose,6> obs("LioAbsolute",10,"imu","imu_corrected",
       RobustNorm::Huber(lio_huber_),t,10.,T,pose_sigma_,"lio_world","hf_world",align_sigma_,walk_);
     if(alignment_policy_!="baseline" && locked_ && last_reliable_fix_>0){
-      const bool outage=t-last_reliable_fix_>.5;
+      const bool outage=hold_clock_.outage(t,last_reliable_fix_,last_raw_eligible_fix_);
+      hold_log_<<t<<","<<int(outage)<<","<<last_fix_<<","<<last_raw_eligible_fix_<<","<<last_reliable_fix_
+               <<","<<last_submitted_fix_<<","<<last_quality_trusted_fix_<<"\n";
       obs.holdReferenceKeyframe=outage;
       if(outage && !in_outage_){
         AlignmentFit f;
@@ -284,8 +299,10 @@ class Estimator : public HolisticFusionRos2 {
         std::ofstream tf(outdir_+"/heading_alignment.txt");tf<<std::setprecision(15)<<g.t<<" "<<f.yaw<<" "<<f.rmse<<" "<<f.span<<"\n"<<E_W_.matrix()<<"\n";
         if(quality_.mode!=rtk_quality::Mode::Off){
           V3 lo=V3::Zero();double age=-1.;
-          if(quality_.mode!=rtk_quality::Mode::Recovery || lioAntennaAt(g.t,lo,age))
+          if(quality_.mode!=rtk_quality::Mode::Recovery || lioAntennaAt(g.t,lo,age)){
             quality_.seed(g.t,E_W_.inverse()*g.e,lo);
+            last_quality_trusted_fix_=g.t;
+          }
         }
         diag_<<g.t<<",heading_locked,"<<f.yaw<<"\n";diag_.flush();
         RCLCPP_INFO(get_logger(),"Motion heading locked: yaw %.3f rad span %.2f rmse %.3f",f.yaw,f.span,f.rmse);
@@ -326,10 +343,13 @@ class Estimator : public HolisticFusionRos2 {
                      <<q.nis<<","<<int(cov_used)<<","<<age<<","<<q.bridge_error<<","<<q.bridge_limit<<","<<q.relative_error<<","<<lio_age<<","<<sigma.x()<<","<<sigma.y()<<","<<sigma.z()<<"\n";
         quality_log_.flush();
         if(!q.accept)continue;
-        if(quality_.trusted || quality_.mode==rtk_quality::Mode::Innovation)last_reliable_fix_=g.t;
+        if(quality_.trusted || quality_.mode==rtk_quality::Mode::Innovation){
+          last_reliable_fix_=g.t;last_quality_trusted_fix_=g.t;
+        }
       }
       UnaryMeasurementXDAbsolute<V3,3> obs("GNSS_fixed",10,"gnss_antenna","gnss_antenna_corrected",RobustNorm::Huber(gnss_huber_),g.t,10.,z,sigma,"hf_world","hf_world");
       addUnaryPosition3AbsoluteMeasurement(obs);++gnss_submitted_;
+      last_submitted_fix_=g.t;
       diag_<<std::setprecision(15)<<g.t<<",gnss_submitted,"<<(z-w).norm()<<"\n";diag_.flush();
     }
   }
@@ -351,7 +371,9 @@ class Estimator : public HolisticFusionRos2 {
   std::deque<AlignmentPair> anchor_pairs_;
   rtk_quality::Gate quality_;
   rtk_quality::M6 quality_cov_=rtk_quality::M6::Zero();double quality_cov_time_=-1.;
-  std::ofstream quality_log_;
+  std::ofstream quality_log_,hold_log_;
+  hold_clock::Clock hold_clock_;
+  double last_raw_eligible_fix_=-1.,last_submitted_fix_=-1.,last_quality_trusted_fix_=-1.;
   std::ofstream anchor_log_;std::string alignment_policy_;
   double anchor_window_=60.,last_reliable_fix_=-1.,last_reserved_fix_=-1.;
   Eigen::Matrix3d last_healthy_rotation_=Eigen::Matrix3d::Identity();
@@ -378,6 +400,7 @@ if(argc==2 && std::string(argv[1])=="--self-test"){
   for(auto& a:ap){a.m.y()=0.;a.w=ar*a.m+V3(3.,2.,1.);}
   if(longFit(ap,79.,120.).valid)return 3;
   if(!rtk_quality::selfTest())return 4;
+  if(!hold_clock::selfTest())return 5;
   std::cout<<"motion heading, long-baseline and GNSS quality synthetic tests passed"<<std::endl;return 0;
 }
 rclcpp::init(argc,argv);try{auto n=std::make_shared<Estimator>();n->start();rclcpp::spin(n);n.reset();}catch(const std::exception&e){std::cerr<<e.what()<<std::endl;rclcpp::shutdown();return 1;}rclcpp::shutdown();return 0;}
