@@ -1,0 +1,78 @@
+name: i2Nav OneDrive connectivity probe
+on:
+  push:
+    paths:
+      - '.github/workflows/i2nav-probe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      SHARE_URL: 'https://1drv.ms/f/c/7da41598f6f07e02/EgJ-8PaYFaQggH3CBQAAAAABlmP45s_NHaBuLd3xXk04AA?e=sMNBhd'
+    steps:
+      - name: Probe anonymous OneDrive access and bounded file reads
+        run: |
+          python - <<'PY'
+          import requests,base64,json,os,re,sys
+          from urllib.parse import urlparse
+          u=os.environ['SHARE_URL']
+          s=requests.Session();s.headers['User-Agent']='Mozilla/5.0'
+          token='u!'+base64.urlsafe_b64encode(u.encode()).decode().rstrip('=')
+          def get(url, **kw):
+           try:
+            r=s.get(url,timeout=(10,20),stream=True,**kw)
+            print('HTTP',r.status_code,'host',urlparse(r.url).netloc,'type',r.headers.get('content-type'),'length',r.headers.get('content-length'),flush=True)
+            return r
+           except requests.RequestException as e: print(type(e).__name__,str(e)[:180],flush=True);return None
+          def payload(r):
+           if r is None:return None
+           with r:
+            raw=b''.join(r.iter_content(65536)) if int(r.headers.get('content-length','0') or 0)<4000000 and 'json' in r.headers.get('content-type','') else b''
+            try:return json.loads(raw)
+            except:return None
+          r=get(u)
+          if r is not None:
+           with r:
+            print('SHARE redirect path',urlparse(r.url).path,'history',[(x.status_code,urlparse(x.url).netloc) for x in r.history],flush=True)
+            html=next(r.iter_content(65536),b'')
+            print('HTML title',re.findall(rb'<title[^>]*>(.*?)</title>',html,re.I|re.S)[:1],flush=True)
+          base='https://api.onedrive.com/v1.0/shares/'+token+'/root'
+          items=[]
+          for url in [base+'/children',base+'?$expand=children','https://graph.microsoft.com/v1.0/shares/'+token+'/driveItem?$expand=children']:
+           print('Listing endpoint',urlparse(url).netloc,flush=True)
+           j=payload(get(url))
+           if j:
+            print('JSON keys',list(j),'error',j.get('error',{}).get('code',''),flush=True)
+            children=j.get('value',j.get('children',[]))
+            if children:items=children;break
+          print('ROOT children',[(x.get('name'),x.get('size'),bool(x.get('folder'))) for x in items],flush=True)
+          def descend(x):
+           drive=x.get('parentReference',{}).get('driveId')
+           if not drive:return []
+           url='https://api.onedrive.com/v1.0/drives/'+drive+'/items/'+x['id']+'/children'
+           j=payload(get(url));return j.get('value',[]) if j else []
+          files=[]
+          for x in items:
+           if 'playground00' in x.get('name','').lower():
+            files+=descend(x) if x.get('folder') else [x]
+          print('PLAYGROUND files',[(x.get('name'),x.get('size')) for x in files],flush=True)
+          ok=0;bag=0
+          for x in files:
+           n=x.get('name',''); low=n.lower()
+           if not low.endswith(('.nav','.csv','.pos','.bag')):continue
+           d=x.get('@content.downloadUrl') or x.get('@microsoft.graph.downloadUrl')
+           if not d:continue
+           r=get(d,headers={'Range':'bytes=0-65535'})
+           if r is None:continue
+           with r:
+            b=next(r.iter_content(65536),b'')
+            print('FILE',n,'bytes',len(b),'content-range',r.headers.get('Content-Range'),'prefix',repr(b[:100]),flush=True)
+            if r.status_code in (200,206) and b:
+             if low.endswith('.bag'):bag=int(b.startswith(b'#ROSBAG V2.0'))
+             elif b[:1] not in (b'<',b'{'):ok+=1
+          print('PROBE_RESULT',json.dumps({'root_listed':bool(items),'small_files_read':ok,'rosbag_header_verified':bool(bag)}),flush=True)
+          
+          PY
