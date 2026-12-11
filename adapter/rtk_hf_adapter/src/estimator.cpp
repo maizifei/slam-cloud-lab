@@ -2,6 +2,7 @@
 #include "long_alignment.h"
 #include "gnss_quality.h"
 #include "hold_clock.h"
+#include "vertical_weight.h"
 #include <deque>
 #include <fstream>
 #include <iomanip>
@@ -110,6 +111,14 @@ class Estimator : public HolisticFusionRos2 {
     if(force_boundary_key_ && (alignment_policy_!="hold" || quality_.mode!=rtk_quality::Mode::Recovery ||
                               hold_clock_.mode!=hold_clock::Clock::Mode::Legacy))
       throw std::runtime_error("Run11-C boundary ablation expects legacy trusted recovery Hold");
+    // Run11-C2 separate opt-in ablations. Configuration defaults unchanged.
+    phase_shift_=declare_parameter("adapter.reference_phase_shift_s",0.);
+    vertical_weight_enabled_=declare_parameter("adapter.vertical_weight_enabled",false);
+    if(!std::isfinite(phase_shift_) || std::abs(phase_shift_)>2.5 ||
+       (phase_shift_!=0. && vertical_weight_enabled_) ||
+       ((phase_shift_!=0. || vertical_weight_enabled_) &&
+         (hold_clock_.mode!=hold_clock::Clock::Mode::RawEntryTrustedExit || force_boundary_key_)))
+      throw std::runtime_error("Run11-C2 expects isolated hybrid Hold ablations");
     lio_huber_=declare_parameter("adapter.lio_huber",3.);
     gnss_huber_=declare_parameter("adapter.gnss_huber",3.);
     if(min_samples_<6||recovery_<1||min_span_<=0||max_dt_<=0||max_rmse_<=0)throw std::runtime_error("invalid adapter parameters");
@@ -121,6 +130,9 @@ class Estimator : public HolisticFusionRos2 {
     quality_log_.open(dir+"/gnss_quality.csv");
     quality_log_<<std::setprecision(17)<<"timestamp,state,reason,accepted,sigma_scale,residual_m,nis_proxy,cov_valid,cov_age_s,bridge_error_m,bridge_limit_m,relative_error_m,lio_age_s,sigma_x,sigma_y,sigma_z\n";
     if(!quality_log_) throw std::runtime_error("open GNSS quality log failed");
+    vertical_log_.open(dir+"/gnss_vertical.csv");
+    vertical_log_<<std::setprecision(17)<<"timestamp,state,reason,accepted,normal_trusted,model_valid,gnss_z,hf_pred_z,aligned_lio_z,residual_z_hf,residual_z_lio,alignment_state_t,alignment_report_t,process_t,lio_age,sigma_z_before,sigma_z_after,multiplier,sigma_x_before,sigma_y_before,sigma_x_after,sigma_y_after\n";
+    if(!vertical_log_)throw std::runtime_error("open vertical diagnostic log failed");
     hold_log_.open(dir+"/hold_decisions.csv");
     hold_log_<<std::setprecision(17)<<"timestamp,hold,last_raw_fixed,last_raw_eligible,last_legacy_reliable,last_submitted,last_quality_trusted,force_keyframe_request\n";
     if(!hold_log_) throw std::runtime_error("open Hold diagnostic log failed");
@@ -225,6 +237,9 @@ class Estimator : public HolisticFusionRos2 {
       if(locked_ && last_reliable_fix_>=0 && t<=last_reliable_fix_+0.1 && report_t-last_reliable_fix_<=0.3){
         last_healthy_rotation_=a->second.linear();healthy_rotation_valid_=true;
       }
+      if(a->second.matrix().allFinite()){
+        latest_alignment_.matrix()=a->second.matrix();latest_alignment_t_=t;latest_alignment_report_t_=report_t;
+      }
       Eigen::Quaterniond q(a->second.linear());
       alignment_<<t<<","<<report_t;
       csvVector(alignment_,a->second.translation()); csvVector(alignment_,q.coeffs());
@@ -238,6 +253,7 @@ class Estimator : public HolisticFusionRos2 {
   void submitLio(double t,const Pose& T){
     UnaryMeasurementXDAbsolute<Pose,6> obs("LioAbsolute",10,"imu","imu_corrected",
       RobustNorm::Huber(lio_huber_),t,10.,T,pose_sigma_,"lio_world","hf_world",align_sigma_,walk_);
+    obs.referenceAlignmentPhaseShiftS=phase_shift_;
     if(alignment_policy_!="baseline" && locked_ && last_reliable_fix_>0){
       const bool outage=hold_clock_.outage(t,last_reliable_fix_,last_raw_eligible_fix_,in_outage_);
       // One LIO measurement at the rising Hold edge. No new GNSS factor, no prior.
@@ -347,6 +363,22 @@ class Estimator : public HolisticFusionRos2 {
           sigma*=q.scale;
           if(std::string(q.reason)=="soft_recovery") sigma=sigma.cwiseMax(V3::Constant((z-w).norm()/3.));
         }
+        // No accepted/rejected set or Hold clock is modified directly here.
+        // Use only the last reported decentered alignment and causal LIO antenna.
+        const bool normal_trusted=q.accept && quality_.trusted && std::string(q.reason)=="innovation_pass";
+        const bool model_valid=quality_.mode==rtk_quality::Mode::Recovery &&
+           vertical_weight::validModel(g.t,latest_alignment_t_,latest_alignment_report_t_,history_.back().first,lio_age);
+        const double aligned_lio_z=model_valid?(latest_alignment_*lo).z():0.;
+        const double residual_z_lio=model_valid?z.z()-aligned_lio_z:0.;
+        const V3 sigma_before=sigma;
+        const double multiplier=vertical_weight::sigmaMultiplier(vertical_weight_enabled_,normal_trusted,model_valid,residual_z_lio,sigma.z());
+        sigma.z()*=multiplier;
+        vertical_log_<<g.t<<","<<q.state<<","<<q.reason<<","<<int(q.accept)<<","<<int(normal_trusted)<<","
+                     <<int(model_valid)<<","<<z.z()<<","<<w.z()<<","<<aligned_lio_z<<","<<z.z()-w.z()<<","
+                     <<residual_z_lio<<","<<latest_alignment_t_<<","<<latest_alignment_report_t_<<","<<history_.back().first<<","
+                     <<lio_age<<","<<sigma_before.z()<<","<<sigma.z()<<","<<multiplier<<","
+                     <<sigma_before.x()<<","<<sigma_before.y()<<","<<sigma.x()<<","<<sigma.y()<<"\n";
+        vertical_log_.flush();
         quality_log_<<g.t<<","<<q.state<<","<<q.reason<<","<<int(q.accept)<<","<<q.scale<<","<<(z-w).norm()<<","
                      <<q.nis<<","<<int(cov_used)<<","<<age<<","<<q.bridge_error<<","<<q.bridge_limit<<","<<q.relative_error<<","<<lio_age<<","<<sigma.x()<<","<<sigma.y()<<","<<sigma.z()<<"\n";
         quality_log_.flush();
@@ -379,7 +411,10 @@ class Estimator : public HolisticFusionRos2 {
   std::deque<AlignmentPair> anchor_pairs_;
   rtk_quality::Gate quality_;
   rtk_quality::M6 quality_cov_=rtk_quality::M6::Zero();double quality_cov_time_=-1.;
-  std::ofstream quality_log_,hold_log_;
+  std::ofstream quality_log_,hold_log_,vertical_log_;
+  Pose latest_alignment_=Pose::Identity();
+  double latest_alignment_t_=-1.,latest_alignment_report_t_=-1.,phase_shift_=0.;
+  bool vertical_weight_enabled_=false;
   hold_clock::Clock hold_clock_;
   double last_raw_eligible_fix_=-1.,last_submitted_fix_=-1.,last_quality_trusted_fix_=-1.;
   std::ofstream anchor_log_;std::string alignment_policy_;
@@ -409,6 +444,7 @@ if(argc==2 && std::string(argv[1])=="--self-test"){
   if(longFit(ap,79.,120.).valid)return 3;
   if(!rtk_quality::selfTest())return 4;
   if(!hold_clock::selfTest())return 5;
-  std::cout<<"motion heading, long-baseline and GNSS quality synthetic tests passed"<<std::endl;return 0;
+  if(!vertical_weight::selfTest())return 6;
+  std::cout<<"motion heading, long-baseline, GNSS quality, Hold and vertical-weight synthetic tests passed"<<std::endl;return 0;
 }
 rclcpp::init(argc,argv);try{auto n=std::make_shared<Estimator>();n->start();rclcpp::spin(n);n.reset();}catch(const std::exception&e){std::cerr<<e.what()<<std::endl;rclcpp::shutdown();return 1;}rclcpp::shutdown();return 0;}
