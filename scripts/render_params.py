@@ -13,6 +13,18 @@ params={'common_params':{'verbosity':0,'odomNotJumpAtStart':False,'logRealTimeSt
 'max_yaw_delta_deg':a['max_subwindow_yaw_difference_deg'],'max_dt':a['max_pair_time_difference_s'],
 'recovery':g['recovery_consecutive_fixes'],'lio_huber':l['huber_k'],'gnss_huber':g['huber_k'],'output_dir':sys.argv[3]}}
 variant=sys.argv[4] if len(sys.argv)>4 else 'baseline'
+# C3-B1: preserve the exact E2 GNSS/Hold/phase configuration; only
+# inter-reference-key constraint noise changes. Zero vector selects HF's
+# existing Constrained::MixedSigmas branch (not a zero Gaussian).
+walk_override=None
+for suffix,walk in (('_yawtight',[0.0001,0.0001,0.001,0.03,0.03,0.05]),
+                    ('_deterministic',[0.,0.,0.,0.,0.,0.])):
+    if variant.endswith(suffix):
+        variant=variant[:-len(suffix)]
+        if variant not in ('tilt_hold_recovery_hybrid','tilt_hold_recovery_phase_minus','tilt_hold_recovery_phase_plus'):
+            raise ValueError('C3-B walk override only for E2 recovery phase variants')
+        walk_override=walk
+        break
 # C3 changes only fixed-lag duration for nominal and positive-phase E2.
 lag_override=None
 for suffix,lag in (('_lag1',1.0),('_lag4',4.0)):
@@ -59,4 +71,6 @@ elif variant!='baseline':
     raise ValueError(f'unknown variant {variant}')
 if lag_override is not None:
     params.setdefault('graph_params',{})['realTimeSmootherLag']=lag_override
+if walk_override is not None:
+    params['adapter']['walk']=walk_override
 Path(sys.argv[2]).write_text(yaml.safe_dump({'/rtk_hf_estimator':{'ros__parameters':params}}))
