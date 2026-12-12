@@ -16,6 +16,16 @@ variant=sys.argv[4] if len(sys.argv)>4 else 'baseline'
 # C3-B1: preserve the exact E2 GNSS/Hold/phase configuration; only
 # inter-reference-key constraint noise changes. Zero vector selects HF's
 # existing Constrained::MixedSigmas branch (not a zero Gaussian).
+post_lock_walk=None
+for suffix,walk in (('_txytight',[.0001,.0001,.001,.003,.003,.05]),
+                    ('_tztight',[.0001,.0001,.001,.03,.03,.005])):
+    if variant.endswith(suffix):
+        variant=variant[:-len(suffix)]
+        if variant not in ('tilt_hold_recovery_hybrid','tilt_hold_recovery_phase_minus','tilt_hold_recovery_phase_plus'):
+            raise ValueError('C3-B2 only for E2 phase variants')
+        post_lock_walk=walk
+        variant += '_yawtight'
+        break
 walk_override=None
 for suffix,walk in (('_yawtight',[0.0001,0.0001,0.001,0.03,0.03,0.05]),
                     ('_deterministic',[0.,0.,0.,0.,0.,0.])):
@@ -73,4 +83,6 @@ if lag_override is not None:
     params.setdefault('graph_params',{})['realTimeSmootherLag']=lag_override
 if walk_override is not None:
     params['adapter']['walk']=walk_override
+if post_lock_walk is not None:
+    params['adapter']['post_lock_walk']=post_lock_walk
 Path(sys.argv[2]).write_text(yaml.safe_dump({'/rtk_hf_estimator':{'ros__parameters':params}}))

@@ -78,6 +78,10 @@ class Estimator : public HolisticFusionRos2 {
     pose_sigma_=vec6("adapter.pose_sigma",{.03,.03,.03,.1,.1,.15});
     align_sigma_=vec6("adapter.align_sigma",{.05,.05,.1,.3,.3,.5});
     walk_=vec6("adapter.walk",{.005,.005,.01,.03,.03,.05});
+    // C3-B2: override only AFTER causal motion-heading lock. Default identical.
+    post_lock_walk_=vec6("adapter.post_lock_walk",std::vector<double>(walk_.data(),walk_.data()+6));
+    if(!post_lock_walk_.allFinite() || post_lock_walk_.minCoeff()<0.)
+      throw std::runtime_error("invalid post-lock walk");
     min_sigma_=vec3("adapter.min_sigma",{.03,.03,.06});
     fallback_=vec3("adapter.fallback_sigma",{.05,.05,.1});
     min_samples_=declare_parameter("adapter.min_samples",10);
@@ -251,8 +255,10 @@ class Estimator : public HolisticFusionRos2 {
     }
   }
   void submitLio(double t,const Pose& T){
+    // Delayed pre-lock measurements must keep the startup model.
+    const V6& effective_walk=(locked_ && t>heading_lock_t_) ? post_lock_walk_ : walk_;
     UnaryMeasurementXDAbsolute<Pose,6> obs("LioAbsolute",10,"imu","imu_corrected",
-      RobustNorm::Huber(lio_huber_),t,10.,T,pose_sigma_,"lio_world","hf_world",align_sigma_,walk_);
+      RobustNorm::Huber(lio_huber_),t,10.,T,pose_sigma_,"lio_world","hf_world",align_sigma_,effective_walk);
     obs.referenceAlignmentPhaseShiftS=phase_shift_;
     if(alignment_policy_!="baseline" && locked_ && last_reliable_fix_>0){
       const bool outage=hold_clock_.outage(t,last_reliable_fix_,last_raw_eligible_fix_,in_outage_);
@@ -318,7 +324,7 @@ class Estimator : public HolisticFusionRos2 {
         if(pairs_.size()<static_cast<size_t>(min_samples_))continue;
         auto f=fit(pairs_,0,pairs_.size());auto f1=fit(pairs_,0,pairs_.size()/2);auto f2=fit(pairs_,pairs_.size()/2,pairs_.size());
         if(!f.valid||!f1.valid||!f2.valid||f.span<min_span_||f.rmse>max_rmse_||std::abs(std::remainder(f1.yaw-f2.yaw,2*pi))>max_yaw_delta_)continue;
-        E_W_.linear()=Eigen::AngleAxisd(f.yaw,V3::UnitZ()).toRotationMatrix(); E_W_.translation()=f.trans; locked_=true;
+        E_W_.linear()=Eigen::AngleAxisd(f.yaw,V3::UnitZ()).toRotationMatrix(); E_W_.translation()=f.trans; heading_lock_t_=g.t; locked_=true;
         std::ofstream o(outdir_+"/enu_origin.json");o<<std::setprecision(15)<<"["<<geo_.origin.x()<<","<<geo_.origin.y()<<","<<geo_.origin.z()<<"]\n";
         std::ofstream tf(outdir_+"/heading_alignment.txt");tf<<std::setprecision(15)<<g.t<<" "<<f.yaw<<" "<<f.rmse<<" "<<f.span<<"\n"<<E_W_.matrix()<<"\n";
         if(quality_.mode!=rtk_quality::Mode::Off){
@@ -426,7 +432,8 @@ class Estimator : public HolisticFusionRos2 {
   rclcpp::Subscription<Odom>::SharedPtr odom_sub_;rclcpp::Subscription<Fix>::SharedPtr gnss_sub_;
   rclcpp::Publisher<Odom>::SharedPtr global_pub_;
   std::ofstream lio_,local_,global_,diag_,optimized_,odom_,world_odom_,states_,alignment_;std::string outdir_;Geo geo_;Pose E_W_=Pose::Identity();
-  V3 antenna_,base_,min_sigma_,fallback_,last_enu_=V3::Zero();V6 pose_sigma_,align_sigma_,walk_;
+  V3 antenna_,base_,min_sigma_,fallback_,last_enu_=V3::Zero();V6 pose_sigma_,align_sigma_,walk_,post_lock_walk_;
+  double heading_lock_t_=-1.;
   double last_lio_=-1,last_fix_=-1,last_export_=-1,min_span_,max_rmse_,max_yaw_delta_,max_dt_,lio_huber_,gnss_huber_;
   double last_opt_=-1.,factor_delay_=0.;
   int min_samples_,recovery_,consecutive_=0;bool locked_=false;size_t lio_count_=0,lio_submitted_=0,gnss_submitted_=0,global_count_=0;
