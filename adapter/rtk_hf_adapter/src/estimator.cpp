@@ -172,10 +172,10 @@ class Estimator : public HolisticFusionRos2 {
     odom_sub_=create_subscription<Odom>("/lio/odom",rclcpp::QoS(100).best_effort(),[this](Odom::ConstSharedPtr m){
       double ts=stamp(m->header.stamp);if(ts<=last_lio_)return;last_lio_=ts;
       Pose T=pose(*m);write(lio_,ts,T); ++lio_count_;
-      if(reserve_fixes_ || quality_.mode==rtk_quality::Mode::Recovery){
+      if(c1_diagnostics_ || reserve_fixes_ || quality_.mode==rtk_quality::Mode::Recovery){
         lio_history_.emplace_back(ts,T);
         while(lio_history_.size()>2 && ts-lio_history_.front().first>3.)lio_history_.pop_front();
-        matchReservedFixes();
+        if(reserve_fixes_ || quality_.mode==rtk_quality::Mode::Recovery)matchReservedFixes();
       }
       if(!areRollAndPitchInited())return;
       if(!areYawAndPositionInited())initHeadingAndPositionAsIdentity();
