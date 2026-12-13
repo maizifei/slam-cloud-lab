@@ -115,14 +115,17 @@ class Estimator : public HolisticFusionRos2 {
     if(force_boundary_key_ && (alignment_policy_!="hold" || quality_.mode!=rtk_quality::Mode::Recovery ||
                               hold_clock_.mode!=hold_clock::Clock::Mode::Legacy))
       throw std::runtime_error("Run11-C boundary ablation expects legacy trusted recovery Hold");
-    // Run11-C2 separate opt-in ablations. Configuration defaults unchanged.
+    // C2 separate opt-in ablations; C3-B3 explicitly permits their combination.
     phase_shift_=declare_parameter("adapter.reference_phase_shift_s",0.);
     vertical_weight_enabled_=declare_parameter("adapter.vertical_weight_enabled",false);
+    const bool allow_phase_vertical_combination=declare_parameter("adapter.allow_phase_vertical_combination",false);
+    if(allow_phase_vertical_combination && !vertical_weight_enabled_)
+      throw std::runtime_error("C3-B3 combination opt-in requires vertical weighting");
     if(!std::isfinite(phase_shift_) || std::abs(phase_shift_)>2.5 ||
-       (phase_shift_!=0. && vertical_weight_enabled_) ||
+       (phase_shift_!=0. && vertical_weight_enabled_ && !allow_phase_vertical_combination) ||
        ((phase_shift_!=0. || vertical_weight_enabled_) &&
          (hold_clock_.mode!=hold_clock::Clock::Mode::RawEntryTrustedExit || force_boundary_key_)))
-      throw std::runtime_error("Run11-C2 expects isolated hybrid Hold ablations");
+      throw std::runtime_error("Run11-C2/B3 expects hybrid Hold ablations with explicit combination opt-in");
     lio_huber_=declare_parameter("adapter.lio_huber",3.);
     gnss_huber_=declare_parameter("adapter.gnss_huber",3.);
     if(min_samples_<6||recovery_<1||min_span_<=0||max_dt_<=0||max_rmse_<=0)throw std::runtime_error("invalid adapter parameters");

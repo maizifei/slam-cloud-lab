@@ -17,12 +17,17 @@ variant=sys.argv[4] if len(sys.argv)>4 else 'baseline'
 # inter-reference-key constraint noise changes. Zero vector selects HF's
 # existing Constrained::MixedSigmas branch (not a zero Gaussian).
 post_lock_walk=None
+combined_vertical=False
+if variant.endswith('_txyztight_v1'):
+    combined_vertical=True
+    variant=variant.removesuffix('_v1')
 for suffix,walk in (('_txytight',[.0001,.0001,.001,.003,.003,.05]),
-                    ('_tztight',[.0001,.0001,.001,.03,.03,.005])):
+                    ('_tztight',[.0001,.0001,.001,.03,.03,.005]),
+                    ('_txyztight',[.0001,.0001,.001,.003,.003,.005])):
     if variant.endswith(suffix):
         variant=variant[:-len(suffix)]
         if variant not in ('tilt_hold_recovery_hybrid','tilt_hold_recovery_phase_minus','tilt_hold_recovery_phase_plus'):
-            raise ValueError('C3-B2 only for E2 phase variants')
+            raise ValueError('C3-B2/B3 only for E2 phase variants')
         post_lock_walk=walk
         variant += '_yawtight'
         break
@@ -85,4 +90,8 @@ if walk_override is not None:
     params['adapter']['walk']=walk_override
 if post_lock_walk is not None:
     params['adapter']['post_lock_walk']=post_lock_walk
+if combined_vertical:
+    assert post_lock_walk==[.0001,.0001,.001,.003,.003,.005]
+    params['adapter']['vertical_weight_enabled']=True
+    params['adapter']['allow_phase_vertical_combination']=True
 Path(sys.argv[2]).write_text(yaml.safe_dump({'/rtk_hf_estimator':{'ros__parameters':params}}))
