@@ -126,6 +126,11 @@ class Estimator : public HolisticFusionRos2 {
        ((phase_shift_!=0. || vertical_weight_enabled_) &&
          (hold_clock_.mode!=hold_clock::Clock::Mode::RawEntryTrustedExit || force_boundary_key_)))
       throw std::runtime_error("Run11-C2/B3 expects hybrid Hold ablations with explicit combination opt-in");
+    c1_diagnostics_=declare_parameter("adapter.c1_diagnostics",false);
+    c1_probe_=declare_parameter("adapter.c1_probe_rejected_entry",false);
+    if(c1_probe_ && (!c1_diagnostics_ || !vertical_weight_enabled_ || phase_shift_!=0. ||
+       hold_clock_.mode!=hold_clock::Clock::Mode::RawEntryTrustedExit || force_boundary_key_))
+      throw std::runtime_error("C1 rejected-entry probe is diagnostic only");
     lio_huber_=declare_parameter("adapter.lio_huber",3.);
     gnss_huber_=declare_parameter("adapter.gnss_huber",3.);
     if(min_samples_<6||recovery_<1||min_span_<=0||max_dt_<=0||max_rmse_<=0)throw std::runtime_error("invalid adapter parameters");
@@ -143,6 +148,14 @@ class Estimator : public HolisticFusionRos2 {
     hold_log_.open(dir+"/hold_decisions.csv");
     hold_log_<<std::setprecision(17)<<"timestamp,hold,last_raw_fixed,last_raw_eligible,last_legacy_reliable,last_submitted,last_quality_trusted,force_keyframe_request\n";
     if(!hold_log_) throw std::runtime_error("open Hold diagnostic log failed");
+    if(c1_diagnostics_){
+      c1_pairs_.open(dir+"/c1_gnss_pairs.csv"); c1_cov_.open(dir+"/c1_reference_cov.csv");
+      if(!c1_pairs_ || !c1_cov_)throw std::runtime_error("open C1 diagnostic outputs failed");
+      c1_pairs_<<std::setprecision(17)<<"timestamp,process_t,lio_age,pair_valid,quality_accept,normal_trusted,submitted,probe,reason,lx,ly,lz,gx,gy,gz,hx,hy,hz,raw_sx,raw_sy,raw_sz,sx,sy,sz,first_hold_started\n";
+      c1_cov_<<std::setprecision(17)<<"timestamp,report_timestamp";
+      for(int i=0;i<6;++i)for(int j=0;j<6;++j)c1_cov_<<",c"<<i<<j;
+      c1_cov_<<"\n";
+    }
     diag_.open(dir+"/events.csv"); diag_<<std::setprecision(15)<<"timestamp,event,value\n";
     optimized_.open(dir+"/hf_optimized.tum");
     odom_.open(dir+"/hf_odom.tum"); world_odom_.open(dir+"/hf_world_odom.tum");
@@ -252,7 +265,14 @@ class Estimator : public HolisticFusionRos2 {
       csvVector(alignment_,a->second.translation()); csvVector(alignment_,q.coeffs());
       const auto& cov=opt->getReferenceFrameTransformsCovariance().getTransformsMap();
       const auto c=cov.find(pair);
-      if(c!=cov.end())csvVector(alignment_,c->second.diagonal());
+      if(c!=cov.end()){
+        csvVector(alignment_,c->second.diagonal());
+        if(c1_diagnostics_){
+          c1_cov_<<t<<","<<report_t;
+          for(int i=0;i<6;++i)for(int j=0;j<6;++j)c1_cov_<<","<<c->second(i,j);
+          c1_cov_<<"\n";
+        }
+      }
       else for(int i=0;i<6;++i)alignment_<<",nan";
       alignment_<<"\n";
     }
@@ -273,6 +293,7 @@ class Estimator : public HolisticFusionRos2 {
                <<","<<last_submitted_fix_<<","<<last_quality_trusted_fix_<<","<<int(boundary)<<"\n";
       obs.holdReferenceKeyframe=outage;
       if(outage && !in_outage_){
+        c1_first_hold_started_=true;
         AlignmentFit f;
         if(alignment_policy_=="long")f=longFit(anchor_pairs_,last_reliable_fix_,anchor_window_);
         if(f.valid){obs.referenceTiltTarget=f.rotation;obs.referenceTiltSigma=f.sigma;}
@@ -355,10 +376,19 @@ class Estimator : public HolisticFusionRos2 {
         if(es.eigenvalues().minCoeff()>0) {C.diagonal()=C.diagonal().cwiseMax(min_sigma_.cwiseProduct(min_sigma_));C=E_W_.linear().transpose()*C*E_W_.linear();sigma=C.diagonal().cwiseMax(0.).cwiseSqrt();}
       }
       V3 z=E_W_.inverse()*g.e;
+      const V3 raw_sigma=sigma;
+      auto c1_log=[&](const V3& lo,double age,bool valid,bool accept,bool normal,bool submitted,bool probe,const std::string& reason){
+        if(!c1_diagnostics_)return;
+        c1_pairs_<<g.t<<","<<history_.back().first<<","<<age<<","<<int(valid)<<","<<int(accept)<<","<<int(normal)<<","<<int(submitted)<<","<<int(probe)<<","<<reason;
+        csvVector(c1_pairs_,lo);csvVector(c1_pairs_,z);csvVector(c1_pairs_,w);
+        csvVector(c1_pairs_,raw_sigma);csvVector(c1_pairs_,sigma);
+        c1_pairs_<<","<<int(c1_first_hold_started_)<<"\n";c1_pairs_.flush();
+      };
       if(quality_.mode!=rtk_quality::Mode::Off){
         V3 lo=V3::Zero();double lio_age=-1.;
         if(quality_.mode==rtk_quality::Mode::Recovery && !lioAntennaAt(g.t,lo,lio_age)){
           quality_log_<<g.t<<",degraded,lio_unavailable,0,1,"<<(z-w).norm()<<",-1,0,-1,0,0,0,"<<lio_age<<",0,0,0\n";
+          c1_log(lo,lio_age,false,false,false,false,false,"lio_unavailable");
           continue;
         }
         const double age=g.t-quality_cov_time_;
@@ -391,10 +421,18 @@ class Estimator : public HolisticFusionRos2 {
         quality_log_<<g.t<<","<<q.state<<","<<q.reason<<","<<int(q.accept)<<","<<q.scale<<","<<(z-w).norm()<<","
                      <<q.nis<<","<<int(cov_used)<<","<<age<<","<<q.bridge_error<<","<<q.bridge_limit<<","<<q.relative_error<<","<<lio_age<<","<<sigma.x()<<","<<sigma.y()<<","<<sigma.z()<<"\n";
         quality_log_.flush();
-        if(!q.accept)continue;
-        if(quality_.trusted || quality_.mode==rtk_quality::Mode::Innovation){
+        // Offline experimental counterfactual: submit only rejected recovery-window fixes before
+        // first Hold, at their original raw sigma. Do not mark trusted or change Hold clocks.
+        const bool probe=c1_probe_ && !c1_first_hold_started_ && !q.accept && std::string(q.reason)=="recovery_window";
+        if(probe)sigma=raw_sigma;
+        c1_log(lo,lio_age,true,q.accept,normal_trusted,q.accept || probe,probe,q.reason);
+        if(!q.accept && !probe)continue;
+        if(q.accept && (quality_.trusted || quality_.mode==rtk_quality::Mode::Innovation)){
           last_reliable_fix_=g.t;last_quality_trusted_fix_=g.t;
         }
+      }else if(c1_diagnostics_){
+        V3 lo=V3::Zero();double age=-1.;const bool valid=lioAntennaAt(g.t,lo,age);
+        c1_log(lo,age,valid,true,false,true,false,"raw");
       }
       UnaryMeasurementXDAbsolute<V3,3> obs("GNSS_fixed",10,"gnss_antenna","gnss_antenna_corrected",RobustNorm::Huber(gnss_huber_),g.t,10.,z,sigma,"hf_world","hf_world");
       addUnaryPosition3AbsoluteMeasurement(obs);++gnss_submitted_;
@@ -420,7 +458,8 @@ class Estimator : public HolisticFusionRos2 {
   std::deque<AlignmentPair> anchor_pairs_;
   rtk_quality::Gate quality_;
   rtk_quality::M6 quality_cov_=rtk_quality::M6::Zero();double quality_cov_time_=-1.;
-  std::ofstream quality_log_,hold_log_,vertical_log_;
+  std::ofstream quality_log_,hold_log_,vertical_log_,c1_pairs_,c1_cov_;
+  bool c1_diagnostics_=false,c1_probe_=false,c1_first_hold_started_=false;
   Pose latest_alignment_=Pose::Identity();
   double latest_alignment_t_=-1.,latest_alignment_report_t_=-1.,phase_shift_=0.;
   bool vertical_weight_enabled_=false;

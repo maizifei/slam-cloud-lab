@@ -13,6 +13,14 @@ params={'common_params':{'verbosity':0,'odomNotJumpAtStart':False,'logRealTimeSt
 'max_yaw_delta_deg':a['max_subwindow_yaw_difference_deg'],'max_dt':a['max_pair_time_difference_s'],
 'recovery':g['recovery_consecutive_fixes'],'lio_huber':l['huber_k'],'gnss_huber':g['huber_k'],'output_dir':sys.argv[3]}}
 variant=sys.argv[4] if len(sys.argv)>4 else 'baseline'
+c1_probe=variant.endswith('_c1_probe')
+c1_diag=c1_probe or variant.endswith('_c1')
+if c1_diag:
+    variant=variant.removesuffix('_c1_probe' if c1_probe else '_c1')
+    if variant not in ('tilt_hold','tilt_hold_recovery_hybrid_txyztight','tilt_hold_recovery_hybrid_txyztight_v1'):
+        raise ValueError('C1 diagnostic variant unsupported')
+    if c1_probe and variant!='tilt_hold_recovery_hybrid_txyztight_v1':
+        raise ValueError('C1 probe requires V1 baseline')
 # C3-B1: preserve the exact E2 GNSS/Hold/phase configuration; only
 # inter-reference-key constraint noise changes. Zero vector selects HF's
 # existing Constrained::MixedSigmas branch (not a zero Gaussian).
@@ -94,4 +102,8 @@ if combined_vertical:
     assert post_lock_walk==[.0001,.0001,.001,.003,.003,.005]
     params['adapter']['vertical_weight_enabled']=True
     params['adapter']['allow_phase_vertical_combination']=True
+if c1_diag:
+    params['adapter']['c1_diagnostics']=True
+if c1_probe:
+    params['adapter']['c1_probe_rejected_entry']=True
 Path(sys.argv[2]).write_text(yaml.safe_dump({'/rtk_hf_estimator':{'ros__parameters':params}}))
