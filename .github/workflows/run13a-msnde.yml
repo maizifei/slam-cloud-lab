@@ -1,0 +1,55 @@
+name: Run13-A - MSN-DE input audit and adapter preview
+on:
+  workflow_dispatch:
+  push:
+    branches: [experiment/run13-a-msnde]
+    paths: ['.github/workflows/run13a-msnde.yml', 'experiments/run13a/**']
+permissions:
+  contents: read
+concurrency:
+  group: run13a-msnde
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned audit tools
+        run: |
+          mkdir -p evidence/run13a
+          python3 -m venv .msn-venv
+          .msn-venv/bin/pip install 'rosbags==0.10.11' 'requests==2.32.5' 'gdown==5.2.0'
+          .msn-venv/bin/pip freeze > evidence/run13a/requirements-resolved.txt
+          df -h . | tee evidence/run13a/disk-start.txt
+      - name: Discover Kaggle files and download bounded selected files
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: .msn-venv/bin/python experiments/run13a/download.py
+      - name: Official example fallback if no bag or ZIP
+        run: |
+          set -eo pipefail
+          if ! find msn_data -type f \( -iname '*.bag' -o -iname '*.zip' \) -print -quit | grep -q .; then
+            mkdir -p msn_data/official_sample
+            # Cap fallback file at 8 GiB and limit elapsed download time.
+            (ulimit -f 8388608; timeout 1200 .msn-venv/bin/gdown 18znPnNSYoIPKqAw_sKY2VarWgnUUW_ca -O msn_data/official_sample/msn-example.bag) > evidence/run13a/sample-download.log 2>&1 || { rm -f msn_data/official_sample/msn-example.bag; echo "Official fallback unsuccessful" >> evidence/run13a/sample-download.log; }
+            if test -f msn_data/official_sample/msn-example.bag; then sha256sum msn_data/official_sample/msn-example.bag > evidence/run13a/sample.sha256; fi
+          fi
+          df -h . | tee evidence/run13a/disk-download.txt
+      - name: Audit actual topics and normalize short ROS2 preview
+        run: .msn-venv/bin/python experiments/run13a/audit.py
+      - name: Verify ROS2 preview metadata
+        if: always()
+        run: |
+          if test -f msn_normalized_preview/metadata.yaml; then cp msn_normalized_preview/metadata.yaml evidence/run13a/preview-metadata.yaml; fi
+          df -h . > evidence/run13a/disk-final.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: run13a-msnde-audit
+          path: evidence/run13a/
+          retention-days: 14
+          if-no-files-found: error
