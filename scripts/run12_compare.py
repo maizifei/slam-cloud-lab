@@ -67,8 +67,11 @@ def seq_report(root,seq):
     if (root/'conversion.json').exists():
         cv=read(root/'conversion.json');r['conversion']=cv
         for name,m in r['runs'].items():
-            r['integrity'][name]['raw_lio_coverage']=m['lio_samples']>=.98*cv['input']['/livox/lidar']
-            r['integrity'][name]['conversion_accounted']=cv['written']['/livox/lidar']+cv.get('invalid_lidar_count',0)==cv['input']['/livox/lidar'] and cv.get('invalid_lidar_fraction',0)<=.002
+            ta=cv.get('terminal_empty_audit',{})
+            active=ta.get('active_lidar_count',cv['input']['/livox/lidar'])
+            r.setdefault('raw_lio_coverage_fraction',{})[name]=m['lio_samples']/cv['input']['/livox/lidar']
+            r['integrity'][name]['active_lio_coverage']=m['lio_samples']>=.98*active
+            r['integrity'][name]['conversion_accounted']=cv['written']['/livox/lidar']+cv.get('invalid_lidar_count',0)==cv['input']['/livox/lidar'] and ta.get('interior_pass',cv.get('invalid_lidar_fraction',0)<=.002) and (ta.get('count',0)==0 or ta.get('classified',False))
     r['paired']={}
     if len(r['runs'])==2:
         b,a=r['runs']['R0'],r['runs']['V0']

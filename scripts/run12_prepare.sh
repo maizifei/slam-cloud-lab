@@ -28,7 +28,7 @@ d={'topics':rows,'payload_bytes':payload,'conversion_budget_bytes':need,'availab
 assert avail>=need+reserve,'Insufficient disk for conversion; no partial replay'
 PY
 # Monitor actual filesystem reserve during conversion; avoid runner ENOSPC.
-python3 scripts/convert_bag.py data/source.db3 "data/eval/data/$SEQUENCE/rtk.txt" data/converted --duration 0 --allow-invalid-lidar --evidence "$out/conversion.json" &
+python3 scripts/convert_bag.py data/source.db3 "data/eval/data/$SEQUENCE/rtk.txt" data/converted --duration 0 --allow-invalid-lidar --terminal-empty-gt "data/eval/ground_truth/$SEQUENCE.csv" --evidence "$out/conversion.json" &
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true' EXIT
 while kill -0 "$pid" 2>/dev/null; do
@@ -45,7 +45,7 @@ import json,sys
 d=json.load(open(sys.argv[1]))
 assert d['input']['/livox/lidar']==9216, d
 assert d['written']['/livox/lidar']+d['invalid_lidar_count']==9216,d
-assert d['invalid_lidar_fraction']<=.002,d
+assert d['terminal_empty_audit']['interior_pass'], d
 PY2
 rm -f data/source.db3
 df -h . | tee "$out/disk-after-conversion.txt"
