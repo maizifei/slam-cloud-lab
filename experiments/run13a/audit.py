@@ -4,7 +4,7 @@ from collections import Counter
 import numpy as np
 from rosbags.highlevel import AnyReader
 from rosbags.rosbag2 import Writer
-from rosbags.typesys import Stores, get_typestore
+from rosbags.typesys import Stores, get_typestore, get_types_from_msg
 ROOT=pathlib.Path("evidence/run13a"); ROOT.mkdir(parents=True,exist_ok=True)
 DATA=pathlib.Path("msn_data")
 def ns(s): return int(s.sec)*10**9+int(s.nanosec)
@@ -29,13 +29,26 @@ def extract():
 def audit(p):
     store=get_typestore(Stores.ROS1_NOETIC)
     ros2=get_typestore(Stores.ROS2_JAZZY)
+    ros2.register(get_types_from_msg("""uint32 offset_time
+float32 x
+float32 y
+float32 z
+uint8 reflectivity
+uint8 tag
+uint8 line""","livox_ros_driver2/msg/CustomPoint"))
+    ros2.register(get_types_from_msg("""std_msgs/Header header
+uint64 timebase
+uint32 point_num
+uint8 lidar_id
+uint8[3] rsvd
+livox_ros_driver2/CustomPoint[] points""","livox_ros_driver2/msg/CustomMsg"))
     report={"source":str(p),"topics":[],"streams":{},"errors":[],"gnss_quality":"unknown","reference_usable":False}
     out=pathlib.Path("msn_normalized_preview")
     with AnyReader([p],default_typestore=store) as reader:
         report["bag_duration_s"]=reader.duration*1e-9
         report["topics"]=[{"topic":c.topic,"type":c.msgtype,"count":c.msgcount,"definition":c.msgdef.data} for c in reader.connections]
-        selected=[c for c in reader.connections if re.search(r"(lidar|imu|adis|bmi|gps|gnss|zedf9p|truth|mocap|vicon|ins|rtk|xw|navsat)",c.topic+" "+c.msgtype,re.I) and not re.search(r"image|camera",c.msgtype,re.I)]
-        streams={}; gnss=[]; imu={}; lidar={}; preview_counts=Counter(); connections={}
+        selected=[c for c in reader.connections if re.search(r"(lidar|pointcloud2|imu|adis|bmi|gps|gnss|zedf9p|truth|mocap|vicon|ins|rtk|xw|navsat)",c.topic+" "+c.msgtype,re.I) and not re.search(r"image|camera",c.msgtype,re.I)]
+        streams={}; gnss=[]; imu={}; lidar={}; preview_counts=Counter(); expected=Counter(); errors=Counter(); connections={}; native_pc={}
         # Raw-message conversion uses embedded definitions. ROS1 and ROS2 timestamps remain intact.
         with Writer(out,version=9) as writer:
             for c,t,raw in reader.messages(connections=selected):
@@ -53,6 +66,10 @@ def audit(p):
                     islidar=hasattr(m,"points") and hasattr(m,"point_num")
                     isimu=hasattr(m,"linear_acceleration") and hasattr(m,"angular_velocity")
                     isgnss=hasattr(m,"latitude") and hasattr(m,"longitude")
+                    ispc=c.msgtype=="sensor_msgs/msg/PointCloud2"
+                    if ispc:
+                        x=native_pc.setdefault(c.topic,{"fields":[{"name":f.name,"offset":f.offset,"datatype":f.datatype,"count":f.count} for f in m.fields],"point_step":m.point_step,"frames":0,"points":[],"bad_payload":0})
+                        x["frames"]+=1;x["points"].append(int(m.width)*int(m.height));x["bad_payload"]+=int(len(m.data)!=int(m.row_step)*int(m.height))
                     if islidar:
                         s=lidar.setdefault(c.topic,{"frames":0,"empty":0,"count_mismatch":0,"offset_max_ns":[],"timebase_minus_header_ns":[]})
                         s["frames"]+=1;s["empty"]+=int(len(m.points)==0);s["count_mismatch"]+=int(m.point_num!=len(m.points))
@@ -72,15 +89,23 @@ def audit(p):
                         if hasattr(m,"position_covariance"):v["position_covariance"]=list(map(float,m.position_covariance))
                         gnss.append(v)
                     # Preview first 20 seconds, only native LiDAR/IMU schema. External custom IMUs are audited, not silently substituted.
-                    if t-reader.start_time<=20*10**9 and ((islidar and c.msgtype=="livox_ros_driver2/msg/CustomMsg" and len(m.points)>0 and m.point_num==len(m.points)) or (isimu and c.msgtype=="sensor_msgs/msg/Imu")):
-                        if c.id not in connections:
-                            target="/rtk/livox_lidar" if islidar else "/livox/imu" if c.topic=="/livox/imu" else "/msn"+c.topic
-                            connections[c.id]=writer.add_connection(target,c.msgtype,typestore=reader.typestore)
-                        writer.write(connections[c.id],t,reader.typestore.ros1_to_cdr(raw,c.msgtype));preview_counts[c.topic]+=1
-                    elif t-reader.start_time<=20*10**9 and (isimu or isgnss) and h:
+                    if t-reader.start_time<=20*10**9 and (islidar or ispc or isimu or isgnss) and h:
+                        expected[c.topic]+=1
                         T=ros2.types
                         head=T["std_msgs/msg/Header"](T["builtin_interfaces/msg/Time"](int(h.stamp.sec),int(h.stamp.nanosec)),str(h.frame_id))
-                        if isimu:
+                        if islidar:
+                            if not m.points or m.point_num!=len(m.points):raise ValueError("invalid Livox frame")
+                            typ="livox_ros_driver2/msg/CustomMsg"
+                            points=[T["livox_ros_driver2/msg/CustomPoint"](int(q.offset_time),float(q.x),float(q.y),float(q.z),int(q.reflectivity),int(q.tag),int(q.line)) for q in m.points]
+                            msg=T[typ](head,int(m.timebase),int(m.point_num),int(m.lidar_id),np.asarray(m.rsvd,dtype=np.uint8),points)
+                            target="/rtk/livox_lidar"
+                        elif ispc:
+                            typ="sensor_msgs/msg/PointCloud2"
+                            if len(m.data)!=int(m.row_step)*int(m.height):raise ValueError("bad PointCloud2 payload")
+                            fields=[T["sensor_msgs/msg/PointField"](str(f.name),int(f.offset),int(f.datatype),int(f.count)) for f in m.fields]
+                            msg=T[typ](head,int(m.height),int(m.width),fields,bool(m.is_bigendian),int(m.point_step),int(m.row_step),np.asarray(m.data,dtype=np.uint8),bool(m.is_dense))
+                            target="/msn/lidar_pointcloud2"
+                        elif isimu:
                             # Preserve original units/axes pending calibration; never route this to the live HF IMU topic.
                             typ="sensor_msgs/msg/Imu"
                             vec3=lambda v:T["geometry_msgs/msg/Vector3"](*vec(v))
@@ -96,34 +121,42 @@ def audit(p):
                         if c.id not in connections:connections[c.id]=writer.add_connection(target,typ,typestore=ros2)
                         writer.write(connections[c.id],t,ros2.serialize_cdr(msg,typ));preview_counts[c.topic]+=1
                 except Exception as e:
+                    errors[c.topic]+=1
                     if len(report["errors"])<30:report["errors"].append({"topic":c.topic,"error":type(e).__name__+": "+str(e)[:160]})
         for d in streams.values():
             d["dt"]=stat(d["dt"]);d["record_minus_header_s"]=stat(d["record_minus_header_s"])
         report["streams"]=streams
         report["lidar"]={k:{x:stat(y) if isinstance(y,list) else y for x,y in v.items()} for k,v in lidar.items()}
         report["imu"]={k:{x:stat(y) for x,y in v.items()} for k,v in imu.items()}
+        report["pointcloud2"]={k:{x:stat(y) if x=="points" else y for x,y in v.items()} for k,v in native_pc.items()}
         report["preview_counts"]=dict(preview_counts)
+        report["preview_expected"]=dict(expected)
+        report["error_counts"]=dict(errors)
+        report["preview_pass"]=bool(expected) and expected==preview_counts and not errors
         report["gnss_fields"]=sorted(set().union(*(x.keys() for x in gnss))) if gnss else []
         report["gnss_valid_counts"]=dict(Counter(str(x.get("valid","absent")) for x in gnss))
         report["gnss_fix_status_counts"]=dict(Counter(str(x.get("status",x.get("carrSoln",x.get("fix_type","absent")))) for x in gnss))
         with (ROOT/"gnss_raw.jsonl").open("w") as f:
             for row in gnss:f.write(json.dumps(row)+"\n")
     (ROOT/"bag_audit.json").write_text(json.dumps(report,indent=2))
+    if not report["preview_pass"]:raise RuntimeError("ROS2 preview count mismatch or parse error; evidence retained")
     return report
 
 def main():
     extract()
+    from sidecar import run
+    run(DATA)
     files=[]
     for p in DATA.rglob("*"):
         if not p.is_file():continue
         item={"path":str(p),"bytes":p.stat().st_size}
-        if p.suffix.lower() in (".txt",".csv",".yaml",".yml",".json",".pos",".conf",".ini",".md",".tum",".gt"):
+        if p.suffix.lower() in (".txt",".csv",".yaml",".yml",".json",".pos",".conf",".ini",".md",".tum",".gt",".25o",".nav",".rnx"):
             # Read field/header samples only; keep candidate ground truth segregated from estimator.
             with p.open("rb") as f:item["preview"]=f.read(4096).decode("utf-8",errors="replace")
         files.append(item)
     (ROOT/"local_manifest.json").write_text(json.dumps(files,indent=2))
     bags=[p for p in DATA.rglob("*.bag") if not zipfile.is_zipfile(p)]
     if not bags:raise SystemExit("No ROS1 bag; see download manifest")
-    bags.sort(key=lambda p: (not bool(re.search(r"open.?sky[_ -]?0?1",str(p),re.I)),p.stat().st_size))
+    bags.sort(key=lambda p: (not "01_0705_outdoor_open-sky" in str(p),p.stat().st_size))
     r=audit(bags[0]); print("audited",r["source"],"topics",len(r["topics"]),"preview",r["preview_counts"])
 if __name__=="__main__":main()

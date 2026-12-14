@@ -104,17 +104,10 @@ def main():
                 out["downloads"].append(download(SLUGS[0],row))
                 (ROOT/"kaggle_manifest.json").write_text(json.dumps(out,indent=2))
             folder=DATA/SLUGS[0]
-            (folder/"open-sky.z00").rename(folder/"open-sky.zip")
-            combined=folder/"open-sky-combined.zip"
-            # Info-ZIP supports conversion from split archive to regular ZIP.
-            subprocess.run(["zip","-s","0",str(folder/"open-sky.zip"),"--out",str(combined)],check=True)
-            with zipfile.ZipFile(combined) as z:
-                members=[{"name":i.filename,"compressed_bytes":i.compress_size,"bytes":i.file_size,"crc32":i.CRC} for i in z.infolist()]
-            (ROOT/"split_archive_members.json").write_text(json.dumps(members,indent=2))
-            out["split_archive"]={"status":"combined","source_total":total,"combined_bytes":combined.stat().st_size,"version":2}
-            # Remove redundant downloaded parts only after successful full central-directory verification.
-            (folder/"open-sky.zip").unlink()
-            for name in names[1:]:(folder/name).unlink()
+            from split_reader import extract_open_sky
+            extracted=extract_open_sky(folder,ROOT)
+            out["split_archive"]={"status":"direct_extracted_crc_verified","source_total":total,"version":2,"members":len(extracted)}
+            for name in names:(folder/name).unlink()
         except Exception as e:
             out["errors"].append({"phase":"split_zip","error":type(e).__name__+": "+str(e)[:200]})
             (ROOT/"kaggle_manifest.json").write_text(json.dumps(out,indent=2))
@@ -123,7 +116,7 @@ def main():
         try:out["downloads"].append(download(SLUGS[0],bags[0]))
         except Exception as e:out["errors"].append({"phase":"bag","error":type(e).__name__+": "+str(e)[:150]})
     # No credentials needed for official public sample; use only if Kaggle couldn't fetch a bag.
-    if not any(re.search(r"\.(bag|zip|7z|tar\.gz)$",x["path"],re.I) for x in out["downloads"]):
+    if not out.get("split_archive") and not any(re.search(r"\.(bag|zip|7z|tar\.gz)$",x["path"],re.I) for x in out["downloads"]):
         out["errors"].append({"phase":"bag","error":"No eligible single Kaggle archive downloaded; official sample fallback handled by workflow."})
     (ROOT/"kaggle_manifest.json").write_text(json.dumps(out,indent=2))
     print("listed", {k:len(v) for k,v in out["sources"].items()}, "downloaded",len(out["downloads"]), "errors",len(out["errors"]))
