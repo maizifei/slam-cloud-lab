@@ -1,0 +1,53 @@
+name: Run13-A - Kaggle metadata API cross-check
+on:
+  push:
+    branches: [experiment/run13-a-msnde]
+    paths: ['.github/workflows/run13a-kaggle-probe.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  metadata:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Probe unauthenticated official metadata interfaces
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          mkdir -p evidence
+          python3 - <<'PY'
+          import urllib.request, urllib.error, json, pathlib, os, base64
+          owner="lizhipro2025"
+          slugs=["msn-de-open-sky","msn-de-campus","msn-de-indoor","msn-de-transition"]
+          result={}
+          headers={"User-Agent":"Kaggle API client","Accept":"application/json","Content-Type":"application/json"}
+          user,key=os.getenv("KAGGLE_USERNAME"),os.getenv("KAGGLE_KEY")
+          if user and key: headers["Authorization"]="Basic "+base64.b64encode(f"{user}:{key}".encode()).decode()
+          for slug in slugs:
+              result[slug]={}
+              for mode in ("legacy","ListDatasetFiles","ListTreeDatasetFiles","GetDataset"):
+                  if mode=="legacy":
+                      url=f"https://www.kaggle.com/api/v1/datasets/list/{owner}/{slug}";data=None
+                  else:
+                      url=f"https://api.kaggle.com/v1/datasets.DatasetApiService/{mode}"
+                      data=json.dumps({"ownerSlug":owner,"datasetSlug":slug,**({"pageSize":100} if mode!="GetDataset" else {})}).encode()
+                  entry={}
+                  try:
+                      with urllib.request.urlopen(urllib.request.Request(url,data=data,headers=headers),timeout=25) as r:
+                          raw=r.read(4*1024*1024);entry={"status":r.status,"content_type":r.headers.get("Content-Type")}
+                          try: entry["json"]=json.loads(raw)
+                          except Exception:entry["non_json"]=raw[:200].decode(errors="replace")
+                  except urllib.error.HTTPError as e:entry={"status":e.code,"content_type":e.headers.get("Content-Type"),"body":e.read(200).decode(errors="replace")}
+                  except Exception as e:entry={"error":type(e).__name__}
+                  result[slug][mode]=entry
+                  print(slug,mode,entry.get("status"),"json",isinstance(entry.get("json"),(dict,list)),flush=True)
+          pathlib.Path("evidence/kaggle-api-probe.json").write_text(json.dumps(result,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: run13a-kaggle-api-probe
+          path: evidence/
+          retention-days: 14
