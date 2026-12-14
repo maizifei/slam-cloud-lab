@@ -13,7 +13,11 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument('db');p.add_argument('rtk');p.add_argument('out')
     p.add_argument('--duration',type=float,default=120); p.add_argument('--evidence',required=True)
+    p.add_argument('--allow-invalid-lidar',action='store_true',help='Explicitly allow bounded dropping of invalid count/empty LiDAR messages; never repair point arrays')
     a=p.parse_args()
+    invalid=[]; consecutive=0; max_consecutive=0
+    audit=Path(a.evidence).with_name('invalid_lidar_frames.jsonl')
+    if a.allow_invalid_lidar:audit.write_text('')
     data=[list(map(float,l.split())) for l in Path(a.rtk).read_text().splitlines() if l.strip() and not l.startswith('#')]
     times=[v[0] for v in data]
     if not all(x<y for x,y in zip(times,times[1:])): raise ValueError('nonmonotonic RTK sidecar')
@@ -48,7 +52,16 @@ def main():
         last[n]=t
         if n=='/livox/lidar':
             # CustomMsg in driver1 and driver2 has equal fields; check count, timing, sample finite values.
-            if m.point_num!=len(m.points) or not m.points: raise ValueError('invalid Livox point count')
+            if m.point_num!=len(m.points) or not m.points:
+                row={'record_timestamp_ns':ts,'sensor_timestamp_s':t,'declared_points':int(m.point_num),'actual_points':len(m.points),'reason':'empty' if not m.points else 'count_mismatch'}
+                print('INVALID_LIDAR',json.dumps(row),flush=True)
+                if not a.allow_invalid_lidar:raise ValueError('invalid Livox point count')
+                invalid.append(row);consecutive+=1;max_consecutive=max(consecutive,max_consecutive)
+                with audit.open('a') as f:f.write(json.dumps(row)+'\n')
+                # Absolute guard protects against wholesale loss before final ratio check.
+                if len(invalid)>20 or consecutive>5:raise ValueError('invalid LiDAR loss guard exceeded')
+                continue
+            consecutive=0
             for pt in (m.points[0],m.points[len(m.points)//2],m.points[-1]):
                 if not all(math.isfinite(x) for x in (pt.x,pt.y,pt.z)) or pt.offset_time>1_000_000_000: raise ValueError('invalid Livox sample')
         elif n=='/livox/imu':
@@ -66,9 +79,11 @@ def main():
     del w; con.close()
     summary={'input':counts,'written':written,'gnss_unmatched':bad,'imu_start_norm_median':median,
              'imu_scale_to_si':imu_scale,'imu_start_norm_std_si':statistics.pstdev(norms)*imu_scale,
-             'imu_start_gyro_norm_median':statistics.median(gyro),'duration_limit_s':a.duration}
+             'imu_start_gyro_norm_median':statistics.median(gyro),'duration_limit_s':a.duration,'invalid_lidar_count':len(invalid),'invalid_lidar_max_consecutive':max_consecutive,'invalid_lidar_fraction':len(invalid)/max(1,counts['/livox/lidar']),'invalid_lidar_policy_enabled':a.allow_invalid_lidar}
     Path(a.evidence).write_text(json.dumps(summary,indent=2))
     print(summary)
+    if len(invalid)>0 and len(invalid)/counts['/livox/lidar']>.002:raise ValueError('invalid LiDAR fraction exceeds 0.2%')
+    if written['/livox/lidar']+len(invalid)!=counts['/livox/lidar']:raise ValueError('LiDAR frame accounting mismatch')
     if written['/livox/lidar']<10 or written['/livox/imu']<100 or written['/gnss/fix']<10: raise ValueError('not enough input')
     if bad>max(5,counts['/gnss/fix']*.05):raise ValueError('GNSS quality matching too incomplete')
 if __name__=='__main__':main()

@@ -2,8 +2,8 @@
 """Resolve all source DB3 files to one immutable HF dataset revision before any runner downloads."""
 import json, os, re, urllib.request, time
 BASE='https://huggingface.co/api/datasets/Willyzw/rtk-slam-dataset'
-SEQ=('construction_seq2','construction_seq1','stadtgarten_seq1','stadtgarten_seq2')
-PIN={'construction_seq2':'9e808703a57d7be6afa6a37abb8f5d65c6566f71f4864cd4c24cb01f6ab82af5','stadtgarten_seq1':'6f674fff7182e54d2aa12cac36b0be36d022f67e8624b3df4d1acf8018fa6e5b'}
+SEQ=('stadtgarten_seq2',)
+PIN={'stadtgarten_seq2':'d303eeaa773ae1606ddbefb38c509009d9ef9c81a7d4bc6b68869db4287d27e2','construction_seq2':'9e808703a57d7be6afa6a37abb8f5d65c6566f71f4864cd4c24cb01f6ab82af5','stadtgarten_seq1':'6f674fff7182e54d2aa12cac36b0be36d022f67e8624b3df4d1acf8018fa6e5b'}
 def get(url):
     for i in range(3):
         try:
@@ -12,7 +12,7 @@ def get(url):
             if i==2:raise
             time.sleep(3*(i+1))
 def resolve(fetch):
-    rev=fetch(BASE+'/revision/main')['sha']
+    rev='8abf10110b6e41ae2c9d0a03906d1027b48b8cf8'
     assert re.fullmatch(r'[a-f0-9]{40}',rev),rev
     rows=[]
     for seq in SEQ:

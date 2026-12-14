@@ -1,4 +1,4 @@
-name: Run12 - all RTK-SLAM sequences
+name: Run12-R1 - Stadtgarten Seq2 recovery
 on:
   workflow_dispatch:
   push:
@@ -9,6 +9,7 @@ on:
       - 'config/rtk_slam/**'
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: jazzy-build-${{ github.ref }}
   cancel-in-progress: false
@@ -276,10 +277,32 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - name: Reuse prior successful Construction Seq2 evidence
+        uses: actions/download-artifact@v4
         with:
-          pattern: run12-*
-          path: collected
+          name: run12-construction_seq2
+          run-id: 49222520166
+          github-token: ${{ github.token }}
+          path: collected/run12-construction_seq2
+      - name: Reuse prior successful Construction Seq1 evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: run12-construction_seq1
+          run-id: 49222520166
+          github-token: ${{ github.token }}
+          path: collected/run12-construction_seq1
+      - name: Reuse prior successful Stadtgarten Seq1 evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: run12-stadtgarten_seq1
+          run-id: 49222520166
+          github-token: ${{ github.token }}
+          path: collected/run12-stadtgarten_seq1
+      - name: Collect repaired Stadtgarten Seq2 evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: run12-stadtgarten_seq2
+          path: collected/run12-stadtgarten_seq2
         continue-on-error: true
       - name: Aggregate all sequences
         run: python3 scripts/run12_compare.py --aggregate collected run12_all.json

@@ -64,6 +64,11 @@ def seq_report(root,seq):
             r['integrity'][name]=check
         except Exception as e:
             r['integrity'][name]={'complete':False,'error':str(e)}
+    if (root/'conversion.json').exists():
+        cv=read(root/'conversion.json');r['conversion']=cv
+        for name,m in r['runs'].items():
+            r['integrity'][name]['raw_lio_coverage']=m['lio_samples']>=.98*cv['input']['/livox/lidar']
+            r['integrity'][name]['conversion_accounted']=cv['written']['/livox/lidar']+cv.get('invalid_lidar_count',0)==cv['input']['/livox/lidar'] and cv.get('invalid_lidar_fraction',0)<=.002
     r['paired']={}
     if len(r['runs'])==2:
         b,a=r['runs']['R0'],r['runs']['V0']
