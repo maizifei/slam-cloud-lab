@@ -1,0 +1,42 @@
+name: Run13-B2 - MSN-DE reference convention and independent evaluation
+on:
+  workflow_dispatch:
+  push:
+    branches: [experiment/run13-b1-msnde]
+    paths: ['.github/workflows/run13b2-msnde.yml','experiments/run13b2/**']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: run13b1-msnde-smoke
+          run-id: 49304536344
+          github-token: ${{ github.token }}
+          path: previous
+      - name: Install audit dependencies
+        run: |
+          python3 -m venv .msn-venv
+          .msn-venv/bin/pip install 'numpy==2.2.6' 'scipy==1.15.3' 'PyYAML==6.0.2' 'requests==2.32.5'
+      - name: Verify source hashes and extract only GNSS and truth sidecars
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          EVIDENCE: evidence/run13b2
+        run: .msn-venv/bin/python experiments/run13b2/metadata.py
+      - name: Evaluate B1 trajectory using independent reference hypotheses
+        run: .msn-venv/bin/python experiments/run13b2/evaluate.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: run13b2-reference-evaluation
+          path: evidence/run13b2/
+          if-no-files-found: error
+          retention-days: 14
