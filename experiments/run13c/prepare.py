@@ -1,0 +1,109 @@
+"""Create 1 Hz RTK input from official RTKLIB fixes; verify GPST/UTC and never use GT as input."""
+import os, pathlib, json, datetime as dt, math, statistics, collections, bisect, shutil
+import numpy as np, yaml
+from rosbags.highlevel import AnyReader
+from rosbags.typesys import Stores,get_typestore,get_types_from_msg
+from rosbags.rosbag2 import Writer
+from sys import path
+path.insert(0,'experiments/run13a')
+from sidecar import ubx
+P=pathlib.Path('msn_data/msn-de-campus/extracted')/os.environ['MSN_SEQUENCE']
+E=pathlib.Path('evidence/run13b');E.mkdir(parents=True,exist_ok=True)
+def ns(s):return int(s.sec)*10**9+int(s.nanosec)
+def utc(row):return dt.datetime(*row['utc'],tzinfo=dt.timezone.utc).timestamp()
+def stats(a):
+    return dict(n=len(a),min=min(a),median=statistics.median(a),max=max(a)) if a else dict(n=0)
+# Verify GPST-UTC via independent UBX iTOW and date; 2025 leap seconds 18.
+raw=ubx(next(P.glob('GNSS/raw/*.ubx')))
+pvt=[x for x in raw['nav_pvt'] if x['utc_valid']&3==3]
+gps0=dt.datetime(1980,1,6,tzinfo=dt.timezone.utc).timestamp()
+offsets=[(x['iTOW_ms']/1000-(utc(x)-gps0)%604800+302400)%604800-302400 for x in pvt]
+assert offsets and max(abs(x-18) for x in offsets)<.01,'GPS-UTC offset not verified'
+rtk=[];src=next(P.glob('GNSS/raw/rtk*.txt'))
+lines=src.read_text().splitlines()
+assert any('GPST' in l and all(k in l for k in ('sdn','sde','sdu')) for l in lines[:25]),'RTKLIB GPST covariance header missing'
+for l in lines:
+    if not l.strip() or l.startswith('%'):continue
+    f=l.split();t=dt.datetime.strptime(' '.join(f[:2]),'%Y/%m/%d %H:%M:%S.%f').replace(tzinfo=dt.timezone.utc).timestamp()-18
+    lat,lon,h=map(float,f[2:5]);q,sv=map(int,f[5:7]);n,e,u,ne,eu,un=map(float,f[7:13])
+    sq=lambda x:math.copysign(x*x,x)
+    C=np.array([[e*e,sq(ne),sq(eu)],[sq(ne),n*n,sq(un)],[sq(eu),sq(un),u*u]])
+    ok=bool(np.isfinite(C).all() and np.linalg.eigvalsh(C).min()>0 and all(math.isfinite(x) for x in (lat,lon,h)))
+    rtk.append(dict(t=t,lat=lat,lon=lon,h=h,q=q,sv=sv,cov=C.tolist(),cov_valid=ok,age=float(f[13]),ratio=float(f[14])))
+assert all(a['t']<b['t'] for a,b in zip(rtk,rtk[1:]))
+times=[x['t'] for x in rtk]
+cfg=yaml.safe_load((P/'config.yaml').read_text().replace('%YAML:1.0',''))
+B_L=np.array(cfg['body_T_lidar']).reshape(4,4);R=B_L[:3,:3];t=B_L[:3,3];assert np.linalg.norm(R.T@R-np.eye(3))<.001 and np.linalg.det(R)>.99
+# Same MID-360 nominal internal calibration as Run12 (hardware-specific, not fitted to truth).
+base=yaml.safe_load(pathlib.Path('config/rtk_slam/experiment.yaml').read_text())
+IL=np.array(base['frames']['t_imu_lidar_m']);IR=np.array(base['frames']['r_imu_lidar_row_major']).reshape(3,3)
+base['frames']['t_imu_antenna_m']=(IL+IR@R.T@(np.array(cfg['antlever'])-t)).tolist()
+base['frames']['t_imu_base_m']=(IL+IR@R.T@(-t)).tolist()
+base['sequence']='msn_campus_'+os.environ['MSN_SEQUENCE'];base['gnss']['rate_hz']=1.0;base['gnss']['accepted_quality_codes']=[1]
+pathlib.Path('config/rtk_slam/experiment.yaml').write_text(yaml.safe_dump(base))
+(E/'dataset_config.yaml').write_text(yaml.safe_dump(base))
+# Inspect truth file independently; do not fit or feed it into conversion.
+gt=np.loadtxt(P/'GroundTruth.TXT'); assert gt.ndim==2 and gt.shape[1]==8
+bag=next(P.glob('*.bag'));store=get_typestore(Stores.ROS2_JAZZY)
+store.register(get_types_from_msg("uint32 offset_time\nfloat32 x\nfloat32 y\nfloat32 z\nuint8 reflectivity\nuint8 tag\nuint8 line","livox_ros_driver2/msg/CustomPoint"))
+store.register(get_types_from_msg("std_msgs/Header header\nuint64 timebase\nuint32 point_num\nuint8 lidar_id\nuint8[3] rsvd\nlivox_ros_driver2/CustomPoint[] points","livox_ros_driver2/msg/CustomMsg"))
+T=store.types
+def header(h):return T['std_msgs/msg/Header'](T['builtin_interfaces/msg/Time'](int(h.stamp.sec),int(h.stamp.nanosec)),str(h.frame_id))
+def vec(v,scale=1.):return T['geometry_msgs/msg/Vector3'](float(v.x)*scale,float(v.y)*scale,float(v.z)*scale)
+with AnyReader([bag],default_typestore=get_typestore(Stores.ROS1_NOETIC)) as reader:
+    start=reader.start_time;end=reader.end_time
+    # Whole sequence GNSS quality and ground truth time coverage.
+    overlap=[r for r in rtk if start/1e9<=r['t']<=end/1e9]
+    gpts0=start/1e9-gps0+18;week=math.floor(gpts0/604800)
+    gt_utc=gt[:,0]+gps0+week*604800-18
+    gt_audit=dict(rows=len(gt),first_sow=float(gt[0,0]),last_sow=float(gt[-1,0]),overlap_rows=int(np.sum((gt_utc>=start/1e9)&(gt_utc<=end/1e9))),quaternion_norm_error_max=float(np.max(abs(np.linalg.norm(gt[:,4:],axis=1)-1))),monotonic=bool(np.all(np.diff(gt[:,0])>0)),frame_verified=False)
+    fixed=[r for r in overlap if r['q']==1 and r['cov_valid']]
+    # Full recording, no GT used for input selection.
+    span=lambda rr: math.hypot((max(x['lat'] for x in rr)-min(x['lat'] for x in rr))*111000,(max(x['lon'] for x in rr)-min(x['lon'] for x in rr))*95000) if rr else 0
+    duration=(end-start)/1e9
+    stop=end
+    summary=dict(source=str(bag),bag_start_utc=start/1e9,bag_end_utc=end/1e9,gpst_utc_offset_s=18,rtk_q_all=dict(collections.Counter(r['q'] for r in rtk)),rtk_q_bag=dict(collections.Counter(r['q'] for r in overlap)),fixed_cov_valid=len(fixed),fixed_span_m=span(fixed),full_duration_s=duration,gt=gt_audit,antenna_in_imu=base['frames']['t_imu_antenna_m'],base_in_imu=base['frames']['t_imu_base_m'],rtk_input_provenance='published RTKLIB result; causal processing method unverified')
+    (E/'input_audit.json').write_text(json.dumps(summary,indent=2))
+    assert len(fixed)>=20 and span(fixed)>=10,'insufficient actual Fixed positions'
+    selected=[c for c in reader.connections if c.topic in ['/livox/imu','/livox/lidar','/byh_uav/ZEDF9P']]
+    startup=[]
+    for c,t,rawdata in reader.messages(connections=[c for c in selected if c.topic=='/livox/imu'],start=start,stop=start+10**9):
+        m=reader.deserialize(rawdata,c.msgtype);startup.append([math.sqrt(m.linear_acceleration.x**2+m.linear_acceleration.y**2+m.linear_acceleration.z**2),math.sqrt(m.angular_velocity.x**2+m.angular_velocity.y**2+m.angular_velocity.z**2)])
+    med=statistics.median(x[0] for x in startup);sd=statistics.pstdev(x[0] for x in startup)*9.80665;gyro=statistics.median(x[1] for x in startup)
+    summary['startup_imu']={'n':len(startup),'acc_norm_g':med,'acc_std_si':sd,'gyro_median':gyro}
+    (E/'input_audit.json').write_text(json.dumps(summary,indent=2))
+    assert len(startup)>100 and .7<med<1.3 and sd<.3 and gyro<.1,'startup IMU unit/stillness not verified'
+    counts=collections.Counter();matches=[];used=set()
+    with Writer(pathlib.Path('data/msn_converted'),version=9) as w:
+        imu=w.add_connection('/livox/imu','sensor_msgs/msg/Imu',typestore=store);lidar=w.add_connection('/rtk/livox_lidar','livox_ros_driver2/msg/CustomMsg',typestore=store);fix=w.add_connection('/rtk/fixed','sensor_msgs/msg/NavSatFix',typestore=store)
+        for c,t,rawdata in reader.messages(connections=selected,start=start,stop=stop):
+            m=reader.deserialize(rawdata,c.msgtype);h=header(m.header);stamp=ns(m.header.stamp)
+            if c.topic=='/livox/imu':
+                q=m.orientation
+                typ='sensor_msgs/msg/Imu'
+                msg=T[typ](h,T['geometry_msgs/msg/Quaternion'](q.x,q.y,q.z,q.w),np.array(m.orientation_covariance,dtype=np.float64),vec(m.angular_velocity),np.array(m.angular_velocity_covariance,dtype=np.float64),vec(m.linear_acceleration,9.80665),np.array(m.linear_acceleration_covariance,dtype=np.float64)*9.80665**2)
+                conn=imu
+            elif c.topic=='/livox/lidar':
+                assert m.point_num==len(m.points) and m.points
+                typ='livox_ros_driver2/msg/CustomMsg'
+                points=[T['livox_ros_driver2/msg/CustomPoint'](int(q.offset_time),float(q.x),float(q.y),float(q.z),int(q.reflectivity),int(q.tag),int(q.line)) for q in m.points]
+                msg=T[typ](h,int(m.timebase),int(m.point_num),int(m.lidar_id),np.asarray(m.rsvd,dtype=np.uint8),points)
+                conn=lidar
+            else:
+                j=bisect.bisect_left(times,stamp/1e9);k=min((k for k in (j-1,j) if 0<=k<len(times)),key=lambda k:abs(times[k]-stamp/1e9));r=rtk[k];delta=stamp/1e9-r['t']
+                matches.append(dict(bag_stamp=stamp/1e9,rtk_utc=r['t'],dt=delta,q=r['q'],cov_valid=r['cov_valid']))
+                if not (0<=delta<=.25 and k not in used and r['q']==1 and r['cov_valid']):continue
+                used.add(k);tn=int(round(r['t']*1e9));h.stamp=T['builtin_interfaces/msg/Time'](tn//10**9,tn%10**9);h.frame_id='gnss_antenna'
+                typ='sensor_msgs/msg/NavSatFix';msg=T[typ](h,T['sensor_msgs/msg/NavSatStatus'](2,1),r['lat'],r['lon'],r['h'],np.array(r['cov'],dtype=np.float64).reshape(-1),3);conn=fix
+            w.write(conn,t,store.serialize_cdr(msg,typ));counts[c.topic]+=1
+            if counts.total()%10000==0:assert shutil.disk_usage('.').free>12*1024**3
+    (E/'rtk_matches.json').write_text(json.dumps(matches,indent=2))
+    summary['written']=dict(counts);summary['matched_dt_s']=stats([x['dt'] for x in matches if 0<=x['dt']<=.25]);summary['match_fraction']=sum(0<=x['dt']<=.25 for x in matches)/max(1,len(matches))
+    (E/'input_audit.json').write_text(json.dumps(summary,indent=2))
+    # Campus may have missing raw RTK solutions; do not reject genuine outages
+    # simply because not all GNSS messages have a matching RTKLIB timestamp.
+    summary['fixed_input_coverage']=counts['/byh_uav/ZEDF9P']/max(1,len(fixed))
+    (E/'input_audit.json').write_text(json.dumps(summary,indent=2))
+    assert counts['/byh_uav/ZEDF9P']>=100 and summary['fixed_input_coverage']>=.90,'available Fixed epochs could not be matched causally'
+print(summary)
+
