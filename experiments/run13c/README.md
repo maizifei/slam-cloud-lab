@@ -16,3 +16,6 @@ Run13-B3 (Actions 49429779810) passed both complete Open-sky sequences at 1x. HF
 - Preserve causal matching of available Fixed RTK to raw GNSS messages; report actual coverage separately so genuine outages are not mistaken for timestamp failures.
 - Use exact bag bounds and common GNSS antenna point for conditional evaluation. Report actual natural gaps, Hold entry/exit, relative drift immediately before GNSS recovery, and 10 s post-recovery errors. Compare against raw Super-LIO locally anchored at outage entry using HF vs LIO orientation (not full-trajectory alignment).
 - No automatic tuning or acceptance of a reference frame hypothesis without evidence. A successful workflow is not by itself proof of generalization or independent ground truth.
+
+## C1-R1 finding
+The first inventory returned all nine Campus bags using only 29.8 MB of validated HTTP 206 transfers. Short sequences 03/04/06/07 publish RTKLIB .pos instead of rtk*.txt; 05/08/09 lack a published RTK solution in the archive and require separate RINEX processing. Support .pos, preserve declared GPST/UTC semantics and covariance validation; do not substitute the ground truth as an input.

@@ -10,12 +10,10 @@ A=json.load(open(P/'input_audit.json'));R=P/'R0';origin=np.array(json.load(open(
 cfg=yaml.safe_load((D/'config.yaml').read_text().replace('%YAML:1.0',''))
 lever=np.array(cfg['antlever']);assert lever.shape==(3,)
 G=np.loadtxt(D/'GroundTruth.TXT');assert G.shape[1]==8 and np.isfinite(G).all() and np.all(np.diff(G[:,0])>0)
-rtk=[]
-for line in next(D.glob('GNSS/raw/rtk*.txt')).read_text().splitlines():
- if not line.strip() or line.startswith('%'):continue
- f=line.split();t=dt.datetime.strptime(' '.join(f[:2]),'%Y/%m/%d %H:%M:%S.%f').replace(tzinfo=dt.timezone.utc).timestamp()-18
- rtk.append([t,*map(float,f[2:5]),int(f[5]),*map(float,f[7:10])])
-rtk=np.array(rtk);assert np.all(np.diff(rtk[:,0])>0)
+from rtk_input import parse
+choice=next(x for x in json.load(open('inventory/selection.json')) if x['sequence']==os.environ['MSN_SEQUENCE'])
+raw,_=parse(D/'GNSS/raw'/choice['rtk_file'])
+rtk=np.array([[r['t'],r['lat'],r['lon'],r['h'],r['q'],r['sdn'],r['sde'],r['sdu']] for r in raw])
 gps0=315964800;week=math.floor((rtk[0,0]-gps0+18)/604800);G[:,0]+=gps0+week*604800-18
 def ecef(lla):
  lat,lon,h=np.array(lla).T;lat=np.deg2rad(lat);lon=np.deg2rad(lon);a=6378137.;e2=6.6943799901413165e-3;n=a/np.sqrt(1-e2*np.sin(lat)**2)
