@@ -1,0 +1,101 @@
+name: Run15-A - official HF Noetic build and Indoor Seq5 inventory
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - experiment/run15-hf-official
+    paths:
+      - '.github/workflows/run15a-hf-official.yml'
+      - 'experiments/run15a/**'
+permissions:
+  contents: read
+concurrency:
+  group: run15a-hf-official-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  indoor-seq5-inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Environment and pinned Python tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/run15a/data
+          { git rev-parse HEAD; cat /etc/os-release; python3 --version; nproc; free -h; df -h .; } | tee evidence/run15a/data/environment.txt
+          python3 -m venv "$RUNNER_TEMP/hf-inventory-venv"
+          "$RUNNER_TEMP/hf-inventory-venv/bin/pip" install 'gdown==5.2.0' 'rosbags==0.10.9' 2>&1 | tee evidence/run15a/data/dependencies.txt
+          "$RUNNER_TEMP/hf-inventory-venv/bin/pip" freeze > evidence/run15a/data/python-freeze.txt
+      - name: Download two verified public Drive files and inventory actual ROS1 topics
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$RUNNER_TEMP/hf-inventory-venv/bin:$PATH"
+          python experiments/run15a/inventory.py --manifest experiments/run15a/datasets.json --case HF-08 --data "$RUNNER_TEMP/hf-indoor-seq5" --evidence evidence/run15a/data 2>&1 | tee evidence/run15a/data/probe.log
+      - name: Upload inventory evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: run15a-indoor-seq5-inventory
+          path: evidence/run15a/data/
+          retention-days: 14
+          if-no-files-found: error
+
+  official-noetic-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch exact HF source and freeze auxiliary revisions
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/run15a/build
+          { git rev-parse HEAD; cat /etc/os-release; docker version; nproc; free -h; df -h .; } 2>&1 | tee evidence/run15a/build/environment.txt
+          git clone --filter=blob:none https://github.com/leggedrobotics/holistic_fusion.git "$RUNNER_TEMP/hf-upstream"
+          git -C "$RUNNER_TEMP/hf-upstream" checkout --detach 6e2b3a8841d022552f83cfa90149ff2044645723
+          git -C "$RUNNER_TEMP/hf-upstream" rev-parse HEAD | tee evidence/run15a/build/hf-revision.txt
+          python3 experiments/run15a/pin_vcs.py experiments/run15a/datasets.json "$RUNNER_TEMP/hf-upstream"
+          git -C "$RUNNER_TEMP/hf-upstream" diff -- catkin_workspace.vcs | tee evidence/run15a/build/dependency-pins.patch
+          git -C "$RUNNER_TEMP/hf-upstream" diff --stat | tee evidence/run15a/build/source-changes.txt
+      - name: Build upstream ROS1 Noetic Docker image
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The upstream Docker recipe is unchanged except pinned VCS dependency revisions.
+          docker build --progress=plain -t hf-official-run15a -f "$RUNNER_TEMP/hf-upstream/docker/ros1_noetic/base.Dockerfile" "$RUNNER_TEMP/hf-upstream" 2>&1 | tee evidence/run15a/build/docker-build.log
+          docker image inspect hf-official-run15a > evidence/run15a/build/docker-image.json
+          df -h . | tee evidence/run15a/build/disk-after-build.txt
+      - name: Verify compiled examples and exact native dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm --entrypoint /bin/bash hf-official-run15a -c '
+            set -eo pipefail
+            source /opt/ros/noetic/setup.bash
+            source /holistic_fusion_prebuilt/holistic_fusion/devel/setup.bash
+            git -C /software/gtsam rev-parse HEAD
+            test "$(git -C /software/gtsam rev-parse HEAD)" = "71a25ca36c084cbad1f872e812d6d97fbadfdb05"
+            for pkg in anymal_estimator_graph excavator_holistic_graph holistic_fusion_ros; do rospack find "$pkg"; done
+            for dep in elevation_mapping kindr kindr_ros; do echo "$dep $(git -C /holistic_fusion_prebuilt/holistic_fusion/src/$dep rev-parse HEAD)"; done
+            rosversion -d
+            dpkg-query -W
+          ' 2>&1 | tee evidence/run15a/build/compiled-env.txt
+      - name: Official HF core regression tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm -v "$RUNNER_TEMP/hf-upstream:/workspace:ro" -w /workspace --entrypoint /bin/bash hf-official-run15a docker/test_holistic_fusion.sh 2>&1 | tee evidence/run15a/build/core-tests.log
+      - name: Upload build and regression evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: run15a-official-noetic-build
+          path: evidence/run15a/build/
+          retention-days: 14
+          if-no-files-found: error
