@@ -1,9 +1,9 @@
-name: Run13-E2C-R2-R1 - reliable IMU delivery - RTK-SLAM SG2
+name: Run13-E2C-R2-R2 - synchronized replay startup - RTK-SLAM SG2
 on:
   workflow_dispatch:
   push:
     branches: [experiment/run13-b1-msnde]
-    paths: ['.github/workflows/run13e2cr2-rtkslam.yml', 'experiments/run13e2cr2/**']
+    paths: ['.github/workflows/run13e2cr2-rtkslam.yml', 'experiments/run13e2cr2/**', 'experiments/run13e2cr2r2/**']
 permissions:
   contents: read
   actions: read
@@ -105,7 +105,11 @@ jobs:
           replay_before=$(mktemp)
           cp scripts/replay.sh "$replay_before"
           python3 experiments/run13e2cr2/patch_transport.py ws/src/hf
+          python3 experiments/run13e2cr2r2/audit_sensors.py selftest | tee evidence/sensor-audit-self-test.txt
+          python3 experiments/run13e2cr2r2/patch_startup.py ws/src/super-lio
+          python3 -m py_compile experiments/run13e2cr2r2/*.py
           bash -n scripts/replay.sh
+          cp experiments/run13e2cr2r2/sensor_qos.yaml evidence/sensor_qos.yaml
           diff -u --label a/scripts/replay.sh --label b/scripts/replay.sh "$replay_before" scripts/replay.sh > evidence/replay-transport.patch || test "$?" -eq 1
           test -s evidence/replay-transport.patch
           rm "$replay_before"
@@ -122,9 +126,9 @@ jobs:
           # Cache only installed files; key by actual upstream revisions, ABI and build recipe.
           abi=$( { uname -m; c++ --version; dpkg-query -W -f='${Package}=${Version}\n' | sort; } | sha256sum | cut -d' ' -f1 )
           native=$( { echo native-v1; echo "$abi"; git -C deps/gtsam rev-parse HEAD; git -C deps/livox-sdk2 rev-parse HEAD; sed -n '/^          cmake -S deps\/gtsam /p; /^          cmake -S deps\/livox-sdk2 /p' .github/workflows/jazzy-build.yml; } | sha256sum | cut -d' ' -f1 )
-          ros=$( { echo ros-v4-e2br; echo "$native"; cat evidence/source-revisions.txt; sha256sum experiments/run13e2cr2/patch_transport.py experiments/run13e2br/patch_absolute_association.py scripts/instrument_hf.py scripts/patch_alignment.py scripts/patch_c3_lifecycle.py scripts/patch_c3b_between.py scripts/patch_gravity.py; find adapter/rtk_hf_adapter -type f -print0 | sort -z | xargs -0 sha256sum; sed -n '/^          colcon build /p' .github/workflows/jazzy-build.yml; } | sha256sum | cut -d' ' -f1 )
+          ros=$( { echo ros-v4-e2br; echo "$native"; cat evidence/source-revisions.txt; sha256sum experiments/run13e2cr2r2/patch_startup.py experiments/run13e2cr2/patch_transport.py experiments/run13e2br/patch_absolute_association.py scripts/instrument_hf.py scripts/patch_alignment.py scripts/patch_c3_lifecycle.py scripts/patch_c3b_between.py scripts/patch_gravity.py; find adapter/rtk_hf_adapter -type f -print0 | sort -z | xargs -0 sha256sum; sed -n '/^          colcon build /p' .github/workflows/jazzy-build.yml; } | sha256sum | cut -d' ' -f1 )
           data=$( { echo data-v1; git -C ws/src/livox_ros_driver2 rev-parse HEAD; sha256sum scripts/convert_bag.py; echo f2921a58caf5a87c1f4f73b48c6f2a5e35f92924; echo 9e808703a57d7be6afa6a37abb8f5d65c6566f71f4864cd4c24cb01f6ab82af5; } | sha256sum | cut -d' ' -f1 )
-          { echo "native=$native"; echo "ros=$ros"; echo "data=$data"; echo "stage=run13e2cr2r1"; } | tee -a "$GITHUB_OUTPUT" evidence/cache-fingerprints.txt
+          { echo "native=$native"; echo "ros=$ros"; echo "data=$data"; echo "stage=run13e2cr2r2"; } | tee -a "$GITHUB_OUTPUT" evidence/cache-fingerprints.txt
       - name: Restore native cache
         id: native_cache
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
@@ -251,6 +255,7 @@ jobs:
           python3 experiments/run13e2c/audit.py input data/converted evidence/run13e2c/$SEQUENCE/association_input.json
           python3 experiments/run13e2cr/audit_projection.py data/converted "evidence/run13e1/$SEQUENCE" "evidence/run13e2c/$SEQUENCE/association_input.json" previous_e2b previous_failed_e2c "evidence/run13e2c/$SEQUENCE/source_projection_verification.json"
           python3 experiments/run13e2cr2/audit_imu.py prepare data/converted "evidence/run13e2c/$SEQUENCE"
+          python3 experiments/run13e2cr2r2/audit_sensors.py prepare data/converted "evidence/run13e2c/$SEQUENCE"
       - name: Replay four factorial conditions on one verified bag
         run: |
           set -eo pipefail
@@ -259,6 +264,7 @@ jobs:
           rc=0
           bash experiments/run13e2c/replay_rtk.sh data/converted "evidence/run13e2c/$SEQUENCE" data/eval "$SEQUENCE" || rc=1
           python3 experiments/run13e2cr2/audit_imu.py verify "evidence/run13e2c/$SEQUENCE" || rc=1
+          python3 experiments/run13e2cr2r2/audit_sensors.py verify "evidence/run13e2c/$SEQUENCE" || rc=1
           exit "$rc"
       - name: Release dataset and record final disk
         if: always()
@@ -271,7 +277,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: run13e2cr2r1-stadtgarten_seq2
+          name: run13e2cr2r2-stadtgarten_seq2
           path: evidence/
           retention-days: 14
           if-no-files-found: error
