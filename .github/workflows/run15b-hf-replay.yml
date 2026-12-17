@@ -1,0 +1,110 @@
+name: Run15-B - Indoor Seq5 CompSLAM HF replay
+on:
+  workflow_dispatch:
+  push:
+    branches: [experiment/run15-hf-official]
+    paths: ['.github/workflows/run15b-hf-replay.yml', 'experiments/run15b/**']
+permissions:
+  contents: read
+concurrency:
+  group: run15b-hf-official-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  seq5-replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch exact HF source and freeze auxiliary revisions
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/run15b/build
+          { git rev-parse HEAD; cat /etc/os-release; docker version; nproc; free -h; df -h .; } 2>&1 | tee evidence/run15b/build/environment.txt
+          git clone --filter=blob:none https://github.com/leggedrobotics/holistic_fusion.git "$RUNNER_TEMP/hf-upstream"
+          git -C "$RUNNER_TEMP/hf-upstream" checkout --detach 6e2b3a8841d022552f83cfa90149ff2044645723
+          git -C "$RUNNER_TEMP/hf-upstream" rev-parse HEAD | tee evidence/run15b/build/hf-revision.txt
+          python3 experiments/run15a/pin_vcs.py experiments/run15a/datasets.json "$RUNNER_TEMP/hf-upstream"
+          git -C "$RUNNER_TEMP/hf-upstream" diff -- catkin_workspace.vcs | tee evidence/run15b/build/dependency-pins.patch
+          python3 experiments/run15b/patch_no_gnss.py "$RUNNER_TEMP/hf-upstream"
+          git -C "$RUNNER_TEMP/hf-upstream" diff > evidence/run15b/build/replay-adaptation.patch
+          git -C "$RUNNER_TEMP/hf-upstream" diff --stat | tee evidence/run15b/build/source-changes.txt
+      - name: Build upstream ROS1 Noetic Docker image
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Core untouched; skip unused GPS lookup when GNSS disabled.
+          docker build --progress=plain -t hf-official-run15b -f "$RUNNER_TEMP/hf-upstream/docker/ros1_noetic/base.Dockerfile" "$RUNNER_TEMP/hf-upstream" 2>&1 | tee evidence/run15b/build/docker-build.log
+          docker image inspect hf-official-run15b > evidence/run15b/build/docker-image.json
+          df -h . | tee evidence/run15b/build/disk-after-build.txt
+      - name: Verify compiled examples and exact native dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm --entrypoint /bin/bash hf-official-run15b -c '
+            set -eo pipefail
+            source /opt/ros/noetic/setup.bash
+            source /holistic_fusion_prebuilt/holistic_fusion/devel/setup.bash
+            git -C /software/gtsam rev-parse HEAD
+            test "$(git -C /software/gtsam rev-parse HEAD)" = "71a25ca36c084cbad1f872e812d6d97fbadfdb05"
+            for pkg in anymal_estimator_graph excavator_holistic_graph holistic_fusion_ros; do rospack find "$pkg"; done
+            for dep in elevation_mapping kindr kindr_ros; do echo "$dep $(git -C /holistic_fusion_prebuilt/holistic_fusion/src/$dep rev-parse HEAD)"; done
+            rosversion -d
+            dpkg-query -W
+          ' 2>&1 | tee evidence/run15b/build/compiled-env.txt
+      - name: Download and verify Run15-A source hashes
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/run15b/data
+          python3 -m venv "$RUNNER_TEMP/hf-inventory-venv"
+          "$RUNNER_TEMP/hf-inventory-venv/bin/pip" install 'gdown==5.2.0' 'rosbags==0.10.9'
+          export PATH="$RUNNER_TEMP/hf-inventory-venv/bin:$PATH"
+          python experiments/run15a/inventory.py --manifest experiments/run15a/datasets.json --case HF-08 --data "$RUNNER_TEMP/hf-indoor-seq5" --evidence evidence/run15b/data 2>&1 | tee evidence/run15b/data/probe.log
+          (cd "$RUNNER_TEMP/hf-indoor-seq5" && sha256sum -c "$GITHUB_WORKSPACE/experiments/run15b/seq5.sha256")
+      - name: Run smoke and then full replay in separate ROS masters
+        shell: bash
+        run: |
+          set -euo pipefail
+          for mode in smoke full; do
+            docker run --rm --init -v "$RUNNER_TEMP/hf-indoor-seq5:/data:ro" -v "$PWD/experiments/run15b:/run15b:ro" -v "$PWD/evidence/run15b:/evidence" --entrypoint /bin/bash hf-official-run15b /run15b/replay.sh "$mode"
+          done
+      - name: Upload evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: run15b-seq5-replay
+          path: evidence/run15b/
+          retention-days: 14
+          if-no-files-found: error
+  gt-probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [HF-04, HF-03]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Probe independent reference availability
+        shell: bash
+        env:
+          CASE: ${{ matrix.case }}
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/gt-probe
+          python3 -m venv "$RUNNER_TEMP/hf-gt-venv"
+          "$RUNNER_TEMP/hf-gt-venv/bin/pip" install 'gdown==5.2.0' 'rosbags==0.10.9'
+          export PATH="$RUNNER_TEMP/hf-gt-venv/bin:$PATH"
+          python experiments/run15a/inventory.py --manifest experiments/run15a/datasets.json --case "$CASE" --data "$RUNNER_TEMP/gt-data" --evidence evidence/gt-probe 2>&1 | tee evidence/gt-probe/probe.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: run15b-gt-probe-${{ matrix.case }}
+          path: evidence/gt-probe/
+          retention-days: 14
+          if-no-files-found: error
