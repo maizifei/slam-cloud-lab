@@ -1,0 +1,7 @@
+# Run14-D-R1 | isolate precision failure before GNSS
+D (49955149814) passed operational gates but raw localization diverged (412401.626 m absolute 3D RMSE; raw vs C 371580.134 m). HF also diverged (412420.402 m). Buffering alone does not establish accuracy. No E until live fusion precision passes.
+1. Audit archived C/D poses, first residual crossings, initial registration logs, independent recorder vs HF received poses.
+2. Replay only frozen C healthy map poses and identical Seq2 IMU, with unchanged HF adapter/parameters, at 1x. Sensor-time sorted tape, original measurement timestamps, pose release 30 ms after scan end; 80 ms HF factor delay unchanged. No query truth, GNSS or online localizer. A diagnostic isolation, not online benchmark.
+3. Repeat standalone localization on same runner, identical C config/map and 1x original bag. Assess repeatability against frozen C. Do not attribute failures to scheduling without evidence.
+4. Tape gate: D operational gate plus raw-vs-C <1 mm, raw absolute RMSE <0.15 m, HF absolute RMSE <=0.20 m, max <=0.50 m, HF-vs-raw <=0.15 m, bounded map norm. Standalone gate: >=5702 poses, >=5700 matched, RMSE vs C <=0.20 m, map norm <1000 m. These are provisional engineering isolation thresholds, not final product specs.
+If both pass, D-R2 assesses simultaneous live localization+HF with startup and runtime-load diagnostics. If tape fails, isolate HF initialization/time alignment/factors; if front fails, investigate native registration/filter initialization and replay delivery. No GNSS until live D baseline passes precision.
