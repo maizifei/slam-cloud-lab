@@ -73,6 +73,13 @@ class Estimator : public HolisticFusionRos2 {
   void start(){
     auto t=std::make_shared<Transforms>();
     staticTransformsPtr_=t;
+    map_only_=declare_parameter("adapter.map_only",false);
+    if(map_only_){
+      const double yaw=declare_parameter("adapter.map_to_enu_yaw_deg",0.)*pi/180.;
+      E_W_.linear()=Eigen::AngleAxisd(yaw,V3::UnitZ()).toRotationMatrix();
+      E_W_.translation()=vec3("adapter.map_to_enu_translation",{0.,0.,0.});
+      if(!E_W_.matrix().allFinite())throw std::runtime_error("invalid map to ENU transform");
+    }
     antenna_=vec3("adapter.antenna",{0.023,-0.023,0.090});
     base_=vec3("adapter.base",{-0.073,-0.023,-0.172});
     pose_sigma_=vec6("adapter.pose_sigma",{.03,.03,.03,.1,.1,.15});
@@ -178,14 +185,23 @@ class Estimator : public HolisticFusionRos2 {
         if(reserve_fixes_ || quality_.mode==rtk_quality::Mode::Recovery)matchReservedFixes();
       }
       if(!areRollAndPitchInited())return;
-      if(!areYawAndPositionInited())initHeadingAndPositionAsIdentity();
+      if(map_only_){
+        if(m->header.frame_id!="world")throw std::runtime_error("unexpected native localization frame");
+        if(!areYawAndPositionInited()){
+          UnaryMeasurementXDAbsolute<Pose,6> initial("MapAbsolute",10,"imu","imu_corrected",
+            RobustNorm::Huber(lio_huber_),ts,10.,T,pose_sigma_,"prior_map","prior_map");
+          if(!initHeadingAndPosition(initial))return;
+          map_initialized_=true;
+          diag_<<ts<<",map_initialized,1\n";diag_.flush();
+        }
+      }else if(!areYawAndPositionInited())initHeadingAndPositionAsIdentity();
       if(factor_delay_>0. && isGraphInited()){
         pending_lio_.emplace_back(ts,T);
         if(pending_lio_.size()>200) throw std::runtime_error("LIO scheduling queue overflow");
         drainLio();
       }else submitLio(ts,T);
     });
-    gnss_sub_=create_subscription<Fix>("/rtk/fixed",rclcpp::QoS(100).best_effort(),[this](Fix::ConstSharedPtr m){
+    if(!map_only_) gnss_sub_=create_subscription<Fix>("/rtk/fixed",rclcpp::QoS(100).best_effort(),[this](Fix::ConstSharedPtr m){
       if(!std::isfinite(m->latitude)||!std::isfinite(m->longitude)||!std::isfinite(m->altitude))return;
       double ts=stamp(m->header.stamp);if(ts<=last_fix_)return;
       V3 enu=geo_.enu(*m);
@@ -201,7 +217,7 @@ class Estimator : public HolisticFusionRos2 {
   }
   ~Estimator() override {
     std::ofstream s(outdir_+"/adapter_summary.json");
-    s<<"{\"lio_received\":"<<lio_count_<<",\"lio_submitted\":"<<lio_submitted_<<",\"gnss_submitted\":"<<gnss_submitted_<<",\"global_samples\":"<<global_count_<<",\"heading_locked\":"<<(locked_?"true":"false")<<"}\n";
+    s<<"{\"lio_received\":"<<lio_count_<<",\"lio_submitted\":"<<lio_submitted_<<",\"gnss_submitted\":"<<gnss_submitted_<<",\"global_samples\":"<<global_count_<<",\"heading_locked\":"<<(locked_?"true":"false")<<",\"map_only\":"<<(map_only_?"true":"false")<<",\"map_initialized\":"<<(map_initialized_?"true":"false")<<"}\n";
   }
  protected:
   void publishState(const std::shared_ptr<SafeIntegratedNavState>& st,
@@ -219,7 +235,7 @@ class Estimator : public HolisticFusionRos2 {
     write(local_,ts,T);
     write(odom_,ts,st->getT_O_Ik_gravityAligned());
     write(world_odom_,ts,st->getT_W_O());
-    if(locked_){
+    if(locked_ || map_initialized_){
       Pose G=E_W_*T;G.translation()+=G.linear()*base_;
       write(global_,ts,G);++global_count_;
       Odom msg; msg.header.stamp=rclcpp::Time(static_cast<int64_t>(ts*1e9));msg.header.frame_id="enu";msg.child_frame_id="base_center";
@@ -278,6 +294,13 @@ class Estimator : public HolisticFusionRos2 {
     }
   }
   void submitLio(double t,const Pose& T){
+    if(map_only_){
+      UnaryMeasurementXDAbsolute<Pose,6> obs("MapAbsolute",10,"imu","imu_corrected",
+        RobustNorm::Huber(lio_huber_),t,10.,T,pose_sigma_,"prior_map","prior_map");
+      addUnaryPose3AbsoluteMeasurement(obs);
+      if(isGraphInited())++lio_submitted_;
+      return;
+    }
     // Delayed pre-lock measurements must keep the startup model.
     const V6& effective_walk=(locked_ && t>heading_lock_t_) ? post_lock_walk_ : walk_;
     UnaryMeasurementXDAbsolute<Pose,6> obs("LioAbsolute",10,"imu","imu_corrected",
@@ -475,6 +498,7 @@ class Estimator : public HolisticFusionRos2 {
   rclcpp::Publisher<Odom>::SharedPtr global_pub_;
   std::ofstream lio_,local_,global_,diag_,optimized_,odom_,world_odom_,states_,alignment_;std::string outdir_;Geo geo_;Pose E_W_=Pose::Identity();
   V3 antenna_,base_,min_sigma_,fallback_,last_enu_=V3::Zero();V6 pose_sigma_,align_sigma_,walk_,post_lock_walk_;
+  bool map_only_=false,map_initialized_=false;
   double heading_lock_t_=-1.;
   double last_lio_=-1,last_fix_=-1,last_export_=-1,min_span_,max_rmse_,max_yaw_delta_,max_dt_,lio_huber_,gnss_huber_;
   double last_opt_=-1.,factor_delay_=0.;
