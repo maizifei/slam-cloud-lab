@@ -11,9 +11,13 @@ from rosbags.typesys import Stores, get_typestore, get_types_from_msg
 
 HOST = "https://racecar-dataset.s3.us-west-2.amazonaws.com"
 PREFIX = "RACECAR-ROS2/"
-BLOCK = 256 * 1024
+BLOCK = 64 * 1024
+PREFETCH = 64 * 1024**2
+PREFETCH_BATCH = 8 * 1024**2
 MAX_BYTES = 192 * 1024**2
-MAX_REQUESTS = MAX_BYTES // BLOCK
+MAX_REQUESTS = 3072
+WINDOW_S = 4
+WINDOW_OFFSETS_S = (0, 30, 120)
 MAX_SECONDS = 420
 NOV = "novatel_oem7_msgs/msg/"
 PIN = "2ad1d70aad72de095ec529633f64dfc7b4ffa5f7"
@@ -78,11 +82,9 @@ class RangeSource:
     def __init__(self,obj):
         self.obj=obj; self.size=obj["size"];self.cache=collections.OrderedDict()
         self.fetched=self.requests=0;self.started=time.monotonic()
-    def block(self,start):
-        if start in self.cache:
-            self.cache.move_to_end(start);return self.cache[start]
-        end=min(start+BLOCK,self.size)-1
-        if (self.fetched+end-start+1>MAX_BYTES or self.requests>=MAX_REQUESTS
+    def fetch(self,start,end):
+        size=end-start+1
+        if (self.fetched+size>MAX_BYTES or self.requests>=MAX_REQUESTS
                 or time.monotonic()-self.started>MAX_SECONDS):
             raise RuntimeError("range read budget exhausted")
         self.requests+=1
@@ -90,11 +92,26 @@ class RangeSource:
             if r.status!=206 or r.headers.get("Content-Range")!=f"bytes {start}-{end}/{self.size}":
                 raise RuntimeError("server did not return exact requested range")
             if r.headers.get("ETag")!=self.obj["etag"]:raise RuntimeError("object changed")
-            data=r.read(end-start+2)
-        if len(data)!=end-start+1:raise RuntimeError("short range response")
-        self.fetched+=len(data);self.cache[start]=data
-        # 32 MiB cache, no downloaded data persisted.
-        if len(self.cache)>128:self.cache.popitem(last=False)
+            data=r.read(size+1)
+        if len(data)!=size:raise RuntimeError("short range response")
+        self.fetched+=size
+        return data
+    def prefetch_prefix(self):
+        # Early SQLite table pages normally follow insertion order. Coalesce the
+        # bounded prefix into eight requests; keep every fetched block for reuse.
+        # Later pages are read on demand; no full DB download or disk persistence.
+        stop=min(PREFETCH,self.size)
+        for start in range(0,stop,PREFETCH_BATCH):
+            end=min(start+PREFETCH_BATCH,stop)-1
+            data=self.fetch(start,end)
+            for i in range(0,len(data),BLOCK):
+                self.cache[start+i]=data[i:i+BLOCK]
+    def block(self,start):
+        if start in self.cache:
+            return self.cache[start]
+        end=min(start+BLOCK,self.size)-1
+        data=self.fetch(start,end)
+        self.cache[start]=data
         return data
     def read(self,amount,offset):
         end=min(offset+amount,self.size); out=[]
@@ -199,46 +216,110 @@ def paired(heading, position):
     return {"valid_heading_nearest_position_within_100ms":dict(counts),"signed_gps_dt_ms":describe(dt),
             "note":"Raw GNSS GPS-week milliseconds matching only; not an independence proof or truth."}
 
-def select_rows(db,ts,topic_id,kind,start,end,limit):
+def index_ids(db,start,end):
+    # timestamp_idx covers timestamp and SQLite rowid (= rosbag2 messages.id).
+    # Never project topic_id or data in this index traversal.
+    sql="SELECT id,timestamp FROM messages WHERE timestamp>=? AND timestamp<? ORDER BY timestamp"
+    plan=list(db.execute("EXPLAIN QUERY PLAN "+sql,(start,end)))
+    if not any("SEARCH" in str(r).upper() and "COVERING INDEX" in str(r).upper() for r in plan):
+        raise RuntimeError(f"timestamp lookup is not covering: {plan}")
+    rows=list(db.execute(sql,(start,end)))
+    if len(rows)>30000:raise RuntimeError("window message count exceeds bounded 30000")
+    return rows,plan
+
+def group_ids(db,indexed,limits):
+    # Group the exact indexed IDs with payload-free primary-key lookups. Sorting
+    # row IDs gives much better pager locality; no repeated topic-filtered scans.
+    ordered=sorted(i for i,_ in indexed)
+    times=dict(indexed)
+    by_topic=collections.defaultdict(list)
+    seen=set()
+    for base in range(0,len(ordered),256):
+        chunk=ordered[base:base+256]
+        q="SELECT id,topic_id,timestamp FROM messages WHERE id IN ("+",".join("?" for _ in chunk)+") ORDER BY id"
+        for i,tid,t in db.execute(q,chunk):
+            if i in seen or times.get(i)!=t:raise RuntimeError("timestamp index/table mismatch")
+            seen.add(i)
+            if tid in limits:by_topic[tid].append((i,t))
+    if len(seen)!=len(indexed):raise RuntimeError("indexed IDs missing in table")
+    return {tid:sorted(v,key=lambda x:(x[1],x[0]))[:limits[tid]] for tid,v in by_topic.items()}
+
+def select_rows(db,ts,selected,kind):
     rows=[]
-    for bag, data in db.execute("SELECT timestamp,data FROM messages WHERE topic_id=? AND timestamp>=? AND timestamp<? ORDER BY timestamp LIMIT ?",(topic_id,start,end,limit)):
+    for i,expected in selected:
+        result=list(db.execute("SELECT timestamp,data FROM messages WHERE id=?",(i,)))
+        if len(result)!=1 or result[0][0]!=expected:raise RuntimeError("payload ID/time mismatch")
+        bag,data=result[0]
         m=ts.deserialize_cdr(data,kind)
         rows.append((bag,stamps(m,bag),m))
     return rows
 
-def sensor_summary(db,ts,tid,kind,start,end,limit):
-    rows=select_rows(db,ts,tid,kind,start,end,limit)
+def sensor_summary(rows,kind):
     ret={"decoded_sample":len(rows),"header_bag_delta_ms":describe([(bag*1e-9-t)*1000 for bag,t,_ in rows if t is not None])}
     if rows:
         m=rows[0][2];ret["frame_id"]=m.header.frame_id
         if kind.endswith("PointCloud2"):ret["fields"]=[{"name":f.name,"offset":f.offset,"datatype":f.datatype,"count":f.count} for f in m.fields]
     return ret
 
+def sample_window(db,ts,topics,streams,start,offset):
+    e={"offset_s":offset,"window_s":WINDOW_S,"start_ns":start}
+    stage="timestamp_index"
+    try:
+        indexed,plan=index_ids(db,start,start+WINDOW_S*10**9)
+        e["query_plan"]=plan;e["indexed_message_count"]=len(indexed)
+        kinds={"heading":NOV+"HEADING2","pos":NOV+"BESTPOS","imu":"sensor_msgs/msg/Imu","lidar":"sensor_msgs/msg/PointCloud2"}
+        names={k:streams.get(k) for k in ("heading","pos","imu")}
+        names["lidar"]=streams["lidar"][0] if streams["lidar"] else None
+        ids={}
+        for k,name in names.items():
+            if name in topics:
+                tid,kind=topics[name]
+                if kind!=kinds[k]:raise RuntimeError(f"actual DB topic type mismatch: {name}: {kind}")
+                ids[k]=tid
+        if "heading" not in ids:raise RuntimeError("heading missing in actual DB")
+        limits={ids[k]:n for k,n in {"heading":64,"pos":160,"imu":24,"lidar":1}.items() if k in ids}
+        stage="group_message_ids"
+        selected=group_ids(db,indexed,limits)
+        e["selected_message_counts"]={k:len(selected.get(tid,[])) for k,tid in ids.items()}
+        def read(k):
+            return select_rows(db,ts,selected.get(ids[k],[]),kinds[k]) if k in ids else []
+        stage="heading_decode"
+        h=read("heading");e["heading"]=audit_heading(h)
+        e["heading_payload_gate"]=bool(e["heading"]["valid_fixed_angle_sigma"])
+        stage="position_decode"
+        p=read("pos");e["position"]=audit_position(p);e["paired"]=paired(h,p)
+        stage="imu_decode"
+        e["imu"]=sensor_summary(read("imu"),kinds["imu"])
+        stage="lidar_decode"
+        e["lidar_topic"]=names["lidar"];e["lidar"]=sensor_summary(read("lidar"),kinds["lidar"])
+        e["payload_gate"]=bool(e["heading_payload_gate"] and len(p) and e["imu"]["decoded_sample"] and e["lidar"]["decoded_sample"])
+    except Exception as ex:
+        e["error"]=f"{type(ex).__name__}: {ex}";e["failed_stage"]=stage;e["payload_gate"]=False
+    return e
+
 def sample(obj, streams, ts, tag, start_ns):
-    source=RangeSource(obj); evidence={"object":obj,"streams":streams,"window_s":30,"sample_scope":"first 30 s in one db3; no replay or truth"}
+    source=RangeSource(obj); evidence={"object":obj,"streams":streams,"window_s":WINDOW_S,
+        "sample_scope":"up to three 4-s windows, exact timestamp-index IDs, bounded selective payload reads; no replay or truth",
+        "window_offsets_s":list(WINDOW_OFFSETS_S),"windows":[]}
     db=None; vfs=None
     try:
+        source.prefetch_prefix()
+        evidence["prefetched_prefix_bytes"]=source.fetched
         db,vfs=connection(source,"s3_read_"+str(tag))
+        # The rosbag2 schema must explicitly use INTEGER PRIMARY KEY id.
+        cols=list(db.execute("PRAGMA table_info(messages)"))
+        evidence["messages_schema"]=cols
+        if not any(c[1]=="id" and c[2].upper()=="INTEGER" and c[5]==1 for c in cols):
+            raise RuntimeError("messages.id is not the INTEGER PRIMARY KEY")
         topics={name:(tid,kind) for tid,name,kind in db.execute("SELECT id,name,type FROM topics")}
         evidence["db_topic_count"]=len(topics)
-        ids={k:topics[streams[k]][0] for k in ("heading","pos","imu") if streams.get(k) in topics}
-        end=start_ns+30*10**9
-        # Query range with timestamp index, never scan/download the whole database deliberately.
-        plan=list(db.execute("EXPLAIN QUERY PLAN SELECT timestamp,data FROM messages WHERE topic_id=? AND timestamp>=? AND timestamp<? ORDER BY timestamp LIMIT ?",(ids["heading"],start_ns,end,1000)))
-        evidence["query_plan"]=plan
-        if not any("SEARCH" in str(r).upper() and "INDEX" in str(r).upper() for r in plan):
-            raise RuntimeError("no bounded indexed timestamp query")
-        h=select_rows(db,ts,ids["heading"],NOV+"HEADING2",start_ns,end,1000)
-        evidence["heading"]=audit_heading(h)
-        evidence["heading_payload_gate"]=bool(evidence["heading"]["valid_fixed_angle_sigma"])
-        p=select_rows(db,ts,ids["pos"],NOV+"BESTPOS",start_ns,end,1500) if "pos" in ids else []
-        evidence["position"]=audit_position(p);evidence["paired"]=paired(h,p)
-        if "imu" in ids:
-            evidence["imu"]=sensor_summary(db,ts,ids["imu"],"sensor_msgs/msg/Imu",start_ns,end,100)
-        if streams["lidar"]:
-            lid=streams["lidar"][0];evidence["lidar_topic"]=lid
-            evidence["lidar"]=sensor_summary(db,ts,topics[lid][0],"sensor_msgs/msg/PointCloud2",start_ns,end,2)
-        evidence["payload_gate"]=bool(evidence["heading_payload_gate"] and len(p) and evidence.get("imu",{}).get("decoded_sample") and evidence.get("lidar",{}).get("decoded_sample"))
+        for offset in WINDOW_OFFSETS_S:
+            e=sample_window(db,ts,topics,streams,start_ns+offset*10**9,offset)
+            e["cumulative_range_bytes"]=source.fetched;e["cumulative_range_requests"]=source.requests
+            evidence["windows"].append(e)
+            print(json.dumps({"bag":obj["key"],"window":e},allow_nan=False),flush=True)
+            if e["payload_gate"] or "range read budget exhausted" in e.get("error",""):break
+        evidence["payload_gate"]=any(w["payload_gate"] for w in evidence["windows"])
     except Exception as e:
         evidence["error"]=f"{type(e).__name__}: {e}"
         evidence["payload_gate"]=False
@@ -256,15 +337,27 @@ def selftest():
         path=Path(tmp)/"t.db"
         with sqlite3.connect(path) as c:
             c.execute("create table t(x integer)");c.execute("insert into t values(13)")
+            c.execute("CREATE TABLE messages(id INTEGER PRIMARY KEY, topic_id INTEGER NOT NULL, timestamp INTEGER NOT NULL, data BLOB NOT NULL)")
+            c.execute("CREATE INDEX timestamp_idx ON messages(timestamp)")
+            # Out-of-order timestamps and large non-target payloads exercise exact
+            # index membership and avoid assuming row ID/time monotonicity.
+            c.executemany("INSERT INTO messages VALUES(?,?,?,?)",[
+                (1,9,101,b"x"*65536),(2,2,105,b"pos"),(3,1,103,b"heading"),
+                (4,2,99,b"outside"),(5,1,102,b"earlier"),(6,9,108,b"x"*65536),
+                (7,1,105,b"tie"),(8,1,109,b"excluded")])
         db,vfs=connection(Local(path.read_bytes()),"test_readonly")
         assert list(db.execute("select x from t"))==[(13,)]
+        indexed,plan=index_ids(db,100,109)
+        assert len(indexed)==6 and any("COVERING INDEX" in str(r) for r in plan)
+        grouped=group_ids(db,indexed,{1:2,2:8})
+        assert grouped=={1:[(5,102),(3,103)],2:[(2,105)]},grouped
         try:db.execute("insert into t values(9)")
         except apsw.ReadOnlyError:pass
         else:raise AssertionError("read-only gate")
         db.close();vfs.unregister()
     assert candidates({"/v/novatel_top/heading2":{"type":NOV+"HEADING2","count":1}})[0]["pos"] is None
     assert describe([1,2,3])["median"]==2
-    print("Read-only VFS and source-selection selftest PASS")
+    print("Read-only VFS, covering index, exact-ID grouping and source-selection selftest PASS")
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument("--repo",type=Path,required=True);parser.add_argument("--out",type=Path,required=True)
@@ -302,6 +395,9 @@ def main():
             report["inventory"].append(rec)
         report["metadata_heading_candidate_count"]=len(ranked)
         report["metadata_full_candidate_count"]=sum(not x[0] for x in ranked)
+        report["metadata_full_distinct_bag_count"]=len({x[2]["key"] for x in ranked if not x[0]})
+        report["revision"]="Run13-E3-B-R: short-window indexed ID extraction"
+        report["per_bag_budget"]={"bytes":MAX_BYTES,"requests":MAX_REQUESTS,"seconds":MAX_SECONDS,"prefix_bytes":PREFETCH}
         save(out/"qualification.json",report)
         # Sample at most two distinct bags, smallest eligible first.
         seen=set()
