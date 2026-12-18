@@ -1,0 +1,73 @@
+name: Run13-E3-C2 - exhaustive RACECAR calibration record audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [experiment/run13-e3-independent-heading]
+    paths: ['.github/workflows/run13e3c2.yml', 'experiments/run13e3c2/**']
+permissions:
+  contents: read
+concurrency:
+  group: run13e3c2
+  cancel-in-progress: false
+jobs:
+  exhaustive-receiver-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned decoder dependencies and capture provenance
+        run: |
+          set -eo pipefail
+          mkdir -p evidence
+          python -m pip install 'apsw==3.46.1.0' 'rosbags==0.10.11' 'PyYAML==6.0.2' 2>&1 | tee evidence/pip-install.txt
+          python -m pip freeze > evidence/python-versions.txt
+          python -m py_compile experiments/run13e3b/probe.py experiments/run13e3c/audit.py experiments/run13e3c2/full.py
+          sha256sum experiments/run13e3b/probe.py experiments/run13e3c/audit.py experiments/run13e3c2/full.py > evidence/audit-script-sha256.txt
+          git clone https://github.com/linklab-uva/RACECAR_DATA.git /tmp/racecar
+          git -C /tmp/racecar checkout --detach 2ad1d70aad72de095ec529633f64dfc7b4ffa5f7
+          git -C /tmp/racecar rev-parse HEAD | tee evidence/racecar-source-revision.txt
+          sha256sum /tmp/racecar/ros2_custom_msgs/novatel_oem7_msgs/msg/*.msg > evidence/receiver-schema-sha256.txt
+      - name: Check disk and reserve one disposable exact source object
+        run: |
+          set -eo pipefail
+          min=22859059200
+          df -h | tee evidence/disk-before.txt
+          bag_dir="$RUNNER_TEMP"
+          root_free=$(df -B1 --output=avail "$bag_dir" | tail -1 | tr -d ' ')
+          mnt_free=$(df -B1 --output=avail /mnt | tail -1 | tr -d ' ')
+          if (( mnt_free > root_free && mnt_free >= min )); then
+            bag_dir="/mnt/run13e3c2-$GITHUB_RUN_ID"
+            sudo mkdir -p "$bag_dir"
+            sudo chown "$(id -u):$(id -g)" "$bag_dir"
+          elif (( root_free < min )); then
+            # Hosted ephemeral runner only; remove unused Android, .NET, Haskell SDKs.
+            sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+          fi
+          free=$(df -B1 --output=avail "$bag_dir" | tail -1 | tr -d ' ')
+          df -h | tee evidence/disk-after.txt
+          if (( free < min )); then
+            echo "Insufficient disk for pinned 20.71 GB source plus 2 GiB margin" | tee evidence/disk-blocker.txt
+            exit 2
+          fi
+          echo "BAG_FILE=$bag_dir/run13e3c2-$GITHUB_RUN_ID.db3" >> "$GITHUB_ENV"
+      - name: Download one immutable source and exhaustively audit receiver topics
+        run: |
+          set -eo pipefail
+          trap 'rm -f "$BAG_FILE"' EXIT
+          python -u experiments/run13e3c2/full.py --repo /tmp/racecar --out evidence --bag "$BAG_FILE" 2>&1 | tee evidence/audit-full.log
+      - name: Upload only derived audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: run13e3c2-full-receiver-audit
+          path: evidence/
+          retention-days: 30
+          if-no-files-found: error
