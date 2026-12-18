@@ -1,0 +1,64 @@
+name: Run13-E3-B - public dual-antenna receiver data qualification
+on:
+  workflow_dispatch:
+  push:
+    branches: [experiment/run13-e3-independent-heading]
+    paths: ['.github/workflows/run13e3b.yml', 'experiments/run13e3b/**']
+permissions:
+  contents: read
+concurrency:
+  group: run13e3b
+  cancel-in-progress: false
+jobs:
+  source-qualification:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install source-audit dependencies
+        run: |
+          set -eo pipefail
+          mkdir -p evidence
+          python -m pip install 'apsw==3.46.1.0' 'rosbags==0.10.11' 'PyYAML==6.0.2' 2>&1 | tee evidence/pip-install.txt
+          python -m pip freeze > evidence/python-versions.txt
+          python -m py_compile experiments/run13e3b/probe.py
+      - name: Pin official data schema and calibration repository
+        run: |
+          set -eo pipefail
+          git clone https://github.com/linklab-uva/RACECAR_DATA.git /tmp/racecar
+          git -C /tmp/racecar checkout --detach 2ad1d70aad72de095ec529633f64dfc7b4ffa5f7
+          git -C /tmp/racecar rev-parse HEAD | tee evidence/racecar-source-revision.txt
+          find /tmp/racecar -type f \( -name '*.urdf' -o -name '*.xacro' -o -iname '*calib*' \) | sort | tee evidence/calibration-file-inventory.txt
+          sha256sum /tmp/racecar/ros2_custom_msgs/novatel_oem7_msgs/msg/{HEADING2,BESTPOS,Oem7Header,SolutionStatus,PositionOrVelocityType,SolutionSource,BestExtendedSolutionStatus}.msg | tee evidence/receiver-schema-sha256.txt
+      - name: Probe Mid-360 MariSense official landing page (metadata only)
+        run: |
+          set -eo pipefail
+          u='https://orca-tech.cn/datasets/MariSense/Introduction'
+          if curl -L --connect-timeout 10 --max-time 30 --max-filesize 2097152 -sS -o /tmp/marisense-page -w 'http_status=%{http_code}\ncontent_type=%{content_type}\nbytes=%{size_download}\n' "$u" > evidence/marisense-access.txt 2>&1; then
+            sha256sum /tmp/marisense-page >> evidence/marisense-access.txt
+            echo 'Landing page reached; dataset object and calibration still unqualified.' >> evidence/marisense-access.txt
+          else
+            echo 'Landing page probe unavailable; no dataset access assumed.' >> evidence/marisense-access.txt
+          fi
+          cat evidence/marisense-access.txt
+          rm -f /tmp/marisense-page
+      - name: Discover actual public bags and inspect bounded receiver payloads
+        run: |
+          set -eo pipefail
+          python -u experiments/run13e3b/probe.py --repo /tmp/racecar --out evidence 2>&1 | tee evidence/probe.log
+      - name: Upload metadata and derived source qualification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: run13e3b-source-qualification
+          path: evidence/
+          retention-days: 30
+          if-no-files-found: error
