@@ -1,0 +1,53 @@
+name: Run13-E3-C - RACECAR receiver geometry and time audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [experiment/run13-e3-independent-heading]
+    paths: ['.github/workflows/run13e3c.yml', 'experiments/run13e3c/**']
+permissions:
+  contents: read
+concurrency:
+  group: run13e3c
+  cancel-in-progress: false
+jobs:
+  receiver-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned source-audit dependencies
+        run: |
+          set -eo pipefail
+          mkdir -p evidence
+          python -m pip install 'apsw==3.46.1.0' 'rosbags==0.10.11' 'PyYAML==6.0.2' 2>&1 | tee evidence/pip-install.txt
+          python -m pip freeze > evidence/python-versions.txt
+          python -m py_compile experiments/run13e3{b/probe,c/audit}.py
+          sha256sum experiments/run13e3{b/probe,c/audit}.py > evidence/probe-revisions.txt
+      - name: Pin official data schema and geometry
+        run: |
+          set -eo pipefail
+          git clone https://github.com/linklab-uva/RACECAR_DATA.git /tmp/racecar
+          git -C /tmp/racecar checkout --detach 2ad1d70aad72de095ec529633f64dfc7b4ffa5f7
+          git -C /tmp/racecar rev-parse HEAD | tee evidence/racecar-source-revision.txt
+          sha256sum /tmp/racecar/ros2_custom_msgs/novatel_oem7_msgs/msg/*.msg > evidence/receiver-schema-sha256.txt
+          sha256sum /tmp/racecar/racecar_utils/urdf/*.urdf > evidence/urdf-sha256.txt
+      - name: Audit recorded receiver geometry and timing (read-only, bounded)
+        run: |
+          set -eo pipefail
+          python -u experiments/run13e3c/audit.py --repo /tmp/racecar --out evidence 2>&1 | tee evidence/audit.log
+      - name: Upload audit evidence even when a calibration gate is blocked
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: run13e3c-receiver-audit
+          path: evidence/
+          retention-days: 30
+          if-no-files-found: error
