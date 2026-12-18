@@ -1,0 +1,87 @@
+name: Run13-E3-D-D-A - same-source lidar and IMU qualification
+on:
+  workflow_dispatch:
+  push:
+    branches: [experiment/run13-e3-independent-heading]
+    paths: ['.github/workflows/run13e3dda.yml', 'experiments/run13e3dda/**']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: run13e3dda
+  cancel-in-progress: false
+jobs:
+  qualify-and-stage-real-lidar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: run13e3da-real-input
+          run-id: 50236855285
+          github-token: ${{ github.token }}
+          path: da
+      - uses: actions/download-artifact@v4
+        with:
+          name: run13e3dcr-causal-heading-recovery
+          run-id: 50250659985
+          github-token: ${{ github.token }}
+          path: dcr
+      - name: Install pinned decoders and check extraction logic
+        run: |
+          set -eo pipefail
+          mkdir -p evidence
+          python -m pip install 'apsw==3.46.1.0' 'rosbags==0.10.11' 'PyYAML==6.0.2' 2>&1 | tee evidence/pip-install.txt
+          python -m pip freeze > evidence/python-versions.txt
+          git clone https://github.com/linklab-uva/RACECAR_DATA.git /tmp/racecar
+          git -C /tmp/racecar checkout --detach 2ad1d70aad72de095ec529633f64dfc7b4ffa5f7
+          git -C /tmp/racecar rev-parse HEAD | tee evidence/source-revision.txt
+          python -m py_compile experiments/run13e3dda/*.py
+          python experiments/run13e3dda/test_extract.py | tee evidence/extraction-selftest.txt
+      - name: Extract bounded real front-lidar and top-IMU CDR slice
+        run: |
+          set -eo pipefail
+          python -u experiments/run13e3dda/extract.py --repo /tmp/racecar --out evidence --da da --dcr dcr 2>&1 | tee evidence/extract.log
+      - name: Verify standard bag metadata and lossless slice contract
+        run: |
+          set -eo pipefail
+          python - <<'PY'
+          import json, sqlite3, hashlib
+          from pathlib import Path
+          from rosbags.rosbag2 import Reader
+          p=Path('evidence')
+          a=json.loads((p/'slice-audit.json').read_text())
+          assert a['slice_gate'] and not a['physical_calibration_gate'] and not a['native_super_lio_gate']
+          with Reader(p/'raw_slice') as r:
+              assert r.message_count==sum(a['counts'].values())
+              assert {c.topic:c.msgtype for c in r.connections}=={a['selected_lidar']:'sensor_msgs/msg/PointCloud2','/vehicle_8/novatel_top/rawimux':'sensor_msgs/msg/Imu'}
+          print('ROS bag reader metadata accepted')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: run13e3dda-source-qualification
+          path: |
+            evidence/*.json
+            evidence/*.txt
+            evidence/*.log
+            evidence/source-metadata.yaml
+          retention-days: 30
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: run13e3dda-raw-lidar-imu-slice
+          path: evidence/raw_slice/
+          compression-level: 3
+          retention-days: 7
+          if-no-files-found: error
