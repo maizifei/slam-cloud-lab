@@ -7,6 +7,8 @@
 #include <limits>
 #include <stdexcept>
 #include <functional>
+#include <optional>
+#include <string>
 using namespace holistic_fusion;
 using namespace gtsam;
 void require(bool ok,const char* what){if(!ok)throw std::runtime_error(what);}
@@ -65,8 +67,13 @@ void geometric_contract(){
 UnaryMeasurementXDAbsolute<double,1> measurement(double t,double yaw,
  double sigma=.02,const std::string& frame="world",const std::string& name="GNSS_heading",bool robust=true) {
   Eigen::Matrix<double,1,1> s;s<<sigma;
+  // HF's native constructor requires alignment noise when fixed != world.
+  // Supply it ONLY for the intentionally wrong-frame graph-negative fixture,
+  // so it reaches addAuditedGnssYawFactor rather than throwing at construction.
+  std::optional<Eigen::Matrix<double,6,1>> alignment;
+  if(frame!="world") alignment=Eigen::Matrix<double,6,1>::Ones().eval();
   return {name,10,"heading_baseline","heading_baseline",robust?RobustNorm::Huber(3.):RobustNorm::None(),
-          t,.1,yaw,s,frame,"world"};
+          t,.1,yaw,s,frame,"world",alignment};
 }
 struct Replay {
   std::shared_ptr<GraphConfig> cfg=std::make_shared<GraphConfig>();
@@ -109,7 +116,26 @@ void graph_contract(){
   require(!g.addAuditedGnssYawFactor(measurement(.94,target),Rot3()),"out-of-gate accepted");
   require(!g.addAuditedGnssYawFactor(measurement(1.151,target,0.),Rot3()),"zero sigma accepted");
   require(!g.addAuditedGnssYawFactor(measurement(1.151,target,.2),Rot3()),"excess sigma accepted");
-  require(!g.addAuditedGnssYawFactor(measurement(1.151,target,.02,"map"),Rot3()),"wrong frame accepted");
+  // E3-A (run 50219963696) failed at construction, before graph validation.
+  // Verify both guards independently: HF construction without alignment
+  // must reject map/world; a constructible map-relative observation must
+  // still be rejected by the dedicated world-yaw graph API.
+  bool constructorRejected=false;
+  try {
+    Eigen::Matrix<double,1,1> s;s<<.02;
+    const UnaryMeasurementXDAbsolute<double,1> wrong(
+        "GNSS_heading",10,"heading_baseline","heading_baseline",RobustNorm::Huber(3.),
+        1.151,.1,target,s,"map","world");
+    (void)wrong;
+  } catch (const std::runtime_error& e) {
+    constructorRejected=std::string(e.what()).find("fixed frame has to be the world frame")!=std::string::npos;
+  }
+  require(constructorRejected,"native wrong-frame constructor guard not verified");
+  std::cout<<"E3 native wrong-frame constructor guard PASS\n";
+  const auto wrongFrame=measurement(1.151,target,.02,"map");
+  require(wrongFrame.fixedFrameName()=="map" && wrongFrame.worldFrameName()=="world" &&
+          wrongFrame.initialSe3AlignmentNoise().norm()>0.,"wrong-frame graph fixture malformed");
+  require(!g.addAuditedGnssYawFactor(wrongFrame,Rot3()),"wrong frame accepted");
   require(!g.addAuditedGnssYawFactor(measurement(1.151,target,.02,"world","course_over_ground"),Rot3()),"wrong measurement name accepted");
   require(!g.addAuditedGnssYawFactor(measurement(1.151,target,.02,"world","GNSS_heading",false),Rot3()),"unrobust observation accepted");
   require(g.addAuditedGnssYawFactor(measurement(1.151,target),Rot3()),"true heading failed buffer");
