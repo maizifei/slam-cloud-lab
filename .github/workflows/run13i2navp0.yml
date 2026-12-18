@@ -1,0 +1,73 @@
+name: Run13-I2Nav-P0 - public download source probe only
+on:
+  workflow_dispatch:
+  push:
+    branches: [experiment/run13-e3-independent-heading]
+    paths: ['.github/workflows/run13i2navp0.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Probe official unauthenticated share links with bounded HTTP reads
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import base64,html,json,re,urllib.parse
+          from pathlib import Path
+          import requests
+          from requests.exceptions import RequestException
+          B='https://pan.baidu.com/s/1UGZI-LvoTKxH6GN6JbzMZw?pwd=hs6p'
+          O='https://1drv.ms/f/c/7da41598f6f07e02/EgJ-8PaYFaQggH3CBQAAAAABlmP45s_NHaBuLd3xXk04AA?e=sMNBhd'
+          seqs=('building00','parking00','building01','playground00','street00')
+          out={}
+          def get(label,url,limit=524288,range_test=False):
+              try:
+                  headers={'User-Agent':'Mozilla/5.0 (compatible; public dataset availability probe)'}
+                  if range_test: headers['Range']='bytes=0-65535'
+                  with requests.get(url,headers=headers,timeout=(12,25),stream=True,allow_redirects=True) as r:
+                      data=b''
+                      for chunk in r.iter_content(16384):
+                          data+=chunk
+                          if len(data)>=limit:break
+                      data=data[:limit]
+                      txt=data.decode('utf-8',errors='replace')
+                      title=re.search(r'<title[^>]*>(.*?)</title>',txt,re.I|re.S)
+                      info={'status':r.status_code,'host':urllib.parse.urlparse(r.url).hostname,'content_type':r.headers.get('Content-Type',''),'read_bytes':len(data),'content_length':r.headers.get('Content-Length'),'content_range':r.headers.get('Content-Range'),'title':html.unescape(title.group(1).strip())[:180] if title else None,'sequence_mentions':[s for s in seqs if s in txt],'login_or_verification_markers':[p for p in ('登录','验证码','captcha','login required','Sign in to your account','accessDenied','unauthenticated') if p.lower() in txt.lower()],'rosbag_magic':data.startswith(b'#ROSBAG V2.0')}
+                      out[label]=info
+                      return info,data
+              except RequestException as e:
+                  # Do not print URL query parameters or credentials.
+                  out[label]={'error_type':type(e).__name__,'host':urllib.parse.urlparse(url).hostname}
+                  return out[label],b''
+          get('baidu_public_share',B)
+          get('onedrive_public_share',O)
+          # Public anonymous listing attempt; no auth cookies, tokens or bypass.
+          token='u!'+base64.urlsafe_b64encode(O.encode()).decode().rstrip('=')
+          prefix='https://api.onedrive.com/v1.0/shares/'+token+'/root'
+          info,data=get('onedrive_public_metadata',prefix+'?expand=children')
+          if info.get('status')==200 and 'json' in info.get('content_type','').lower():
+              try:
+                  d=json.loads(data)
+                  children=d.get('children',d.get('value',[]))
+                  out['onedrive_visible_children']=[{'name':x.get('name'),'size':x.get('size'),'folder':bool(x.get('folder'))} for x in children][:100]
+                  # If public metadata provides a direct file link, test only the first 64KiB of
+                  # one selected bag (not a full download and never a whole-folder zip).
+                  for item in children:
+                      name=item.get('name','')
+                      direct=item.get('@content.downloadUrl') or item.get('@microsoft.graph.downloadUrl')
+                      if name=='building00.bag' and isinstance(direct,str) and direct.startswith('https://'):
+                          get('onedrive_building00_range',direct,65536,True)
+                          break
+              except (ValueError,TypeError) as e:out['onedrive_parse_error']=type(e).__name__
+          Path('i2nav-probe.json').write_text(json.dumps(out,indent=2,ensure_ascii=False)+'\n')
+          print(json.dumps(out,indent=2,ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: i2nav-public-probe
+          path: i2nav-probe.json
+          retention-days: 30
