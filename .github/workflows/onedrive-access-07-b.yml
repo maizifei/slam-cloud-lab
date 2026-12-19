@@ -1,0 +1,102 @@
+name: OneDrive-Access-07-B Super-LIO full baseline
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/onedrive-access-07-b.yml'
+permissions:
+  contents: read
+concurrency:
+  group: i2nav-access-07-b-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  lio:
+    strategy:
+      fail-fast: false
+      matrix:
+        rate: [1, 2]
+    name: Full building00 pure LIO - rate ${{ matrix.rate }}
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base
+    timeout-minutes: 180
+    defaults:
+      run:
+        shell: bash
+    env:
+      CMAKE_BUILD_PARALLEL_LEVEL: '2'
+      MAKEFLAGS: '-j2'
+      ROS_DOMAIN_ID: '63'
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+      I2NAV_MODE: full
+      I2NAV_RATE: '${{ matrix.rate }}'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch pinned sources and install dependencies
+        id: prepare
+        run: bash i2nav/prepare_lio_ws.sh 2>&1 | tee /tmp/i2nav-prepare-lio.log
+      - uses: actions/cache/restore@v4
+        id: build_cache
+        with:
+          path: lio_ws/install
+          key: ${{ steps.prepare.outputs.key }}
+      - name: Build upstream LIO and Livox interfaces only
+        if: steps.build_cache.outputs.cache-hit != 'true'
+        run: |
+          set -eo pipefail
+          source /opt/ros/jazzy/setup.bash
+          cd lio_ws
+          colcon build --base-paths src --packages-up-to super_lio --executor sequential --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF 2>&1 | tee ../evidence07/colcon-build.log
+      - name: Verify compiled workspace
+        run: |
+          set -eo pipefail
+          source /opt/ros/jazzy/setup.bash
+          source lio_ws/install/setup.bash
+          ros2 pkg prefix livox_ros_driver2
+          ros2 pkg executables super_lio | tee evidence07/executables.txt
+          test -x "$(ros2 pkg prefix super_lio)/lib/super_lio/super_lio_node"
+          python3 -c 'from livox_ros_driver2.msg import CustomMsg; print(CustomMsg.__module__)'
+          du -sh lio_ws/install | tee evidence07/install-size.txt
+      - uses: actions/cache/save@v4
+        if: steps.build_cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        with:
+          path: lio_ws/install
+          key: ${{ steps.prepare.outputs.key }}
+      - uses: actions/cache/restore@v4
+        with:
+          path: i2nav_ready
+          key: i2nav-ros2-v1-building00-3af3cc3ac04e672a1c23a774efbac7f23d63586caf69a518a3d19a27122c248f-18ba620bc46de1260c96635e9b045c198d1d88c488bae38e8eeafc82acf49371
+          fail-on-cache-miss: true
+      - name: Verify normalized dataset hashes
+        run: |
+          python3 - <<'PY'
+          import json,hashlib,pathlib
+          d=pathlib.Path('i2nav_ready')
+          for n,h in json.loads((d/'sha256.json').read_text()).items():
+              with (d/n).open('rb') as f: assert hashlib.file_digest(f,'sha256').hexdigest()==h,n
+          print('D1 normalized hashes verified')
+          PY
+      - name: Pure LIO full-sequence replay and drift evaluation
+        run: |
+          set -eo pipefail
+          source /opt/ros/jazzy/setup.bash
+          source lio_ws/install/setup.bash
+          ros2 bag info i2nav_ready/bag | tee evidence07/bag-info.txt
+          python3 i2nav/super_lio_short.py 2>&1 | tee evidence07/run.stdout.log
+      - name: Collect build setup log
+        if: always()
+        run: |
+          mkdir -p evidence07
+          if [ -f /tmp/i2nav-prepare-lio.log ]; then cp /tmp/i2nav-prepare-lio.log evidence07/; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: access-07-b-super-lio-full-rate${{ matrix.rate }}
+          path: |
+            evidence07/
+            lio_ws/log/
+          if-no-files-found: warn
+          retention-days: 14
