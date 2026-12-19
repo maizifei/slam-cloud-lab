@@ -1,0 +1,37 @@
+name: Benchmark - three datasets v1
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['datasets/run-request.json']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: benchmark-three-datasets-v1
+  cancel-in-progress: false
+jobs:
+  rtk-slam:
+    uses: ./.github/workflows/benchmark-v1-rtk-slam.yml
+  msn-de:
+    uses: ./.github/workflows/benchmark-v1-msn-de.yml
+    secrets:
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+  i2nav:
+    uses: ./.github/workflows/benchmark-v1-i2nav.yml
+    secrets:
+      ONEDRIVE_RCLONE_CONFIG: ${{ secrets.ONEDRIVE_RCLONE_CONFIG }}
+  conclusion:
+    runs-on: ubuntu-24.04
+    needs: [rtk-slam, msn-de, i2nav]
+    if: always()
+    steps:
+      - name: Report independent pipeline status (not accuracy promotion)
+        env:
+          RTK: ${{ needs.rtk-slam.result }}
+          MSN: ${{ needs.msn-de.result }}
+          I2NAV: ${{ needs.i2nav.result }}
+        run: |
+          printf 'RTK-SLAM=%s\nMSN-DE=%s\ni2Nav-Robot=%s\n' "$RTK" "$MSN" "$I2NAV" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$RTK" = success && test "$MSN" = success && test "$I2NAV" = success

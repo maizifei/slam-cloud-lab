@@ -1,0 +1,191 @@
+{
+  "schema_version": 1,
+  "repository": "maizifei/slam-cloud-lab",
+  "checkpoint_date": "2026-12-19",
+  "benchmark_id": "three-dataset-v1",
+  "default_policy": "retain dataset-local historical baseline; no automatic candidate promotion",
+  "algorithm": {
+    "hf": "6e2b3a8841d022552f83cfa90149ff2044645723",
+    "super_lio": "c13c5de2b7c714f1a7242fb9867d41a9ead53c74",
+    "ros": "ROS2 Jazzy / Ubuntu 24.04",
+    "same_upstream_not_same_adapter": true
+  },
+  "datasets": [
+    {
+      "id": "rtk-slam",
+      "source": {
+        "provider": "huggingface",
+        "public_url": "https://huggingface.co/datasets/Willyzw/rtk-slam-dataset",
+        "revision": "8abf10110b6e41ae2c9d0a03906d1027b48b8cf8",
+        "eval_repo": "https://github.com/Willyzw/rtk-slam-eval",
+        "eval_revision": "f2921a58caf5a87c1f4f73b48c6f2a5e35f92924",
+        "secrets": [],
+        "files": [
+          {
+            "sequence": "construction_seq1",
+            "bytes": 13180936192,
+            "sha256": "adf7e5e8f8d73a0a3a0c09f80d846ca3a88446809ee391a818260d4bd3d03a7a"
+          },
+          {
+            "sequence": "construction_seq2",
+            "bytes": 10656112640,
+            "sha256": "9e808703a57d7be6afa6a37abb8f5d65c6566f71f4864cd4c24cb01f6ab82af5"
+          },
+          {
+            "sequence": "stadtgarten_seq1",
+            "bytes": 30263574528,
+            "sha256": "6f674fff7182e54d2aa12cac36b0be36d022f67e8624b3df4d1acf8018fa6e5b"
+          }
+        ],
+        "additional_sequence": {
+          "sequence": "stadtgarten_seq2",
+          "sha256": "d303eeaa773ae1606ddbefb38c509009d9ef9c81a7d4bc6b68869db4287d27e2",
+          "scope": "separate Run12-R2; not in locked RP1-R screen"
+        }
+      },
+      "snapshot": "042ed37914c387ba1b189786db3a2f1afbf44b94",
+      "branch": "experiment/run13-e3-independent-heading",
+      "history_workflow": ".github/workflows/run13rp1r.yml",
+      "workflow": ".github/workflows/benchmark-v1-rtk-slam.yml",
+      "evidence_run": 50272214737,
+      "evidence_artifact": "rp1r-summary",
+      "paths": [
+        "experiments/run13e1/prepare.sh",
+        "scripts/convert_bag.py",
+        "experiments/run13rp1/receipts.py",
+        "experiments/run13rp1r/replay_rtk.sh",
+        "experiments/run13rp1/aggregate.py",
+        "adapter/rtk_hf_adapter/src/estimator.cpp",
+        "config/rtk_slam/experiment.yaml"
+      ],
+      "reference": "official sparse control points, not continuous dense trajectory",
+      "gnss_hz": 10,
+      "rate": 1,
+      "variants": [
+        "C00",
+        "C10",
+        "C01",
+        "C11"
+      ],
+      "anchor": "benchmark/frozen-run13-v1"
+    },
+    {
+      "id": "msn-de",
+      "source": {
+        "provider": "kaggle",
+        "public_url": "https://www.kaggle.com/datasets/lizhipro2025/msn-de-campus",
+        "owner": "lizhipro2025",
+        "slugs": [
+          "msn-de-campus",
+          "msn-de-campus-2",
+          "msn-de-campus-3"
+        ],
+        "optional_secrets": [
+          "KAGGLE_USERNAME",
+          "KAGGLE_KEY"
+        ],
+        "parts": 34,
+        "part_bytes": 2097152000,
+        "last_part": "campus.z00",
+        "last_part_bytes": 315842275,
+        "sequence_counts": {
+          "06_1128_outdoor_campus": [
+            125822,
+            6291,
+            373
+          ],
+          "07_1128_outdoor_campus": [
+            118266,
+            5913,
+            346
+          ]
+        },
+        "open_sky": "msn-de-open-sky (Run13-B3, 49429779810)"
+      },
+      "snapshot": "042ed37914c387ba1b189786db3a2f1afbf44b94",
+      "branch": "experiment/run13-e3-independent-heading",
+      "history_workflow": ".github/workflows/run13rp2.yml",
+      "workflow": ".github/workflows/benchmark-v1-msn-de.yml",
+      "evidence_run": 50297367483,
+      "evidence_artifact": "rp2-summary",
+      "paths": [
+        "experiments/run13a/download.py",
+        "experiments/run13c/remote_split.py",
+        "experiments/run13c/inventory.py",
+        "experiments/run13c/fetch_selected.py",
+        "experiments/run13c6/prepare_input.py",
+        "experiments/run13rp2/replay_campus.sh",
+        "experiments/run13rp2/qualify.py",
+        "experiments/run13rp2/aggregate.py",
+        "adapter/rtk_hf_adapter/src/estimator.cpp",
+        "config/rtk_slam/experiment.yaml"
+      ],
+      "reference": "conditional ENU antenna GNSS/INS reference, not independent ground truth",
+      "gnss_hz": 1,
+      "rate": 1,
+      "variants": [
+        "C00",
+        "C10",
+        "C01",
+        "C11"
+      ],
+      "anchor": "benchmark/frozen-run13-v1"
+    },
+    {
+      "id": "i2nav-robot",
+      "source": {
+        "provider": "onedrive-rclone",
+        "public_url": "https://1drv.ms/f/c/7da41598f6f07e02/EgJ-8PaYFaQggH3CBQAAAAABlmP45s_NHaBuLd3xXk04AA?e=sMNBhd",
+        "upstream": "https://github.com/i2Nav-WHU/i2Nav-Robot",
+        "upstream_revision": "2ffdca6d56e6432d4daf27c070e570171548f32d",
+        "remote": "onedrive",
+        "drive_id": "7DA41598F6F07E02",
+        "root_folder_id": "7DA41598F6F07E02!1474",
+        "secrets": [
+          "ONEDRIVE_RCLONE_CONFIG"
+        ],
+        "sequence": "building00",
+        "source_manifest_sha256": "3af3cc3ac04e672a1c23a774efbac7f23d63586caf69a518a3d19a27122c248f",
+        "conversion_fingerprint": "18ba620bc46de1260c96635e9b045c198d1d88c488bae38e8eeafc82acf49371",
+        "reduced_cache_key": "i2nav-ros1-v1-building00-3af3cc3ac04e672a1c23a774efbac7f23d63586caf69a518a3d19a27122c248f",
+        "normalized_cache_key": "i2nav-ros2-v1-building00-3af3cc3ac04e672a1c23a774efbac7f23d63586caf69a518a3d19a27122c248f-18ba620bc46de1260c96635e9b045c198d1d88c488bae38e8eeafc82acf49371",
+        "counts": {
+          "/livox/mid360/imu": 248858,
+          "/livox/mid360/points": 12442,
+          "/novatel/oem7/fix": 1244,
+          "/ublox/f9p/fix": 1244
+        },
+        "duration_seconds": 1244.295
+      },
+      "snapshot": "b2e3378c238f8ba184e7be587a6ad7fe7a1e216f",
+      "branch": "main",
+      "history_workflow": ".github/workflows/onedrive-access-07-e.yml",
+      "workflow": ".github/workflows/benchmark-v1-i2nav.yml",
+      "evidence_run": 50501904089,
+      "evidence_artifact": "access-07-e-comparison",
+      "paths": [
+        "i2nav/recover_manifest.sh",
+        "i2nav/recover_source.sh",
+        "i2nav/prepare_ros2.py",
+        "i2nav/prepare_short_bundle.py",
+        "i2nav/prepare_lio_ws.sh",
+        "i2nav/prepare_hf_adapter.py",
+        "i2nav/prepare_hf_quality_adapter.py",
+        "i2nav/hf_short.py",
+        "i2nav/gnss_audit.py",
+        "i2nav/compare_gnss_ablation.py",
+        "config/rtk_slam/experiment.yaml"
+      ],
+      "reference": "dense ADIS-derived reference transformed to internal MID360 IMU ENU; frozen initial 20 s alignment; not absolute geodetic accuracy",
+      "gnss_hz": 1,
+      "rate": 2,
+      "variants": [
+        "baseline",
+        "strict_cov",
+        "innovation",
+        "recovery"
+      ],
+      "anchor": "benchmark/frozen-i2nav-v1"
+    }
+  ]
+}

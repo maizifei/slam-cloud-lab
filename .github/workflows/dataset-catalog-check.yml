@@ -1,0 +1,81 @@
+name: Dataset catalog - three source checks
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'datasets/registry.json'
+      - 'datasets/check_registry.py'
+      - 'datasets/source_preflight.py'
+      - 'datasets/onedrive_probe.py'
+      - '.github/workflows/dataset-catalog-check.yml'
+      - '.github/workflows/benchmark-v1-*.yml'
+      - '.github/workflows/benchmark-three-datasets.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  catalog:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate source registry, generate parallel plan
+        id: plan
+        run: |
+          python3 datasets/check_registry.py
+          python3 -m py_compile datasets/*.py
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          d=json.load(open('datasets/registry.json'))
+          print('matrix='+json.dumps({'include':[{'id':x['id'],'snapshot':x['snapshot']} for x in d['datasets']]},separators=(',',':')))
+          PY
+  sources:
+    needs: catalog
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.catalog.outputs.matrix) }}
+    name: Source - ${{ matrix.id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.snapshot }}
+          path: snapshot
+          persist-credentials: false
+      - name: Check frozen entrypoints
+        env:
+          DATASET: ${{ matrix.id }}
+        run: python3 datasets/check_registry.py --dataset "$DATASET" --checkout snapshot
+      - name: Prepare source probe
+        run: |
+          mkdir -p source-evidence
+          python3 -m venv .probe
+          .probe/bin/pip install requests==2.32.5
+          if [ "${{ matrix.id }}" = i2nav-robot ]; then sudo apt-get update -qq && sudo apt-get install -y rclone; fi
+      - name: Verify Hugging Face or Kaggle metadata
+        if: matrix.id != 'i2nav-robot'
+        env:
+          DATASET: ${{ matrix.id }}
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: .probe/bin/python datasets/source_preflight.py "$DATASET" snapshot source-evidence/source.json
+      - name: Verify exact authenticated OneDrive source manifest
+        if: matrix.id == 'i2nav-robot'
+        env:
+          RCLONE_CONFIG_TEXT: ${{ secrets.ONEDRIVE_RCLONE_CONFIG }}
+        run: .probe/bin/python datasets/source_preflight.py i2nav-robot snapshot source-evidence/source.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dataset-source-${{ matrix.id }}
+          path: source-evidence/
+          if-no-files-found: warn
+          retention-days: 30

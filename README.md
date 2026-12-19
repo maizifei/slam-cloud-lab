@@ -20,3 +20,7 @@ Results must pass actual runtime gates; the presence of a YAML file or a success
 - adapter/rtk_hf_adapter
 - config/rtk_slam/experiment.yaml
 - scripts/convert_bag.py, scripts/replay.sh, scripts/evaluate_online.py
+
+## Three-dataset benchmark registry (2026-12-19)
+
+See [datasets/README.md](datasets/README.md) and [registry.json](datasets/registry.json) for the locked RTK-SLAM, MSN-DE and i2Nav-Robot sources, code snapshots, adapter contracts, historical baselines, and parallel benchmark entrypoint. Existing experiment branches and workflows are unchanged.
