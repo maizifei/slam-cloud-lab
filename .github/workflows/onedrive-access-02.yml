@@ -1,0 +1,157 @@
+name: OneDrive-Access-02
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/onedrive-access-02.yml']
+permissions:
+  contents: read
+env:
+  SHARE_URL: 'https://1drv.ms/f/c/7da41598f6f07e02/EgJ-8PaYFaQggH3CBQAAAAABlmP45s_NHaBuLd3xXk04AA?e=sMNBhd'
+jobs:
+  static:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - run: |
+          mkdir -p report
+          python - <<'PY'
+          import requests, os, json, re
+          from html.parser import HTMLParser
+          from urllib.parse import urlsplit, parse_qs
+          r=requests.get(os.environ['SHARE_URL'],timeout=45,stream=True)
+          b=b''
+          for c in r.iter_content(16384):
+              b+=c
+              if len(b)>=4*1024*1024: break
+          h=b.decode('utf-8','replace')
+          class Parser(HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.links=[]; self.scripts=[]
+              def handle_starttag(self,tag,attrs):
+                  a=dict(attrs)
+                  if tag=='a' and 'href' in a: self.links.append(a['href'])
+                  if tag=='script' and 'src' in a: self.scripts.append(a['src'])
+          p=Parser(); p.feed(h)
+          def safe(u):
+              v=urlsplit(u); return {'host':v.hostname,'path':v.path[:300],'query_keys':list(parse_qs(v.query))}
+          d={'status':r.status_code,'redirects':[{'status':x.status_code,**safe(x.url)} for x in r.history],'final':safe(r.url),'bytes':len(b),'links':[safe(x) for x in p.links[:100]],'scripts':[safe(x) for x in p.scripts[:100]],'markers':{k:len(re.findall(k,h,re.I)) for k in ['driveId','itemId','authkey','downloadUrl','children','sign in','login','initialState']}}
+          print(json.dumps(d,indent=2)); json.dump(d,open('report/static.json','w'),indent=2)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: access02-static
+          path: report/
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - run: |
+          mkdir -p report
+          python - <<'PY'
+          import os,json,re,hashlib
+          from urllib.parse import urlsplit,parse_qs
+          from playwright.sync_api import sync_playwright
+          events=[]; items=[]; result={}
+          def safe(u):
+              v=urlsplit(u); return {'host':v.hostname,'path':v.path[:250],'query_keys':list(parse_qs(v.query))}
+          with sync_playwright() as p:
+              browser=p.chromium.launch()
+              ctx=browser.new_context(accept_downloads=True)
+              page=ctx.new_page()
+              def response(r):
+                  if r.request.resource_type not in ('xhr','fetch'): return
+                  if len(events)>=300: return
+                  events.append({'status':r.status,'method':r.request.method,**safe(r.url),'type':r.headers.get('content-type','')})
+                  try:
+                      if 'json' not in r.headers.get('content-type','') or int(r.headers.get('content-length','0') or 0)>2000000: return
+                      d=r.json()
+                      def walk(x,depth=0):
+                          if depth>12 or len(items)>=1000: return
+                          if isinstance(x,dict):
+                              if isinstance(x.get('name'),str) and ('size' in x or 'folder' in x or 'file' in x):
+                                  a={'name':x['name'],'size':x.get('size'),'folder':'folder' in x}
+                                  if a not in items: items.append(a)
+                              for v in x.values(): walk(v,depth+1)
+                          elif isinstance(x,list):
+                              for v in x: walk(v,depth+1)
+                      walk(d)
+                  except Exception: pass
+              page.on('response',response)
+              try:
+                  page.goto(os.environ['SHARE_URL'],wait_until='domcontentloaded',timeout=60000)
+                  page.wait_for_timeout(20000)
+                  result['title']=page.title()
+                  result['final']=safe(page.url)
+                  result['visible_text']=page.locator('body').inner_text(timeout=10000)[:20000]
+                  result['rows']=page.get_by_role('row').all_inner_texts()[:200]
+                  result['frames']=[safe(f.url) for f in page.frames]
+                  page.screenshot(path='report/page.png',timeout=10000)
+                  # Only attempt a visible single small file, never folder bulk download.
+                  small=[i for i in items if not i['folder'] and isinstance(i['size'],int) and 0<i['size']<=1048576]
+                  result['small_candidates']=small[:10]
+                  if small:
+                      candidate=min(small,key=lambda i:i['size'])
+                      row=page.get_by_role('row').filter(has_text=candidate['name'])
+                      if row.count()==1:
+                          row.click(timeout=5000)
+                          btn=page.get_by_role('button',name=re.compile('^Download$',re.I))
+                          if btn.count()==1:
+                              try:
+                                  with page.expect_download(timeout=15000) as dl: btn.click(timeout=5000)
+                                  download=dl.value
+                                  if download.suggested_filename==candidate['name']:
+                                      path=download.path()
+                                      if path.stat().st_size<=1048576:
+                                          result['download']={'name':download.suggested_filename,'size':path.stat().st_size,'sha256':hashlib.sha256(path.read_bytes()).hexdigest(),'expected_size':candidate['size']}
+                                  else: download.cancel()
+                              except Exception as e: result['download_error']=type(e).__name__
+              except Exception as e: result['error']=type(e).__name__
+              finally:
+                  result['items']=items; result['network']=events
+                  json.dump(result,open('report/browser.json','w'),indent=2,ensure_ascii=False)
+                  print(json.dumps(result,ensure_ascii=False,indent=2))
+                  browser.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: access02-browser
+          path: report/
+  download:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - run: |
+          mkdir -p report
+          python - <<'PY'
+          import requests,os,json
+          from urllib.parse import urlsplit,parse_qsl,urlencode,urlunsplit
+          s=requests.Session()
+          u=os.environ['SHARE_URL']
+          def param(u,k,v):
+              a=urlsplit(u); q=dict(parse_qsl(a.query)); q[k]=v
+              return urlunsplit((a.scheme,a.netloc,a.path,urlencode(q),a.fragment))
+          with s.get(u,stream=True,timeout=30) as r: final=r.url
+          probes={'short_download':param(u,'download','1'),'final_download':param(final,'download','1'),'final_download_true':param(final,'download','true'),'final_plain':final}
+          out=[]
+          for name,url in probes.items():
+              for ranged in [True,False]:
+                  d={'probe':name,'range_requested':ranged}
+                  try:
+                      with s.get(url,headers={'Range':'bytes=0-4095'} if ranged else {},stream=True,timeout=(15,30)) as r:
+                          b=next(r.iter_content(4096),b'')
+                          d.update(status=r.status_code,host=urlsplit(r.url).hostname,content_type=r.headers.get('content-type'),length=r.headers.get('content-length'),content_range=r.headers.get('content-range'),attachment=bool(r.headers.get('content-disposition')),sample_bytes=len(b),zip=b.startswith(b'PK'),html=b.lstrip().lower().startswith((b'<!doctype html',b'<html')))
+                  except requests.RequestException as e: d['error']=type(e).__name__
+                  out.append(d)
+          print(json.dumps(out,indent=2)); json.dump(out,open('report/download.json','w'),indent=2)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: access02-download
+          path: report/
