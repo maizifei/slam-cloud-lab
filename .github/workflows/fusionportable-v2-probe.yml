@@ -1,0 +1,46 @@
+name: FusionPortableV2 access probe
+on:
+  push:
+    branches: [experiment/fusionportable-v2-probe]
+    paths: ['.github/workflows/fusionportable-v2-probe.yml']
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Probe public data and calibration
+        shell: bash
+        run: |
+          set -euxo pipefail
+          df -h
+          git clone --depth 1 https://github.com/fusionportable/calibration_files /tmp/fp-calib
+          find /tmp/fp-calib -name '*.yaml' | head -40 || true
+          python -m venv /tmp/fp-venv
+          source /tmp/fp-venv/bin/activate
+          pip install gdown requests
+          python - <<'PY'
+          import gdown, requests
+          url='https://drive.google.com/drive/folders/1PYhnf3PlY5r0hbyzWDUTPxRMl6SYa-'
+          r=requests.get(url,timeout=60)
+          print('folder HTTP',r.status_code, 'bytes',len(r.content))
+          files=gdown.download_folder(url=url,skip_download=True,quiet=False)
+          if not files: raise RuntimeError('No files enumerated')
+          for f in files:
+              print(f.id, f.path)
+          small=[f for f in files if f.path.lower().endswith(('.txt','.yaml','.csv'))]
+          if small:
+              f=small[0]
+              p=gdown.download(id=f.id,output='/tmp/fp-small',quiet=False)
+              if not p: raise RuntimeError('small download failed')
+              print('small file',open(p,'rb').read(300))
+          bags=[f for f in files if f.path.lower().endswith(('.7z','.bag'))]
+          if not bags: raise RuntimeError('No bag archives enumerated')
+          f=next((f for f in bags if 'legged_transition00' in f.path),bags[0])
+          print('archive candidate',f.id,f.path)
+          with requests.get('https://drive.usercontent.google.com/download',params={'id':f.id,'export':'download','confirm':'t'},headers={'Range':'bytes=0-1048575'},stream=True,timeout=90) as r:
+              print('archive HTTP',r.status_code,dict(r.headers))
+              data=next(r.iter_content(65536))
+              print('archive first bytes',data[:32].hex())
+              if not (data.startswith(b'7z\xbc\xaf\x27\x1c') or data.startswith(b'#ROSBAG')):
+                  raise RuntimeError('Not a recognized archive or bag')
+          PY
