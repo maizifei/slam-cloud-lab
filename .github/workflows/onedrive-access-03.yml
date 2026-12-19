@@ -1,0 +1,114 @@
+name: OneDrive-Access-03
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/onedrive-access-03.yml']
+permissions:
+  contents: read
+env:
+  SHARE_URL: 'https://1drv.ms/f/c/7da41598f6f07e02/EgJ-8PaYFaQggH3CBQAAAAABlmP45s_NHaBuLd3xXk04AA?e=sMNBhd'
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [manifest, calibration, schema]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - run: |
+          python -m pip install playwright pyyaml
+          python -m playwright install --with-deps chromium
+      - env:
+          MODE: ${{ matrix.mode }}
+        run: |
+          mkdir -p report
+          python - <<'PY'
+          import os,json,re,hashlib,yaml
+          from playwright.sync_api import sync_playwright
+          mode=os.environ['MODE']; result={'mode':mode}; schemas=[]
+          folders=['building00','building01','building02','parking00','parking01','parking02','playground00','street00','street01','street02']
+          with sync_playwright() as p:
+              browser=p.chromium.launch()
+              ctx=browser.new_context(accept_downloads=True)
+              page=ctx.new_page()
+              def response(r):
+                  if mode!='schema' or 'RenderListDataAsStream' not in r.url: return
+                  try:
+                      d=r.json()
+                      def walk(x,path='',depth=0):
+                          if depth>8 or len(schemas)>=200: return
+                          if isinstance(x,dict):
+                              schemas.append({'path':path,'keys':list(x.keys())[:100]})
+                              for k,v in x.items():
+                                  if isinstance(v,(dict,list)): walk(v,path+'/'+k,depth+1)
+                          elif isinstance(x,list) and x: walk(x[0],path+'/0',depth+1)
+                      walk(d)
+                  except Exception as e: schemas.append({'error':type(e).__name__})
+              page.on('response',response)
+              def open_root():
+                  page.goto(os.environ['SHARE_URL'],wait_until='domcontentloaded',timeout=60000)
+                  page.get_by_role('row').filter(has_text='calibration.yaml').first.wait_for(timeout=45000)
+              def rows():
+                  return page.get_by_role('row').all_inner_texts()
+              try:
+                  open_root()
+                  result['root']=rows()
+                  if mode=='manifest':
+                      result['folders']={}
+                      for name in folders:
+                          try:
+                              row=page.get_by_role('row').filter(has_text=re.compile(r'^'+name+r'\b'))
+                              row.get_by_text(name,exact=True).dblclick(timeout=7000)
+                              page.wait_for_timeout(2500)
+                              page.get_by_role('row').filter(has_text='calibration.yaml').first.wait_for(state='hidden',timeout=15000)
+                              page.wait_for_timeout(1500)
+                              result['folders'][name]={'rows':rows()}
+                          except Exception as e: result['folders'][name]={'error':type(e).__name__}
+                          open_root()
+                  elif mode=='calibration':
+                      row=page.get_by_role('row').filter(has_text='calibration.yaml')
+                      row.wait_for()
+                      result['target']=row.inner_text()
+                      # Select exactly the known small file via its row checkbox or context menu.
+                      cb=row.get_by_role('checkbox')
+                      if cb.count(): cb.first.click(timeout=5000)
+                      else: row.click(button='right',timeout=5000)
+                      result['selection_ui']=page.locator('body').inner_text()[:10000]
+                      menu=page.get_by_role('menuitem',name=re.compile('^Download$',re.I))
+                      btn=page.get_by_role('button',name=re.compile('^Download$',re.I))
+                      target=menu.first if menu.count() else btn.first
+                      # Do not click a global download unless the target is selected.
+                      selected=row.get_attribute('aria-selected')=='true' or (cb.count() and cb.first.get_attribute('aria-checked')=='true')
+                      if not menu.count() and not selected:
+                          raise RuntimeError('single-file selection not confirmed')
+                      with page.expect_download(timeout=30000) as event: target.click(timeout=7000)
+                      dl=event.value
+                      if dl.suggested_filename!='calibration.yaml':
+                          dl.cancel(); raise RuntimeError('unexpected filename')
+                      path=dl.path()
+                      if path.stat().st_size>1048576: raise RuntimeError('unexpected size')
+                      b=path.read_bytes()
+                      parsed=yaml.safe_load(b)
+                      if not isinstance(parsed,dict): raise RuntimeError('not a YAML mapping')
+                      result['download']={'name':dl.suggested_filename,'bytes':len(b),'sha256':hashlib.sha256(b).hexdigest(),'yaml_keys':list(parsed.keys())}
+                      open('report/calibration.yaml','wb').write(b)
+                  else:
+                      page.wait_for_timeout(5000)
+                      result['schemas']=schemas
+              except Exception as e:
+                  result['error']=type(e).__name__
+                  result['message']=str(e).splitlines()[0][:300]
+              finally:
+                  try: page.screenshot(path='report/page.png',timeout=5000)
+                  except Exception: pass
+                  browser.close()
+                  json.dump(result,open('report/result.json','w'),ensure_ascii=False,indent=2)
+                  print(json.dumps(result,ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: access03-${{ matrix.mode }}
+          path: report/
