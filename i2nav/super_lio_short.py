@@ -53,7 +53,7 @@ imu=[]
 while reader.has_next():
     topic,raw,t=reader.read_next()
     rel=(t-BASE)/1e9
-    if rel>32: break
+    if rel>30+DURATION+2: break
     m=deserialize_message(raw,Imu)
     imu.append([rel,*vec(m.linear_acceleration),*vec(m.angular_velocity)])
 del reader
@@ -70,6 +70,8 @@ for start in range(30):
 assert windows
 chosen=next((w for w in windows if w['static_candidate']),min(windows,key=lambda x:x['score']))
 offset=float(chosen['start_s'])
+expected_imu=int(np.count_nonzero((a[:,0]>=offset)&(a[:,0]<offset+DURATION)))
+assert expected_imu>23000
 save('initialization.json',{'selected':chosen,'windows':windows,'stationary_gate':'gyro rms<=0.05 rad/s; accel vector std<=0.25 m/s2; mean norm 9.0..10.6. Engineering pre-screen; not proof of zero velocity.','truth_used':False})
 params=yaml.safe_load(pathlib.Path('lio_ws/src/upstream/src/super_lio/config/livox_360.yaml').read_text())
 p=params['/**']['ros__parameters']
@@ -130,7 +132,7 @@ with (out/'lio.log').open('w') as llog, (out/'player.log').open('w') as plog:
         node.destroy_node(); rclpy.shutdown()
 traj=np.asarray(rows,dtype=float).reshape(-1,8)
 np.savetxt(out/'lio_local.tum',traj,fmt=['%.9f']*8)
-run={'player_exit_code':player_rc,'lio_exit_code_after_stop':lio_rc,'lio_alive_until_drain':lio_alive,'timed_out':timed_out,'received':dict(received),'invalid_output_count':len(invalid),'invalid_examples':invalid[:10],'static_candidate':chosen,'offset_s':offset,'duration_s':DURATION,'trajectory_rows':len(traj)}
+run={'player_exit_code':player_rc,'lio_exit_code_after_stop':lio_rc,'lio_alive_until_drain':lio_alive,'timed_out':timed_out,'received':dict(received),'expected_imu':expected_imu,'collector_imu_delivery_ratio':received['imu']/expected_imu,'invalid_output_count':len(invalid),'invalid_examples':invalid[:10],'static_candidate':chosen,'offset_s':offset,'duration_s':DURATION,'trajectory_rows':len(traj)}
 if len(traj)>1:
     run.update({'output_duration_s':float(traj[-1,0]-traj[0,0]),'output_dt_s':stats(np.diff(traj[:,0])),'distance_m':float(np.linalg.norm(np.diff(traj[:,1:4],axis=0),axis=1).sum()),'output_unix_first':float(traj[0,0]),'output_unix_last':float(traj[-1,0])})
 save('run.json',run)
@@ -155,7 +157,7 @@ if len(x)>=20:
     save('accuracy.json',{'association_count':len(x),'truth_overlap_s':float(t[-1]-t[0]),'se3':align(x,y),'yaw_translation':align(x,y,True),'alignment':'evaluation only; fixed scale; no truth input to Super-LIO','status':'short diagnostic, not full sequence baseline'})
 else:
     save('accuracy.json',{'association_count':len(x),'status':'insufficient overlap'})
-gate={'player_ok':player_rc==0 and not timed_out,'lio_survived':lio_alive,'finite_monotonic':not invalid,'odom_count':len(traj)>=900,'odom_duration':len(traj)>1 and traj[-1,0]-traj[0,0]>=105,'truth_overlap':len(x)>=600,'static_candidate':chosen['static_candidate']}
+gate={'player_ok':player_rc==0 and not timed_out,'lio_survived':lio_alive,'finite_monotonic':not invalid,'odom_count':len(traj)>=900,'odom_duration':len(traj)>1 and traj[-1,0]-traj[0,0]>=105,'truth_overlap':len(x)>=600,'collector_imu_delivery_ge_98pct':received['imu']>=.98*expected_imu,'static_candidate':chosen['static_candidate']}
 save('gates.json',gate)
 assert all(v for k,v in gate.items() if k!='static_candidate'),gate
 print('Static initialization status:',chosen['static_candidate'],'(if false, treat results as diagnostic only)',flush=True)
