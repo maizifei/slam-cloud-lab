@@ -1,0 +1,42 @@
+name: OneDrive-Access-04-Auth
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Install rclone
+        run: sudo apt-get update && sudo apt-get install -y rclone
+      - name: Verify dataset access
+        env:
+          RCLONE_CONFIG_TEXT: ${{ secrets.ONEDRIVE_RCLONE_CONFIG }}
+        run: |
+          set -eu
+          if [ -z "$RCLONE_CONFIG_TEXT" ]; then
+            echo "::error::Missing ONEDRIVE_RCLONE_CONFIG repository secret"
+            exit 1
+          fi
+          umask 077
+          cfg=$(mktemp)
+          trap 'rm -f "$cfg"' EXIT
+          printf '%s\n' "$RCLONE_CONFIG_TEXT" > "$cfg"
+          unset RCLONE_CONFIG_TEXT
+          mkdir -p report
+          rclone --config "$cfg" lsjson onedrive:i2Nav-Robot --recursive > report/manifest.json
+          rclone --config "$cfg" copyto onedrive:i2Nav-Robot/calibration.yaml report/calibration.yaml
+          python - <<'PY'
+          import json, pathlib, hashlib
+          rows=json.load(open('report/manifest.json'))
+          f=pathlib.Path('report/calibration.yaml')
+          expected=next(x['Size'] for x in rows if x['Path']=='calibration.yaml')
+          assert f.stat().st_size==expected and expected>0
+          print(json.dumps({'entries':len(rows),'files':sum(not x['IsDir'] for x in rows),'calibration_bytes':expected,'sha256':hashlib.sha256(f.read_bytes()).hexdigest()}))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: onedrive-auth-report
+          path: report/
