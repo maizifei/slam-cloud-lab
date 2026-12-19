@@ -1,0 +1,83 @@
+name: OneDrive-Access-06-B1-R
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  convert:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/cache/restore@v4
+        with:
+          path: prepared
+          key: i2nav-ros1-v1-building00-3af3cc3ac04e672a1c23a774efbac7f23d63586caf69a518a3d19a27122c248f
+          fail-on-cache-miss: true
+      - name: Install tools
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install rosbags numpy
+      - name: Convert with explicit ROS2 schema
+        run: |
+          mkdir -p report
+          "$RUNNER_TEMP/venv/bin/python" - <<'PY'
+          import pathlib,json,hashlib,collections,dataclasses
+          import numpy as np
+          from rosbags.highlevel import AnyReader
+          from rosbags.typesys import Stores,get_typestore,get_types_from_msg
+          from rosbags.rosbag2 import Writer,Reader
+          d=pathlib.Path('prepared')
+          for n,h in json.loads((d/'sha256.json').read_text()).items():
+              with (d/n).open('rb') as f: assert hashlib.file_digest(f,'sha256').hexdigest()==h,n
+          store=get_typestore(Stores.ROS2_JAZZY)
+          point='livox_ros_driver2/msg/CustomPoint'
+          cloud='livox_ros_driver2/msg/CustomMsg'
+          store.register(get_types_from_msg('uint32 offset_time\nfloat32 x\nfloat32 y\nfloat32 z\nuint8 reflectivity\nuint8 tag\nuint8 line\n',point))
+          store.register(get_types_from_msg('std_msgs/Header header\nuint64 timebase\nuint32 point_num\nuint8 lidar_id\nuint8[3] rsvd\nlivox_ros_driver2/CustomPoint[] points\n',cloud))
+          def convert(obj,typ=None):
+              if isinstance(obj,np.ndarray): return obj.copy()
+              if isinstance(obj,list): return [convert(x) for x in obj]
+              if not dataclasses.is_dataclass(obj): return obj
+              typ=typ or obj.__msgtype__.replace('livox_ros_driver/','livox_ros_driver2/')
+              cls=store.types[typ]
+              return cls(**{f.name:convert(getattr(obj,f.name)) for f in dataclasses.fields(cls) if f.init and f.name!='__msgtype__'})
+          def equal(a,b):
+              if isinstance(a,np.ndarray): return np.array_equal(a,b,equal_nan=True)
+              if isinstance(a,list): return len(a)==len(b) and all(equal(x,y) for x,y in zip(a,b))
+              if dataclasses.is_dataclass(b): return all(equal(getattr(a,f.name),getattr(b,f.name)) for f in dataclasses.fields(b) if f.init and f.name!='__msgtype__')
+              if isinstance(a,float) and isinstance(b,float) and np.isnan(a) and np.isnan(b): return True
+              return a==b
+          dest=pathlib.Path('converted')
+          counts=collections.Counter(); samples=collections.Counter()
+          with AnyReader([d/'sensors.bag']) as r:
+              expected=json.loads((d/'counts.json').read_text())
+              schema={c.topic:{'type':c.msgtype,'definition':c.msgdef.data} for c in r.connections}
+              pathlib.Path('report/source-schema.json').write_text(json.dumps(schema,indent=2))
+              with Writer(dest,version=9) as w:
+                  mapping={c.id:w.add_connection(c.topic,c.msgtype.replace('livox_ros_driver/','livox_ros_driver2/'),typestore=store) for c in r.connections}
+                  for c,t,raw in r.messages():
+                      m=r.deserialize(raw,c.msgtype)
+                      typ=mapping[c.id].msgtype
+                      new=convert(m,typ)
+                      encoded=store.serialize_cdr(new,typ)
+                      if counts[c.topic]%1000==0:
+                          decoded=store.deserialize_cdr(encoded,typ)
+                          assert equal(m,decoded),c.topic
+                          samples[c.topic]+=1
+                      w.write(mapping[c.id],t,encoded)
+                      counts[c.topic]+=1
+              assert dict(counts)==expected
+          with Reader(dest) as r:
+              got=collections.Counter()
+              for c in r.connections: got[c.topic]+=c.msgcount
+              assert got==counts
+              result={'counts':dict(got),'roundtrip_samples':dict(samples),'start_ns':r.start_time,'end_ns':r.end_time,'types':{c.topic:c.msgtype for c in r.connections},'bytes':sum(p.stat().st_size for p in dest.rglob('*') if p.is_file()),'timebase_policy':'preserve source; normalization pending'}
+          pathlib.Path('report/conversion.json').write_text(json.dumps(result,indent=2))
+          print(result)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: access-06-B1-R
+          path: report/
+          if-no-files-found: ignore
