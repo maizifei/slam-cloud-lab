@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "experiment_id": "Benchmark-3D-v1-A",
+  "requested_date": "2026-12-19",
+  "scope": "first end-to-end three-dataset integration acceptance; locked per-dataset baseline and candidate replays; no algorithm promotion",
+  "base_sha": "f249ffd73b9255b62d0b381da7666c69bde9e0ab",
+  "candidate_sha": "f249ffd73b9255b62d0b381da7666c69bde9e0ab",
+  "workflow": ".github/workflows/benchmark-three-datasets.yml",
+  "expected_parameters": [
+    {
+      "dataset": "rtk-slam",
+      "code_snapshot": "042ed37914c387ba1b189786db3a2f1afbf44b94",
+      "gnss_hz": 10,
+      "playback_rate": 1,
+      "variants": [
+        "C00",
+        "C10",
+        "C01",
+        "C11"
+      ],
+      "sequences": [
+        "construction_seq1",
+        "construction_seq2",
+        "stadtgarten_seq1"
+      ]
+    },
+    {
+      "dataset": "msn-de",
+      "code_snapshot": "042ed37914c387ba1b189786db3a2f1afbf44b94",
+      "gnss_hz": 1,
+      "playback_rate": 1,
+      "variants": [
+        "C00",
+        "C10",
+        "C01",
+        "C11"
+      ],
+      "sequences": [
+        "06_1128_outdoor_campus",
+        "07_1128_outdoor_campus"
+      ]
+    },
+    {
+      "dataset": "i2nav-robot",
+      "code_snapshot": "b2e3378c238f8ba184e7be587a6ad7fe7a1e216f",
+      "gnss_hz": 1,
+      "playback_rate": 2,
+      "variants": [
+        "baseline",
+        "strict_cov",
+        "innovation",
+        "recovery"
+      ],
+      "sequences": [
+        "building00"
+      ]
+    }
+  ],
+  "criteria": [
+    "Three independent pipelines complete",
+    "Source and conversion integrity gates pass",
+    "All declared variants and sequences yield comparable dataset-local metrics",
+    "No automatic default or algorithm promotion"
+  ],
+  "note": "Request is a push trigger and audit record. Actual executable settings are fixed by the three workflow wrappers and their pinned snapshots."
+}
