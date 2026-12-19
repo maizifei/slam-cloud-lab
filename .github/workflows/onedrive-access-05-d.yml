@@ -1,0 +1,107 @@
+name: OneDrive-Access-05-D1-D2
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    name: Access-05-${{ matrix.mode }}
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [D1, D2]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Install rclone
+        run: sudo apt-get update && sudo apt-get install -y rclone
+      - name: Dataset probe
+        env:
+          RCLONE_CONFIG_TEXT: ${{ secrets.ONEDRIVE_RCLONE_CONFIG }}
+          MODE: ${{ matrix.mode }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          cfg=$(mktemp)
+          work=$(mktemp -d)
+          trap 'rm -f "$cfg"; rm -rf "$work"' EXIT
+          test -n "$RCLONE_CONFIG_TEXT"
+          printf '%s\n' "$RCLONE_CONFIG_TEXT" > "$cfg"
+          unset RCLONE_CONFIG_TEXT
+          rc=(rclone --config "$cfg" --onedrive-drive-id '7DA41598F6F07E02' --onedrive-root-folder-id '7DA41598F6F07E02!1474')
+          mkdir -p report
+          "${rc[@]}" lsjson onedrive: --recursive > report/manifest.json
+          df -B1 . > report/disk-before.txt
+          if [[ "$MODE" == D1 ]]; then
+            python - <<'PY'
+          import json, pathlib
+          rows=json.load(open('report/manifest.json'))
+          allowed={'.txt','.pos','.nav','.csv','.yaml'}
+          files=[x for x in rows if not x['IsDir'] and pathlib.PurePosixPath(x['Path']).suffix.lower() in allowed]
+          total=sum(x['Size'] for x in files)
+          assert files and total < 3*1024**3, total
+          pathlib.Path('report/selected.txt').write_text(''.join(x['Path']+'\n' for x in files))
+          print('Selected files:',len(files),'bytes:',total)
+          PY
+            "${rc[@]}" copy onedrive: "$work" --files-from report/selected.txt --transfers 4 --checkers 8 --stats 30s
+            python - "$work" <<'PY'
+          import sys,json,pathlib,hashlib
+          root=pathlib.Path(sys.argv[1])
+          rows=json.load(open('report/manifest.json'))
+          expected={x['Path']:x['Size'] for x in rows if not x['IsDir']}
+          results=[]
+          for name in pathlib.Path('report/selected.txt').read_text().splitlines():
+              p=root/name
+              assert p.stat().st_size==expected[name],name
+              h=hashlib.sha256()
+              count=0
+              first=last=None
+              with p.open('rb') as f:
+                  for line in f:
+                      h.update(line)
+                      if line.strip():
+                          count+=1
+                          if first is None: first=line[:500].decode('utf-8','replace').strip()
+                          last=line[:500].decode('utf-8','replace').strip()
+              results.append(dict(path=name,bytes=p.stat().st_size,sha256=h.hexdigest(),nonempty_lines=count,first=first,last=last))
+          pathlib.Path('report/file-statistics.json').write_text(json.dumps(results,indent=2))
+          print('Verified files:',len(results))
+          PY
+          else
+            python - <<'PY'
+          import json,pathlib
+          rows=json.load(open('report/manifest.json'))
+          files=[x for x in rows if not x['IsDir'] and x['Path'].lower().endswith('.bag') and x['Size']>=1024**3]
+          assert files,'No eligible ROS1 bag'
+          x=min(files,key=lambda x:x['Size'])
+          pathlib.Path('report/target.json').write_text(json.dumps(x))
+          pathlib.Path('report/target.txt').write_text(x['Path'])
+          PY
+            target=$(cat report/target.txt)
+            start=$(date +%s%N)
+            "${rc[@]}" cat "onedrive:$target" --offset 0 --count 1073741824 > "$work/sample.bag"
+            end=$(date +%s%N)
+            python - "$work/sample.bag" "$start" "$end" <<'PY'
+          import sys,pathlib,json,hashlib
+          p=pathlib.Path(sys.argv[1])
+          n=p.stat().st_size
+          assert n==1073741824,n
+          with p.open('rb') as f:
+              magic=f.read(13)
+              f.seek(0)
+              h=hashlib.file_digest(f,'sha256').hexdigest()
+          sec=(int(sys.argv[3])-int(sys.argv[2]))/1e9
+          result=dict(bytes=n,seconds=sec,MiB_per_second=n/2**20/sec,sha256=h,header=repr(magic))
+          pathlib.Path('report/transfer.json').write_text(json.dumps(result,indent=2))
+          print(json.dumps(result))
+          assert magic.startswith(b'#ROSBAG V2.0'),magic
+          PY
+          fi
+          df -B1 . > report/disk-after.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: onedrive-access-05-${{ matrix.mode }}
+          path: report/
+          if-no-files-found: ignore
