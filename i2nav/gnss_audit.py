@@ -21,8 +21,9 @@ def validate(m):
     if np.linalg.eigvalsh(C).min()<=0:return False,'nonpositive_covariance'
     if np.any(C.diagonal()>[25,25,100]):return False,'sigma_limit'
     return True,'eligible'
+bag_path=root/'gnss_full' if (root/'gnss_full'/'metadata.yaml').is_file() else root/'bag'
 reader=rosbag2_py.SequentialReader()
-reader.open(rosbag2_py.StorageOptions(uri=str(root/'bag'),storage_id='sqlite3'),rosbag2_py.ConverterOptions(input_serialization_format='cdr',output_serialization_format='cdr'))
+reader.open(rosbag2_py.StorageOptions(uri=str(bag_path),storage_id='sqlite3'),rosbag2_py.ConverterOptions(input_serialization_format='cdr',output_serialization_format='cdr'))
 reader.set_filter(rosbag2_py.StorageFilter(topics=topics))
 data={k:[] for k in topics}
 while reader.has_next():
@@ -40,6 +41,7 @@ def summarize(rows):
     cadence=np.diff(d)
     return {'messages':len(rows),'eligible':len(good),'status_histogram':dict(collections.Counter(r[2] for r in rows)),'covariance_type_histogram':dict(collections.Counter(r[3] for r in rows)),'quality_reasons':dict(collections.Counter(r[5] for r in rows)),'monotonic':bool(len(d)>1 and np.all(cadence>0)),'median_interval_s':float(np.median(cadence)) if len(cadence) else None,'max_interval_s':float(cadence.max()) if len(cadence) else None,'eligible_sigma_enu_m_p50':np.median(sig,axis=0).tolist() if len(sig) else None,'eligible_sigma_enu_m_p95':np.percentile(sig,95,axis=0).tolist() if len(sig) else None}
 res={k:{'full':summarize(v),'short_0_120s':summarize([r for r in v if 0<=r[1]<120])} for k,v in data.items()}
+res['source_bag']=str(bag_path)
 res['semantics']='NavSatFix status >=0 is a valid fix, not evidence of RTK fixed. Covariance PSD required; horizontal sigma <=5 m, vertical <=10 m. OEM7 only is primary; F9P audited but not fused.'
 (out/'gnss_audit.json').write_text(json.dumps(res,indent=2,allow_nan=False)+'\n')
 print(json.dumps(res,allow_nan=False),flush=True)
