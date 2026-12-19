@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Building00: 120 s 1x Super-LIO + OEM7 + HF, no truth until shutdown."""
+"""Building00 short/full Super-LIO + OEM7 + HF, no truth until shutdown."""
 import collections,json,os,pathlib,signal,subprocess,time
 import numpy as np
 import yaml
@@ -10,13 +10,21 @@ from rclpy.serialization import deserialize_message
 from sensor_msgs.msg import Imu,NavSatFix
 from nav_msgs.msg import Odometry
 root=pathlib.Path('i2nav_ready')
-out=pathlib.Path('evidence07c/fusion').resolve();out.mkdir(parents=True,exist_ok=True)
+out=pathlib.Path(os.environ.get('I2NAV_FUSION_OUTPUT','evidence07c/fusion')).resolve();out.mkdir(parents=True,exist_ok=True)
 contract=json.loads((root/'contract.json').read_text())
 meta=json.loads((root/'conversion.json').read_text())
 base=meta['start_ns']/1e9
 imu,lidar,gnss=[contract[k] for k in ('imu_topic','lidar_topic','gps_primary_topic')]
 assert gnss=='/novatel/oem7/fix'
-rate=1.;duration=120.
+mode=os.environ.get('I2NAV_FUSION_MODE','short')
+rate=float(os.environ.get('I2NAV_FUSION_RATE','1'))
+assert mode in ('short','full') and rate in (1.,2.)
+duration=120. if mode=='short' else (meta['end_ns']-meta['start_ns'])/1e9
+if mode=='full':
+    assert meta['counts']=={imu:248858,lidar:12442,gnss:1244,contract['gps_secondary_topic']:1244}
+    assert duration>1240
+expected_imu=24000 if mode=='short' else meta['counts'][imu]
+expected_gnss=120 if mode=='short' else meta['counts'][gnss]
 def save(name,obj):
     (out/name).write_text(json.dumps(obj,indent=2,allow_nan=False)+'\n')
     print(name,json.dumps(obj,allow_nan=False),flush=True)
@@ -74,7 +82,7 @@ subs=[node.create_subscription(Imu,imu,bump('imu'),qos_profile_sensor_data),
       node.create_subscription(NavSatFix,gnss,bump('gnss'),qos_profile_sensor_data),
       node.create_subscription(Odometry,'/lio/odom',bump('lio'),qos_profile_sensor_data),
       node.create_subscription(Odometry,'/rtk/fused_enu',bump('global'),qos_profile_sensor_data)]
-processes=[];player=None;survived=False;timed_out=False;ready=False
+processes=[];player=None;survived=False;timed_out=False;ready=False; replay_wall=None
 with (out/'lio.log').open('w') as llog,(out/'hf.log').open('w') as hlog,(out/'player.log').open('w') as plog:
     try:
         env=dict(os.environ,HF_GRAVITY_MODE='baseline',HF_LIO_STATE_FILE=str(out/'lio_filter_state.csv'))
@@ -87,11 +95,13 @@ with (out/'lio.log').open('w') as llog,(out/'hf.log').open('w') as hlog,(out/'pl
                 ready=True;break
         save('discovery.json',{'ready':ready,'imu_subscribers':node.count_subscribers(imu),'lidar_subscribers':node.count_subscribers(lidar),'gnss_subscribers':node.count_subscribers(gnss),'lio_publishers':node.count_publishers('/lio/odom')})
         if ready:
+            replay_start=time.monotonic()
             player=subprocess.Popen(['ros2','bag','play',str(root/'bag'),'--start-offset','0','--playback-duration',str(duration),'--rate',str(rate),'--clock','--delay','3','--disable-keyboard-controls','--topics',lidar,imu,gnss],stdout=plog,stderr=subprocess.STDOUT)
-            deadline=time.monotonic()+duration+90
+            deadline=time.monotonic()+duration/rate+120
             while player.poll() is None and time.monotonic()<deadline and all(p.poll() is None for p in processes):rclpy.spin_once(node,timeout_sec=.025)
             timed_out=player.poll() is None and time.monotonic()>=deadline
             if player.poll() is None:stop(player)
+            replay_wall=time.monotonic()-replay_start
             end=time.monotonic()+10
             while time.monotonic()<end and all(p.poll() is None for p in processes):rclpy.spin_once(node,timeout_sec=.05)
             survived=all(p.poll() is None for p in processes)
@@ -99,7 +109,7 @@ with (out/'lio.log').open('w') as llog,(out/'hf.log').open('w') as hlog,(out/'pl
         if player is not None and player.poll() is None:stop(player)
         exit_codes=[stop(p) for p in processes]
         node.destroy_node();rclpy.shutdown()
-save('runtime.json',{'ready':ready,'survived':survived,'timed_out':timed_out,'player_exit':None if player is None else player.returncode,'node_exit_codes':exit_codes,'monitor_received':dict(counts)})
+save('runtime.json',{'ready':ready,'survived':survived,'timed_out':timed_out,'player_exit':None if player is None else player.returncode,'node_exit_codes':exit_codes,'monitor_received':dict(counts),'mode':mode,'rate':rate,'requested_duration_s':duration,'replay_wall_s':replay_wall,'expected_imu':expected_imu,'expected_gnss':expected_gnss})
 summary_path=out/'adapter_summary.json'
 summary=json.loads(summary_path.read_text()) if summary_path.is_file() else {}
 save('fusion_summary.json',summary)
@@ -112,10 +122,42 @@ def read_traj(name):
     return a
 l,h,g=[read_traj(n) for n in ('lio_local.tum','hf_local.tum','traj_online.txt')]
 def span(a):return float(a[-1,0]-a[0,0]) if len(a)>1 else 0.
+def describe(a):
+    d=np.diff(a[:,0])
+    return {'rows':len(a),'span_s':span(a),'start_s':float(a[0,0]-base) if len(a) else None,'end_s':float(a[-1,0]-base) if len(a) else None,'max_gap_s':float(d.max()) if len(d) else None,'p95_gap_s':float(np.percentile(d,95)) if len(d) else None,'distance_m':float(np.linalg.norm(np.diff(a[:,1:4],axis=0),axis=1).sum()) if len(a)>1 else 0.}
+save('trajectory_stats.json',{'lio':describe(l),'hf_local':describe(h),'hf_global':describe(g)})
 # Only now read evaluation truth. No truth-based estimator origin or initialization.
 truth=np.loadtxt(root/'truth_mid360_enu_flu.tum')
 accuracy={'status':'insufficient overlap'}
 common=0
+quality=[]
+if mode=='full':
+    # Offline diagnostic only. Read reported covariance/validity directly from the source bag.
+    reader=rosbag2_py.SequentialReader()
+    reader.open(rosbag2_py.StorageOptions(uri=str(root/'bag'),storage_id='sqlite3'),rosbag2_py.ConverterOptions(input_serialization_format='cdr',output_serialization_format='cdr'))
+    reader.set_filter(rosbag2_py.StorageFilter(topics=[gnss]))
+    while reader.has_next():
+        _,raw,_=reader.read_next()
+        m=deserialize_message(raw,NavSatFix)
+        ts=m.header.stamp.sec+m.header.stamp.nanosec/1e9
+        C=np.asarray(m.position_covariance,dtype=float).reshape(3,3)
+        C=(C+C.T)/2
+        sig=np.sqrt(np.maximum(np.diag(C),0.))
+        valid=bool(m.status.status>=0 and np.isfinite([m.latitude,m.longitude,m.altitude]).all() and abs(m.latitude)<=90 and abs(m.longitude)<=180 and m.position_covariance_type!=0 and np.isfinite(C).all() and np.linalg.eigvalsh(C).min()>0 and np.all(np.diag(C)<=[25,25,100]))
+        cls=0 if not valid else (2 if max(sig[:2])>.5 or sig[2]>1. else 1)
+        quality.append([ts,m.status.status,m.position_covariance_type,*sig,cls,m.latitude,m.longitude,m.altitude])
+    del reader
+    quality=np.array(quality,dtype=float)
+    assert len(quality)==expected_gnss and np.all(np.diff(quality[:,0])>0)
+    np.savetxt(out/'gnss_timeline.csv',quality,delimiter=',',header='timestamp,status,covariance_type,sigma_e_m,sigma_n_m,sigma_u_m,quality_class,lat_deg,lon_deg,alt_m',comments='',fmt='%.9f')
+    segments=[]
+    beg=0
+    for i in range(1,len(quality)+1):
+        if i==len(quality) or quality[i,6]!=quality[beg,6]:
+            if quality[beg,6]!=1:
+                segments.append({'start_s':float(quality[beg,0]-base),'end_last_epoch_s':float(quality[i-1,0]-base),'epochs':i-beg,'class':int(quality[beg,6])})
+            beg=i
+    save('gnss_quality_segments.json',{'classes':{'0':'rejected by unchanged admission rule','1':'eligible nominal covariance','2':'eligible elevated covariance (H>0.5 m or U>1 m)'},'counts':{str(k):int(np.sum(quality[:,6]==k)) for k in (0,1,2)},'segments':segments,'note':'Reported covariance classification, not independently verified RTK or outage ground truth.'})
 if min(len(l),len(g),len(truth))>20:
     t=l[(l[:,0]>=max(g[0,0],truth[0,0]))&(l[:,0]<=min(g[-1,0],truth[-1,0])),0]
     common=len(t)
@@ -135,12 +177,24 @@ if min(len(l),len(g),len(truth))>20:
             if (~fit).sum()>5:result['post_fit']=metric(err[~fit])
             return result,q
         la,al=align(lp,early,True);ga,ag=align(gp,early,False)
-        gy,_=align(gp,early,True)
+        gy,agy=align(gp,early,True)
         allfit=np.ones(common,dtype=bool)
         a_l,_=align(lp,allfit,True);a_g,_=align(gp,allfit,True)
         accuracy={'status':'diagnostic','common_samples':common,'common_duration_s':float(t[-1]-t[0]),'pure_lio_initial_20s_yaw':la,'hf_initial_20s_translation_only':ga,'hf_initial_20s_yaw':gy,'pure_lio_global_yaw':a_l,'hf_global_yaw':a_g,'datum_note':'Truth local ENU and GNSS ENU origins differ; these are evaluation-only alignments, not absolute geodetic errors. Identical common times; HF translation-only preserves its causal yaw.'}
-        np.savetxt(out/'comparison.csv',np.column_stack([t,y,al,ag]),delimiter=',',header='timestamp,truth_e,truth_n,truth_u,lio_e,lio_n,lio_u,hf_e,hf_n,hf_u',comments='')
+        np.savetxt(out/'comparison.csv',np.column_stack([t,y,al,ag,agy]),delimiter=',',header='timestamp,truth_e,truth_n,truth_u,lio_e,lio_n,lio_u,hf_e,hf_n,hf_u,hf_yaw_e,hf_yaw_n,hf_yaw_u',comments='',fmt='%.9f')
+        if mode=='full':
+            ix=np.searchsorted(quality[:,0],t,side='right')-1
+            safe=np.maximum(ix,0);age=t-quality[safe,0]
+            qclass=np.where((ix>=0)&(age<=1.6),quality[safe,6],-1)
+            by_quality={}
+            for k in (-1,0,1,2):
+                mask=qclass==k
+                if mask.sum():
+                    by_quality[str(k)]={'samples':int(mask.sum()),'lio':metric((al-y)[mask]),'hf_causal_yaw':metric((ag-y)[mask]),'hf_yaw_fit':metric((agy-y)[mask])}
+            save('quality_accuracy.json',{'by_class':by_quality,'note':'Common times, fixed initial alignment; class -1 is no recent source GNSS epoch. Not a controlled deprivation test.'})
 save('accuracy.json',accuracy)
 gates={'runtime_ok':bool(ready and survived and not timed_out and player is not None and player.returncode==0 and all(x==0 for x in exit_codes)),'lio_count':len(l)>=1000,'lio_span':span(l)>=105,'lio_submitted':summary.get('lio_submitted',0)>=900,'hf_local_span':span(h)>=90,'sensor_monitor_imu':counts['imu']>=.98*24000,'sensor_monitor_gnss':counts['gnss']>=110,'primary_received':summary.get('gnss_seen',0)>=110,'motion_heading_lock':bool(summary.get('heading_locked',False)),'gnss_submissions':summary.get('gnss_submitted',0)>=20,'global_span':span(g)>=25,'common_truth_overlap':bool(common>=200 and accuracy['status']=='diagnostic')}
-save('gates.json',gates)
+if mode=='full':
+    gates.update(lio_count=len(l)>=int(.95*meta['counts'][lidar]),lio_span=span(l)>=duration-15,lio_submitted=summary.get('lio_submitted',0)>=int(.90*meta['counts'][lidar]),hf_local_span=span(h)>=duration-20,sensor_monitor_imu=counts['imu']>=.98*expected_imu,sensor_monitor_gnss=counts['gnss']>=.98*expected_gnss,primary_received=summary.get('gnss_seen',0)>=.98*expected_gnss,gnss_submissions=summary.get('gnss_submitted',0)>=.80*expected_gnss,global_span=span(g)>=duration-120,common_truth_overlap=bool(common>=10800 and accuracy['status']=='diagnostic'),heading_lock_within_120s=bool(len(g) and g[0,0]-base<120),lio_max_gap_under_1s=bool(len(l)>1 and np.diff(l[:,0]).max()<1),hf_global_max_gap_under_1s=bool(len(g)>1 and np.diff(g[:,0]).max()<1))
+save('gates.json',{k:bool(v) for k,v in gates.items()})
 assert all(gates.values()),gates
