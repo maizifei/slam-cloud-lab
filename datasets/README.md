@@ -23,7 +23,7 @@ Kaggle API 文件级访问，公开请求优先；如需要认证，使用已存
 ### i2Nav-Robot
 匿名 HTTP/Playwright 探测、个人快捷方式 /children 不稳定；认证 Graph /shares/.../driveItem 与 expand children 有效，Graph Explorer content 受 CORS 限制。最终在 Actions 用本地 rclone OAuth 授权的配置作为 ONEDRIVE_RCLONE_CONFIG Secret，直接定位分享源的 drive_id 和 root_folder_id，而非用户的“我的文件/快捷方式/i2Nav-Robot”路径。用户明确允许公开该分享链接；**绝不提交 rclone.conf / access token / refresh token / 客户端密码。** Runner 每轮 umask 077、mktemp、退出删除，严禁 set -x、rclone config show 或上传临时文件。若 Secret 过期/授权撤回，重新本地 rclone authorize/config 后只更新同名 Secret。读取 metadata 成功不等于已经验证文件内容。
 
-固定恢复链：完整 ROS2 data cache（hash 验证）→ 未过期同名 full artifact（hash 验证）→ reduced ROS1 cache（转换验证）→ OneDrive 原始清单 SHA256 严格比对 → 精确 files-from 下载（容量预检和 size 校验）→ ROS1 原始转 reduced → ROS2 normalized bundle 每文件 SHA256。i2nav/recover_manifest.sh、recover_source.sh、prepare_ros2.py 已实际成功。原始 bag 不永久存放；完整 handoff 3 日，缓存会失效/驱逐，不能视为备份。正常恢复无需用户操作，只有 OAuth 授权失效或分享撤销才需要更新 Secret。原始来源及 upstream 版本见 registry。
+固定恢复链：完整 ROS2 data cache（hash 验证）→ 未过期同名 full artifact（hash 验证）→ reduced ROS1 cache（转换验证）→ OneDrive 原始清单 GitHub Actions hashFiles 指纹严格比对（该值并非原始文件 SHA256，另记录两者） → 精确 files-from 下载（容量预检和 size 校验）→ ROS1 原始转 reduced → ROS2 normalized bundle 每文件 SHA256。i2nav/recover_manifest.sh、recover_source.sh、prepare_ros2.py 已实际成功。原始 bag 不永久存放；完整 handoff 3 日，缓存会失效/驱逐，不能视为备份。正常恢复无需用户操作，只有 OAuth 授权失效或分享撤销才需要更新 Secret。原始来源及 upstream 版本见 registry。
 
 Building00 记录 248858 IMU、12442 LiDAR、OEM7/F9P 各 1244；只融合 OEM7 1 Hz，F9P保留用于诊断。时间转换含 37 s 时间基差（不是调参估计）；FRD→FLU；参考 ADIS/NED→内部 MID360 IMU/ENU。名义 t_I_L [-0.011,-0.02329,0.04412] m，R_I_L=I；GNSS 杆臂 [-0.010551002630614,0.047601323343889,0.24981447889489145] m，详见唯一真源 converter/contract.json。status=2 不能直接称 RTK Fixed；reported covariance 不代表实际误差。prepare_hf_adapter.py 和 prepare_hf_quality_adapter.py 生成隔离 overlay（不覆盖原适配器），hf_short.py 虽历史命名 short，也支持 full。严格协方差/创新量门控/恢复策略均 opt-in；QR、因果运动定航、原噪声基线保留。官方学术使用约定及 GPLv3 声明见 upstream；引用论文，勿永久重发布数据。
 
@@ -49,4 +49,4 @@ Building00 记录 248858 IMU、12442 LiDAR、OEM7/F9P 各 1244；只融合 OEM7 
 Baseline 8.210459 m → strict_cov 8.553577 m → innovation 1.283781 m（84.4% RMSE 下降）→ recovery 2.221233 m。创新量门控高程 0.472518 m、终点 3.046458 m，恢复策略最大步长 0.547586 m 且无 >1m，终点 0.269512 m。保留两种候选、原基线不变。记录见 baselines/access-07-e.json，历史 RP1-R/RP2 基线见 baselines/run13.json。下一阶段是通用创新/恢复策略在三个不同参考和观测频率上的因果验证，而非 Building00 单序列调参。
 
 ## 历史证据持久化
-`dataset-evidence-freeze.yml` 只在本阶段初始化时自动触发，从未到期的原始 run artifact 复制白名单内的汇总指标、OneDrive 转码契约/校验和、Kaggle 公开 archive 文件清单与 selection，写入 `datasets/evidence/2026-12-19/` 并生成 provenance.json；不提交 raw bag、GT、RTK、UBX、轨迹或 Secret，不强制覆盖 main。后续历史证据追加使用新 checkpoint 路径；完整运行不依赖短期历史 Artifact；MSN 新入口明确要求 Git 中的源清单归档存在，并将新清单逐项比对后才执行。
+`dataset-evidence-freeze.yml` 只在本阶段初始化时自动触发，从未到期的原始 run artifact 复制白名单内的汇总指标、OneDrive 原始目录清单/转码契约/校验和、Kaggle 公开 archive 文件清单与 selection，写入 `datasets/evidence/2026-12-19/` 并生成 provenance.json；不提交 raw bag、GT、RTK、UBX、轨迹或 Secret，不强制覆盖 main。后续历史证据追加使用新 checkpoint 路径；完整运行不依赖短期历史 Artifact；MSN 新入口明确要求 Git 中的源清单归档存在，并将新清单逐项比对后才执行。

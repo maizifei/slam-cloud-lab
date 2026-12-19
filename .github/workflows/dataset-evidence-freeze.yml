@@ -48,6 +48,12 @@ jobs:
           name: run13c1-campus-inventory
           path: checkpoint-scratch/msn-inventory
           github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 50461169521
+          name: access-06-a-building00
+          path: checkpoint-scratch/i2nav-source
+          github-token: ${{ github.token }}
       - name: Extract allowlisted compact evidence
         run: python3 datasets/freeze_evidence.py
       - name: Persist compact evidence to main (fast forward only)

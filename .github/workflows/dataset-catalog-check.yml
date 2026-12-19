@@ -72,6 +72,13 @@ jobs:
         env:
           RCLONE_CONFIG_TEXT: ${{ secrets.ONEDRIVE_RCLONE_CONFIG }}
         run: .probe/bin/python datasets/source_preflight.py i2nav-robot snapshot source-evidence/source.json
+      - name: Cross-check native Actions hashFiles against historical key
+        if: always() && matrix.id == 'i2nav-robot'
+        env:
+          ACTUAL: ${{ hashFiles('snapshot/report/source.json') }}
+        run: |
+          echo "Actions hashFiles=$ACTUAL"
+          test "$ACTUAL" = 3af3cc3ac04e672a1c23a774efbac7f23d63586caf69a518a3d19a27122c248f
       - uses: actions/upload-artifact@v4
         if: always()
         with:

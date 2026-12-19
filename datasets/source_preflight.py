@@ -30,8 +30,12 @@ elif a.dataset=="msn-de":
 else:
     # Exact original fingerprint, not the generic provider's normalized manifest hash.
     subprocess.run(["bash","i2nav/recover_manifest.sh"],cwd=a.checkout,check=True,capture_output=True)
-    path=a.checkout/"report/source.json";actual=hashlib.sha256(path.read_bytes()).hexdigest()
-    assert actual==s["source_manifest_sha256"],"OneDrive manifest changed; no automatic re-pin"
-    selected=json.loads(path.read_text())
-    a.out.write_text(json.dumps({"manifest_sha256":actual,"selected":[{"path":x["Path"],"bytes":x["Size"]} for x in selected]},indent=2)+"\n")
+    path=a.checkout/"report/source.json";raw=path.read_bytes()
+    actual=hashlib.sha256(raw).hexdigest()
+    # Historical cache identity is GitHub Actions hashFiles(single file), not raw file SHA256.
+    aggregate=hashlib.sha256(hashlib.sha256(raw).digest()).hexdigest()
+    selected=json.loads(raw)
+    a.out.write_text(json.dumps({"file_sha256":actual,"hashfiles_sha256":aggregate,"expected_hashfiles_sha256":s["source_manifest_hashfiles_sha256"],"selected":[{"path":x["Path"],"bytes":x["Size"]} for x in selected]},indent=2)+"\n")
+    print("Source file SHA256",actual,"hashFiles-compatible",aggregate)
+    assert aggregate==s["source_manifest_hashfiles_sha256"],"OneDrive manifest fingerprint changed; no automatic re-pin"
 print(a.dataset,"remote source metadata verified")
