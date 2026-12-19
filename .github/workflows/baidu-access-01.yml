@@ -1,0 +1,73 @@
+name: Baidu-Access-01
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/baidu-access-01.yml']
+permissions:
+  contents: read
+env:
+  SHARE_URL: 'https://pan.baidu.com/s/1UGZI-LvoTKxH6GN6JbzMZw?pwd=hs6p'
+jobs:
+  http:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Public page connectivity
+        run: |
+          mkdir -p report
+          python - <<'PY'
+          import urllib.request, urllib.error, os, json, time
+          start=time.monotonic()
+          try:
+              with urllib.request.urlopen(os.environ['SHARE_URL'],timeout=30) as r:
+                  b=r.read(262144)
+                  result={'status':r.status,'content_type':r.headers.get('Content-Type'),'sample_bytes':len(b),'elapsed_seconds':round(time.monotonic()-start,2)}
+          except urllib.error.HTTPError as e:
+              result={'status':e.code,'error':'HTTPError'}
+          except Exception as e:
+              result={'error':type(e).__name__}
+          print(json.dumps(result))
+          json.dump(result,open('report/http.json','w'))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: baidu-http
+          path: report/
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Inspect public sharing page
+        run: |
+          mkdir -p report
+          python - <<'PY'
+          import os,json
+          from playwright.sync_api import sync_playwright
+          result={}
+          with sync_playwright() as p:
+              browser=p.chromium.launch()
+              page=browser.new_page(locale='zh-CN')
+              try:
+                  r=page.goto(os.environ['SHARE_URL'],wait_until='domcontentloaded',timeout=45000)
+                  result['status']=r.status if r else None
+                  page.wait_for_timeout(8000)
+                  result['title']=page.title()
+                  result['visible_text']=page.locator('body').inner_text()[:12000]
+                  result['rows']=page.get_by_role('row').all_inner_texts()[:100]
+                  page.screenshot(path='report/page.png')
+              except Exception as e:
+                  result['error']=type(e).__name__
+              finally:
+                  browser.close()
+          print(json.dumps(result,ensure_ascii=False))
+          json.dump(result,open('report/browser.json','w'),ensure_ascii=False,indent=2)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: baidu-browser
+          path: report/
