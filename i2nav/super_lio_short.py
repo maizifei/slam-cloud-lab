@@ -100,9 +100,6 @@ def odom_callback(msg):
 def imu_callback(msg): received['imu']+=1
 sub=node.create_subscription(Odometry,'/lio/odom',odom_callback,qos_profile_sensor_data)
 imu_sub=node.create_subscription(Imu,IMU,imu_callback,qos_profile_sensor_data)
-from livox_ros_driver2.msg import CustomMsg
-def cloud_callback(msg): received['lidar']+=1
-lidar_sub=node.create_subscription(CustomMsg,LIDAR,cloud_callback,qos_profile_sensor_data)
 prefix=subprocess.check_output(['ros2','pkg','prefix','super_lio'],text=True).strip()
 binary=str(pathlib.Path(prefix)/'lib/super_lio/super_lio_node')
 player_rc=None; lio_rc=None; lio_alive=False; timed_out=False
@@ -114,7 +111,7 @@ with (out/'lio.log').open('w') as llog, (out/'player.log').open('w') as plog:
         while time.monotonic()<deadline:
             assert lio.poll() is None,'LIO startup failed'
             rclpy.spin_once(node,timeout_sec=.1)
-            if node.count_publishers('/lio/odom')>0 and node.count_subscribers(LIDAR)>=2 and node.count_subscribers(IMU)>=2:
+            if node.count_publishers('/lio/odom')>0 and node.count_subscribers(LIDAR)>=1 and node.count_subscribers(IMU)>=2:
                 break
         player=subprocess.Popen(['ros2','bag','play',bag,'--start-offset',str(offset),'--playback-duration',str(DURATION),'--rate','1','--clock','--delay','3','--disable-keyboard-controls','--topics',LIDAR,IMU],stdout=plog,stderr=subprocess.STDOUT)
         deadline=time.monotonic()+DURATION+90
