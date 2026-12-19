@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Measure short pure-LIO execution; ground truth is read only after replay."""
+"""Short or full pure-LIO replay; read ground truth only after playback."""
 import collections
 import json
+import os
 import pathlib
 import subprocess
 import signal
@@ -22,13 +23,22 @@ out.mkdir(exist_ok=True)
 contract=json.loads(pathlib.Path('i2nav_ready/contract.json').read_text())
 meta=json.loads(pathlib.Path('i2nav_ready/conversion.json').read_text())
 BASE=meta['start_ns']
-DURATION=120.0
+MODE=os.environ.get('I2NAV_MODE','short')
+assert MODE in ('short','full')
+RATE=float(os.environ.get('I2NAV_RATE','1'))
+assert 0<RATE<=4
+TOTAL_DURATION=(meta['end_ns']-BASE)/1e9
+DURATION=120.0 if MODE=='short' else TOTAL_DURATION
 IMU=contract['imu_topic']
 LIDAR=contract['lidar_topic']
 
 def save(name,value):
-    (out/name).write_text(json.dumps(value,indent=2,allow_nan=False)+'\n')
-    print(name,json.dumps(value),flush=True)
+    # Numpy scalar booleans and numbers must be converted to native JSON types.
+    def encode(x):
+        if isinstance(x,np.generic): return x.item()
+        raise TypeError(f'Unsupported JSON type: {type(x).__name__}')
+    (out/name).write_text(json.dumps(value,indent=2,allow_nan=False,default=encode)+'\n')
+    print(name,json.dumps(value,allow_nan=False,default=encode),flush=True)
 
 def ns(m): return m.header.stamp.sec*10**9+m.header.stamp.nanosec
 def vec(v): return [v.x,v.y,v.z]
@@ -70,8 +80,9 @@ for start in range(30):
 assert windows
 chosen=next((w for w in windows if w['static_candidate']),min(windows,key=lambda x:x['score']))
 offset=float(chosen['start_s'])
+if MODE=='full': DURATION=TOTAL_DURATION-offset
 expected_imu=int(np.count_nonzero((a[:,0]>=offset)&(a[:,0]<offset+DURATION)))
-assert expected_imu>23000
+assert expected_imu>0.95*200*DURATION
 save('initialization.json',{'selected':chosen,'windows':windows,'stationary_gate':'gyro rms<=0.05 rad/s; accel vector std<=0.25 m/s2; mean norm 9.0..10.6. Engineering pre-screen; not proof of zero velocity.','truth_used':False})
 params=yaml.safe_load(pathlib.Path('lio_ws/src/upstream/src/super_lio/config/livox_360.yaml').read_text())
 p=params['/**']['ros__parameters']
@@ -115,8 +126,8 @@ with (out/'lio.log').open('w') as llog, (out/'player.log').open('w') as plog:
             rclpy.spin_once(node,timeout_sec=.1)
             if node.count_publishers('/lio/odom')>0 and node.count_subscribers(LIDAR)>=1 and node.count_subscribers(IMU)>=2:
                 break
-        player=subprocess.Popen(['ros2','bag','play',bag,'--start-offset',str(offset),'--playback-duration',str(DURATION),'--rate','1','--clock','--delay','3','--disable-keyboard-controls','--topics',LIDAR,IMU],stdout=plog,stderr=subprocess.STDOUT)
-        deadline=time.monotonic()+DURATION+90
+        player=subprocess.Popen(['ros2','bag','play',bag,'--start-offset',str(offset),'--playback-duration',str(DURATION),'--rate',str(RATE),'--clock','--delay','3','--disable-keyboard-controls','--topics',LIDAR,IMU],stdout=plog,stderr=subprocess.STDOUT)
+        deadline=time.monotonic()+DURATION/RATE+90
         while player.poll() is None and time.monotonic()<deadline and lio.poll() is None:
             rclpy.spin_once(node,timeout_sec=.025)
         timed_out=player.poll() is None and time.monotonic()>=deadline
@@ -132,7 +143,7 @@ with (out/'lio.log').open('w') as llog, (out/'player.log').open('w') as plog:
         node.destroy_node(); rclpy.shutdown()
 traj=np.asarray(rows,dtype=float).reshape(-1,8)
 np.savetxt(out/'lio_local.tum',traj,fmt=['%.9f']*8)
-run={'player_exit_code':player_rc,'lio_exit_code_after_stop':lio_rc,'lio_alive_until_drain':lio_alive,'timed_out':timed_out,'received':dict(received),'expected_imu':expected_imu,'collector_imu_delivery_ratio':received['imu']/expected_imu,'invalid_output_count':len(invalid),'invalid_examples':invalid[:10],'static_candidate':chosen,'offset_s':offset,'duration_s':DURATION,'trajectory_rows':len(traj)}
+run={'player_exit_code':player_rc,'lio_exit_code_after_stop':lio_rc,'lio_alive_until_drain':lio_alive,'timed_out':timed_out,'received':dict(received),'expected_imu':expected_imu,'collector_imu_delivery_ratio':received['imu']/expected_imu,'invalid_output_count':len(invalid),'invalid_examples':invalid[:10],'static_candidate':chosen,'offset_s':offset,'duration_s':DURATION,'mode':MODE,'playback_rate':RATE,'trajectory_rows':len(traj)}
 if len(traj)>1:
     run.update({'output_duration_s':float(traj[-1,0]-traj[0,0]),'output_dt_s':stats(np.diff(traj[:,0])),'distance_m':float(np.linalg.norm(np.diff(traj[:,1:4],axis=0),axis=1).sum()),'output_unix_first':float(traj[0,0]),'output_unix_last':float(traj[-1,0])})
 save('run.json',run)
@@ -144,20 +155,51 @@ x=traj[valid,1:4]
 if len(x)>=20:
     t=traj[valid,0]
     y=np.column_stack([np.interp(t,truth[:,0],truth[:,i]) for i in range(1,4)])
-    # Both fixed scale SE(3) and yaw+translation metrics. No estimator feedback.
-    def align(x,y,yaw_only=False):
-        X=x-x.mean(axis=0); Y=y-y.mean(axis=0)
+    # Fixed scale alignment: fit on all matches and, separately, the first 30 s.
+    # The first-window fit is frozen for later error calculations to expose drift.
+    def align(x,y,yaw_only=False,fit=None):
+        if fit is None: fit=np.ones(len(x),dtype=bool)
+        a=x[fit].mean(axis=0); b=y[fit].mean(axis=0)
+        X=x[fit]-a; Y=y[fit]-b
         d=2 if yaw_only else 3
         u,_,vt=np.linalg.svd(X[:,:d].T@Y[:,:d])
         s=np.eye(d); s[-1,-1]=np.linalg.det(u@vt)
         R=np.eye(3); R[:d,:d]=u@s@vt
-        aligned=X@R+y.mean(axis=0)
+        tr=b-a@R
+        aligned=x@R+tr
         e=aligned-y
-        return {'rmse_m':float(np.sqrt(np.mean(np.sum(e*e,axis=1)))),'horizontal_rmse_m':float(np.sqrt(np.mean(np.sum(e[:,:2]**2,axis=1)))),'vertical_rmse_m':float(np.sqrt(np.mean(e[:,2]**2))),'max_3d_error_m':float(np.linalg.norm(e,axis=1).max()),'final_error_m':float(np.linalg.norm(e[-1])),'rotation_row_convention':R.tolist(),'translation_m':(y.mean(axis=0)-x.mean(axis=0)@R).tolist()}
-    save('accuracy.json',{'association_count':len(x),'truth_overlap_s':float(t[-1]-t[0]),'se3':align(x,y),'yaw_translation':align(x,y,True),'alignment':'evaluation only; fixed scale; no truth input to Super-LIO','status':'short diagnostic, not full sequence baseline'})
+        def metrics(e):
+            return {'rmse_m':float(np.sqrt(np.mean(np.sum(e*e,axis=1)))),'horizontal_rmse_m':float(np.sqrt(np.mean(np.sum(e[:,:2]**2,axis=1)))),'vertical_rmse_m':float(np.sqrt(np.mean(e[:,2]**2))),'max_3d_error_m':float(np.linalg.norm(e,axis=1).max()),'final_error_m':float(np.linalg.norm(e[-1]))}
+        val=metrics(e)
+        val.update({'fit_count':int(fit.sum()),'rotation_row_convention':R.tolist(),'translation_m':tr.tolist(),'alignment_tilt_deg':float(np.rad2deg(np.arccos(np.clip(R[2,2],-1,1))))})
+        if (~fit).any(): val['post_fit']=metrics(e[~fit])
+        return val,aligned,e
+    se3,a3,e3=align(x,y)
+    yaw,ay,ey=align(x,y,True)
+    fit=t<=t[0]+30
+    early={}
+    early_yaw=ay; early_err=ey
+    if fit.sum()>=30 and np.linalg.norm(np.ptp(y[fit],axis=0))>2:
+        early['se3'],_,_=align(x,y,False,fit)
+        early['yaw_translation'],early_yaw,early_err=align(x,y,True,fit)
+    # Relative displacement error over fixed time horizons using one frozen yaw transform.
+    horizons={}
+    for dt in (10,60,120):
+        ok=t+dt<=t[-1]
+        if ok.sum()<10: continue
+        p2=np.column_stack([np.interp(t[ok]+dt,t,early_yaw[:,i]) for i in range(3)])
+        y2=np.column_stack([np.interp(t[ok]+dt,t,y[:,i]) for i in range(3)])
+        e=(p2-early_yaw[ok])-(y2-y[ok])
+        horizons[str(dt)]={'pairs':int(ok.sum()),'translation_rmse_m':float(np.sqrt(np.mean(np.sum(e*e,axis=1)))),'vertical_rmse_m':float(np.sqrt(np.mean(e[:,2]**2)))}
+    np.savetxt(out/'trajectory_comparison.csv',np.column_stack((t,t-t[0],y,a3,ay,early_yaw,e3,ey,early_err)),delimiter=',',header='unix_s,relative_s,truth_e,truth_n,truth_u,se3_e,se3_n,se3_u,yaw_e,yaw_n,yaw_u,early_yaw_e,early_yaw_n,early_yaw_u,se3_err_e,se3_err_n,se3_err_u,yaw_err_e,yaw_err_n,yaw_err_u,early_yaw_err_e,early_yaw_err_n,early_yaw_err_u',comments='',fmt='%.9f')
+    save('accuracy.json',{'association_count':len(x),'truth_overlap_s':float(t[-1]-t[0]),'truth_distance_m':float(np.linalg.norm(np.diff(y,axis=0),axis=1).sum()),'se3':se3,'yaw_translation':yaw,'initial_30s_fit':early,'relative_displacement_error':horizons,'relative_displacement_alignment':'initial 30-second yaw fit when observable, otherwise global yaw fit','alignment':'evaluation only; fixed scale; no truth input to Super-LIO','status':MODE+' diagnostic'})
 else:
     save('accuracy.json',{'association_count':len(x),'status':'insufficient overlap'})
-gate={'player_ok':player_rc==0 and not timed_out,'lio_survived':lio_alive,'finite_monotonic':not invalid,'odom_count':len(traj)>=900,'odom_duration':len(traj)>1 and traj[-1,0]-traj[0,0]>=105,'truth_overlap':len(x)>=600,'collector_imu_delivery_ge_98pct':received['imu']>=.98*expected_imu,'static_candidate':chosen['static_candidate']}
+# Explicitly cast every gate to bool before JSON persistence.
+expected_overlap=max(0.,min((BASE/1e9)+offset+DURATION,truth[-1,0])-max((BASE/1e9)+offset,truth[0,0]))
+min_odom=900 if MODE=='short' else int(.95*10*DURATION)
+min_truth=600 if MODE=='short' else int(.90*10*expected_overlap)
+gate={k:bool(v) for k,v in {'player_ok':player_rc==0 and not timed_out,'lio_survived':lio_alive,'finite_monotonic':not invalid,'odom_count':len(traj)>=min_odom,'odom_duration':len(traj)>1 and traj[-1,0]-traj[0,0]>=DURATION-15,'truth_overlap':len(x)>=min_truth,'collector_imu_delivery_ge_98pct':received['imu']>=.98*expected_imu,'static_candidate':chosen['static_candidate']}.items()}
 save('gates.json',gate)
-assert all(v for k,v in gate.items() if k!='static_candidate'),gate
-print('Static initialization status:',chosen['static_candidate'],'(if false, treat results as diagnostic only)',flush=True)
+save('gate_thresholds.json',{'minimum_odometry_count':min_odom,'minimum_truth_matches':min_truth,'minimum_output_duration_s':DURATION-15,'expected_truth_overlap_s':expected_overlap,'imu_delivery_ratio':0.98,'mode':MODE,'playback_rate':RATE})
+assert all(gate.values()),gate
