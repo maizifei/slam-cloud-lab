@@ -1,0 +1,127 @@
+name: OneDrive-Access-06-A
+on:
+  workflow_dispatch:
+    inputs:
+      sequence:
+        type: choice
+        options: [building00, parking00, playground00]
+        default: building00
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    env:
+      SEQUENCE: ${{ inputs.sequence }}
+    steps:
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rclone python3-venv
+          python3 -m venv "$RUNNER_TEMP/bagvenv"
+          "$RUNNER_TEMP/bagvenv/bin/pip" install rosbags
+      - name: Fetch source manifest
+        env:
+          RCLONE_CONFIG_TEXT: ${{ secrets.ONEDRIVE_RCLONE_CONFIG }}
+        run: |
+          set -euo pipefail
+          umask 077
+          cfg=$(mktemp)
+          trap 'rm -f "$cfg"' EXIT
+          test -n "$RCLONE_CONFIG_TEXT"
+          printf '%s\n' "$RCLONE_CONFIG_TEXT" > "$cfg"
+          unset RCLONE_CONFIG_TEXT
+          mkdir -p report
+          rclone --config "$cfg" lsjson onedrive: --onedrive-drive-id '7DA41598F6F07E02' --onedrive-root-folder-id '7DA41598F6F07E02!1474' --recursive > report/manifest.json
+          python3 - <<'PY'
+          import json,os,pathlib,hashlib
+          seq=os.environ['SEQUENCE']
+          rows=[x for x in json.load(open('report/manifest.json')) if not x['IsDir'] and (x['Path'].startswith(seq+'/') or x['Path']=='calibration.yaml')]
+          assert sum(x['Path'].endswith('.bag') for x in rows)==1
+          pathlib.Path('report/selected.txt').write_text(''.join(x['Path']+'\n' for x in rows))
+          pathlib.Path('report/source.json').write_text(json.dumps(sorted(rows,key=lambda x:x['Path']),sort_keys=True))
+          PY
+      - uses: actions/cache/restore@v4
+        id: cache
+        with:
+          path: prepared
+          key: i2nav-ros1-v1-${{ inputs.sequence }}-${{ hashFiles('report/source.json') }}
+      - name: Prepare dataset on cache miss
+        if: steps.cache.outputs.cache-hit != 'true'
+        env:
+          RCLONE_CONFIG_TEXT: ${{ secrets.ONEDRIVE_RCLONE_CONFIG }}
+        run: |
+          set -euo pipefail
+          umask 077
+          cfg=$(mktemp)
+          work=$(mktemp -d)
+          trap 'rm -f "$cfg"; rm -rf "$work"' EXIT
+          printf '%s\n' "$RCLONE_CONFIG_TEXT" > "$cfg"
+          unset RCLONE_CONFIG_TEXT
+          python3 - <<'PY'
+          import json,shutil
+          rows=json.load(open('report/source.json'))
+          assert shutil.disk_usage('.').free>sum(x['Size'] for x in rows)+20*1024**3
+          PY
+          rclone --config "$cfg" copy onedrive: "$work" --onedrive-drive-id '7DA41598F6F07E02' --onedrive-root-folder-id '7DA41598F6F07E02!1474' --files-from report/selected.txt --transfers 4 --stats 60s
+          "$RUNNER_TEMP/bagvenv/bin/python" - "$work" <<'PY'
+          import json,pathlib,sys,shutil,hashlib
+          from rosbags.rosbag1 import Reader,Writer
+          root=pathlib.Path(sys.argv[1]); dest=pathlib.Path('prepared'); dest.mkdir()
+          rows=json.load(open('report/source.json'))
+          for x in rows:
+              p=root/x['Path']; assert p.stat().st_size==x['Size'],p
+              if p.suffix!='.bag':
+                  q=dest/x['Path']; q.parent.mkdir(parents=True,exist_ok=True); shutil.copyfile(p,q)
+          p=next(root/x['Path'] for x in rows if x['Path'].endswith('.bag'))
+          required={'/livox/mid360/points','/livox/mid360/imu','/novatel/oem7/fix','/ublox/f9p/fix'}
+          with Reader(p) as r:
+              chosen=[c for c in r.connections if c.topic in required]
+              assert {c.topic for c in chosen}==required
+              counts={}
+              with Writer(dest/'sensors.bag') as w:
+                  mapping={c.id:w.add_connection(c.topic,c.msgtype,msgdef=c.msgdef.data,md5sum=c.digest) for c in chosen}
+                  for c,t,data in r.messages(connections=chosen):
+                      w.write(mapping[c.id],t,data)
+                      counts[c.topic]=counts.get(c.topic,0)+1
+              assert all(counts.get(c.topic,0)==sum(k.msgcount for k in chosen if k.topic==c.topic) for c in chosen)
+          (dest/'source.json').write_bytes(pathlib.Path('report/source.json').read_bytes())
+          (dest/'counts.json').write_text(json.dumps(counts))
+          hashes={}
+          for p in dest.rglob('*'):
+              if p.is_file():
+                  with p.open('rb') as f: hashes[str(p.relative_to(dest))]=hashlib.file_digest(f,'sha256').hexdigest()
+          (dest/'sha256.json').write_text(json.dumps(hashes))
+          PY
+      - name: Validate prepared dataset
+        run: |
+          "$RUNNER_TEMP/bagvenv/bin/python" - <<'PY'
+          import pathlib,json,hashlib
+          from rosbags.rosbag1 import Reader
+          d=pathlib.Path('prepared')
+          assert (d/'source.json').read_bytes()==pathlib.Path('report/source.json').read_bytes()
+          for n,h in json.loads((d/'sha256.json').read_text()).items():
+              with (d/n).open('rb') as f: assert hashlib.file_digest(f,'sha256').hexdigest()==h,n
+          expected=json.loads((d/'counts.json').read_text())
+          with Reader(d/'sensors.bag') as r:
+              actual={}
+              for c in r.connections: actual[c.topic]=actual.get(c.topic,0)+c.msgcount
+              assert actual==expected and all(actual.values())
+              result={'counts':actual,'start_ns':r.start_time,'end_ns':r.end_time,'bag_bytes':(d/'sensors.bag').stat().st_size}
+          pathlib.Path('report/prepared.json').write_text(json.dumps(result,indent=2))
+          print(result)
+          PY
+      - uses: actions/cache/save@v4
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          path: prepared
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+      - name: Record cache status
+        run: echo "cache-hit=${{ steps.cache.outputs.cache-hit }}" > report/cache.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: access-06-a-${{ inputs.sequence }}
+          path: report/
+          if-no-files-found: ignore
