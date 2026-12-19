@@ -19,6 +19,8 @@ assert gnss=='/novatel/oem7/fix'
 mode=os.environ.get('I2NAV_FUSION_MODE','short')
 rate=float(os.environ.get('I2NAV_FUSION_RATE','1'))
 assert mode in ('short','full') and rate in (1.,2.)
+variant=os.environ.get('I2NAV_FUSION_VARIANT','baseline')
+assert variant in ('baseline','strict_cov','innovation','recovery')
 duration=120. if mode=='short' else (meta['end_ns']-meta['start_ns'])/1e9
 if mode=='full':
     assert meta['counts']=={imu:248858,lidar:12442,gnss:1244,contract['gps_secondary_topic']:1244}
@@ -69,7 +71,14 @@ cfg['initialize'].update(minimum_fixed_samples=10,minimum_horizontal_span_m=5.,m
 cfg['gnss'].update(rate_hz=1.,topic=gnss,quality_source='NavSatFix valid status and PSD covariance (not RTK-fixed)',accepted_quality_codes=[],min_sigma_enu_m=[.10,.10,.30],fallback_sigma_enu_m=[1.,1.,2.],recovery_consecutive_fixes=2)
 (out/'experiment.yaml').write_text(yaml.safe_dump(cfg))
 subprocess.run(['python3','scripts/render_params.py',str(out/'experiment.yaml'),str(out/'adapter_params.yaml'),str(out),'baseline'],check=True)
-save('contract_used.json',{'imu':imu,'lidar':lidar,'gnss':gnss,'rate_hz':1,'lever_I_m':contract['gnss_lever_I_m'],'output_reference':'internal IMU; base offset zero','motion_heading':'causal HF local state + OEM7 antenna positions; no heading factor; no truth','fixed_status_claim':False,'gnss_sigma_floor_m':[.1,.1,.3],'graph': 'unchanged RTK-SLAM HF core baseline; QR; innovation/recovery/hold ablations off','truth_read_after_shutdown':True})
+if variant!='baseline':
+    param_path=out/'adapter_params.yaml'
+    params=yaml.safe_load(param_path.read_text())
+    aparams=params['/rtk_hf_estimator']['ros__parameters']['adapter']
+    if variant=='strict_cov':aparams['i2nav_strict_cov']=True
+    else:aparams['gnss_quality_mode']=variant
+    param_path.write_text(yaml.safe_dump(params))
+save('contract_used.json',{'imu':imu,'lidar':lidar,'gnss':gnss,'rate_hz':1,'lever_I_m':contract['gnss_lever_I_m'],'output_reference':'internal IMU; base offset zero','motion_heading':'causal HF local state + OEM7 antenna positions; no heading factor; no truth','fixed_status_claim':False,'gnss_sigma_floor_m':[.1,.1,.3],'graph': 'unchanged RTK-SLAM HF core baseline; QR; no alignment hold','gnss_variant':variant,'truth_read_after_shutdown':True})
 lio_bin=subprocess.check_output(['ros2','pkg','prefix','super_lio'],text=True).strip()+'/lib/super_lio/super_lio_node'
 hf_bin=str(pathlib.Path('i2nav_hf_overlay/install/rtk_hf_adapter/lib/rtk_hf_adapter/rtk_hf_estimator').resolve())
 assert os.access(lio_bin,os.X_OK) and os.access(hf_bin,os.X_OK)
@@ -109,10 +118,15 @@ with (out/'lio.log').open('w') as llog,(out/'hf.log').open('w') as hlog,(out/'pl
         if player is not None and player.poll() is None:stop(player)
         exit_codes=[stop(p) for p in processes]
         node.destroy_node();rclpy.shutdown()
-save('runtime.json',{'ready':ready,'survived':survived,'timed_out':timed_out,'player_exit':None if player is None else player.returncode,'node_exit_codes':exit_codes,'monitor_received':dict(counts),'mode':mode,'rate':rate,'requested_duration_s':duration,'replay_wall_s':replay_wall,'expected_imu':expected_imu,'expected_gnss':expected_gnss})
+save('runtime.json',{'ready':ready,'survived':survived,'timed_out':timed_out,'player_exit':None if player is None else player.returncode,'node_exit_codes':exit_codes,'monitor_received':dict(counts),'mode':mode,'rate':rate,'variant':variant,'requested_duration_s':duration,'replay_wall_s':replay_wall,'expected_imu':expected_imu,'expected_gnss':expected_gnss})
 summary_path=out/'adapter_summary.json'
 summary=json.loads(summary_path.read_text()) if summary_path.is_file() else {}
 save('fusion_summary.json',summary)
+quality_file=out/'gnss_quality.csv'
+if quality_file.is_file():
+    import csv
+    qrows=list(csv.DictReader(quality_file.open()))
+    save('gate_decisions.json',{'variant':variant,'rows':len(qrows),'reason_counts':dict(collections.Counter(row['reason'] for row in qrows)),'accepted_counts':dict(collections.Counter(row['accepted'] for row in qrows))})
 def read_traj(name):
     path=out/name
     if not path.is_file() or path.stat().st_size==0:return np.empty((0,8))
@@ -195,6 +209,6 @@ if min(len(l),len(g),len(truth))>20:
 save('accuracy.json',accuracy)
 gates={'runtime_ok':bool(ready and survived and not timed_out and player is not None and player.returncode==0 and all(x==0 for x in exit_codes)),'lio_count':len(l)>=1000,'lio_span':span(l)>=105,'lio_submitted':summary.get('lio_submitted',0)>=900,'hf_local_span':span(h)>=90,'sensor_monitor_imu':counts['imu']>=.98*24000,'sensor_monitor_gnss':counts['gnss']>=110,'primary_received':summary.get('gnss_seen',0)>=110,'motion_heading_lock':bool(summary.get('heading_locked',False)),'gnss_submissions':summary.get('gnss_submitted',0)>=20,'global_span':span(g)>=25,'common_truth_overlap':bool(common>=200 and accuracy['status']=='diagnostic')}
 if mode=='full':
-    gates.update(lio_count=len(l)>=int(.95*meta['counts'][lidar]),lio_span=span(l)>=duration-15,lio_submitted=summary.get('lio_submitted',0)>=int(.90*meta['counts'][lidar]),hf_local_span=span(h)>=duration-20,sensor_monitor_imu=counts['imu']>=.98*expected_imu,sensor_monitor_gnss=counts['gnss']>=.98*expected_gnss,primary_received=summary.get('gnss_seen',0)>=.98*expected_gnss,gnss_submissions=summary.get('gnss_submitted',0)>=.80*expected_gnss,global_span=span(g)>=duration-120,common_truth_overlap=bool(common>=10800 and accuracy['status']=='diagnostic'),heading_lock_within_120s=bool(len(g) and g[0,0]-base<120),lio_max_gap_under_1s=bool(len(l)>1 and np.diff(l[:,0]).max()<1),hf_global_max_gap_under_1s=bool(len(g)>1 and np.diff(g[:,0]).max()<1))
+    gates.update(lio_count=len(l)>=int(.95*meta['counts'][lidar]),lio_span=span(l)>=duration-15,lio_submitted=summary.get('lio_submitted',0)>=int(.90*meta['counts'][lidar]),hf_local_span=span(h)>=duration-20,sensor_monitor_imu=counts['imu']>=.98*expected_imu,sensor_monitor_gnss=counts['gnss']>=.98*expected_gnss,primary_received=summary.get('gnss_seen',0)>=.98*expected_gnss,gnss_submissions=summary.get('gnss_submitted',0)>=(.80*expected_gnss if variant=='baseline' else 20),global_span=span(g)>=duration-120,common_truth_overlap=bool(common>=10800 and accuracy['status']=='diagnostic'),heading_lock_within_120s=bool(len(g) and g[0,0]-base<120),lio_max_gap_under_1s=bool(len(l)>1 and np.diff(l[:,0]).max()<1),hf_global_max_gap_under_1s=bool(len(g)>1 and np.diff(g[:,0]).max()<1))
 save('gates.json',{k:bool(v) for k,v in gates.items()})
 assert all(gates.values()),gates
