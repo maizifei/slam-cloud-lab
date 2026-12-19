@@ -1,0 +1,134 @@
+name: OneDrive-Access-06-B1-R2
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/onedrive-access-06-b1-r2.yml'
+permissions:
+  contents: read
+jobs:
+  convert:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/cache/restore@v4
+        with:
+          path: prepared
+          key: i2nav-ros1-v1-building00-3af3cc3ac04e672a1c23a774efbac7f23d63586caf69a518a3d19a27122c248f
+          fail-on-cache-miss: true
+      - name: Install tools
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install rosbags==0.11.11 numpy==2.5.5
+      - name: Convert with explicit ROS2 schema
+        run: |
+          mkdir -p report
+          "$RUNNER_TEMP/venv/bin/python" - <<'PY'
+          import pathlib,json,hashlib,collections,time
+          import numpy as np
+          from rosbags.highlevel import AnyReader
+          from rosbags.typesys import Stores,get_typestore,get_types_from_msg
+          from rosbags.rosbag2 import Writer,Reader
+          d=pathlib.Path('prepared')
+          for n,h in json.loads((d/'sha256.json').read_text()).items():
+              with (d/n).open('rb') as f: assert hashlib.file_digest(f,'sha256').hexdigest()==h,n
+          store=get_typestore(Stores.ROS2_JAZZY)
+          point='livox_ros_driver2/msg/CustomPoint'
+          cloud='livox_ros_driver2/msg/CustomMsg'
+          store.register(get_types_from_msg('uint32 offset_time\nfloat32 x\nfloat32 y\nfloat32 z\nuint8 reflectivity\nuint8 tag\nuint8 line\n',point))
+          store.register(get_types_from_msg('std_msgs/Header header\nuint64 timebase\nuint32 point_num\nuint8 lidar_id\nuint8[3] rsvd\nlivox_ros_driver2/CustomPoint[] points\n',cloud))
+          rename=lambda typ: typ.replace('livox_ros_driver/','livox_ros_driver2/')
+          def fields(typ):
+              return [name for name,_ in store.fielddefs[typ][1]]
+          def convert(obj,typ=None):
+              if isinstance(obj,np.ndarray): return obj.copy()
+              if isinstance(obj,list): return [convert(x) for x in obj]
+              if not hasattr(obj,'__msgtype__'): return obj
+              typ=typ or rename(obj.__msgtype__)
+              return store.types[typ](**{n:convert(getattr(obj,n)) for n in fields(typ)})
+          def equal(a,b):
+              if isinstance(a,np.ndarray): return np.array_equal(a,b,equal_nan=True)
+              if isinstance(a,list): return len(a)==len(b) and all(equal(x,y) for x,y in zip(a,b))
+              if hasattr(b,'__msgtype__'):
+                  return all(equal(getattr(a,n),getattr(b,n)) for n in fields(b.__msgtype__))
+              if isinstance(a,float) and isinstance(b,float) and np.isnan(a) and np.isnan(b): return True
+              return a==b
+          dest=pathlib.Path('converted')
+          counts=collections.Counter(); samples=collections.Counter(); modes={}; first={}; last={}; started=time.monotonic()
+          with AnyReader([d/'sensors.bag']) as r:
+              expected=json.loads((d/'counts.json').read_text())
+              schema={c.topic:{'type':c.msgtype,'definition':c.msgdef.data} for c in r.connections}
+              pathlib.Path('report/source-schema.json').write_text(json.dumps(schema,indent=2))
+              # Recursively compare serialized fields (excluding the ROS1 Header.seq).
+              # Only a wire-compatible type may use the fast path.
+              def wire_same(src,dst):
+                  if src==dst=='std_msgs/msg/Header': return True
+                  from rosbags.interfaces import Nodetype
+                  a=r.typestore.fielddefs[src][1]; b=store.fielddefs[dst][1]
+                  if len(a)!=len(b): return False
+                  def same_type(x,y):
+                      if x[0]!=y[0]: return False
+                      if x[0]==Nodetype.NAME:
+                          return rename(x[1])==y[1] and wire_same(x[1],y[1])
+                      if x[0] in (Nodetype.ARRAY,Nodetype.SEQUENCE):
+                          return x[1][1]==y[1][1] and same_type(x[1][0],y[1][0])
+                      return x==y
+                  return all(n==m and same_type(x,y) for (n,x),(m,y) in zip(a,b))
+              compatible={c.topic:wire_same(c.msgtype,rename(c.msgtype)) for c in r.connections}
+              print('Wire compatibility:',compatible,flush=True)
+              with Writer(dest,version=9) as w:
+                  mapping={c.id:w.add_connection(c.topic,c.msgtype.replace('livox_ros_driver/','livox_ros_driver2/'),typestore=store) for c in r.connections}
+                  for c,t,raw in r.messages():
+                      typ=mapping[c.id].msgtype
+                      if c.topic not in modes:
+                          m=r.deserialize(raw,c.msgtype)
+                          reference=store.serialize_cdr(convert(m,typ),typ)
+                          assert equal(m,store.deserialize_cdr(reference,typ)),(c.topic,'field migration')
+                          try:
+                              assert compatible[c.topic], 'Different serialized layout; use explicit fields'
+                              candidate=store.ros1_to_cdr(raw,typ)
+                              assert equal(m,store.deserialize_cdr(candidate,typ)),(c.topic,'direct CDR')
+                          except Exception as exc:
+                              modes[c.topic]='explicit_fields'
+                              print('Direct conversion unavailable:',c.topic,type(exc).__name__,str(exc),flush=True)
+                          else:
+                              modes[c.topic]='direct_cdr'
+                          print('Preflight passed:',c.topic,modes[c.topic],flush=True)
+                      if modes[c.topic]=='direct_cdr':
+                          encoded=store.ros1_to_cdr(raw,typ)
+                      else:
+                          encoded=store.serialize_cdr(convert(r.deserialize(raw,c.msgtype),typ),typ)
+                      if counts[c.topic]<3 or counts[c.topic]%1000==0:
+                          m=r.deserialize(raw,c.msgtype)
+                          decoded=store.deserialize_cdr(encoded,typ)
+                          assert equal(m,decoded),(c.topic,counts[c.topic])
+                          samples[c.topic]+=1
+                      w.write(mapping[c.id],t,encoded)
+                      first.setdefault(c.topic,t)
+                      last[c.topic]=t
+                      counts[c.topic]+=1
+                      if sum(counts.values())%25000==0:
+                          print('Progress',dict(counts),round(time.monotonic()-started,1),flush=True)
+              assert dict(counts)==expected
+          with Reader(dest) as r:
+              got=collections.Counter()
+              for c in r.connections: got[c.topic]+=c.msgcount
+              assert got==counts,(dict(got),dict(counts))
+              actual=collections.Counter(); af={}; al={}
+              for c,t,raw in r.messages():
+                  af.setdefault(c.topic,t); al[c.topic]=t
+                  if actual[c.topic]<3 or actual[c.topic]%1000==0:
+                      store.deserialize_cdr(raw,c.msgtype)
+                  actual[c.topic]+=1
+              assert actual==counts and af==first and al==last,(actual,af,al)
+              result={'counts':dict(got),'roundtrip_samples':dict(samples),'start_ns':r.start_time,'end_ns':r.end_time,'types':{c.topic:c.msgtype for c in r.connections},'bytes':sum(p.stat().st_size for p in dest.rglob('*') if p.is_file()),'modes':modes,'first_ns':first,'last_ns':last,'elapsed_s':time.monotonic()-started,'timebase_policy':'preserve source; normalization pending'}
+          pathlib.Path('report/conversion.json').write_text(json.dumps(result,indent=2))
+          print(result)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: access-06-B1-R2
+          path: report/
+          if-no-files-found: ignore
