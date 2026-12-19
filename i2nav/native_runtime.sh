@@ -29,6 +29,7 @@ cat > "$pkg/package.xml" <<'XML'
   <depend>std_msgs</depend>
   <exec_depend>rosidl_default_runtime</exec_depend>
   <member_of_group>rosidl_interface_packages</member_of_group>
+  <export><build_type>ament_cmake</build_type></export>
 </package>
 XML
 cat > "$pkg/CMakeLists.txt" <<'CMAKE'
@@ -43,9 +44,14 @@ ament_package()
 CMAKE
 (
   cd /tmp/i2nav_native_ws
+  colcon list
+  colcon list | grep -E 'livox_ros_driver2.*\(ros\.ament_cmake\)'
   colcon build --packages-select livox_ros_driver2 --executor sequential --cmake-args -DBUILD_TESTING=OFF
 ) 2>&1 | tee report_native/interface_build.log
 source /tmp/i2nav_native_ws/install/setup.bash
+test -f /tmp/i2nav_native_ws/install/livox_ros_driver2/share/ament_index/resource_index/packages/livox_ros_driver2
+ros2 pkg prefix livox_ros_driver2 | tee report_native/interface-prefix.txt
+python3 -c 'from livox_ros_driver2.msg import CustomMsg; print(CustomMsg.__module__)'
 ros2 interface show livox_ros_driver2/msg/CustomMsg | tee report_native/CustomMsg.txt
 ros2 bag info i2nav_ready/bag | tee report_native/bag-info.txt
 export ROS_DOMAIN_ID=62
