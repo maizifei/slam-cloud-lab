@@ -1,6 +1,10 @@
 name: OneDrive-Access-01
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/onedrive-access-01.yml'
 permissions:
   contents: read
 jobs:
@@ -8,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      SHARE_URL: ${{ secrets.ONEDRIVE_SHARE_URL }}
+      SHARE_URL: 'https://1drv.ms/f/c/7da41598f6f07e02/EgJ-8PaYFaQggH3CBQAAAAABlmP45s_NHaBuLd3xXk04AA?e=sMNBhd'
     steps:
       - name: Probe anonymous access
         shell: bash
