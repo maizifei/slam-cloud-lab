@@ -1,0 +1,102 @@
+name: OneDrive-Access-06-D
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/onedrive-access-06-d.yml'
+      - 'i2nav/prepare_ros2.py'
+      - 'i2nav/native_check.py'
+      - 'i2nav/native_runtime.sh'
+permissions:
+  contents: read
+concurrency:
+  group: i2nav-access-06-d-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  prepare:
+    name: D1 - Normalize and cache full building00 ROS2 dataset
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    outputs:
+      cache_key: ${{ steps.key.outputs.key }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Dataset cache fingerprint
+        id: key
+        run: echo "key=i2nav-ros2-v1-building00-3af3cc3ac04e672a1c23a774efbac7f23d63586caf69a518a3d19a27122c248f-$(sha256sum i2nav/prepare_ros2.py | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        id: normalized
+        with:
+          path: i2nav_ready
+          key: ${{ steps.key.outputs.key }}
+      - uses: actions/cache/restore@v4
+        if: steps.normalized.outputs.cache-hit != 'true'
+        with:
+          path: prepared
+          key: i2nav-ros1-v1-building00-3af3cc3ac04e672a1c23a774efbac7f23d63586caf69a518a3d19a27122c248f
+          fail-on-cache-miss: true
+      - name: Install verified converter version
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install rosbags==0.11.11 numpy==2.5.5 pyyaml
+      - name: Normalize full bundle on cache miss
+        if: steps.normalized.outputs.cache-hit != 'true'
+        run: |
+          "$RUNNER_TEMP/venv/bin/python" i2nav/prepare_ros2.py
+      - name: Verify bundle and collect contract
+        run: |
+          mkdir -p report
+          "$RUNNER_TEMP/venv/bin/python" i2nav/prepare_ros2.py --verify-only
+          cp i2nav_ready/{conversion.json,contract.json,sha256.json} report/
+          cp i2nav_ready/bag/metadata.yaml report/rosbag-metadata.yaml
+          du -sh i2nav_ready | tee report/dataset-size.txt
+          df -h . | tee report/disk.txt
+          echo "${{ steps.key.outputs.key }}" > report/cache-key.txt
+          echo "cache-hit=${{ steps.normalized.outputs.cache-hit }}" >> report/cache-key.txt
+      - uses: actions/cache/save@v4
+        if: steps.normalized.outputs.cache-hit != 'true'
+        with:
+          path: i2nav_ready
+          key: ${{ steps.key.outputs.key }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: access-06-d1-contract
+          path: report/
+          if-no-files-found: ignore
+  native:
+    name: D2 - Native Jazzy typed bag replay
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/cache/restore@v4
+        with:
+          path: i2nav_ready
+          key: ${{ needs.prepare.outputs.cache_key }}
+          fail-on-cache-miss: true
+      - name: Verify cache on independent runner
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,pathlib
+          d=pathlib.Path('i2nav_ready')
+          for n,h in json.loads((d/'sha256.json').read_text()).items():
+              with (d/n).open('rb') as f: assert hashlib.file_digest(f,'sha256').hexdigest()==h,n
+          print('Bundle hash verification passed')
+          PY
+      - name: Native Jazzy replay and subscription checks
+        run: |
+          mkdir -p report_native
+          docker run --rm -v "$PWD:/work" -w /work ros:jazzy-ros-base bash i2nav/native_runtime.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: access-06-d2-native
+          path: report_native/
+          if-no-files-found: ignore
