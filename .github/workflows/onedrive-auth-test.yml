@@ -1,4 +1,4 @@
-name: OneDrive-Access-05-ABC
+name: OneDrive-Access-05-ABC-R
 on:
   workflow_dispatch:
 permissions:
@@ -25,8 +25,12 @@ jobs:
           printf '%s\n' "$RCLONE_CONFIG_TEXT" > "$cfg"
           unset RCLONE_CONFIG_TEXT
           mkdir -p report
+          rclone version
+          echo 'Enumerating dataset root'
           rclone --config "$cfg" lsjson onedrive: --onedrive-drive-id '7DA41598F6F07E02' --onedrive-root-folder-id '7DA41598F6F07E02!1474' --recursive > report/manifest.json
-          rclone --config "$cfg" copyto onedrive:calibration.yaml report/calibration.yaml --onedrive-drive-id '7DA41598F6F07E02' --onedrive-root-folder-id '7DA41598F6F07E02!1474'
+          python -c "import json; r=json.load(open('report/manifest.json')); print('Manifest entries:',len(r)); assert any(x['Path']=='calibration.yaml' and not x['IsDir'] for x in r)"
+          echo 'Downloading calibration only'
+          rclone --config "$cfg" copy onedrive: report/ --include '/calibration.yaml' --max-depth 1 --onedrive-drive-id '7DA41598F6F07E02' --onedrive-root-folder-id '7DA41598F6F07E02!1474'
           python - <<'PY'
           import json, pathlib, hashlib
           rows=json.load(open('report/manifest.json'))
@@ -36,7 +40,8 @@ jobs:
           print(json.dumps({'total_bytes':sum(x['Size'] for x in rows if not x['IsDir']),'entries':len(rows),'files':sum(not x['IsDir'] for x in rows),'calibration_bytes':expected,'sha256':hashlib.sha256(f.read_bytes()).hexdigest()}))
           PY
       - uses: actions/upload-artifact@v4
-        if: success()
+        if: always()
         with:
           name: onedrive-auth-report
           path: report/
+          if-no-files-found: ignore
