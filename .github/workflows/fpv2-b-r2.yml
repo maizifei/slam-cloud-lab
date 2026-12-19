@@ -1,0 +1,47 @@
+name: FPV2-B-R2 metadata readiness
+on:
+  push:
+    branches: [experiment/fusionportable-v2-probe]
+    paths: ['.github/workflows/fpv2-b-r2.yml']
+jobs:
+  metadata:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Fetch small independent reference files
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/fpv2-meta
+          python -m venv /tmp/fpv2-venv
+          /tmp/fpv2-venv/bin/pip install requests pyyaml
+          /tmp/fpv2-venv/bin/python - <<'PY'
+          import requests, pathlib, yaml, math
+          files=[('legged_transition00.txt','1a7Y5caxiZDvvOFm3Plg0o7uFHOm6oCfG',249357),('dataset_info.yaml','1zvf9CfNxV3PkLOguBzFtmjmL3CpD8rjS',6091),('dataset_sensor_calibration.yaml','1JGGKaSsMPUpldCKHokv0i_uFl04Mvnje',1342)]
+          for name,fid,size in files:
+              with requests.get('https://drive.usercontent.google.com/download',params={'id':fid,'export':'download','confirm':'t'},headers={'Range':f'bytes=0-{size-1}','Accept-Encoding':'identity'},stream=True,timeout=(15,45)) as r:
+                  data=r.raw.read(size+1)
+                  if b'quota exceeded' in data.lower(): raise SystemExit('QUOTA: stop without retries')
+                  if r.status_code not in (200,206) or len(data)!=size or b'<html' in data[:512].lower(): raise RuntimeError(f'{name}: invalid response {r.status_code} {len(data)}')
+                  if r.status_code==206 and r.headers.get('Content-Range')!=f'bytes 0-{size-1}/{size}': raise RuntimeError('range mismatch')
+                  pathlib.Path('/tmp/fpv2-meta',name).write_bytes(data)
+                  print(name,'verified',len(data))
+                  if name.endswith('.yaml'):
+                      obj=yaml.safe_load(data)
+                      print(yaml.safe_dump(obj,sort_keys=False)[:12000])
+                  else:
+                      lines=[x for x in data.decode().splitlines() if x.strip() and not x.startswith('#')]
+                      print('trajectory rows',len(lines),'first',lines[0],'last',lines[-1])
+                      rows=[[float(v) for v in x.split()] for x in lines]
+                      print('column counts',sorted(set(map(len,rows))))
+                      print('timestamp monotonic',all(b[0]>a[0] for a,b in zip(rows,rows[1:])))
+          PY
+      - name: Inspect public calibration repository
+        run: |
+          git clone --depth 1 https://github.com/fusionportable/calibration_files /tmp/fpv2-calib
+          find /tmp/fpv2-calib -iname '*gnss*' -o -iname '*imu*' -o -iname '*lidar*'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fpv2-reference-metadata
+          path: /tmp/fpv2-meta
+          if-no-files-found: warn
