@@ -1,0 +1,39 @@
+name: FPV2-B full download and bag inspection
+on:
+  push:
+    branches: [experiment/fusionportable-v2-probe]
+    paths: ['.github/workflows/fpv2-b.yml']
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Download and verify archive
+        run: |
+          set -euo pipefail
+          df -h
+          mkdir -p /tmp/fpv2
+          cd /tmp/fpv2
+          curl --fail --location --retry 4 --retry-delay 5 --connect-timeout 30 --max-time 3600 -o sequence.7z 'https://drive.usercontent.google.com/download?id=1PP_MG6b14Ne_boRkcfaCtDn0KJFxbIDe&export=download&confirm=t'
+          test "$(stat -c%s sequence.7z)" = 8159115717
+          sha256sum sequence.7z
+          7z l sequence.7z
+          7z t sequence.7z
+          7z x sequence.7z -oextracted
+          df -h
+          find extracted -type f -printf '%s %p\n'
+      - name: Inspect ROS1 bag metadata
+        run: |
+          python -m venv /tmp/fpv2-venv
+          /tmp/fpv2-venv/bin/pip install rosbags
+          /tmp/fpv2-venv/bin/python - <<'PY'
+          from pathlib import Path
+          from rosbags.rosbag1 import Reader
+          bags=list(Path('/tmp/fpv2/extracted').rglob('*.bag'))
+          if not bags: raise RuntimeError('No ROS1 bags found')
+          for bag in bags:
+              with Reader(bag) as r:
+                  print('BAG',bag,'duration',r.duration/1e9,'start',r.start_time/1e9,'end',r.end_time/1e9)
+                  for c in r.connections:
+                      print(c.topic,c.msgtype,c.msgcount, 'mean Hz',c.msgcount/max(r.duration/1e9,1e-9))
+          PY
