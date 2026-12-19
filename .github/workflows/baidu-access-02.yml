@@ -1,0 +1,71 @@
+name: Baidu-Access-02
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/baidu-access-02.yml']
+permissions:
+  contents: read
+jobs:
+  public-ui:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Inspect folder and standard download controls
+        run: |
+          mkdir -p report
+          python - <<'PY'
+          import json, hashlib
+          from playwright.sync_api import sync_playwright
+          result={}
+          with sync_playwright() as p:
+              browser=p.chromium.launch()
+              page=browser.new_page(locale='zh-CN',accept_downloads=True)
+              try:
+                  page.goto('https://pan.baidu.com/s/1UGZI-LvoTKxH6GN6JbzMZw?pwd=hs6p',wait_until='domcontentloaded',timeout=45000)
+                  page.wait_for_timeout(6000)
+                  result['root_text']=page.locator('body').inner_text()[:10000]
+                  candidates=page.get_by_text('i2Nav-Robot',exact=True)
+                  result['folder_matches']=candidates.count()
+                  if candidates.count():
+                      candidates.last.dblclick(timeout=10000)
+                      page.wait_for_timeout(5000)
+                  result['folder_text']=page.locator('body').inner_text()[:15000]
+                  page.screenshot(path='report/folder.png')
+                  target=page.get_by_text('calibration.yaml',exact=True)
+                  if target.count()==1:
+                      target.click(timeout=5000)
+                      page.wait_for_timeout(1000)
+                      result['selection_text']=page.locator('body').inner_text()[:10000]
+                      # Only use a visible, unambiguous standard download button.
+                      buttons=page.get_by_role('button',name='下载',exact=True)
+                      visible=[b for b in buttons.all() if b.is_visible()]
+                      result['download_button_count']=len(visible)
+                      if len(visible)==1:
+                          downloads=[]
+                          page.on('download',lambda d: downloads.append(d))
+                          visible[0].click(timeout=5000)
+                          page.wait_for_timeout(5000)
+                          result['download_ui_text']=page.locator('body').inner_text()[:10000]
+                          if downloads:
+                              d=downloads[0]
+                              if d.suggested_filename=='calibration.yaml':
+                                  path=d.path()
+                                  data=path.read_bytes()
+                                  result['download']={'name':d.suggested_filename,'size':len(data),'sha256':hashlib.sha256(data).hexdigest()}
+                          page.screenshot(path='report/download-ui.png')
+              except Exception as e:
+                  result['error']=type(e).__name__
+              finally:
+                  browser.close()
+          print(json.dumps(result,ensure_ascii=False))
+          json.dump(result,open('report/result.json','w'),ensure_ascii=False,indent=2)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: baidu-public-ui
+          path: report/
