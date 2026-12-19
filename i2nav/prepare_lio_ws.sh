@@ -5,7 +5,7 @@ source /opt/ros/jazzy/setup.bash
 mkdir -p evidence07 lio_ws/src
 apt-get update
 apt-get install -y --no-install-recommends \
-  ca-certificates curl git build-essential cmake libeigen3-dev libpcl-dev \
+  ca-certificates curl git zstd build-essential cmake libeigen3-dev libpcl-dev \
   libgoogle-glog-dev libgflags-dev libtbb-dev libboost-all-dev \
   python3-colcon-common-extensions python3-numpy python3-yaml \
   ros-jazzy-pcl-conversions ros-jazzy-tf2-ros ros-jazzy-visualization-msgs \
