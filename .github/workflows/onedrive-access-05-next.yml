@@ -1,0 +1,168 @@
+name: OneDrive-Access-05-D3-D4-E
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    name: Access-05-${{ matrix.mode }}
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [D3, D4, E]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rclone python3-numpy python3-venv
+          if [[ "${{ matrix.mode }}" == D4 ]]; then
+            python3 -m venv "$RUNNER_TEMP/bagvenv"
+            "$RUNNER_TEMP/bagvenv/bin/pip" install rosbags
+          fi
+      - name: Run independent probe
+        env:
+          RCLONE_CONFIG_TEXT: ${{ secrets.ONEDRIVE_RCLONE_CONFIG }}
+          MODE: ${{ matrix.mode }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          cfg=$(mktemp)
+          work=$(mktemp -d)
+          trap 'rm -f "$cfg"; rm -rf "$work"' EXIT
+          test -n "$RCLONE_CONFIG_TEXT"
+          printf '%s\n' "$RCLONE_CONFIG_TEXT" > "$cfg"
+          unset RCLONE_CONFIG_TEXT
+          rc=(rclone --config "$cfg" --onedrive-drive-id '7DA41598F6F07E02' --onedrive-root-folder-id '7DA41598F6F07E02!1474')
+          mkdir -p report
+          if [[ "$MODE" == E ]]; then
+            python3 - "$cfg" <<'PY'
+          import configparser,json,sys
+          p=sys.argv[1]
+          c=configparser.ConfigParser(interpolation=None)
+          c.read(p)
+          t=json.loads(c['onedrive']['token'])
+          assert t.get('refresh_token'), 'Missing refresh token'
+          t['expiry']='2000-01-01T00:00:00Z'
+          c['onedrive']['token']=json.dumps(t)
+          with open(p,'w') as f: c.write(f)
+          PY
+            "${rc[@]}" lsjson onedrive: --max-depth 1 > report/root.json
+            python3 - "$cfg" <<'PY'
+          import configparser,json,sys,datetime,pathlib
+          c=configparser.ConfigParser(interpolation=None)
+          c.read(sys.argv[1])
+          t=json.loads(c['onedrive']['token'])
+          expiry=datetime.datetime.fromisoformat(t['expiry'].replace('Z','+00:00'))
+          assert expiry>datetime.datetime.now(datetime.timezone.utc)
+          pathlib.Path('report/refresh.json').write_text(json.dumps({'forced_expiry_refresh':True,'root_entries':len(json.load(open('report/root.json')))}))
+          PY
+            exit 0
+          fi
+          "${rc[@]}" lsjson onedrive: --recursive > report/manifest.json
+          df -B1 . > report/disk-before.txt
+          if [[ "$MODE" == D3 ]]; then
+            python3 - <<'PY'
+          import json,pathlib
+          rows=json.load(open('report/manifest.json'))
+          files=[x for x in rows if not x['IsDir'] and pathlib.PurePosixPath(x['Path']).suffix.lower() in {'.txt','.pos','.nav','.csv','.yaml'}]
+          assert files and sum(x['Size'] for x in files)<3*1024**3
+          pathlib.Path('report/selected.txt').write_text(''.join(x['Path']+'\n' for x in files))
+          PY
+            "${rc[@]}" copy onedrive: "$work" --files-from report/selected.txt --transfers 4 --checkers 8 --stats 30s
+            python3 - "$work" <<'PY'
+          import numpy as np,json,pathlib,sys
+          root=pathlib.Path(sys.argv[1])
+          expected={x['Path']:x['Size'] for x in json.load(open('report/manifest.json')) if not x['IsDir']}
+          def q(a):
+              a=np.asarray(a); a=a[np.isfinite(a)]
+              return dict(zip(['min','p50','p95','p99','max'],map(float,np.percentile(a,[0,50,95,99,100])))) if a.size else None
+          out={}
+          for name in pathlib.Path('report/selected.txt').read_text().splitlines():
+              p=root/name
+              assert p.stat().st_size==expected[name],name
+              if p.suffix.lower()=='.yaml': continue
+              rows=[]; skipped=0; widths={}
+              with p.open(errors='replace') as f:
+                  for line in f:
+                      if not line.strip(): continue
+                      try: a=[float(v) for v in line.replace(',',' ').split()]
+                      except ValueError: skipped+=1; continue
+                      if not a: continue
+                      widths[len(a)]=widths.get(len(a),0)+1
+                      rows.append(a)
+              if not rows:
+                  out[name]={'skipped':skipped,'error':'no numeric rows'}; continue
+              width=max(widths,key=widths.get)
+              a=np.asarray([r for r in rows if len(r)==width],dtype=float)
+              t=a[:,0]; dt=np.diff(t); good=dt[np.isfinite(dt)&(dt>0)]
+              d={'rows':len(a),'widths':widths,'skipped':skipped,'start':float(t[0]),'end':float(t[-1]),'dt':q(good),'nonpositive_dt':int(np.sum(dt<=0)),'columns':[q(a[:,i]) for i in range(1,width)]}
+              if good.size:
+                  med=float(np.median(good)); d.update(median_rate_hz_assuming_seconds=1/med,gaps_gt_3median=int(np.sum(dt>3*med)))
+              if p.suffix.lower()=='.pos' and width==7:
+                  h=np.hypot(a[:,4],a[:,5]); v=np.abs(a[:,6])
+                  d['candidate_horizontal_sigma']=q(h); d['candidate_vertical_sigma']=q(v)
+                  for threshold in [.1,.5,1.0]:
+                      bad=(h>threshold)|(v>threshold)
+                      spans=[]; start=None
+                      for i,b in enumerate(bad):
+                          if b and start is None: start=i
+                          if start is not None and (not b or i==len(bad)-1):
+                              end=i if b else i-1
+                              spans.append(float(t[end]-t[start])); start=None
+                      d['sigma_proxy_'+str(threshold)]={'fraction':float(np.mean(bad)),'longest_observed_span_s':max(spans,default=0)}
+              out[name]=d
+          pathlib.Path('report/quality.json').write_text(json.dumps(out,indent=2,allow_nan=False))
+          print('Analyzed',len(out),'files')
+          PY
+          else
+            python3 - <<'PY'
+          import json,pathlib,shutil
+          rows=json.load(open('report/manifest.json'))
+          files=[x for x in rows if not x['IsDir'] and x['Path'].startswith('building00/') and x['Path'].lower().endswith('.bag')]
+          assert len(files)==1,files
+          x=files[0]
+          assert shutil.disk_usage('.').free>x['Size']+20*1024**3,'Insufficient disk reserve'
+          pathlib.Path('report/target.json').write_text(json.dumps(x))
+          pathlib.Path('report/selected.txt').write_text(x['Path']+'\n')
+          PY
+            start=$(date +%s)
+            "${rc[@]}" copy onedrive: "$work" --files-from report/selected.txt --transfers 1 --stats 60s --retries 3
+            end=$(date +%s)
+            "$RUNNER_TEMP/bagvenv/bin/python" - "$work" "$start" "$end" <<'PY'
+          import json,pathlib,sys,shutil
+          from rosbags.rosbag1 import Reader,Writer
+          target=json.load(open('report/target.json'))
+          p=pathlib.Path(sys.argv[1])/target['Path']
+          assert p.stat().st_size==target['Size']
+          sec=max(1,int(sys.argv[3])-int(sys.argv[2]))
+          pathlib.Path('report/download.json').write_text(json.dumps({'bytes':p.stat().st_size,'seconds':sec,'MiB_s':p.stat().st_size/2**20/sec}))
+          with Reader(p) as r:
+              topics=[dict(topic=c.topic,type=c.msgtype,count=c.msgcount) for c in r.connections]
+              pathlib.Path('report/topics.json').write_text(json.dumps({'start_ns':r.start_time,'end_ns':r.end_time,'topics':topics},indent=2))
+              chosen=[c for c in r.connections if ('mid360' in c.topic.lower() or 'livox' in c.topic.lower()) and ('imu' in c.topic.lower() or 'lidar' in c.topic.lower() or 'point' in c.topic.lower())]
+              if not chosen:
+                  pathlib.Path('report/extraction.json').write_text(json.dumps({'status':'needs_topic_review'}))
+              else:
+                  assert shutil.disk_usage(p.parent).free>10*1024**3
+                  dest=p.parent/'sample-60s.bag'
+                  counts={}
+                  with Writer(dest) as w:
+                      mapping={c.id:w.add_connection(c.topic,c.msgtype,msgdef=c.msgdef.data,md5sum=c.digest) for c in chosen}
+                      for c,t,data in r.messages(connections=chosen,start=r.start_time,stop=r.start_time+60*10**9):
+                          w.write(mapping[c.id],t,data)
+                          counts[c.topic]=counts.get(c.topic,0)+1
+                  with Reader(dest) as check:
+                      assert check.message_count==sum(counts.values()) and check.message_count>0
+                  pathlib.Path('report/extraction.json').write_text(json.dumps({'status':'sample_verified','bytes':dest.stat().st_size,'counts':counts}))
+          PY
+          fi
+          df -B1 . > report/disk-after.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: onedrive-access-05-${{ matrix.mode }}
+          path: report/
+          if-no-files-found: ignore
