@@ -1,0 +1,80 @@
+name: FPV2-B-R1 ranged download and inspect
+on:
+  push:
+    branches: [experiment/fusionportable-v2-probe]
+    paths: ['.github/workflows/fpv2-b-r1.yml']
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Download verified ranges
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/fpv2
+          python -m venv /tmp/fpv2-venv
+          /tmp/fpv2-venv/bin/pip install requests rosbags
+          /tmp/fpv2-venv/bin/python - <<'PY'
+          import requests, os, time, concurrent.futures
+          size=8159115717
+          path='/tmp/fpv2/sequence.7z'
+          url='https://drive.usercontent.google.com/download'
+          params={'id':'1PP_MG6b14Ne_boRkcfaCtDn0KJFxbIDe','export':'download','confirm':'t'}
+          chunk=32*1024*1024
+          def fetch(a,b):
+              for attempt in range(5):
+                  try:
+                      with requests.get(url,params=params,headers={'Range':f'bytes={a}-{b}','Accept-Encoding':'identity'},stream=True,timeout=(20,90)) as r:
+                          expected=f'bytes {a}-{b}/{size}'
+                          if r.status_code!=206 or r.headers.get('Content-Range')!=expected:
+                              print('BAD RESPONSE',a,b,r.status_code,dict(r.headers),next(r.iter_content(512),b'')[:512],flush=True)
+                              raise RuntimeError('range mismatch')
+                          data=bytearray()
+                          for block in r.iter_content(1024*1024):
+                              data.extend(block)
+                              if len(data)>b-a+1: raise RuntimeError('oversize range')
+                          if len(data)!=b-a+1: raise RuntimeError('short range')
+                          if a==0 and not data.startswith(bytes.fromhex('377abcaf271c')): raise RuntimeError('bad magic')
+                          with open(path,'r+b',buffering=0) as f:
+                              f.seek(a)
+                              if f.write(data)!=len(data): raise RuntimeError('short write')
+                          return len(data)
+                  except Exception as e:
+                      print('retry',a,b,attempt+1,repr(e),flush=True)
+                      if attempt==4: raise
+                      time.sleep(2**attempt)
+          with open(path,'wb') as f: f.truncate(size)
+          # Validate larger ranges before launching parallel work.
+          done=fetch(0,chunk-1)
+          print('first 32 MiB verified',flush=True)
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+              futures=[pool.submit(fetch,a,min(a+chunk,size)-1) for a in range(chunk,size,chunk)]
+              for i,f in enumerate(concurrent.futures.as_completed(futures)):
+                  done+=f.result()
+                  if i%8==0: print('verified bytes',done,'/',size,flush=True)
+          assert done==size
+          print('DOWNLOAD PASS',done,flush=True)
+          PY
+      - name: Verify and extract
+        run: |
+          set -euo pipefail
+          cd /tmp/fpv2
+          sha256sum sequence.7z
+          7z l sequence.7z
+          7z t sequence.7z
+          7z x sequence.7z -oextracted
+          df -h
+          find extracted -type f -printf '%s %p\n'
+      - name: Inspect ROS1 bag metadata
+        run: |
+          /tmp/fpv2-venv/bin/python - <<'PY'
+          from pathlib import Path
+          from rosbags.rosbag1 import Reader
+          bags=list(Path('/tmp/fpv2/extracted').rglob('*.bag'))
+          if not bags: raise RuntimeError('No ROS1 bags found')
+          for bag in bags:
+              with Reader(bag) as r:
+                  print('BAG',bag,'duration',r.duration/1e9,'start',r.start_time/1e9,'end',r.end_time/1e9)
+                  for c in r.connections:
+                      print(c.topic,c.msgtype,c.msgcount,'mean Hz',c.msgcount/max(r.duration/1e9,1e-9))
+          PY
