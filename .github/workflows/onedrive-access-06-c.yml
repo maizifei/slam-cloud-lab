@@ -1,0 +1,142 @@
+name: OneDrive-Access-06-C1-C2-C3
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/onedrive-access-06-c.yml'
+permissions:
+  contents: read
+jobs:
+  inspect:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [C1-timing, C2-extrinsics, C3-truth]
+    name: Access-06-${{ matrix.mode }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      MODE: ${{ matrix.mode }}
+    steps:
+      - uses: actions/cache/restore@v4
+        with:
+          path: prepared
+          key: i2nav-ros1-v1-building00-3af3cc3ac04e672a1c23a774efbac7f23d63586caf69a518a3d19a27122c248f
+          fail-on-cache-miss: true
+      - name: Install tools
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install rosbags==0.11.11 numpy==2.5.5 pyyaml
+      - name: Inspect verified source dataset
+        run: |
+          mkdir -p report
+          "$RUNNER_TEMP/venv/bin/python" - <<'PY'
+          import collections,hashlib,json,os,pathlib
+          import numpy as np
+          import yaml
+          from rosbags.highlevel import AnyReader
+          d=pathlib.Path('prepared'); out=pathlib.Path('report')
+          for name,h in json.loads((d/'sha256.json').read_text()).items():
+              with (d/name).open('rb') as f: assert hashlib.file_digest(f,'sha256').hexdigest()==h,name
+          expected=json.loads((d/'counts.json').read_text())
+          def save(name,data):
+              (out/name).write_text(json.dumps(data,indent=2,allow_nan=False))
+              print(name,json.dumps(data)[:16000],flush=True)
+          def stats(x):
+              x=np.asarray(x,dtype=float); x=x[np.isfinite(x)]
+              return dict(zip(('min','median','p95','max'),map(float,np.percentile(x,[0,50,95,100])))) if x.size else None
+          def ns(m): return int(m.header.stamp.sec)*10**9+int(m.header.stamp.nanosec)
+          def vec(v): return [v.x,v.y,v.z]
+          def textfile(suffix):
+              paths=list((d/'building00').glob('*'+suffix)); assert len(paths)==1,(suffix,paths)
+              return np.loadtxt(paths[0],ndmin=2)
+          def nearest(x,v):
+              j=np.clip(np.searchsorted(x,v),0,len(x)-1); k=np.maximum(j-1,0)
+              return np.where(np.abs(x[k]-v)<=np.abs(x[j]-v),k,j)
+          def basis(R,t):
+              T=np.eye(4); T[:3,:3]=R; T[:3,3]=t; return T
+          def quat_matrix(q):
+              x,y,z,w=np.asarray(q)/np.linalg.norm(q)
+              return np.array([[1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w)],[2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w)],[2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)]])
+          def angle(R): return float(np.rad2deg(np.arccos(np.clip((np.trace(R)-1)/2,-1,1))))
+          with AnyReader([d/'sensors.bag']) as r:
+              actual=collections.Counter()
+              for c in r.connections: actual[c.topic]+=c.msgcount
+              assert dict(actual)==expected
+              mode=os.environ['MODE']
+              if mode=='C1-timing':
+                  scan=[]; imu=[]; checked=0; bad_count=0; bad_order=0; full_min=[]; full_max=[]
+                  for c,t,raw in r.messages(connections=[c for c in r.connections if c.topic.startswith('/livox/')]):
+                      m=r.deserialize(raw,c.msgtype); h=ns(m)
+                      if c.topic.endswith('/imu'):
+                          imu.append(h); continue
+                      assert len(m.points)>0
+                      bad_count+=int(m.point_num!=len(m.points))
+                      a=int(m.points[0].offset_time); b=int(m.points[-1].offset_time)
+                      if len(scan)%20==0:
+                          v=np.fromiter((int(p.offset_time) for p in m.points),dtype=np.int64,count=len(m.points))
+                          full_min.append(int(v.min())); full_max.append(int(v.max()))
+                          bad_order+=int(np.any(np.diff(v)<0)); checked+=1
+                      scan.append([h,int(m.timebase),a,b])
+                  s=np.asarray(scan,dtype=np.int64); i=np.asarray(imu,dtype=np.int64)
+                  residual=s[:,1]-37_000_000_000-s[:,0]
+                  begin=s[:,1]-37_000_000_000+s[:,2]; end=s[:,1]-37_000_000_000+s[:,3]
+                  ok=(begin>=i[0])&(end<=i[-1])
+                  save('timing.json',{'scans':len(s),'imu_messages':len(i),'timebase_minus_header_ns':stats(s[:,1]-s[:,0]),'after_candidate_37s_correction_ns':stats(residual),'first_offset_ms':stats(s[:,2]/1e6),'last_offset_ms':stats(s[:,3]/1e6),'sampled_full_scans':checked,'sampled_min_offset_ms':stats(np.asarray(full_min)/1e6),'sampled_max_offset_ms':stats(np.asarray(full_max)/1e6),'sampled_nonmonotonic_scans':bad_order,'point_count_mismatches':bad_count,'scan_start_period_ms':stats(np.diff(begin)/1e6),'next_scan_start_minus_previous_end_ms':stats((begin[1:]-end[:-1])/1e6),'imu_period_ms':stats(np.diff(i)/1e6),'scans_bracketed_by_imu':int(ok.sum()),'unbracketed_scan_indices':np.flatnonzero(~ok).tolist(),'nearest_imu_at_scan_end_ms':stats(np.abs(i[nearest(i,end)]-end)/1e6),'normalization_candidate':'timebase -= 37000000000; retain header, bag and offset_time','scope':'all endpoints; complete offsets every 20th scan; offset origin inferred'})
+                  assert np.max(np.abs(residual))<1000 and bad_count==0 and np.all(np.diff(begin)>0)
+              elif mode=='C2-extrinsics':
+                  cal=yaml.safe_load((d/'calibration.yaml').read_text()); mid=cal['lidar']['mid360']
+                  T_A_L=np.asarray(mid['T_lidar_imu'],dtype=float); p_A_G=np.asarray(cal['adis16465']['gnss_lever'])
+                  D=np.diag([1.,-1.,-1.]); p_L_I=np.array([.011,.02329,-.04412])
+                  # A=ADIS FRD, L=optical FLU, I=chip FLU, J=recorded chip FRD.
+                  T_L_I=basis(np.eye(3),p_L_I); T_I_L=np.linalg.inv(T_L_I)
+                  T_J_L=basis(D,-D@p_L_I); T_A_I=T_A_L@T_L_I; T_A_J=T_A_I@basis(D,np.zeros(3))
+                  lever_I=np.linalg.solve(T_A_I[:3,:3],p_A_G-T_A_I[:3,3])
+                  imu=[]
+                  for c,t,raw in r.messages(connections=[c for c in r.connections if c.topic.endswith('/mid360/imu')]):
+                      m=r.deserialize(raw,c.msgtype); imu.append([ns(m),*vec(m.linear_acceleration),*vec(m.angular_velocity)])
+                  imu=np.asarray(imu); g=imu[:,1:4]; w=imu[:,4:7]
+                  slow=np.linalg.norm(w,axis=1)<=np.percentile(np.linalg.norm(w,axis=1),10)
+                  txt=textfile('_MID360_IMU.txt'); delta=np.diff(txt[:,0]); assert np.all(delta>0)
+                  base=(int(imu[0,0])//10**9+18-315964800)//604800*604800+315964800-18
+                  sow=(imu[:,0]-base*10**9)/1e9; raw_t=txt[1:,0]; j=nearest(raw_t,sow)
+                  close=np.abs(raw_t[j]-sow)<=.003; rates=txt[1:,1:7]/delta[:,None]
+                  save('extrinsics.json',{'frames':{'A':'ADIS16465 FRD','L':'MID360 lidar FLU','I':'MID360 internal IMU FLU','J':'MID360 recorded IMU FRD'},'sources':['https://github.com/i2Nav-WHU/i2Nav-Robot#calibration','https://github.com/i2Nav-WHU/i2Nav-Robot/blob/main/calibration/calibration.yaml','https://github.com/hku-mars/FAST_LIO/blob/main/config/mid360.yaml','Livox MID-360 manual chip position'],'T_A_L':T_A_L.tolist(),'rotation_det':float(np.linalg.det(T_A_L[:3,:3])),'rotation_orthogonality_error':float(np.linalg.norm(T_A_L[:3,:3].T@T_A_L[:3,:3]-np.eye(3))),'mid360_matrix_vs_quaternion_deg':angle(T_A_L[:3,:3].T@quat_matrix(mid['q_imu_lidar'])),'mid360_and_at128_quaternion_identical':bool(np.array_equal(mid['q_imu_lidar'],cal['lidar']['at128']['q_imu_lidar'])),'T_I_L_candidate':T_I_L.tolist(),'T_J_L_candidate':T_J_L.tolist(),'T_A_I_candidate':T_A_I.tolist(),'T_A_J_candidate':T_A_J.tolist(),'gnss_lever_in_I_candidate_m':lever_I.tolist(),'gnss_lever_in_J_candidate_m':(D@lever_I).tolist(),'low_angular_rate_accel_median_frd':np.median(g[slow],axis=0).tolist(),'low_angular_rate_accel_median_flu':np.median(g[slow]@D,axis=0).tolist(),'accel_norm_mps2':stats(np.linalg.norm(g,axis=1)),'raw_imu_matches_within_3ms':int(close.sum()),'raw_imu_time_difference_ms':stats(np.abs(raw_t[j]-sow)*1000),'raw_increment_to_ros_gyro_error_radps':stats(np.linalg.norm(rates[j[close],:3]-w[close],axis=1)),'raw_increment_to_ros_accel_error_mps2':stats(np.linalg.norm(rates[j[close],3:6]-g[close],axis=1)),'status':'candidate geometry, not calibrated internal extrinsic; validate in LIO baseline'})
+                  assert np.linalg.det(T_A_L[:3,:3])>.999 and np.linalg.norm(T_A_L[:3,:3].T@T_A_L[:3,:3]-np.eye(3))<1e-5
+              else:
+                  bag_begin=int(r.start_time); bag_end=int(r.end_time)
+                  week=(bag_begin//10**9+18-315964800)//604800; base=week*604800+315964800-18
+                  truth=textfile('_trajectory.csv'); nav=textfile('_groundtruth.nav')
+                  assert truth.shape[1]==8 and nav.shape[1]>=10
+                  assert np.all(np.isfinite(truth)) and np.all(np.diff(truth[:,0])>0) and np.all(np.diff(nav[:,0])>0)
+                  gnss=collections.defaultdict(list)
+                  for c,t,raw in r.messages(connections=[c for c in r.connections if c.topic.endswith('/fix')]):
+                      m=r.deserialize(raw,c.msgtype)
+                      gnss[c.topic].append([(ns(m)-base*10**9)/1e9,m.latitude,m.longitude,m.altitude])
+                  match={}
+                  for topic,rows in gnss.items():
+                      a=np.asarray(rows); raw=textfile('_OEM7_GNSS.pos' if '/novatel/' in topic else '_F9P_GNSS.pos')
+                      jj=nearest(raw[:,0],a[:,0]); delta=np.abs(raw[jj,0]-a[:,0]); ok=delta<.02
+                      p=raw[jj[ok],1:4]; z=a[ok,1:4]
+                      er=np.column_stack(((z[:,1]-p[:,1])*111320*np.cos(np.deg2rad(p[:,0])),(z[:,0]-p[:,0])*111320,z[:,2]-p[:,2]))
+                      match[topic]={'count':len(a),'matched_within_20ms':int(ok.sum()),'time_error_ms':stats(delta*1000),'position_difference_m':stats(np.linalg.norm(er,axis=1))}
+                  j=nearest(nav[:,0],truth[:,0]); dt=np.abs(nav[j,0]-truth[:,0]); ok=dt<.005
+                  poserr=np.linalg.norm(nav[j[ok],1:4]-truth[ok,1:4],axis=1)
+                  roll,pitch,yaw=np.deg2rad(nav[j[ok],7:10]).T/2
+                  cr,sr=np.cos(roll),np.sin(roll); cp,sp=np.cos(pitch),np.sin(pitch); cy,sy=np.cos(yaw),np.sin(yaw)
+                  qnav=np.column_stack((sr*cp*cy-cr*sp*sy,cr*sp*cy+sr*cp*sy,cr*cp*sy-sr*sp*cy,cr*cp*cy+sr*sp*sy))
+                  q=truth[ok,4:8]; q=q/np.linalg.norm(q,axis=1,keepdims=True)
+                  qerr=np.rad2deg(2*np.arccos(np.clip(np.abs(np.sum(q*qnav,axis=1)),0,1)))
+                  unix=truth[:,0]+base
+                  result={'gps_week':int(week),'sow_to_unix_add_seconds':int(base),'gps_utc_leap_seconds':18,'bag_unix_start':bag_begin/1e9,'bag_unix_end':bag_end/1e9,'truth_sow_start':float(truth[0,0]),'truth_sow_end':float(truth[-1,0]),'truth_unix_start':float(unix[0]),'truth_unix_end':float(unix[-1]),'truth_rows':len(truth),'truth_duration_s':float(truth[-1,0]-truth[0,0]),'truth_inside_bag':int(np.count_nonzero((unix>=bag_begin/1e9)&(unix<=bag_end/1e9))),'truth_quaternion_norm':stats(np.linalg.norm(truth[:,4:8],axis=1)),'truth_nav_matches_5ms':int(ok.sum()),'truth_nav_position_error_m':stats(poserr),'truth_nav_attitude_error_deg':stats(qerr),'gnss_raw_matches':match,'truth_body':'ADIS16465 FRD; not MID360 chip','truth_world':'local NED; convert to ENU by swapping north/east and negating down'}
+                  save('truth.json',result)
+                  np.savetxt(out/'truth_adis_ned_unix.tum',np.column_stack((unix,truth[:,1:])),fmt=['%.6f']+['%.9f']*7)
+                  assert result['truth_inside_bag']==len(truth) and all(x['matched_within_20ms']>0 for x in match.values())
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: access-06-${{ matrix.mode }}
+          path: report/
+          if-no-files-found: ignore
