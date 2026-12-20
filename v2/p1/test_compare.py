@@ -16,7 +16,7 @@ class Compatibility(unittest.TestCase):
                 (p/'adapter_params.yaml').write_text(yaml.safe_dump({'/rtk_hf_estimator':{'ros__parameters':params}}))
                 (p/'gnss_quality.csv').write_text('timestamp,accepted,reason,state,sigma_x,sigma_y,sigma_z\n'+''.join(f'{i}.0,1,innovation_pass,trusted,1,1,1\n' for i in range(20)))
                 (p/'events.csv').write_text('timestamp,event,value\n'+''.join(f'{i}.0,gnss_submitted,0\n' for i in range(20)))
-                (p/'hf.log').write_text(''.join(f'HF_E2BR_ASSOC,GNSS_fixed,{i}.0,{i}.0,0,0.025,1\n' for i in range(20)))
+                (p/'hf.log').write_text(''.join(f'HF_E2BR_ASSOC,GNSS_fixed,{i}.0,{i}.0,0,0.025,1\nHF_DIAG_FACTOR,GNSS_fixed,{i}.0,buffered,{i}.0,0\nHF_DIAG_FACTOR,LioAbsolute,{i}.0,buffered,{i}.0,0\n' for i in range(20)))
                 t=np.arange(0,20,.1)
                 traj=np.column_stack([t,t,t*0,t*0,t*0,t*0,t*0,t*0+1])
                 for n in ('lio_local.tum','hf_local.tum','traj_online.txt'):np.savetxt(p/n,traj)

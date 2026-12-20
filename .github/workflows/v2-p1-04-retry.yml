@@ -1,0 +1,69 @@
+name: SLAM Cloud Lab v2 - P1-04 compatibility retry
+run-name: V2-P1-04-A-R shared GNSS Gate at ${{ github.sha }}
+on:
+  push:
+    branches: [main]
+    paths: ['v2/p1/retry.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: v2-p1-04
+  cancel-in-progress: false
+jobs:
+  equivalence:
+    name: Frozen B2 exact equivalence and three migration contracts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: '042ed37914c387ba1b189786db3a2f1afbf44b94'
+          path: frozen-run13
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 'b2e3378c238f8ba184e7be587a6ad7fe7a1e216f'
+          path: frozen-i2nav
+          persist-credentials: false
+      - name: Install Eigen and compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++ libeigen3-dev python3-numpy python3-yaml
+      - name: Test immutable request and migration contracts
+        run: |
+          set -eo pipefail
+          mkdir -p evidence/native
+          cp v2/p1/request.json evidence/resolved-plan.json
+          python3 v2/p1/validate_request.py
+          cp -r frozen-run13/adapter/rtk_hf_adapter/src /tmp/native
+          (cd frozen-run13 && python3 experiments/run13b/patch_rate.py)
+          (cd frozen-i2nav && python3 i2nav/prepare_hf_quality_adapter.py)
+          python3 datasets/benchmark_v1_b2/prepare_legacy.py frozen-run13 frozen-i2nav evidence
+          python3 v2/p1/check_replay_migration.py frozen-run13 /tmp/native frozen-run13/adapter/rtk_hf_adapter/src evidence/replay-stage
+          cp v2/p1/retry.json evidence/provenance.json
+          python3 v2/p1/install_gate.py --adapter native --src /tmp/native --evidence evidence/native
+          python3 v2/p1/install_gate.py --adapter run13 --src frozen-run13/adapter/rtk_hf_adapter/src --evidence evidence/run13
+          python3 v2/p1/install_gate.py --adapter i2nav --src frozen-i2nav/i2nav_hf_overlay/src/rtk_hf_adapter/src --evidence evidence/i2nav
+          g++ -std=c++17 -O2 -I/usr/include/eigen3 -I"$PWD/evidence" -I"$PWD/v2/algorithm" datasets/benchmark_v1_b2/test_equivalence.cpp -o /tmp/gate-equivalence
+          /tmp/gate-equivalence | tee evidence/equivalence.txt
+          python3 v2/p1/test_compare.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-p1-04-ar-equivalence
+          path: evidence/
+          retention-days: 90
+  rtk:
+    needs: equivalence
+    uses: ./.github/workflows/v2-p1-rtk.yml
+  msn:
+    needs: equivalence
+    uses: ./.github/workflows/v2-p1-msn.yml
+    secrets:
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}

@@ -51,3 +51,4 @@
 - 接纳时间戳、原因/状态、实际 sigma、提交与因子关联、同时间全局轨迹差异、RTK/MSN exact callback 为门控；i2Nav 运行完整性沿用原门控，因子比较需实际日志。兼容性工程筛查阈值预先固定于请求（不是产品精度验收标准）。两组 LIO/局部 HF 轨迹差异独立报告。原版与共享版比较不能代替 V2-05 同版本重复性验证。
 - 没有自动晋升。保留历史 v1 workflow、源码和构建参数，P1 临时执行器以其冻结配方为基础；P1-06 再统一构建、获取和回放编排，不提前重构所有链路。
 - [V2-P1-04-A 自动调度](https://github.com/maizifei/slam-cloud-lab/actions/runs/50614475263) 已启动（提交 `e06cbfe36006e7549286c62b99583c897ea625bf`）。[冻结 B2 等价性与三种迁移契约](https://github.com/maizifei/slam-cloud-lab/actions/runs/50614475263/job/156178032809) 已通过；[P0 回归 CI](https://github.com/maizifei/slam-cloud-lab/actions/runs/50614475229) 通过。三数据集真实配对正在执行，不提前宣告 V2-04 通过。
+- A 轮 RTK-SLAM 在真实构建阶段前严格源码校验拦截，未开始融合回放；根因是冻版本实际执行额外运行 R2R2 可靠传输/回执和 E2D 参考系随机游走两组 adapter 源码补丁，B2 原预检只覆盖生成阶段；同时冻版 replay.sh 要求 C00 等叶目录绑定 DDS domain。A-R 仅修复执行集成：校验实际 replay 阶段的完整 header/estimator SHA，预检从冻结脚本精确推导两组初始化，保留 C00 目录；加入实际 factor-buffered 日志检查。不改变 B2 共享策略和门槛。RTK/MSN 重试，i2Nav A 轮保持运行，不重复提交。

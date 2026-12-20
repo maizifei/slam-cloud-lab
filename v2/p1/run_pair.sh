@@ -14,6 +14,7 @@ python3 "$control/prepare.py"
 python3 experiments/run13rp1/receipts.py prepare "$bag" "$pair" "$conversion"
 sha256sum "$bag"/* > "$pair/converted_hashes.txt"
 cp "$control/request.json" "$pair/resolved-plan.json"
+if [[ -f "$control/retry.json" ]]; then cp "$control/retry.json" "$pair/provenance.json"; fi
 python3 - "$pair/resolved-plan.json" "$dataset" "$sequence" "$profile" <<'PY'
 import json,sys
 d=json.load(open(sys.argv[1]))
@@ -25,7 +26,7 @@ for arm in legacy shared; do
   mkdir -p "v2_${arm}_overlay/src"
   cp -r adapter/rtk_hf_adapter "v2_${arm}_overlay/src/rtk_hf_adapter"
 done
-python3 "$control/install_gate.py" --adapter "$kind" --src v2_shared_overlay/src/rtk_hf_adapter/src --evidence "$pair"
+python3 "$control/install_gate.py" --adapter "$kind" --stage replay --src v2_shared_overlay/src/rtk_hf_adapter/src --evidence "$pair"
 for arm in legacy shared; do
   d="$(realpath "v2_${arm}_overlay")"
   mkdir -p "$pair/$arm"
@@ -50,7 +51,14 @@ for arm in legacy shared; do
     test "$(ros2 pkg prefix rtk_hf_adapter)" = "$(realpath "v2_${arm}_overlay/install/rtk_hf_adapter")"
     unset V2_GATE_PROFILE RP1_TRANSPORT_FIXTURE_ONLY
     if [[ "$arm" == shared ]]; then export V2_GATE_PROFILE="$profile"; fi
-    bash scripts/replay.sh "$bag" "$pair/$arm" 1 e2c_default baseline
+    # Frozen R2R2 transport runner selects DDS domain by basename C00/C10/C01/C11.
+    # Both arms use C00 and the same domain sequentially; preserve original runner.
+    mkdir -p "$pair/$arm/C00"
+    rc=0
+    bash scripts/replay.sh "$bag" "$pair/$arm/C00" 1 e2c_default baseline || rc=$?
+    find "$pair/$arm/C00" -maxdepth 1 -type f -exec mv -t "$pair/$arm" -- {} +
+    rmdir "$pair/$arm/C00" || true
+    exit "$rc"
   )
 done
 sha256sum -c "$pair/converted_hashes.txt"

@@ -88,6 +88,19 @@ def main(base,dataset):
             checks['association']=checks['association_observed'] and abs(assoc_a[2]-assoc_b[2])<=2 and all(x[2]/max(x[1],1)<=.01 for x in (assoc_a,assoc_b)) and report['association']['epochs_jaccard']>=lim['min_submitted_epoch_jaccard']
         else:
             checks['association']=checks['association_observed'] and assoc_a[2]==assoc_b[2]==0 and report['association']['epochs_jaccard']>=lim['min_submitted_epoch_jaccard']
+        if dataset!='i2nav-robot':
+            diag={}
+            for arm,x in [('legacy',a),('shared',b)]:
+                counts={}
+                with (x/'hf.log').open(errors='replace') as f:
+                    for line in f:
+                        if 'HF_DIAG_FACTOR,' not in line:continue
+                        factor,t,status,*tail=line.split('HF_DIAG_FACTOR,',1)[1].strip().split(',')
+                        if factor not in ('LioAbsolute','GNSS_fixed'):continue
+                        counts[(factor,status)]=counts.get((factor,status),0)+1
+                diag[arm]={f'{factor}:{status}':n for (factor,status),n in counts.items()}
+            report['buffered_factors']=diag
+            checks['actual_buffered_factors']=all(all(v.get(f'{f}:buffered',0)>0 and not v.get(f'{f}:association_rejected',0) and not v.get(f'{f}:buffer_rejected',0) for f in ('LioAbsolute','GNSS_fixed')) for v in diag.values())
         report['trajectories']={n:trajectory(a/n,b/n) for n in ('lio_local.tum','hf_local.tum','traj_online.txt')}
         global_=report['trajectories']['traj_online.txt']
         checks['overlap']=all(v['overlap']>=lim['min_trajectory_overlap'] for v in report['trajectories'].values())

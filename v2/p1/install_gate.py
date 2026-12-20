@@ -17,6 +17,12 @@ ESTIMATOR = {
     "i2nav": "852044e01ab1a086fd43576401be59dfedcaf02cc1b4aa7033de1da39b8fcc18",
 }
 
+REPLAY_ESTIMATOR = {
+    "native": "ccc852500ce403b4a6175047373bd455295184853e08258b34e83a6f34f829f7",
+    "run13": "57aea46fbbf948be134b261f82b039298355237645d1c32d027da09ebd4cd414",
+    "i2nav": ESTIMATOR["i2nav"],
+}
+
 def digest(s):
     return hashlib.sha256(s.encode()).hexdigest()
 
@@ -25,12 +31,13 @@ def replace(s, a, b):
         raise ValueError(f"expected exactly one adapter anchor: {a!r}, got {s.count(a)}")
     return s.replace(a,b)
 
-def install(root, kind, evidence):
+def install(root, kind, evidence, stage="generated"):
     header = root/'gnss_quality.h'
     estimator = root/'estimator.cpp'
     old_header, old_cpp = header.read_text(), estimator.read_text()
-    if digest(old_header) != EXPECTED[kind] or digest(old_cpp) != ESTIMATOR[kind]:
-        raise ValueError("unexpected legacy generated header; review before migrating")
+    expected_cpp=(ESTIMATOR if stage=="generated" else REPLAY_ESTIMATOR)[kind]
+    if digest(old_header) != EXPECTED[kind] or digest(old_cpp) != expected_cpp:
+        raise ValueError(f"unexpected legacy source {kind}/{stage}: header {digest(old_header)} (expected {EXPECTED[kind]}); estimator {digest(old_cpp)} (expected {expected_cpp})")
     shared = (Path(__file__).resolve().parents[1]/'algorithm'/'gnss_quality.h').read_text()
     token = '    const auto quality_mode=declare_parameter("adapter.gnss_quality_mode",std::string("off"));'
     if kind == 'run13':
@@ -48,7 +55,7 @@ def install(root, kind, evidence):
     evidence.mkdir(parents=True,exist_ok=True)
     (evidence/'gate-migration.patch').write_text(''.join(difflib.unified_diff(old_cpp.splitlines(True),edited.splitlines(True),fromfile='legacy/estimator.cpp',tofile='shared/estimator.cpp'))+
                     ''.join(difflib.unified_diff(old_header.splitlines(True),shared.splitlines(True),fromfile='legacy/gnss_quality.h',tofile='shared/gnss_quality.h')))
-    (evidence/'gate-migration.json').write_text(json.dumps({'adapter':kind,'legacy_header_sha256':digest(old_header),'shared_header_sha256':digest(shared),'legacy_estimator_sha256':digest(old_cpp),'overlay_estimator_sha256':digest(edited),'default':'compat','opt_in':'shared_1hz (1 Hz only)'},indent=2)+'\n')
+    (evidence/'gate-migration.json').write_text(json.dumps({'adapter':kind,'stage':stage,'legacy_header_sha256':digest(old_header),'shared_header_sha256':digest(shared),'legacy_estimator_sha256':digest(old_cpp),'overlay_estimator_sha256':digest(edited),'default':'compat','opt_in':'shared_1hz (1 Hz only)'},indent=2)+'\n')
     header.write_text(shared)
     estimator.write_text(edited)
     print("Installed shared GNSS Gate compatibility overlay:",kind)
@@ -58,5 +65,6 @@ if __name__=='__main__':
     p.add_argument('--adapter',choices=EXPECTED,required=True)
     p.add_argument('--src',type=Path,required=True)
     p.add_argument('--evidence',type=Path,required=True)
+    p.add_argument('--stage',choices=('generated','replay'),default='generated')
     a=p.parse_args()
-    install(a.src,a.adapter,a.evidence)
+    install(a.src,a.adapter,a.evidence,a.stage)
