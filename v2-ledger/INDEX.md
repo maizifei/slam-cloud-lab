@@ -2,7 +2,7 @@
 
 可使用浏览器查找实验名、Run ID、分支、SHA、Artifact ID 或数据集。所有时间为 UTC。每次归档更新此页。
 
-执行次数：197；产物数：255；已提取紧凑证据：210。
+执行次数：199；产物数：255；已提取紧凑证据：210。
 
 工作流成功仅表示该工作流的检查通过，算法精度需看证据中的指标和资格记录。
 
@@ -10,6 +10,8 @@
 
 | Run / Attempt | 工作流 | 实验 ID | 状态 | 分支 | 提交 | 作业和产物 |
 |---|---|---|---|---|---|---|
+| [50645327640/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50645327640) | SLAM Cloud Lab v2 - P0 CI | — | success | main | `4e485bfeb0` | [记录](runs/50645327640/attempt-1.json) · 0 产物 · 0 文件 |
+| [50644706580/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50644706580) | SLAM Cloud Lab v2 - evidence ledger | — | success | main | `740dca8c88` | [记录](runs/50644706580/attempt-1.json) · 0 产物 · 0 文件 |
 | [50643997870/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50643997870) | SLAM Cloud Lab v2 - P0 CI | — | success | main | `740dca8c88` | [记录](runs/50643997870/attempt-1.json) · 0 产物 · 0 文件 |
 | [50643953601/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50643953601) | V2-P1-06-B2 i2Nav verified cross-run recovery and sensor-only replay | V2-P1-06-B2 | failure | main | `5625b2d280` | [记录](runs/50643953601/attempt-1.json) · 3 产物 · 20 文件 |
 | [50643953605/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50643953605) | SLAM Cloud Lab v2 - evidence ledger | — | success | main | `5625b2d280` | [记录](runs/50643953605/attempt-1.json) · 0 产物 · 0 文件 |
@@ -214,8 +216,8 @@
 |---|---|---|---:|---|---|
 | [16670367332](https://github.com/maizifei/slam-cloud-lab/actions/runs/49088494623/artifacts/16670367332) jazzy-build-evidence | 49088494623 | [ compact_saved ](artifacts/16670367332/manifest.json) | 51 | 2026-12-20T10:44:59Z | no |
 | [16678457422](https://github.com/maizifei/slam-cloud-lab/actions/runs/49113312628/artifacts/16678457422) jazzy-build-evidence | 49113312628 | [ compact_saved ](artifacts/16678457422/manifest.json) | 27 | 2026-12-20T14:07:52Z | no |
-| [17317945382](https://github.com/maizifei/slam-cloud-lab/actions/runs/50507208060/artifacts/17317945382) run13c1-campus-inventory | 50507208060 | [ compact_saved ](artifacts/17317945382/manifest.json) | 3 | 2026-12-20T15:50:48Z | yes |
-| [16683692639](https://github.com/maizifei/slam-cloud-lab/actions/runs/49128146900/artifacts/16683692639) jazzy-build-evidence | 49128146900 | [ compact_saved ](artifacts/16683692639/manifest.json) | 19 | 2026-12-20T16:12:50Z | yes |
+| [17317945382](https://github.com/maizifei/slam-cloud-lab/actions/runs/50507208060/artifacts/17317945382) run13c1-campus-inventory | 50507208060 | [ compact_saved ](artifacts/17317945382/manifest.json) | 3 | 2026-12-20T15:50:48Z | no |
+| [16683692639](https://github.com/maizifei/slam-cloud-lab/actions/runs/49128146900/artifacts/16683692639) jazzy-build-evidence | 49128146900 | [ compact_saved ](artifacts/16683692639/manifest.json) | 19 | 2026-12-20T16:12:50Z | no |
 | [17339711348](https://github.com/maizifei/slam-cloud-lab/actions/runs/50562308822/artifacts/17339711348) run13c1-campus-inventory | 50562308822 | [ compact_saved ](artifacts/17339711348/manifest.json) | 3 | 2026-12-21T00:59:36Z | yes |
 | [16722909804](https://github.com/maizifei/slam-cloud-lab/actions/runs/49222520166/artifacts/16722909804) run12-construction_seq2 | 49222520166 | [ compact_saved ](artifacts/16722909804/manifest.json) | 18 | 2026-12-21T06:40:29Z | yes |
 | [16726308002](https://github.com/maizifei/slam-cloud-lab/actions/runs/49222520166/artifacts/16726308002) run12-construction_seq1 | 49222520166 | [ compact_saved ](artifacts/16726308002/manifest.json) | 18 | 2026-12-21T07:17:26Z | yes |
