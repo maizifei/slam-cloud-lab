@@ -1,0 +1,48 @@
+name: SLAM Cloud Lab v2 - P1-05 prior evidence diagnosis
+run-name: V2-P1-05-A-PRIOR-DIAG real-log parser validation
+on:
+  push:
+    branches: [main]
+    paths: ['v2/p1/repeat/prior-diagnosis.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Download exact previously archived raw evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p evidence raw
+          cp v2/p1/repeat/prior-diagnosis.json evidence/resolved-plan.json
+          python3 - <<'PY'
+          import hashlib,json,os,pathlib,subprocess,zipfile
+          q=json.load(open('v2/p1/repeat/prior-diagnosis.json'))
+          for a in q['sources']:
+              p=pathlib.Path('raw',a['dataset']);p.mkdir()
+              with (p/'original.zip').open('wb') as f:
+                  subprocess.run(['gh','api',f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/artifacts/{a['id']}/zip"],check=True,stdout=f)
+              with (p/'original.zip').open('rb') as f: assert hashlib.file_digest(f,'sha256').hexdigest()==a['sha256']
+              with zipfile.ZipFile(p/'original.zip') as z:
+                  for n in z.namelist():
+                      q=pathlib.PurePosixPath(n)
+                      assert not q.is_absolute() and '..' not in q.parts
+                  z.extractall(p)
+          PY
+          sudo apt-get update && sudo apt-get install -y python3-numpy python3-yaml
+      - name: Compare exact factor time/order and earliest trajectory/gate differences
+        run: python3 v2/p1/repeat/analyze_prior.py raw evidence/comparison.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-p1-05-a-prior-diagnosis
+          path: evidence/
+          retention-days: 90

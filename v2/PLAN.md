@@ -88,3 +88,4 @@ MSN-DE 仍有 5 次完整门控决策不同，sigma 相对差异最大 9.63（�
 - i2Nav Building00：冻结旧 recovery 模式改为单独 1× full，先同 runner、同一 binary 连续两次完整回放；与 P0 历史 2× 结果分开报告，不将倍率与候选算法同时改变。若两次旧版重复性过关，再自动执行一次共享 Gate 1×（同输入/同 runner，候选 binary 独立构建），与两次旧版分别比较；否则记录明确 skip，不额外重复消耗资源。不自动晋升。
 - 继承 V2-04 相同预设量化门槛；额外记录首个 HF/LIO/门控输入差异、原因/状态、sigma 尾部、实际 buffered factor 的关联状态时间戳（不是未记录的 GTSAM key ID）、factor status 顺序摘要和 quaternion 角差。时间戳/顺序差异用于定位机制，不把单次时序差异自动归因为算法错误。
 - 诊断程序的执行成功与 repeatability_pass/candidate_compatibility_pass 严格区分。二进制、参数、数据质量、回放和证据缺失均不能获得通过。三次/两次重复仅适合筛查和定位，不能据此估计可靠总体方差。先评估实际结果再考虑调度或算法修改，V2-06 和 V2-07 尚未推进。
+- [V2-P1-05-A](https://github.com/maizifei/slam-cloud-lab/actions/runs/50622526352) 已自动触发（提交 b7ddbe2c5d000290bf32d4b9640c7f77cba3db34）。[预检](https://github.com/maizifei/slam-cloud-lab/actions/runs/50622526352/job/156203152858) 与 [P0 CI](https://github.com/maizifei/slam-cloud-lab/actions/runs/50622526270) 已通过，Campus07、i2Nav 并行准备。另增加 P1-04 原始产物 SHA 校验后的轻量回溯诊断，验证新关联时间戳解析器并定位 MSN06 sigma 尾部，不重复真实回放。
