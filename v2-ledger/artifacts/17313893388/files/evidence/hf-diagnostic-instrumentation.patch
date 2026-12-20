@@ -1,0 +1,93 @@
+diff --git a/holistic_fusion/include/holistic_fusion/core/GraphManager.inl b/holistic_fusion/include/holistic_fusion/core/GraphManager.inl
+index be2d799a..a735cad4 100644
+--- a/holistic_fusion/include/holistic_fusion/core/GraphManager.inl
++++ b/holistic_fusion/include/holistic_fusion/core/GraphManager.inl
+@@ -1,3 +1,4 @@
++#include <cstdio>
+ /*
+ Copyright 2024 by Julian Nubert, Robotic Systems Lab, ETH Zurich.
+ All rights reserved.
+@@ -71,6 +72,8 @@ void GraphManager::addUnaryHolisticFactor(const std::shared_ptr<GMSF_EXPRESSION_
+   gtsam::Key closestGeneralKey;
+   double closestGeneralKeyTime;
+   if (!getUnaryFactorGeneralKey(closestGeneralKey, closestGeneralKeyTime, unaryMeasurement)) {
++    std::fprintf(stderr, "HF_DIAG_FACTOR,%s,%.9f,association_rejected,nan,nan\n",
++                 unaryMeasurement.measurementName().c_str(), unaryMeasurement.timeK());
+     return;
+   }
+ 
+@@ -124,6 +127,11 @@ void GraphManager::addUnaryHolisticFactor(const std::shared_ptr<GMSF_EXPRESSION_
+     const bool success = addFactorToRtAndBatchGraph_<const gtsam::ExpressionFactor<typename GMSF_EXPRESSION_TYPE::template_type>*>(
+         unaryExpressionFactorPtr.get(), gmsfUnaryExpressionPtr->getTimestamp(), "GMSF-Expression", addToOnlineSmootherFlag);
+ 
++    // Diagnostic: a successful return means the expression was buffered, not necessarily optimized.
++    std::fprintf(stderr, "HF_DIAG_FACTOR,%s,%.9f,%s,%.9f,%.9f\n",
++                 unaryMeasurement.measurementName().c_str(), unaryMeasurement.timeK(),
++                 success ? "buffered" : "buffer_rejected", closestGeneralKeyTime,
++                 closestGeneralKeyTime - unaryMeasurement.timeK());
+     // If successful
+     if (success) {
+       // B. Write to timestamp map for fixed lag smoother if newer than existing ------------
+diff --git a/holistic_fusion/include/holistic_fusion/factors/gmsf_expression/GmsfUnaryExpressionAbsolut.h b/holistic_fusion/include/holistic_fusion/factors/gmsf_expression/GmsfUnaryExpressionAbsolut.h
+index e4f4daf7..e543ec71 100644
+--- a/holistic_fusion/include/holistic_fusion/factors/gmsf_expression/GmsfUnaryExpressionAbsolut.h
++++ b/holistic_fusion/include/holistic_fusion/factors/gmsf_expression/GmsfUnaryExpressionAbsolut.h
+@@ -10,6 +10,7 @@ Please see the LICENSE file that has been included as part of this package.
+ 
+ // C++
+ #include <mutex>
++#include <cstdio>
+ #include <stdexcept>
+ #include <string>
+ 
+@@ -177,7 +178,7 @@ class GmsfUnaryExpressionAbsolut : public GmsfUnaryExpression<GTSAM_MEASUREMENT_
+     // Transform from the old to the new keyframe, used for both the initial guess and the constraint between them
+     gtsam::Pose3 T_fixedFrameOld_fixedFrame;
+     // Only a measurement with a position can place the new keyframe
+-    if (this->measuresPosition() && keyframeAge > createReferenceAlignmentKeyframeEveryNSeconds_) {
++    if (this->measuresPosition() && !gmsfUnaryAbsoluteMeasurementPtr_->holdReferenceKeyframe && keyframeAge > createReferenceAlignmentKeyframeEveryNSeconds_) {
+       // Remove the old keyframe from memory
+       gtsamDynamicExpressionKeys.get<gtsam::Pose3>().removeTransform(gmsfUnaryAbsoluteMeasurementPtr_->worldFrameName(),
+                                                                      gmsfUnaryAbsoluteMeasurementPtr_->fixedFrameName(), graphKey);
+@@ -220,6 +221,26 @@ class GmsfUnaryExpressionAbsolut : public GmsfUnaryExpression<GTSAM_MEASUREMENT_
+     // Call main child function
+     transformStateToReferenceFrameMeasurement(exp_T_W_fixedFrame);
+ 
++    // A single experimental regularizer at an outage transition, with loose yaw and translation.
++    // Pose3 local rotation tangent yaw direction is R^T e_z, NOT necessarily its third coordinate.
++    const auto& tilt = gmsfUnaryAbsoluteMeasurementPtr_->referenceTiltTarget;
++    if (tilt && this->measuresPosition()) {
++      const gtsam::Pose3 belief = newGraphKeyAddedFlag ? T_W_fixedFrame_initial : T_W_fixedFrameOld_belief;
++      const Eigen::Matrix3d R = *tilt;
++      const double targetYaw = std::atan2(R(1,0), R(0,0));
++      const double currentYaw = belief.rotation().yaw();
++      const Eigen::Matrix3d targetR =
++          Eigen::AngleAxisd(currentYaw-targetYaw, Eigen::Vector3d::UnitZ()).toRotationMatrix()*R;
++      const Eigen::Vector3d z = targetR.transpose()*Eigen::Vector3d::UnitZ();
++      const double s = gmsfUnaryAbsoluteMeasurementPtr_->referenceTiltSigma;
++      Eigen::Matrix<double,6,6> C = Eigen::Matrix<double,6,6>::Zero();
++      C.topLeftCorner<3,3>() = s*s*(Eigen::Matrix3d::Identity()-z*z.transpose()) + z*z.transpose();
++      C.bottomRightCorner<3,3>() = 10000.*Eigen::Matrix3d::Identity();
++      this->newOnlinePosePriorFactors_.emplace_back(graphKey.key(),
++          gtsam::Pose3(gtsam::Rot3(targetR), belief.translation()), gtsam::noiseModel::Gaussian::Covariance(C));
++      std::fprintf(stderr, "HF_TILT_PRIOR,%.9f,%llu,%.9f\n",
++          gmsfUnaryAbsoluteMeasurementPtr_->timeK(), static_cast<unsigned long long>(graphKey.key()), s);
++    }
+     // F: Initial values and priors if needed -----------------------------------------------------
+     if (newGraphKeyAddedFlag) {
+       REGULAR_COUT << " Initial Guess for T_W_" << gmsfUnaryAbsoluteMeasurementPtr_->fixedFrameName()
+diff --git a/holistic_fusion/include/holistic_fusion/measurements/UnaryMeasurementAbsolute.h b/holistic_fusion/include/holistic_fusion/measurements/UnaryMeasurementAbsolute.h
+index c626db68..df9de97d 100644
+--- a/holistic_fusion/include/holistic_fusion/measurements/UnaryMeasurementAbsolute.h
++++ b/holistic_fusion/include/holistic_fusion/measurements/UnaryMeasurementAbsolute.h
+@@ -91,6 +91,10 @@ class UnaryMeasurementAbsolute : public virtual UnaryMeasurement {
+     return os;
+   }
+ 
++  // Optional experimental policy, copied with this measurement by HF.
++  bool holdReferenceKeyframe = false;
++  std::optional<Eigen::Matrix3d> referenceTiltTarget;
++  double referenceTiltSigma = 0.005;
+   // Getters
+   [[nodiscard]] const std::string& fixedFrameName() const { return fixedFrameName_; }
+   [[nodiscard]] const std::string& worldFrameName() const { return worldFrameName_; }

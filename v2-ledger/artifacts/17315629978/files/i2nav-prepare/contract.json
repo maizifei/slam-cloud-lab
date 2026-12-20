@@ -1,0 +1,109 @@
+{
+  "sequence": "building00",
+  "truth_evaluation_only": true,
+  "truth_frame": "ENU world, MID360 internal IMU FLU body, xyzw",
+  "gnss_frame": "WGS84 original NavSatFix; no heading measurement inferred",
+  "source_truth_frame": "NED world, ADIS16465 FRD body",
+  "gps_week": 2364,
+  "sow_to_unix_add_seconds": 1745711982,
+  "truth_rows": 244171,
+  "truth_unix_start": 1745721046.0045,
+  "truth_unix_end": 1745722246.9851,
+  "T_I_L": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      -0.011
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      -0.02329
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      0.04412
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "T_A_L": [
+    [
+      0.99997669,
+      0.00548118,
+      -0.00407184,
+      0.0
+    ],
+    [
+      0.00549873,
+      -0.99997558,
+      0.00431282,
+      0.0
+    ],
+    [
+      -0.0040481,
+      -0.00433511,
+      -0.99998241,
+      -0.159
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "T_A_I": [
+    [
+      0.99997669,
+      0.00548118,
+      -0.00407184,
+      0.011307049853
+    ],
+    [
+      0.00549873,
+      -0.99997558,
+      0.00431282,
+      -0.0234192268466
+    ],
+    [
+      -0.0040481,
+      -0.00433511,
+      -0.99998241,
+      -0.11502626988270001
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "gnss_lever_I_m": [
+    -0.010551002630613999,
+    0.04760132334388849,
+    0.24981447889489145
+  ],
+  "lidar_topic": "/livox/mid360/points",
+  "imu_topic": "/livox/mid360/imu",
+  "imu_frame_id": "mid360_imu_flu",
+  "lidar_frame_id": "mid360",
+  "gps_primary_topic": "/novatel/oem7/fix",
+  "gps_secondary_topic": "/ublox/f9p/fix",
+  "lidar_stamp_semantics": "scan_start; offset_time ns; scan_end=start+max(offset_time)",
+  "timebase_subtract_ns": 37000000000,
+  "extrinsic_policy": "official ADIS-to-LiDAR matrix, not duplicated quaternion; vendor nominal internal chip translation; validate in LIO baseline",
+  "global_origin_policy": "local ENU truth origin not assumed equal to estimator GNSS datum; evaluate with explicit alignment",
+  "recommended_short_window_s": [
+    30,
+    150
+  ]
+}
