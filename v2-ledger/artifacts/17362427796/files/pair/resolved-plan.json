@@ -1,0 +1,21 @@
+{
+  "experiment_id": "V2-P1-04-A",
+  "purpose": "Compatibility-only shared GNSS Gate paired full replay; no tuning or promotion.",
+  "replays": [
+    {"dataset": "rtk-slam", "sequence": "construction_seq1", "snapshot": "042ed37914c387ba1b189786db3a2f1afbf44b94", "variant": "e2c_default", "rate": 1, "gnss_hz": 10, "profile": "native_10hz"},
+    {"dataset": "msn-de", "sequence": "06_1128_outdoor_campus", "snapshot": "042ed37914c387ba1b189786db3a2f1afbf44b94", "variant": "e2c_default", "rate": 1, "gnss_hz": 1, "profile": "msn_1hz_legacy"},
+    {"dataset": "i2nav-robot", "sequence": "building00", "snapshot": "b2e3378c238f8ba184e7be587a6ad7fe7a1e216f", "variant": "recovery", "rate": 2, "gnss_hz": 1, "profile": "i2nav_1hz_legacy"}
+  ],
+  "arms": ["legacy", "shared"],
+  "compatibility_limits": {
+    "min_gate_epoch_jaccard": 0.98,
+    "min_decision_agreement": 0.98,
+    "min_submitted_epoch_jaccard": 0.98,
+    "min_trajectory_overlap": 0.95,
+    "max_sigma_relative_p95": 0.05,
+    "max_global_delta_rms_m": 0.5,
+    "max_global_delta_p95_m": 1.0,
+    "max_global_delta_peak_m": 2.0
+  },
+  "promotion": false
+}
