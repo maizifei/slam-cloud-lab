@@ -1,0 +1,631 @@
+diff --git a/holistic_fusion/include/holistic_fusion/core/GraphManager.h b/holistic_fusion/include/holistic_fusion/core/GraphManager.h
+index 90f34158..4518361a 100644
+--- a/holistic_fusion/include/holistic_fusion/core/GraphManager.h
++++ b/holistic_fusion/include/holistic_fusion/core/GraphManager.h
+@@ -31,6 +31,7 @@ Please see the LICENSE file that has been included as part of this package.
+ #include "holistic_fusion/measurements/UnaryMeasurement.h"
+ #include "holistic_fusion/measurements/UnaryMeasurementAbsolute.h"
+ #include "holistic_fusion/measurements/UnaryMeasurementXD.h"
++#include "holistic_fusion/measurements/UnaryMeasurementXDAbsolute.h"
+ 
+ // General Unary Factor Interface
+ #include "holistic_fusion/factors/gmsf_expression/GmsfUnaryExpression.h"
+@@ -79,6 +80,11 @@ class GraphManager {
+   // True if the graph holds an alignment keyframe for the transform from worldFrame to fixedFrame.
+   bool hasReferenceFrameKeyframe(const std::string& worldFrame, const std::string& fixedFrame);
+ 
++  // E3: dedicated world-yaw path using native HF YawFactor and strict association.
++  // Returns true only after insertion into the graph buffer.
++  bool addAuditedGnssYawFactor(const UnaryMeasurementXDAbsolute<double, 1>& yaw_W_H,
++                               const gtsam::Rot3& R_I_H);
++
+   // Unary Meta Method --> classic GTSAM Factors
+   typedef gtsam::Key (*F)(std::uint64_t);
+   template <class MEASUREMENT_TYPE, int NOISE_DIM, class FACTOR_TYPE, F SYMBOL_SHORTHAND, class... FACTOR_ARGS>
+@@ -255,6 +261,7 @@ class GraphManager {
+   // Member variables
+   /// Mutex
+   std::mutex operateOnGraphDataMutex_;
++  double lastAuditedGnssYawTime_ = -1.;  // protected by graph-data mutex
+   std::mutex optimizationRunningMutex_;
+ };
+ 
+diff --git a/holistic_fusion/include/holistic_fusion/core/GraphManager.inl b/holistic_fusion/include/holistic_fusion/core/GraphManager.inl
+index be2d799a..8bbceeab 100644
+--- a/holistic_fusion/include/holistic_fusion/core/GraphManager.inl
++++ b/holistic_fusion/include/holistic_fusion/core/GraphManager.inl
+@@ -1,3 +1,4 @@
++#include <cstdio>
+ /*
+ Copyright 2024 by Julian Nubert, Robotic Systems Lab, ETH Zurich.
+ All rights reserved.
+@@ -71,6 +72,8 @@ void GraphManager::addUnaryHolisticFactor(const std::shared_ptr<GMSF_EXPRESSION_
+   gtsam::Key closestGeneralKey;
+   double closestGeneralKeyTime;
+   if (!getUnaryFactorGeneralKey(closestGeneralKey, closestGeneralKeyTime, unaryMeasurement)) {
++    std::fprintf(stderr, "HF_DIAG_FACTOR,%s,%.9f,association_rejected,nan,nan\n",
++                 unaryMeasurement.measurementName().c_str(), unaryMeasurement.timeK());
+     return;
+   }
+ 
+@@ -124,8 +127,26 @@ void GraphManager::addUnaryHolisticFactor(const std::shared_ptr<GMSF_EXPRESSION_
+     const bool success = addFactorToRtAndBatchGraph_<const gtsam::ExpressionFactor<typename GMSF_EXPRESSION_TYPE::template_type>*>(
+         unaryExpressionFactorPtr.get(), gmsfUnaryExpressionPtr->getTimestamp(), "GMSF-Expression", addToOnlineSmootherFlag);
+ 
++    // Diagnostic: a successful return means the expression was buffered, not necessarily optimized.
++    std::fprintf(stderr, "HF_DIAG_FACTOR,%s,%.9f,%s,%.9f,%.9f\n",
++                 unaryMeasurement.measurementName().c_str(), unaryMeasurement.timeK(),
++                 success ? "buffered" : "buffer_rejected", closestGeneralKeyTime,
++                 closestGeneralKeyTime - unaryMeasurement.timeK());
+     // If successful
+     if (success) {
++      // C3: actual expression keys, not inferred from timestamps.
++      if (unaryMeasurement.measurementName() == "GNSS_fixed" || unaryMeasurement.measurementName() == "LioAbsolute") {
++        gtsam::Key xkey = 0, rkey = 0;
++        int nx = 0, nr = 0;
++        for (const auto& k : unaryExpressionFactorPtr->keys()) {
++          const char symbol = gtsam::Symbol(k).chr();
++          if (symbol == 'x') { xkey = k; ++nx; }
++          if (symbol == 'r') { rkey = k; ++nr; }
++        }
++        std::fprintf(stderr, "HF_C3_FACTOR,%s,%.9f,%.9f,%llu,%llu,%d,%d\n",
++            unaryMeasurement.measurementName().c_str(), unaryMeasurement.timeK(), closestGeneralKeyTime,
++            static_cast<unsigned long long>(xkey), static_cast<unsigned long long>(rkey), nx, nr);
++      }
+       // B. Write to timestamp map for fixed lag smoother if newer than existing ------------
+       // B.a) Check keys in expression factor and write to timestamp map
+       for (const gtsam::Key& key : unaryExpressionFactorPtr->keys()) {
+diff --git a/holistic_fusion/include/holistic_fusion/core/optimizer/OptimizerIsam2FixedLag.hpp b/holistic_fusion/include/holistic_fusion/core/optimizer/OptimizerIsam2FixedLag.hpp
+index 4fcec0fc..50ea48a2 100644
+--- a/holistic_fusion/include/holistic_fusion/core/optimizer/OptimizerIsam2FixedLag.hpp
++++ b/holistic_fusion/include/holistic_fusion/core/optimizer/OptimizerIsam2FixedLag.hpp
+@@ -8,6 +8,12 @@ Please see the LICENSE file that has been included as part of this package.
+ #ifndef OPTIMIZER_ISAM2_FIXED_LAG_HPP
+ #define OPTIMIZER_ISAM2_FIXED_LAG_HPP
+ 
++#include <algorithm>
++#include <cstdio>
++#include <iomanip>
++#include <sstream>
++#include <gtsam/inference/Symbol.h>
++#include <gtsam/slam/BetweenFactor.h>
+ // GTSAM
+ #include <gtsam/linear/linearExceptions.h>
+ #include <gtsam/nonlinear/IncrementalFixedLagSmoother.h>
+@@ -38,6 +44,8 @@ class OptimizerIsam2FixedLag : public OptimizerIsam2 {
+   ~OptimizerIsam2FixedLag() = default;
+ 
+   bool update() override {
++    // C3 matrix fixes additionalIterations=0. Make any deviation visible.
++    std::fprintf(stderr, "HF_C3_UNTRACKED_UPDATE\n");
+     fixedLagSmootherPtr_->update();
+     return true;
+   }
+@@ -57,10 +65,17 @@ class OptimizerIsam2FixedLag : public OptimizerIsam2 {
+ 
+     // Try to update
+     try {
+-      fixedLagSmootherPtr_->update(newGraphFactors, newGraphValues, newGraphKeysTimeStampMap);
++      const auto c3Result = fixedLagSmootherPtr_->update(newGraphFactors, newGraphValues, newGraphKeysTimeStampMap);
++      // Copy already exists in upstream HF for its exception recovery.
++      // Read actual maps and GTSAM's Result, not a guessed lag boundary.
++      recordC3Update_(fixedLagSmootherCopy.timestamps(), fixedLagSmootherPtr_->timestamps(),
++                      newGraphKeysTimeStampMap, c3Result, newGraphFactors.size(), depth);
++      // Use actual factors passed to the successful update, not the requested parameter.
++      recordC3BReferenceTransitions_(newGraphFactors);
+     }
+     // Case 1: Catching the failure of marginalization (as some states which should be marginalized have not been optimized before)
+     catch (const std::out_of_range& outOfRangeException) {
++      std::fprintf(stderr, "HF_C3_UPDATE_EXCEPTION,std::out_of_range,%d\n", depth);
+       std::cerr << YELLOW_START << "GMsf-ISAM2" << RED_START << " OutOfRange-Exception while optimizing graph: '"
+                 << outOfRangeException.what() << "'." << COLOR_END << std::endl;
+       std::cout << YELLOW_START << "GMsf-ISAM2" << RED_START
+@@ -140,6 +155,7 @@ class OptimizerIsam2FixedLag : public OptimizerIsam2 {
+     }
+     // Case 2: Catching the addition of a bad factor (pointing to a state that does not exist)
+     catch (const gtsam::ValuesKeyDoesNotExist& valuesKeyDoesNotExistException) {
++      std::fprintf(stderr, "HF_C3_UPDATE_EXCEPTION,gtsam::ValuesKeyDoesNotExist,%d\n", depth);
+       std::cout << "----------------------------------------------------------" << std::endl;
+       std::cerr << YELLOW_START << "GMsf-ISAM2" << RED_START << " ValuesKeyDoesNotExist exception while optimizing graph: '" << COLOR_END
+                 << valuesKeyDoesNotExistException.what() << "'" << std::endl;
+@@ -211,6 +227,7 @@ class OptimizerIsam2FixedLag : public OptimizerIsam2 {
+     }
+     // Case 3: ValuesKeyAlreadyExists
+     catch (const gtsam::ValuesKeyAlreadyExists& valuesKeyAlreadyExistsException) {
++      std::fprintf(stderr, "HF_C3_UPDATE_EXCEPTION,gtsam::ValuesKeyAlreadyExists,%d\n", depth);
+       std::cerr << YELLOW_START << "GMsf-ISAM2" << RED_START << " ValuesKeyAlreadyExists exception while optimizing graph: '"
+                 << valuesKeyAlreadyExistsException.what() << "'" << COLOR_END << std::endl;
+       std::cout << YELLOW_START << "GMsf-ISAM2" << COLOR_END
+@@ -221,12 +238,14 @@ class OptimizerIsam2FixedLag : public OptimizerIsam2 {
+     }
+     // Case 4: Runtime error --> can't handle explicitly
+     catch (const std::runtime_error& runtimeError) {
++      std::fprintf(stderr, "HF_C3_UPDATE_EXCEPTION,std::runtime_error,%d\n", depth);
+       std::cout << YELLOW_START << "GMsf-ISAM2" << RED_START << " Runtime error while optimizing graph: " << runtimeError.what()
+                 << COLOR_END << std::endl;
+       throw std::runtime_error(runtimeError.what());
+     }
+     // Case 5: Typical indeterminant linear system
+     catch (const gtsam::IndeterminateSystemException& indeterminantLinearSystemException) {
++      std::fprintf(stderr, "HF_C3_UPDATE_EXCEPTION,gtsam::IndeterminateSystemException,%d\n", depth);
+       std::cerr << YELLOW_START << "GMsf-ISAM2" << RED_START << " IndeterminantLinearSystem exception while optimizing graph: '"
+                 << indeterminantLinearSystemException.what() << "'" << COLOR_END << std::endl;
+       std::cout << YELLOW_START << "GMsf-ISAM2" << COLOR_END
+@@ -352,6 +371,103 @@ class OptimizerIsam2FixedLag : public OptimizerIsam2 {
+   }
+ 
+  private:
++  // Only emitted on successful parameterized updates; one contiguous write per update.
++  // Missing stamp = -1. All sensor timestamps in this experiment are positive.
++  using StampMap = std::map<gtsam::Key, double>;
++  unsigned long long c3UpdateId_ = 0;
++  void recordC3Update_(const StampMap& before, const StampMap& after, const StampMap& input,
++                       const gtsam::FixedLagSmoother::Result& result, size_t newFactors, int depth) {
++    const auto id = ++c3UpdateId_;
++    const double lag = fixedLagSmootherPtr_->smootherLag();
++    auto stamp = [](const StampMap& m, gtsam::Key k) {
++      const auto it = m.find(k); return it == m.end() ? -1.0 : it->second;
++    };
++    auto latest = [](const StampMap& m) {
++      double t = -1.; for (const auto& kv : m) t = std::max(t, kv.second); return t;
++    };
++    auto count = [](const StampMap& m, char symbol) {
++      size_t n = 0; for (const auto& kv : m) if (gtsam::Symbol(kv.first).chr() == symbol) ++n; return n;
++    };
++    // Exact maximum of the timestamp map after applying the supplied replacements,
++    // before GTSAM removes any keys. This is the clock used for cutoff.
++    double effective = latest(input);
++    for (const auto& kv : before)
++      if (input.find(kv.first) == input.end()) effective = std::max(effective, kv.second);
++    std::ostringstream out; out << std::setprecision(17);
++    out << "HF_C3_UPDATE," << id << "," << lag << "," << latest(before) << "," << effective << ","
++        << latest(after) << "," << effective-lag << "," << depth << "," << newFactors << ","
++        << count(before,'x') << "," << count(after,'x') << "," << count(before,'r') << "," << count(after,'r') << ","
++        << result.keysOfDeletedNodes.size() << "," << result.expiredPendingKeys.size() << ","
++        << result.marginalFactorIndices.size() << "," << result.deletedFactorIndices.size() << "\n";
++    auto emit = [&](gtsam::Key key) {
++      const char c = gtsam::Symbol(key).chr();
++      if (c != 'x' && c != 'r') return;
++      const double a = stamp(before,key), b = stamp(after,key), i = stamp(input,key);
++      const bool marginalized = result.keysOfDeletedNodes.count(key)>0;
++      const bool expired = result.expiredPendingKeys.count(key)>0;
++      if (c == 'r' || a != b || i >= 0. || marginalized || expired)
++        out << "HF_C3_KEY," << id << "," << static_cast<unsigned long long>(key) << ","
++            << a << "," << b << "," << i << "," << int(marginalized) << "," << int(expired) << "\n";
++    };
++    for (const auto& kv : before) emit(kv.first);
++    for (const auto& kv : after) if (before.find(kv.first)==before.end()) emit(kv.first);
++    for (const auto& kv : input)
++      if (before.find(kv.first)==before.end() && after.find(kv.first)==after.end()) emit(kv.first);
++    // One write avoids interleaving records from other graph callbacks.
++    const auto payload = out.str();
++    std::fputs(payload.c_str(), stderr);
++  }
++  // C3-B1: observe only newly submitted r-r BetweenFactor<Pose3> edges.
++  // Read-only estimates after the successful update, not a second optimization.
++  // A diagnostic failure must not cause a solver retry.
++  void recordC3BReferenceTransitions_(const gtsam::NonlinearFactorGraph& factors) noexcept {
++    try {
++      const auto& stamps = fixedLagSmootherPtr_->timestamps();
++      std::ostringstream out; out << std::setprecision(17);
++      for (const auto& f : factors) {
++        const auto* edge = dynamic_cast<const gtsam::BetweenFactor<gtsam::Pose3>*>(f.get());
++        if (!edge || edge->keys().size()!=2) continue;
++        const auto i=edge->keys()[0], j=edge->keys()[1];
++        if (gtsam::Symbol(i).chr()!='r' || gtsam::Symbol(j).chr()!='r') continue;
++        const auto model=edge->noiseModel();
++        if (!model) throw std::runtime_error("C3B reference edge missing noise model");
++        const auto sig=model->sigmas();
++        if (sig.size()!=6) throw std::runtime_error("C3B reference edge not 6D");
++        const auto delta=edge->measured().translation();
++        const bool both=stamps.count(i)>0 && stamps.count(j)>0;
++        gtsam::Vector6 error=gtsam::Vector6::Zero();
++        if (both) {
++          const auto a=fixedLagSmootherPtr_->calculateEstimate<gtsam::Pose3>(i);
++          const auto b=fixedLagSmootherPtr_->calculateEstimate<gtsam::Pose3>(j);
++          // GTSAM build uses SE(3) Expmap, so this is the unwhitened local error.
++          error=gtsam::Pose3::Logmap(edge->measured().between(a.between(b)));
++        }
++        out << "HF_C3B_BETWEEN," << c3UpdateId_ << "," << static_cast<unsigned long long>(i) << ","
++            << static_cast<unsigned long long>(j) << "," << int(model->isConstrained());
++        for (int k=0;k<6;++k) out << "," << sig(k);
++        for (int k=0;k<3;++k) out << "," << delta(k);
++        out << "," << int(both);
++        for (int k=0;k<6;++k) out << "," << error(k);
++        out << "\n";
++        // Full covariance and actual whitened residual for unconstrained random walks.
++        if (!model->isConstrained()) {
++          const auto* gaussian=dynamic_cast<const gtsam::noiseModel::Gaussian*>(model.get());
++          if (!gaussian) throw std::runtime_error("E2D expected Gaussian reference edge");
++          const auto C=gaussian->covariance();
++          if (C.rows()!=6 || C.cols()!=6 || !C.allFinite())
++            throw std::runtime_error("E2D invalid covariance");
++          out << "HF_E2D_EDGE_COV," << c3UpdateId_ << "," << static_cast<unsigned long long>(i)
++              << "," << static_cast<unsigned long long>(j) << "," << int(both);
++          for(int row=0;row<6;++row) for(int col=0;col<6;++col) out << "," << C(row,col);
++          out << "," << (both ? model->whiten(error).squaredNorm() : -1.) << "\n";
++        }
++      }
++      const auto payload=out.str();
++      if (!payload.empty()) std::fputs(payload.c_str(), stderr);
++    } catch (...) {
++      std::fprintf(stderr,"HF_C3B_DIAG_EXCEPTION,%llu\n",c3UpdateId_);
++    }
++  }
+   // Optimizer itself
+   std::shared_ptr<gtsam::IncrementalFixedLagSmoother> fixedLagSmootherPtr_;
+   // Result
+diff --git a/holistic_fusion/include/holistic_fusion/factors/gmsf_expression/GmsfUnaryExpressionAbsolut.h b/holistic_fusion/include/holistic_fusion/factors/gmsf_expression/GmsfUnaryExpressionAbsolut.h
+index e4f4daf7..7dffee87 100644
+--- a/holistic_fusion/include/holistic_fusion/factors/gmsf_expression/GmsfUnaryExpressionAbsolut.h
++++ b/holistic_fusion/include/holistic_fusion/factors/gmsf_expression/GmsfUnaryExpressionAbsolut.h
+@@ -10,6 +10,7 @@ Please see the LICENSE file that has been included as part of this package.
+ 
+ // C++
+ #include <mutex>
++#include <cstdio>
+ #include <stdexcept>
+ #include <string>
+ 
+@@ -19,6 +20,7 @@ Please see the LICENSE file that has been included as part of this package.
+ 
+ // Workspace
+ #include "holistic_fusion/factors/gmsf_expression/GmsfUnaryExpression.h"
++#include "holistic_fusion/factors/gmsf_expression/GravityAlignedReferenceWalk.h"
+ #include "holistic_fusion/measurements/UnaryMeasurementAbsolute.h"
+ 
+ namespace holistic_fusion {
+@@ -177,7 +179,15 @@ class GmsfUnaryExpressionAbsolut : public GmsfUnaryExpression<GTSAM_MEASUREMENT_
+     // Transform from the old to the new keyframe, used for both the initial guess and the constraint between them
+     gtsam::Pose3 T_fixedFrameOld_fixedFrame;
+     // Only a measurement with a position can place the new keyframe
+-    if (this->measuresPosition() && keyframeAge > createReferenceAlignmentKeyframeEveryNSeconds_) {
++    const bool forceBoundaryKeyframe = gmsfUnaryAbsoluteMeasurementPtr_->forceReferenceKeyframe &&
++                                       !newGraphKeyAddedFlag && keyframeAge > 0.0;
++    // One-time phase shift after startup (Seq2 r5->r6); all other intervals unchanged.
++    const double phaseShift = (gmsfUnaryAbsoluteMeasurementPtr_->fixedFrameName() == "lio_world" &&
++                               gtsam::Symbol(oldGtsamKey).chr() == 'r' && gtsam::Symbol(oldGtsamKey).index() == 5)
++                                  ? gmsfUnaryAbsoluteMeasurementPtr_->referenceAlignmentPhaseShiftS : 0.0;
++    if (this->measuresPosition() &&
++        (forceBoundaryKeyframe || (!gmsfUnaryAbsoluteMeasurementPtr_->holdReferenceKeyframe &&
++                                  keyframeAge > createReferenceAlignmentKeyframeEveryNSeconds_ + phaseShift))) {
+       // Remove the old keyframe from memory
+       gtsamDynamicExpressionKeys.get<gtsam::Pose3>().removeTransform(gmsfUnaryAbsoluteMeasurementPtr_->worldFrameName(),
+                                                                      gmsfUnaryAbsoluteMeasurementPtr_->fixedFrameName(), graphKey);
+@@ -220,6 +230,26 @@ class GmsfUnaryExpressionAbsolut : public GmsfUnaryExpression<GTSAM_MEASUREMENT_
+     // Call main child function
+     transformStateToReferenceFrameMeasurement(exp_T_W_fixedFrame);
+ 
++    // A single experimental regularizer at an outage transition, with loose yaw and translation.
++    // Pose3 local rotation tangent yaw direction is R^T e_z, NOT necessarily its third coordinate.
++    const auto& tilt = gmsfUnaryAbsoluteMeasurementPtr_->referenceTiltTarget;
++    if (tilt && this->measuresPosition()) {
++      const gtsam::Pose3 belief = newGraphKeyAddedFlag ? T_W_fixedFrame_initial : T_W_fixedFrameOld_belief;
++      const Eigen::Matrix3d R = *tilt;
++      const double targetYaw = std::atan2(R(1,0), R(0,0));
++      const double currentYaw = belief.rotation().yaw();
++      const Eigen::Matrix3d targetR =
++          Eigen::AngleAxisd(currentYaw-targetYaw, Eigen::Vector3d::UnitZ()).toRotationMatrix()*R;
++      const Eigen::Vector3d z = targetR.transpose()*Eigen::Vector3d::UnitZ();
++      const double s = gmsfUnaryAbsoluteMeasurementPtr_->referenceTiltSigma;
++      Eigen::Matrix<double,6,6> C = Eigen::Matrix<double,6,6>::Zero();
++      C.topLeftCorner<3,3>() = s*s*(Eigen::Matrix3d::Identity()-z*z.transpose()) + z*z.transpose();
++      C.bottomRightCorner<3,3>() = 10000.*Eigen::Matrix3d::Identity();
++      this->newOnlinePosePriorFactors_.emplace_back(graphKey.key(),
++          gtsam::Pose3(gtsam::Rot3(targetR), belief.translation()), gtsam::noiseModel::Gaussian::Covariance(C));
++      std::fprintf(stderr, "HF_TILT_PRIOR,%.9f,%llu,%.9f\n",
++          gmsfUnaryAbsoluteMeasurementPtr_->timeK(), static_cast<unsigned long long>(graphKey.key()), s);
++    }
+     // F: Initial values and priors if needed -----------------------------------------------------
+     if (newGraphKeyAddedFlag) {
+       REGULAR_COUT << " Initial Guess for T_W_" << gmsfUnaryAbsoluteMeasurementPtr_->fixedFrameName()
+@@ -246,8 +276,20 @@ class GmsfUnaryExpressionAbsolut : public GmsfUnaryExpression<GTSAM_MEASUREMENT_
+ 
+         // a): Random Walk between the two
+         if (gmsfUnaryAbsoluteMeasurementPtr_->modelAsRandomWalkFlag()) {
+-          gtsam::SharedDiagonal noiseModelPtr =
+-              gtsam::noiseModel::Diagonal::Sigmas(gmsfUnaryAbsoluteMeasurementPtr_->se3AlignmentRandomWalk());
++          const bool gravityWalk = gmsfUnaryAbsoluteMeasurementPtr_->gravityAlignedReferenceWalk;
++          if (gravityWalk && (gmsfUnaryAbsoluteMeasurementPtr_->fixedFrameName() != "lio_world" ||
++                             gmsfUnaryAbsoluteMeasurementPtr_->worldFrameName() != "hf_world"))
++            throw std::logic_error("E2D gravity walk requires lio_world -> gravity-aligned hf_world");
++          const gtsam::Vector6 sigmas = gmsfUnaryAbsoluteMeasurementPtr_->se3AlignmentRandomWalk();
++          const auto noiseModelPtr = referenceWalkNoise(gravityWalk, T_W_fixedFrameOld_belief,
++                                                        T_fixedFrameOld_fixedFrame, sigmas);
++          if (gravityWalk) {
++            const Eigen::Vector3d u = (T_W_fixedFrameOld_belief*T_fixedFrameOld_fixedFrame)
++                .rotation().matrix().transpose()*Eigen::Vector3d::UnitZ();
++            std::fprintf(stderr, "HF_E2D_WALK_AXIS,%llu,%llu,%.17g,%.17g,%.17g,%.17g,%.17g\n",
++                static_cast<unsigned long long>(oldGtsamKey), static_cast<unsigned long long>(graphKey.key()),
++                u.x(),u.y(),u.z(),sigmas(0),sigmas(2));
++          }
+           this->newOnlineAndOfflinePoseBetweenFactors_.emplace_back(oldGtsamKey, graphKey.key(), T_fixedFrameOld_fixedFrame, noiseModelPtr);
+ 
+           // Add prior from old keyframe to new keyframe
+@@ -267,6 +309,23 @@ class GmsfUnaryExpressionAbsolut : public GmsfUnaryExpression<GTSAM_MEASUREMENT_
+         }
+       }
+     }
++    if (introducedNewKeyframeDisplacement) {
++      const auto delta = T_fixedFrameOld_fixedFrame.translation();
++      std::fprintf(stderr, "HF_ALIGN_KEY,%s,%.9f,%llu,%llu,%.9f,%d,%d,%d,%.9f,%.9f,%.9f\n",
++          gmsfUnaryAbsoluteMeasurementPtr_->fixedFrameName().c_str(),
++          gmsfUnaryAbsoluteMeasurementPtr_->timeK(),
++          static_cast<unsigned long long>(oldGtsamKey),
++          static_cast<unsigned long long>(graphKey.key()), keyframeAge,
++          static_cast<int>(forceBoundaryKeyframe),
++          static_cast<int>(gmsfUnaryAbsoluteMeasurementPtr_->holdReferenceKeyframe),
++          static_cast<int>(oldVariableWasActive), delta.x(), delta.y(), delta.z());
++      if (phaseShift != 0.0) {
++        std::fprintf(stderr, "HF_ALIGN_PHASE,%.9f,%llu,%llu,%.9f,%.9f\n",
++            gmsfUnaryAbsoluteMeasurementPtr_->timeK(),
++            static_cast<unsigned long long>(oldGtsamKey), static_cast<unsigned long long>(graphKey.key()),
++            phaseShift, createReferenceAlignmentKeyframeEveryNSeconds_ + phaseShift);
++      }
++    }
+   }
+ 
+   // ii).B Adding Landmark State in Dynamic Memory
+diff --git a/holistic_fusion/include/holistic_fusion/interface/HolisticFusionClassic.h b/holistic_fusion/include/holistic_fusion/interface/HolisticFusionClassic.h
+index 3215003a..5abcf10b 100644
+--- a/holistic_fusion/include/holistic_fusion/interface/HolisticFusionClassic.h
++++ b/holistic_fusion/include/holistic_fusion/interface/HolisticFusionClassic.h
+@@ -31,6 +31,9 @@ class HolisticFusionClassic : virtual public HolisticFusion {
+   // Constrains the yaw of the sensor frame in the world frame, independent of the measurement's fixed frame
+   void addUnaryYawAbsoluteMeasurement(const UnaryMeasurementXDAbsolute<double, 1>& yaw_W_S) override;
+ 
++  // E3 opt-in, requires initialized graph and a validated independent baseline heading.
++  bool addAuditedGnssYawMeasurement(const UnaryMeasurementXDAbsolute<double, 1>& yaw_W_H);
++
+   /// Binary Measurements
+   void addBinaryPose3Measurement(const BinaryMeasurementXD<Eigen::Isometry3d, 6>& F_T_F_S) override;
+ };
+diff --git a/holistic_fusion/include/holistic_fusion/measurements/UnaryMeasurementAbsolute.h b/holistic_fusion/include/holistic_fusion/measurements/UnaryMeasurementAbsolute.h
+index c626db68..58489209 100644
+--- a/holistic_fusion/include/holistic_fusion/measurements/UnaryMeasurementAbsolute.h
++++ b/holistic_fusion/include/holistic_fusion/measurements/UnaryMeasurementAbsolute.h
+@@ -91,6 +91,13 @@ class UnaryMeasurementAbsolute : public virtual UnaryMeasurement {
+     return os;
+   }
+ 
++  // Optional experimental policy, copied with this measurement by HF.
++  bool gravityAlignedReferenceWalk = false;  // E2D opt-in
++  bool holdReferenceKeyframe = false;
++  bool forceReferenceKeyframe = false;  // one-shot experiment; default off
++  double referenceAlignmentPhaseShiftS = 0.0; // diagnostic shift of only r5->r6 period
++  std::optional<Eigen::Matrix3d> referenceTiltTarget;
++  double referenceTiltSigma = 0.005;
+   // Getters
+   [[nodiscard]] const std::string& fixedFrameName() const { return fixedFrameName_; }
+   [[nodiscard]] const std::string& worldFrameName() const { return worldFrameName_; }
+diff --git a/holistic_fusion/src/lib/GraphManager.cpp b/holistic_fusion/src/lib/GraphManager.cpp
+index 31f44d89..bf8db525 100644
+--- a/holistic_fusion/src/lib/GraphManager.cpp
++++ b/holistic_fusion/src/lib/GraphManager.cpp
+@@ -9,8 +9,11 @@ Please see the LICENSE file that has been included as part of this package.
+ 
+ // C++
+ #include <algorithm>
++#include <cstdio>
+ #include <chrono>
+ #include <cmath>
++#include <cstdio>
++#include <limits>
+ #include <filesystem>
+ #include <iomanip>
+ #include <string>
+@@ -21,6 +24,7 @@ Please see the LICENSE file that has been included as part of this package.
+ 
+ // Factors
+ #include <gtsam/navigation/CombinedImuFactor.h>
++#include "holistic_fusion/factors/non_expression/unaryYawFactor.h"
+ #include <gtsam/nonlinear/ExpressionFactorGraph.h>
+ 
+ // Workspace
+@@ -384,6 +388,27 @@ bool GraphManager::hasReferenceFrameKeyframe(const std::string& worldFrame, cons
+ }
+ 
+ bool GraphManager::getUnaryFactorGeneralKey(gtsam::Key& returnedKey, double& returnedGraphTime, const UnaryMeasurement& unaryMeasurement) {
++  // E2B-R: independent absolute observation budget (original 25ms policy).
++  // The adapter delays these observations in sensor time. Require a real key.
++  const auto& measurementName = unaryMeasurement.measurementName();
++  if (measurementName == "LioAbsolute" || measurementName == "GNSS_fixed" || measurementName == "GNSS_heading") {
++    constexpr double absoluteAssociationLimitS = 0.025;
++    const double t = unaryMeasurement.timeK();
++    returnedGraphTime = std::numeric_limits<double>::quiet_NaN();
++    returnedKey = 0;
++    const bool found = std::isfinite(t) &&
++        t <= propagatedImuSampleTime_ &&
++        timeToKeyBufferPtr_->getClosestKeyAndTimestamp(
++            returnedGraphTime, returnedKey, measurementName, absoluteAssociationLimitS, t);
++    const double delta = returnedGraphTime - t;
++    const bool accepted = found && std::isfinite(delta) &&
++        std::abs(delta) <= absoluteAssociationLimitS;
++    std::fprintf(stderr, "HF_E2BR_ASSOC,%s,%.9f,%.9f,%.9f,%.9f,%d\n",
++                 measurementName.c_str(), t, returnedGraphTime, delta,
++                 absoluteAssociationLimitS, int(accepted));
++    return accepted;
++  }
++
+   // Find the closest key in existing graph
+   // Case 1: Can't add immediately
+   if (!timeToKeyBufferPtr_->getClosestKeyAndTimestamp(returnedGraphTime, returnedKey, unaryMeasurement.measurementName(),
+@@ -420,6 +445,40 @@ bool GraphManager::getUnaryFactorGeneralKey(gtsam::Key& returnedKey, double& ret
+   }
+ }
+ 
++// Independent heading: exact same 25ms association as delayed absolute pose/position.
++// A separate API avoids changing the original classic-factor path or creating alignment keys.
++bool GraphManager::addAuditedGnssYawFactor(const UnaryMeasurementXDAbsolute<double, 1>& obs,
++                                         const gtsam::Rot3& R_I_H) {
++  const double t=obs.timeK(), yaw=obs.unaryMeasurement(), sigma=obs.unaryMeasurementNoiseDensity()(0);
++  const double maxSigma=obs.covarianceViolationThreshold(), huber=obs.robustNormConstant();
++  gtsam::Key key=0;
++  double keyTime=std::numeric_limits<double>::quiet_NaN();
++  auto report=[&](const char* status) {
++    std::fprintf(stderr, "HF_E3_YAW_FACTOR,%s,%.9f,%.9f,%.9f,%llu,%.17g,%.17g,%.17g\n",
++                 status,t,keyTime,keyTime-t,static_cast<unsigned long long>(key),yaw,sigma,huber);
++  };
++  if (obs.measurementName()!="GNSS_heading" || obs.fixedFrameName()!=worldFrame_ ||
++      obs.worldFrameName()!=worldFrame_ || !std::isfinite(t) || t<=0. ||
++      !std::isfinite(yaw) || std::abs(yaw)>M_PI ||
++      !std::isfinite(sigma) || sigma<=0. || !std::isfinite(maxSigma) ||
++      maxSigma<=0. || sigma>maxSigma || !R_I_H.matrix().allFinite() ||
++      obs.robustNormEnum()!=RobustNormEnum::Huber || !std::isfinite(huber) || huber<=0.) {
++    report("invalid"); return false;
++  }
++  const std::lock_guard<std::mutex> lock(operateOnGraphDataMutex_);
++  if (t<=lastAuditedGnssYawTime_) {report("nonmonotonic");return false;}
++  if (!getUnaryFactorGeneralKey(key,keyTime,obs)) {report("association_rejected");return false;}
++  const auto noise=gtsam::noiseModel::Isotropic::Sigma(1,sigma);
++  const auto robust=gtsam::noiseModel::Robust::Create(gtsam::noiseModel::mEstimator::Huber::Create(huber),noise);
++  const YawFactor factor(gtsam::symbol_shorthand::X(key),yaw,robust,R_I_H);
++  if (!addFactorToRtAndBatchGraph_<const YawFactor*>(&factor,t,"GNSS_heading")) {
++    report("buffer_rejected");return false;
++  }
++  lastAuditedGnssYawTime_=t;
++  report("buffered");
++  return true;
++}
++
+ // Robust Aware Between factors ------------------------------------------------------------------------------------------------------
+ gtsam::Key GraphManager::addPoseBetweenFactor(const gtsam::Pose3& deltaPose, const Eigen::Matrix<double, 6, 1>& poseBetweenNoiseDensity,
+                                               const double timeKm1, const double timeK, const double rate,
+@@ -708,6 +767,18 @@ void GraphManager::updateGraph() {
+               gtsam::Pose3(T_frame2_frame1_corrected.rotation(),
+                            T_frame2_frame1_corrected.translation() + framePairKeyMapIterator.second.getReferenceFrameKeyframePosition());
+           gtsam::Pose3 T_frame1_frame2_corrected = T_frame2_frame1_corrected.inverse();
++          if (framePair.first == worldFrame_ && framePair.second == "lio_world") {
++            const auto rpy = T_frame1_frame2_corrected.rotation().rpy();
++            const auto tr = T_frame1_frame2_corrected.translation();
++            const auto& C = T_frame1_frame2_covariance;
++            // Covariance entries are in the *centered* key's tangent, as upstream.
++            std::fprintf(stderr, "HF_C3_ALIGN,%.9f,%llu,%.9f,%.9f,%d,%.17g,%.17g,%.17g,%.17g,%.17g,%.17g,%.17g,%.17g,%.17g,%.17g,%.17g,%.17g,%.17g,%.17g,%.17g\n",
++                currentGraphStateKeyTime, static_cast<unsigned long long>(gtsamKey),
++                framePairKeyMapIterator.second.getVariableCreationTime(), framePairKeyMapIterator.second.getTime(),
++                framePairKeyMapIterator.second.getNumberStepsOptimized(),
++                rpy(0),rpy(1),rpy(2),tr(0),tr(1),tr(2),C(0,0),C(1,1),C(2,2),
++                C(3,3),C(4,4),C(5,5),C(2,3),C(2,4),C(2,5));
++          }
+           // Write to container
+           // 1: For Landmark States
+           if (isLandmarkState) {
+diff --git a/holistic_fusion/src/lib/HolisticFusionClassic.cpp b/holistic_fusion/src/lib/HolisticFusionClassic.cpp
+index a24ba9f2..1e8edcb0 100644
+--- a/holistic_fusion/src/lib/HolisticFusionClassic.cpp
++++ b/holistic_fusion/src/lib/HolisticFusionClassic.cpp
+@@ -58,6 +58,17 @@ void HolisticFusionClassic::addUnaryYawAbsoluteMeasurement(const UnaryMeasuremen
+   }
+ }
+ 
++bool HolisticFusionClassic::addAuditedGnssYawMeasurement(const UnaryMeasurementXDAbsolute<double, 1>& obs) {
++  if (!initedGraphFlag_ || obs.fixedFrameName()!=staticTransformsPtr_->getWorldFrame() ||
++      obs.worldFrameName()!=staticTransformsPtr_->getWorldFrame()) return false;
++  const auto R_I_H=gtsam::Rot3(staticTransformsPtr_->rv_T_frame1_frame2(
++      staticTransformsPtr_->getImuFrame(),obs.sensorFrameName()).rotation());
++  if (!graphMgrPtr_->addAuditedGnssYawFactor(obs,R_I_H)) return false;
++  const std::lock_guard<std::mutex> lock(optimizeGraphMutex_);
++  optimizeGraphFlag_=true;
++  return true;
++}
++
+ void HolisticFusionClassic::addUnaryRollAbsoluteMeasurement(const UnaryMeasurementXDAbsolute<double, 1>& roll_W_frame) {
+   // Only take actions if graph has been initialized
+   if (!initedGraphFlag_) {
+diff --git a/holistic_fusion/src/lib/TimeGraphKeyBuffer.cpp b/holistic_fusion/src/lib/TimeGraphKeyBuffer.cpp
+index d1cbdf3e..82ba84e4 100644
+--- a/holistic_fusion/src/lib/TimeGraphKeyBuffer.cpp
++++ b/holistic_fusion/src/lib/TimeGraphKeyBuffer.cpp
+@@ -5,6 +5,10 @@ This file is released under the "BSD-3-Clause License".
+ Please see the LICENSE file that has been included as part of this package.
+  */
+ 
++// C++
++#include <cmath>
++#include <iterator>
++
+ // Workspace
+ #include "holistic_fusion/core/TimeGraphKeyBuffer.h"
+ #include "holistic_fusion/interface/Terminal.h"
+@@ -26,17 +30,36 @@ void TimeGraphKeyBuffer::addToBuffer(const double ts, const gtsam::Key& key) {
+     if (ts > tLatestInBuffer_) {
+       tLatestInBuffer_ = ts;
+     }
+-  }
+-
+-  // If Key buffer is too large, remove first element
+-  if (timeToKeyBuffer_.size() > bufferLength_) {
+-    timeToKeyBuffer_.erase(timeToKeyBuffer_.begin());
+-    keyToTimeBuffer_.erase(keyToTimeBuffer_.begin());
++    // Eviction must share the same lock as association lookup.
++    if (timeToKeyBuffer_.size() > bufferLength_) {
++      const auto oldestKey = timeToKeyBuffer_.begin()->second;
++      keyToTimeBuffer_.erase(oldestKey);
++      timeToKeyBuffer_.erase(timeToKeyBuffer_.begin());
++    }
+   }
+ }
+ 
+ bool TimeGraphKeyBuffer::getClosestKeyAndTimestamp(double& tInGraph, gtsam::Key& key, const std::string& callingName,
+                                                    const double maxSearchDeviation, const double tK) {
++  // E2B-R: only delayed adapter observations use this fully locked nearest-key path.
++  // Preserve the original tie break toward the later state.
++  if (callingName == "LioAbsolute" || callingName == "GNSS_fixed" || callingName == "GNSS_heading") {
++    const std::lock_guard<std::mutex> lock(writeInBufferMutex_);
++    if (timeToKeyBuffer_.empty() || !std::isfinite(tK) ||
++        !std::isfinite(maxSearchDeviation) || maxSearchDeviation < 0.0) return false;
++    auto upper = timeToKeyBuffer_.upper_bound(tK);
++    auto closest = upper;
++    if (upper == timeToKeyBuffer_.end()) {
++      closest = std::prev(upper);
++    } else if (upper != timeToKeyBuffer_.begin()) {
++      const auto lower = std::prev(upper);
++      if (std::abs(tK-lower->first) < std::abs(upper->first-tK)) closest = lower;
++    }
++    tInGraph = closest->first;
++    key = closest->second;
++    return std::isfinite(tInGraph) && std::abs(tInGraph-tK) <= maxSearchDeviation;
++  }
++
+   std::_Rb_tree_iterator<std::pair<const double, gtsam::Key>> upperIterator;
+   {
+     // Read from IMU buffer --> acquire mutex
+diff --git a/ros2/holistic_fusion_ros2/src/lib/HolisticFusionRos2.cpp b/ros2/holistic_fusion_ros2/src/lib/HolisticFusionRos2.cpp
+index d71578a8..187924ba 100644
+--- a/ros2/holistic_fusion_ros2/src/lib/HolisticFusionRos2.cpp
++++ b/ros2/holistic_fusion_ros2/src/lib/HolisticFusionRos2.cpp
+@@ -1,3 +1,7 @@
++#include <cstdlib>
++#include <cstdint>
++#include <fstream>
++#include <stdexcept>
+ // Implementation
+ #include "holistic_fusion_ros2/HolisticFusionRos2.h"
+ 
+@@ -132,7 +136,7 @@ void HolisticFusionRos2::initializeSubscribers() {
+   RCLCPP_INFO(this->get_logger(), "Initializing subscribers.");
+ 
+   // Imu
+-  subImu_ = this->create_subscription<sensor_msgs::msg::Imu>("/imu_topic", rclcpp::QoS(ROS_QUEUE_SIZE).best_effort(),
++  subImu_ = this->create_subscription<sensor_msgs::msg::Imu>("/imu_topic", rclcpp::QoS(512).reliable(),
+                                                              std::bind(&HolisticFusionRos2::imuCallback, this, std::placeholders::_1));
+ 
+   RCLCPP_INFO(this->get_logger(), "HolisticFusionRos2 Initialized main IMU subscriber with topic: %s", subImu_->get_topic_name());
+@@ -398,6 +402,17 @@ long HolisticFusionRos2::secondsSinceStart() {
+ 
+ // Main IMU Callback
+ void HolisticFusionRos2::imuCallback(const sensor_msgs::msg::Imu::SharedPtr imuMsgPtr) {
++  // Record exactly the delivered header stamps, before any HF processing.
++  // Buffered output avoids a per-message flush during graph initialization.
++  static std::ofstream receipt([]() -> const char* {
++    const char* path = std::getenv("HF_E2CR2_IMU_TRACE");
++    if (!path) throw std::runtime_error("missing R2 IMU receipt trace path");
++    return path;
++  }());
++  if (!receipt) throw std::runtime_error("R2 IMU receipt trace failure");
++  receipt << (static_cast<std::int64_t>(imuMsgPtr->header.stamp.sec) * 1000000000LL
++              + imuMsgPtr->header.stamp.nanosec) << '\n';
++
+   // Convert to Eigen
+   Eigen::Vector3d linearAcc(imuMsgPtr->linear_acceleration.x, imuMsgPtr->linear_acceleration.y, imuMsgPtr->linear_acceleration.z);
+   Eigen::Vector3d angularVel(imuMsgPtr->angular_velocity.x, imuMsgPtr->angular_velocity.y, imuMsgPtr->angular_velocity.z);

@@ -1,0 +1,100 @@
+diff --git a/src/super_lio/include/lio/ESKF.h b/src/super_lio/include/lio/ESKF.h
+index 1e07c22..517bde3 100644
+--- a/src/super_lio/include/lio/ESKF.h
++++ b/src/super_lio/include/lio/ESKF.h
+@@ -114,6 +114,7 @@ private:
+   NOISE Q_ = NOISE::Zero();
+ 
+   Options options_;
++  bool fixedGravity_ = false;
+ 
+   double  forward_time_ = -1;
+   IMUData forward_last_imu_;
+diff --git a/src/super_lio/src/lio/ESKF.cpp b/src/super_lio/src/lio/ESKF.cpp
+index f7a64d2..b9464f8 100644
+--- a/src/super_lio/src/lio/ESKF.cpp
++++ b/src/super_lio/src/lio/ESKF.cpp
+@@ -1,4 +1,9 @@
+ #include "lio/ESKF.h"
++#include <cstdlib>
++#include <string>
++#include <fstream>
++#include <iomanip>
++#include <stdexcept>
+ 
+ using namespace BASIC;
+ 
+@@ -79,6 +84,16 @@ void ESKF::SetInitialConditions(Options options, const V3& init_bg,
+ 
+   P_ = 1e-4 * M18::Identity();
+   P_.template block<3, 3>(0, 0) = 0.1 * M_PI / 180.0 * M3::Identity();   // r
++  const char* modeEnv = std::getenv("HF_GRAVITY_MODE");
++  const std::string mode = modeEnv ? modeEnv : "baseline";
++  fixedGravity_ = (mode == "fixed");
++  if (mode == "soft" || mode == "soft_strong") {
++    const double sigma = mode == "soft" ? 0.003 : 0.001; // m/s^2 component prior std
++    P_.template block<3,3>(15,15) = sigma*sigma*M3::Identity();
++  } else if (mode != "baseline" && !fixedGravity_) {
++    throw std::runtime_error("unknown HF_GRAVITY_MODE");
++  }
++
+ 
+ }
+ 
+@@ -123,8 +138,10 @@ void ESKF::Update() {
+   bg_ += dx_.template block<3, 1>(9, 0);
+   ba_ += dx_.template block<3, 1>(12, 0);
+ 
+-  g_ += dx_.template block<3, 1>(15, 0);
+-  g_ = g_gravity_norm * (g_.normalized());
++  if (!fixedGravity_) {
++    g_ += dx_.template block<3, 1>(15, 0);
++    g_ = g_gravity_norm * (g_.normalized());
++  }
+ 
+   fw_R_ = R_;
+   fw_p_ = p_;
+@@ -225,7 +242,7 @@ bool ESKF::Predict(const IMUData& imu) {
+   f_x.template block<3, 3>(3, 6) = M3::Identity() * dt;
+   f_x.template block<3, 3>(6, 0) = - R_m3 * SO3::hat(acc) * dt;
+   f_x.template block<3, 3>(6, 12) = - R_dt;
+-  f_x.template block<3, 3>(6, 15) = M3::Identity() * dt;
++  if (!fixedGravity_) f_x.template block<3, 3>(6, 15) = M3::Identity() * dt;
+   
+ 
+   F_W f_w = F_W::Zero();
+@@ -309,6 +326,7 @@ bool ESKF::UpdateObserve(ESKF::ObsFunc obs) {
+ 
+     // dx = K_h + (K_x - I) * dx_prior
+     dx_ = Qk * b + (K_x - M18::Identity()) * dx_prior;
++    if (fixedGravity_) dx_.template tail<3>().setZero();
+ 
+     Update();
+ 
+@@ -329,6 +347,26 @@ bool ESKF::UpdateObserve(ESKF::ObsFunc obs) {
+ 
+   P_ = 0.5 * (P_ + P_.transpose());
+ 
++  if (fixedGravity_) {
++    P_.template block<15,3>(0,15).setZero();
++    P_.template block<3,15>(15,0).setZero();
++  }
++  // Log the actual filter state at scan time, including unobservable covariance directions.
++  if (const char* output = std::getenv("HF_LIO_STATE_FILE")) {
++    static std::ofstream log(output);
++    static bool header = false;
++    if (!log) throw std::runtime_error("cannot open HF_LIO_STATE_FILE");
++    if (!header) {
++      log << "timestamp,gx,gy,gz,bax,bay,baz,bgx,bgy,bgz,gvar_x,gvar_y,gvar_z,fixed\n";
++      header = true;
++    }
++    log << std::setprecision(17) << current_obs_time_;
++    for (int i=0;i<3;++i) log << "," << g_(i);
++    for (int i=0;i<3;++i) log << "," << ba_(i);
++    for (int i=0;i<3;++i) log << "," << bg_(i);
++    for (int i=0;i<3;++i) log << "," << (fixedGravity_ ? 0. : P_(15+i,15+i));
++    log << "," << (fixedGravity_ ? 1 : 0) << "\n";
++  }
+   dx_.setZero();
+ 
+   last_obs_time_ = current_obs_time_;

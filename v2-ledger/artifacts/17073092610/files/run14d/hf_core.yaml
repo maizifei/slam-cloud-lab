@@ -1,0 +1,65 @@
+/rtk_hf_estimator:
+  ros__parameters:
+    graph_params:
+      additionalOptimizationIterations: 0
+      centerMeasurementsAtKeyframePositionBeforeAlignment: true
+      createReferenceAlignmentKeyframeEveryNSeconds: 10.0
+      enableDetailedResults: false
+      findUnusedFactorSlots: true
+      gaussNewtonWildfireThreshold: 0.001
+      maxOptimizationFrequency: 10.0
+      minOptimizationFrequency: 1.0
+      optimizeExtrinsicSensorToSensorCorrectedOffset: false
+      optimizeReferenceFramePosesWrtWorld: false
+      realTimeSmootherLag: 2.0
+      realTimeSmootherUseCholeskyFactorization: false
+      realTimeSmootherUseIsam: true
+      referenceFramePosesResetThreshold: 8.0
+      slowBatchSmootherUseCholeskyFactorization: false
+      slowBatchSmootherUseIsam: false
+      useAdditionalSlowBatchSmoother: false
+      useWindowForMarginalsComputation: true
+      usingBiasForPreIntegration: true
+      windowSizeSecondsForMarginalsComputation: 300.0
+    initialization_params:
+      estimateGravityFromImu: false
+      gravityMagnitude: 9.806
+      static_at_startup: true
+    noise_params:
+      accBiasPrior: 0.0
+      accBiasRandomWalkNoiseDensity: 0.001
+      accNoiseDensity: 0.03
+      earthRotationCompensation: false
+      gyrBiasRandomWalkNoiseDensity: 0.0001
+      gyrNoiseDensity: 0.003
+      initialAccBiasStdDev: 0.1
+      initialGyroBiasStdDev: 0.01
+      initialOrientationStdDev: 0.001
+      initialPositionStdDev: 0.0001
+      initialVelocityStdDev: 0.01
+      integrationNoiseDensity: 0.0001
+      latitudeDeg: 48.86
+      worldFrameNorthAligned: false
+    relinearization_params:
+      accBiasReLinTh: 0.001
+      cacheLinearizedFactors: true
+      calibrationReLinTh: 0.001
+      displacementReLinTh: 0.001
+      enablePartialRelinearizationCheck: false
+      enableRelinearization: true
+      evaluateNonlinearError: true
+      gyrBiasReLinTh: 0.001
+      landmarkReLinTh: 0.001
+      positionReLinTh: 0.001
+      referenceFrameReLinTh: 0.001
+      relinearizeSkip: 10
+      rotationReLinTh: 0.001
+      velocityReLinTh: 0.001
+    sensor_params:
+      createStateEveryNthImuMeasurement: 4
+      imuBufferLength: 800
+      imuLowPassFilterCutoffFreq: 30.0
+      imuRate: 200.0
+      imuTimeOffset: 0.0
+      isImuAccInG: false
+      useImuSignalLowPassFilter: false

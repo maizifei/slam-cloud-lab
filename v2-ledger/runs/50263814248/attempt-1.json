@@ -1,0 +1,938 @@
+{
+  "accuracy_status": "see archived per-case gates; workflow success alone is not accuracy",
+  "attempt": 1,
+  "conclusion": "failure",
+  "created_at": "2026-12-18T09:11:55Z",
+  "event": "push",
+  "execution_status": "failure",
+  "head_branch": "experiment/run13-e3-independent-heading",
+  "head_sha": "a8d4b5bf675b1e4b8e88f9b4516ed3f2233be3b8",
+  "html_url": "https://github.com/maizifei/slam-cloud-lab/actions/runs/50263814248",
+  "id": 50263814248,
+  "jobs": [
+    {
+      "completed_at": "2026-12-18T09:14:54Z",
+      "conclusion": "success",
+      "html_url": "https://github.com/maizifei/slam-cloud-lab/actions/runs/50263814248/job/155028739521",
+      "id": 155028739521,
+      "name": "cache-warm",
+      "run_attempt": 1,
+      "started_at": "2026-12-18T09:11:59Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completed_at": "2026-12-18T09:12:01Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "started_at": "2026-12-18T09:12:00Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:12:23Z",
+          "conclusion": "success",
+          "name": "Initialize containers",
+          "number": 2,
+          "started_at": "2026-12-18T09:12:01Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:12:24Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "number": 3,
+          "started_at": "2026-12-18T09:12:23Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:12:25Z",
+          "conclusion": "success",
+          "name": "Apply E2C variants at native 10 Hz (no MSN-DE rate patch)",
+          "number": 4,
+          "started_at": "2026-12-18T09:12:24Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:12:28Z",
+          "conclusion": "success",
+          "name": "Verify ROS2 environment",
+          "number": 5,
+          "started_at": "2026-12-18T09:12:25Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:13:47Z",
+          "conclusion": "success",
+          "name": "Install signed package dependencies",
+          "number": 6,
+          "started_at": "2026-12-18T09:12:28Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:14:00Z",
+          "conclusion": "success",
+          "name": "Fetch pinned algorithm sources",
+          "number": 7,
+          "started_at": "2026-12-18T09:13:47Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:14:00Z",
+          "conclusion": "success",
+          "name": "Compute cache fingerprints",
+          "number": 8,
+          "started_at": "2026-12-18T09:14:00Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:14:02Z",
+          "conclusion": "success",
+          "name": "Restore native cache",
+          "number": 9,
+          "started_at": "2026-12-18T09:14:00Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:14:02Z",
+          "conclusion": "success",
+          "name": "Restore native installation",
+          "number": 10,
+          "started_at": "2026-12-18T09:14:02Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:14:02Z",
+          "conclusion": "skipped",
+          "name": "Build GTSAM and Livox SDK",
+          "number": 11,
+          "started_at": "2026-12-18T09:14:02Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:14:02Z",
+          "conclusion": "skipped",
+          "name": "Package native installation for cache",
+          "number": 12,
+          "started_at": "2026-12-18T09:14:02Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:14:02Z",
+          "conclusion": "skipped",
+          "name": "Save native cache immediately",
+          "number": 13,
+          "started_at": "2026-12-18T09:14:02Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:14:14Z",
+          "conclusion": "success",
+          "name": "Verify GTSAM reference-walk geometry",
+          "number": 14,
+          "started_at": "2026-12-18T09:14:02Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:14:15Z",
+          "conclusion": "success",
+          "name": "Restore ros cache",
+          "number": 15,
+          "started_at": "2026-12-18T09:14:14Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:14:15Z",
+          "conclusion": "success",
+          "name": "Restore ROS workspace installation",
+          "number": 16,
+          "started_at": "2026-12-18T09:14:15Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:14:15Z",
+          "conclusion": "skipped",
+          "name": "Build HF and Super-LIO ROS2 packages",
+          "number": 17,
+          "started_at": "2026-12-18T09:14:15Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:14:15Z",
+          "conclusion": "skipped",
+          "name": "Package ROS workspace for cache",
+          "number": 18,
+          "started_at": "2026-12-18T09:14:15Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:14:16Z",
+          "conclusion": "success",
+          "name": "Validate ROS workspace installation",
+          "number": 19,
+          "started_at": "2026-12-18T09:14:15Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:14:16Z",
+          "conclusion": "skipped",
+          "name": "Save ros cache immediately",
+          "number": 20,
+          "started_at": "2026-12-18T09:14:16Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:14:42Z",
+          "conclusion": "success",
+          "name": "Verify native HF yaw and audited graph integration",
+          "number": 21,
+          "started_at": "2026-12-18T09:14:16Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:14:44Z",
+          "conclusion": "success",
+          "name": "Upload cache warm and native regression evidence",
+          "number": 22,
+          "started_at": "2026-12-18T09:14:42Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:14:45Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "number": 43,
+          "started_at": "2026-12-18T09:14:44Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:14:52Z",
+          "conclusion": "success",
+          "name": "Stop containers",
+          "number": 44,
+          "started_at": "2026-12-18T09:14:45Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:14:52Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 45,
+          "started_at": "2026-12-18T09:14:52Z",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "completed_at": "2026-12-18T09:46:06Z",
+      "conclusion": "failure",
+      "html_url": "https://github.com/maizifei/slam-cloud-lab/actions/runs/50263814248/job/155030379156",
+      "id": 155030379156,
+      "name": "replay (stadtgarten_seq1, 30263574528, 6f674fff7182e54d2aa12cac36b0be36d022f67e8624b3df4d1acf8018...",
+      "run_attempt": 1,
+      "started_at": "2026-12-18T09:14:57Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completed_at": "2026-12-18T09:14:58Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "started_at": "2026-12-18T09:14:57Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:15:17Z",
+          "conclusion": "success",
+          "name": "Initialize containers",
+          "number": 2,
+          "started_at": "2026-12-18T09:14:58Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:15:19Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "number": 3,
+          "started_at": "2026-12-18T09:15:17Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:15:19Z",
+          "conclusion": "success",
+          "name": "Apply E2C variants at native 10 Hz (no MSN-DE rate patch)",
+          "number": 4,
+          "started_at": "2026-12-18T09:15:19Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:15:22Z",
+          "conclusion": "success",
+          "name": "Verify ROS2 environment",
+          "number": 5,
+          "started_at": "2026-12-18T09:15:19Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:20:42Z",
+          "conclusion": "success",
+          "name": "Install signed package dependencies",
+          "number": 6,
+          "started_at": "2026-12-18T09:15:22Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:20:52Z",
+          "conclusion": "success",
+          "name": "Fetch pinned algorithm sources",
+          "number": 7,
+          "started_at": "2026-12-18T09:20:42Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:20:52Z",
+          "conclusion": "success",
+          "name": "Compute cache fingerprints",
+          "number": 8,
+          "started_at": "2026-12-18T09:20:52Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:20:52Z",
+          "conclusion": "success",
+          "name": "Require fingerprints identical to warm job",
+          "number": 9,
+          "started_at": "2026-12-18T09:20:52Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:20:53Z",
+          "conclusion": "success",
+          "name": "Restore native cache",
+          "number": 10,
+          "started_at": "2026-12-18T09:20:52Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:20:53Z",
+          "conclusion": "success",
+          "name": "Restore native installation",
+          "number": 11,
+          "started_at": "2026-12-18T09:20:53Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:20:53Z",
+          "conclusion": "success",
+          "name": "Restore ros cache",
+          "number": 12,
+          "started_at": "2026-12-18T09:20:53Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:20:53Z",
+          "conclusion": "success",
+          "name": "Restore ROS workspace installation",
+          "number": 13,
+          "started_at": "2026-12-18T09:20:53Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:20:53Z",
+          "conclusion": "success",
+          "name": "Require both exact caches before data transfer",
+          "number": 14,
+          "started_at": "2026-12-18T09:20:53Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:20:54Z",
+          "conclusion": "success",
+          "name": "Validate ROS workspace installation",
+          "number": 15,
+          "started_at": "2026-12-18T09:20:53Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:20:55Z",
+          "conclusion": "success",
+          "name": "Fetch pinned official control point and RTK metadata",
+          "number": 16,
+          "started_at": "2026-12-18T09:20:54Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:20:56Z",
+          "conclusion": "success",
+          "name": "Release build-only scratch and cache archives",
+          "number": 17,
+          "started_at": "2026-12-18T09:20:55Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:45:03Z",
+          "conclusion": "success",
+          "name": "Download and convert one full sequence",
+          "number": 18,
+          "started_at": "2026-12-18T09:20:56Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:45:13Z",
+          "conclusion": "success",
+          "name": "Prepare exact receipt evidence and verify parameter contracts",
+          "number": 19,
+          "started_at": "2026-12-18T09:45:03Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:45:55Z",
+          "conclusion": "failure",
+          "name": "Execute four controlled native HF and Super-LIO replays",
+          "number": 20,
+          "started_at": "2026-12-18T09:45:13Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:45:56Z",
+          "conclusion": "success",
+          "name": "Release data and record disk",
+          "number": 21,
+          "started_at": "2026-12-18T09:45:55Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:45:58Z",
+          "conclusion": "success",
+          "name": "Upload all sequence evidence even on failure",
+          "number": 22,
+          "started_at": "2026-12-18T09:45:56Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:45:58Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "number": 43,
+          "started_at": "2026-12-18T09:45:58Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:46:05Z",
+          "conclusion": "success",
+          "name": "Stop containers",
+          "number": 44,
+          "started_at": "2026-12-18T09:45:58Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:46:05Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 45,
+          "started_at": "2026-12-18T09:46:05Z",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "completed_at": "2026-12-18T09:27:58Z",
+      "conclusion": "failure",
+      "html_url": "https://github.com/maizifei/slam-cloud-lab/actions/runs/50263814248/job/155030379157",
+      "id": 155030379157,
+      "name": "replay (construction_seq1, 13180936192, adf7e5e8f8d73a0a3a0c09f80d846ca3a88446809ee391a818260d4bd...",
+      "run_attempt": 1,
+      "started_at": "2026-12-18T09:14:58Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completed_at": "2026-12-18T09:15:01Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "started_at": "2026-12-18T09:14:59Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:15:21Z",
+          "conclusion": "success",
+          "name": "Initialize containers",
+          "number": 2,
+          "started_at": "2026-12-18T09:15:01Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:15:22Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "number": 3,
+          "started_at": "2026-12-18T09:15:21Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:15:23Z",
+          "conclusion": "success",
+          "name": "Apply E2C variants at native 10 Hz (no MSN-DE rate patch)",
+          "number": 4,
+          "started_at": "2026-12-18T09:15:22Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:15:26Z",
+          "conclusion": "success",
+          "name": "Verify ROS2 environment",
+          "number": 5,
+          "started_at": "2026-12-18T09:15:23Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:16:42Z",
+          "conclusion": "success",
+          "name": "Install signed package dependencies",
+          "number": 6,
+          "started_at": "2026-12-18T09:15:26Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:16:52Z",
+          "conclusion": "success",
+          "name": "Fetch pinned algorithm sources",
+          "number": 7,
+          "started_at": "2026-12-18T09:16:42Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:16:52Z",
+          "conclusion": "success",
+          "name": "Compute cache fingerprints",
+          "number": 8,
+          "started_at": "2026-12-18T09:16:52Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:16:52Z",
+          "conclusion": "success",
+          "name": "Require fingerprints identical to warm job",
+          "number": 9,
+          "started_at": "2026-12-18T09:16:52Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:16:54Z",
+          "conclusion": "success",
+          "name": "Restore native cache",
+          "number": 10,
+          "started_at": "2026-12-18T09:16:52Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:16:54Z",
+          "conclusion": "success",
+          "name": "Restore native installation",
+          "number": 11,
+          "started_at": "2026-12-18T09:16:54Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:16:55Z",
+          "conclusion": "success",
+          "name": "Restore ros cache",
+          "number": 12,
+          "started_at": "2026-12-18T09:16:54Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:16:56Z",
+          "conclusion": "success",
+          "name": "Restore ROS workspace installation",
+          "number": 13,
+          "started_at": "2026-12-18T09:16:55Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:16:56Z",
+          "conclusion": "success",
+          "name": "Require both exact caches before data transfer",
+          "number": 14,
+          "started_at": "2026-12-18T09:16:56Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:16:56Z",
+          "conclusion": "success",
+          "name": "Validate ROS workspace installation",
+          "number": 15,
+          "started_at": "2026-12-18T09:16:56Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:16:58Z",
+          "conclusion": "success",
+          "name": "Fetch pinned official control point and RTK metadata",
+          "number": 16,
+          "started_at": "2026-12-18T09:16:56Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:16:59Z",
+          "conclusion": "success",
+          "name": "Release build-only scratch and cache archives",
+          "number": 17,
+          "started_at": "2026-12-18T09:16:58Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:27:02Z",
+          "conclusion": "success",
+          "name": "Download and convert one full sequence",
+          "number": 18,
+          "started_at": "2026-12-18T09:16:59Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:27:06Z",
+          "conclusion": "success",
+          "name": "Prepare exact receipt evidence and verify parameter contracts",
+          "number": 19,
+          "started_at": "2026-12-18T09:27:02Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:27:44Z",
+          "conclusion": "failure",
+          "name": "Execute four controlled native HF and Super-LIO replays",
+          "number": 20,
+          "started_at": "2026-12-18T09:27:06Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:27:45Z",
+          "conclusion": "success",
+          "name": "Release data and record disk",
+          "number": 21,
+          "started_at": "2026-12-18T09:27:44Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:27:47Z",
+          "conclusion": "success",
+          "name": "Upload all sequence evidence even on failure",
+          "number": 22,
+          "started_at": "2026-12-18T09:27:45Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:27:47Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "number": 43,
+          "started_at": "2026-12-18T09:27:47Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:27:55Z",
+          "conclusion": "success",
+          "name": "Stop containers",
+          "number": 44,
+          "started_at": "2026-12-18T09:27:47Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:27:55Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 45,
+          "started_at": "2026-12-18T09:27:55Z",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "completed_at": "2026-12-18T09:25:21Z",
+      "conclusion": "failure",
+      "html_url": "https://github.com/maizifei/slam-cloud-lab/actions/runs/50263814248/job/155030379204",
+      "id": 155030379204,
+      "name": "replay (construction_seq2, 10656112640, 9e808703a57d7be6afa6a37abb8f5d65c6566f71f4864cd4c24cb01f6...",
+      "run_attempt": 1,
+      "started_at": "2026-12-18T09:14:57Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completed_at": "2026-12-18T09:14:59Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "started_at": "2026-12-18T09:14:58Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:15:19Z",
+          "conclusion": "success",
+          "name": "Initialize containers",
+          "number": 2,
+          "started_at": "2026-12-18T09:14:59Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:15:20Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "number": 3,
+          "started_at": "2026-12-18T09:15:19Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:15:20Z",
+          "conclusion": "success",
+          "name": "Apply E2C variants at native 10 Hz (no MSN-DE rate patch)",
+          "number": 4,
+          "started_at": "2026-12-18T09:15:20Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:15:23Z",
+          "conclusion": "success",
+          "name": "Verify ROS2 environment",
+          "number": 5,
+          "started_at": "2026-12-18T09:15:20Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:16:58Z",
+          "conclusion": "success",
+          "name": "Install signed package dependencies",
+          "number": 6,
+          "started_at": "2026-12-18T09:15:23Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:17:06Z",
+          "conclusion": "success",
+          "name": "Fetch pinned algorithm sources",
+          "number": 7,
+          "started_at": "2026-12-18T09:16:58Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:17:06Z",
+          "conclusion": "success",
+          "name": "Compute cache fingerprints",
+          "number": 8,
+          "started_at": "2026-12-18T09:17:06Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:17:06Z",
+          "conclusion": "success",
+          "name": "Require fingerprints identical to warm job",
+          "number": 9,
+          "started_at": "2026-12-18T09:17:06Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:17:06Z",
+          "conclusion": "success",
+          "name": "Restore native cache",
+          "number": 10,
+          "started_at": "2026-12-18T09:17:06Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:17:07Z",
+          "conclusion": "success",
+          "name": "Restore native installation",
+          "number": 11,
+          "started_at": "2026-12-18T09:17:06Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:17:07Z",
+          "conclusion": "success",
+          "name": "Restore ros cache",
+          "number": 12,
+          "started_at": "2026-12-18T09:17:07Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:17:07Z",
+          "conclusion": "success",
+          "name": "Restore ROS workspace installation",
+          "number": 13,
+          "started_at": "2026-12-18T09:17:07Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:17:07Z",
+          "conclusion": "success",
+          "name": "Require both exact caches before data transfer",
+          "number": 14,
+          "started_at": "2026-12-18T09:17:07Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:17:08Z",
+          "conclusion": "success",
+          "name": "Validate ROS workspace installation",
+          "number": 15,
+          "started_at": "2026-12-18T09:17:07Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:17:09Z",
+          "conclusion": "success",
+          "name": "Fetch pinned official control point and RTK metadata",
+          "number": 16,
+          "started_at": "2026-12-18T09:17:08Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:17:09Z",
+          "conclusion": "success",
+          "name": "Release build-only scratch and cache archives",
+          "number": 17,
+          "started_at": "2026-12-18T09:17:09Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:24:30Z",
+          "conclusion": "success",
+          "name": "Download and convert one full sequence",
+          "number": 18,
+          "started_at": "2026-12-18T09:17:09Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:24:35Z",
+          "conclusion": "success",
+          "name": "Prepare exact receipt evidence and verify parameter contracts",
+          "number": 19,
+          "started_at": "2026-12-18T09:24:30Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:25:11Z",
+          "conclusion": "failure",
+          "name": "Execute four controlled native HF and Super-LIO replays",
+          "number": 20,
+          "started_at": "2026-12-18T09:24:35Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:25:12Z",
+          "conclusion": "success",
+          "name": "Release data and record disk",
+          "number": 21,
+          "started_at": "2026-12-18T09:25:11Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:25:13Z",
+          "conclusion": "success",
+          "name": "Upload all sequence evidence even on failure",
+          "number": 22,
+          "started_at": "2026-12-18T09:25:12Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:25:14Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "number": 43,
+          "started_at": "2026-12-18T09:25:13Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:25:20Z",
+          "conclusion": "success",
+          "name": "Stop containers",
+          "number": 44,
+          "started_at": "2026-12-18T09:25:14Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:25:21Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 45,
+          "started_at": "2026-12-18T09:25:20Z",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "completed_at": "2026-12-18T09:46:16Z",
+      "conclusion": "failure",
+      "html_url": "https://github.com/maizifei/slam-cloud-lab/actions/runs/50263814248/job/155047421597",
+      "id": 155047421597,
+      "name": "aggregate",
+      "run_attempt": 1,
+      "started_at": "2026-12-18T09:46:10Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completed_at": "2026-12-18T09:46:11Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "started_at": "2026-12-18T09:46:10Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:46:12Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "number": 2,
+          "started_at": "2026-12-18T09:46:11Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:46:13Z",
+          "conclusion": "success",
+          "name": "Run actions/download-artifact@v4",
+          "number": 3,
+          "started_at": "2026-12-18T09:46:12Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:46:14Z",
+          "conclusion": "failure",
+          "name": "Score integrity-qualified comparisons only",
+          "number": 4,
+          "started_at": "2026-12-18T09:46:13Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:46:14Z",
+          "conclusion": "success",
+          "name": "Run actions/upload-artifact@v4",
+          "number": 5,
+          "started_at": "2026-12-18T09:46:14Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:46:15Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "number": 10,
+          "started_at": "2026-12-18T09:46:14Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-18T09:46:15Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 11,
+          "started_at": "2026-12-18T09:46:15Z",
+          "status": "completed"
+        }
+      ]
+    }
+  ],
+  "jobs_status": "complete",
+  "name": "Run13-RP1 - locked E2C generalization matrix",
+  "path": ".github/workflows/run13rp1.yml",
+  "referenced_workflows": [],
+  "run_number": 1,
+  "run_started_at": "2026-12-18T09:11:55Z",
+  "status": "completed",
+  "updated_at": "2026-12-18T09:46:17Z"
+}

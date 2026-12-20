@@ -1,0 +1,135 @@
+{
+  "mode": "smoke",
+  "reference": "NONE: no independent GT; no absolute accuracy claim",
+  "counts": {
+    "/tf_static": 1,
+    "/compslam_lio/odometry": 75,
+    "/sensors/imu": 5309,
+    "/state_estimator/odometry": 266,
+    "/holistic_fusion/est_odometry_odom_imu": 4774,
+    "/holistic_fusion/est_odometry_world_imu": 4774,
+    "/holistic_fusion/est_world_pos_variance": 4774,
+    "/holistic_fusion/est_world_rot_variance": 4774,
+    "/holistic_fusion/opt_odometry_world_imu": 121,
+    "/holistic_fusion/accel_bias": 121,
+    "/holistic_fusion/gyro_bias": 121
+  },
+  "trajectory": {
+    "lio": {
+      "count": 75,
+      "span_s": 14.799430847167969,
+      "median_rate_hz": 4.990218975496874,
+      "duplicates": 0,
+      "path_m": 3.1276308028684383,
+      "max_step_m": 0.2667025596530231,
+      "frame_pairs": [
+        [
+          "camera_init_CORRECTED",
+          "aft_mapped_to_init_CORRECTED"
+        ]
+      ]
+    },
+    "leg": {
+      "count": 266,
+      "span_s": 13.24998664855957,
+      "median_rate_hz": 19.998207252996654,
+      "duplicates": 0,
+      "path_m": 3.45996703749006,
+      "max_step_m": 0.07299238183593319,
+      "frame_pairs": [
+        [
+          "odom",
+          "base"
+        ]
+      ]
+    },
+    "hf_world": {
+      "count": 4774,
+      "span_s": 12.254024982452393,
+      "median_rate_hz": 399.95270334700103,
+      "duplicates": 0,
+      "path_m": 4.37881138144145,
+      "max_step_m": 0.8225930629302882,
+      "frame_pairs": [
+        [
+          "world_holistic_fusion_",
+          "imu_link"
+        ]
+      ]
+    },
+    "hf_odom": {
+      "count": 4774,
+      "span_s": 12.254024982452393,
+      "median_rate_hz": 399.95270334700103,
+      "duplicates": 0,
+      "path_m": 3.4867485931673627,
+      "max_step_m": 0.00913597380366377,
+      "frame_pairs": [
+        [
+          "odom_holistic_fusion_",
+          "imu_link"
+        ]
+      ]
+    },
+    "hf_opt": {
+      "count": 121,
+      "span_s": 12.049022197723389,
+      "median_rate_hz": 9.998889092846568,
+      "duplicates": 0,
+      "path_m": 3.398682835947537,
+      "max_step_m": 0.14482426689004904,
+      "frame_pairs": [
+        [
+          "world_holistic_fusion_",
+          "imu_link"
+        ]
+      ]
+    }
+  },
+  "consistency_only": {
+    "hf_world_vs_lio": {
+      "pairs": 60,
+      "reference_samples": 75,
+      "association_max_s": 0.004533290863037109,
+      "full_SE3_aligned_position_RMSE_m": 0.00442414319755556,
+      "p95_m": 0.009442735544379924
+    },
+    "hf_world_vs_leg": {
+      "pairs": 246,
+      "reference_samples": 266,
+      "association_max_s": 0.005641460418701172,
+      "full_SE3_aligned_position_RMSE_m": 0.07393646929355549,
+      "p95_m": 0.014636675504823293
+    },
+    "hf_odom_vs_lio": {
+      "pairs": 60,
+      "reference_samples": 75,
+      "association_max_s": 0.004533290863037109,
+      "full_SE3_aligned_position_RMSE_m": 0.006477600860132455,
+      "p95_m": 0.013673761190624877
+    },
+    "hf_odom_vs_leg": {
+      "pairs": 246,
+      "reference_samples": 266,
+      "association_max_s": 0.005641460418701172,
+      "full_SE3_aligned_position_RMSE_m": 0.006427709231582949,
+      "p95_m": 0.01352692822872037
+    },
+    "hf_opt_vs_lio": {
+      "pairs": 55,
+      "reference_samples": 75,
+      "association_max_s": 0.049942731857299805,
+      "full_SE3_aligned_position_RMSE_m": 0.009491329819845762,
+      "p95_m": 0.02172681988346356
+    },
+    "hf_opt_vs_leg": {
+      "pairs": 236,
+      "reference_samples": 266,
+      "association_max_s": 0.04956626892089844,
+      "full_SE3_aligned_position_RMSE_m": 0.01911010281309092,
+      "p95_m": 0.05519626245033849
+    }
+  },
+  "imu_span_s": 13.268861770629883,
+  "runtime_gate": true
+}
