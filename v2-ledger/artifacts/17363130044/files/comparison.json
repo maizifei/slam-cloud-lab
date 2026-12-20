@@ -1,0 +1,179 @@
+{
+  "experiment_id": "V2-P1-04-I2-DIAG",
+  "source_pair": "V2-P1-04-A",
+  "common_gate_epochs": 1099,
+  "first_gate_relative_s_zero": true,
+  "diff_fields": {
+    "accepted": {
+      "different_epochs": 0,
+      "first_relative_s": null,
+      "legacy_first": null,
+      "shared_first": null
+    },
+    "reason": {
+      "different_epochs": 32,
+      "first_relative_s": 426.0,
+      "legacy_first": "soft_recovery",
+      "shared_first": "recovered"
+    },
+    "state": {
+      "different_epochs": 20,
+      "first_relative_s": 426.0,
+      "legacy_first": "candidate",
+      "shared_first": "trusted"
+    },
+    "sigma_scale": {
+      "different_epochs": 43,
+      "first_relative_s": 442.0,
+      "legacy_first": "3",
+      "shared_first": "2.6000000000000001"
+    },
+    "residual_m": {
+      "different_epochs": 1099,
+      "first_relative_s": 0.0,
+      "legacy_first": "0.13086707265767847",
+      "shared_first": "0.13476467289725136"
+    },
+    "nis_proxy": {
+      "different_epochs": 1099,
+      "first_relative_s": 0.0,
+      "legacy_first": "0.11788020164389498",
+      "shared_first": "0.13067709657051244"
+    },
+    "cov_valid": {
+      "different_epochs": 0,
+      "first_relative_s": null,
+      "legacy_first": null,
+      "shared_first": null
+    },
+    "cov_age_s": {
+      "different_epochs": 1083,
+      "first_relative_s": 0.0,
+      "legacy_first": "0.09616851806640625",
+      "shared_first": "0.11027145385742188"
+    },
+    "lio_age_s": {
+      "different_epochs": 5,
+      "first_relative_s": 10.0,
+      "legacy_first": "0.10019445419311523",
+      "shared_first": "0.0060460567474365234"
+    },
+    "bridge_error_m": {
+      "different_epochs": 66,
+      "first_relative_s": 10.0,
+      "legacy_first": "0.00042787017154166662",
+      "shared_first": "0.14379200729865738"
+    },
+    "bridge_limit_m": {
+      "different_epochs": 66,
+      "first_relative_s": 10.0,
+      "legacy_first": "1.0497264406303994",
+      "shared_first": "1.0540273647442129"
+    },
+    "relative_error_m": {
+      "different_epochs": 10,
+      "first_relative_s": 10.0,
+      "legacy_first": "0.00042787017154166662",
+      "shared_first": "0.14379200729865738"
+    },
+    "sigma_x": {
+      "different_epochs": 344,
+      "first_relative_s": 62.0,
+      "legacy_first": "0.414972484367295",
+      "shared_first": "0.41394380138589121"
+    },
+    "sigma_y": {
+      "different_epochs": 340,
+      "first_relative_s": 62.0,
+      "legacy_first": "0.414972484367295",
+      "shared_first": "0.41394380138589121"
+    },
+    "sigma_z": {
+      "different_epochs": 109,
+      "first_relative_s": 358.0,
+      "legacy_first": "1.2267782000181771",
+      "shared_first": "1.2249570226497377"
+    }
+  },
+  "reason_transitions": [
+    {
+      "legacy": "soft_recovery",
+      "shared": "recovered",
+      "count": 6
+    },
+    {
+      "legacy": "ramp",
+      "shared": "innovation_pass",
+      "count": 5
+    },
+    {
+      "legacy": "recovered",
+      "shared": "soft_recovery",
+      "count": 4
+    },
+    {
+      "legacy": "soft_recovery",
+      "shared": "ramp",
+      "count": 4
+    },
+    {
+      "legacy": "innovation_pass",
+      "shared": "soft_recovery",
+      "count": 3
+    },
+    {
+      "legacy": "recovered",
+      "shared": "ramp",
+      "count": 2
+    },
+    {
+      "legacy": "soft_recovery",
+      "shared": "innovation_pass",
+      "count": 2
+    },
+    {
+      "legacy": "innovation_pass",
+      "shared": "ramp",
+      "count": 2
+    },
+    {
+      "legacy": "recovered",
+      "shared": "innovation_pass",
+      "count": 2
+    },
+    {
+      "legacy": "ramp",
+      "shared": "soft_recovery",
+      "count": 1
+    },
+    {
+      "legacy": "innovation_pass",
+      "shared": "recovered",
+      "count": 1
+    }
+  ],
+  "trajectory": {
+    "lio_local.tum": {
+      "matched": 12436,
+      "first_over_10um_relative_s": null,
+      "first_over_1cm_relative_s": null,
+      "peak_before_first_gate_m": 0.0,
+      "rms_m": 0.0
+    },
+    "hf_local.tum": {
+      "matched": 24865,
+      "first_over_10um_relative_s": -47.13659644126892,
+      "first_over_1cm_relative_s": -19.58619213104248,
+      "peak_before_first_gate_m": 0.029693162468855637,
+      "rms_m": 0.28410195530158694
+    },
+    "traj_online.txt": {
+      "matched": 23791,
+      "first_over_10um_relative_s": -0.985936164855957,
+      "first_over_1cm_relative_s": -0.985936164855957,
+      "peak_before_first_gate_m": 0.02039659840407047,
+      "rms_m": 0.29452783968166857
+    }
+  },
+  "conclusion_scope": "Closed-loop differences do not alone establish a change in Gate semantics. The exact B2 feed-forward test passed. Same-version repeat at the same rate is needed to bound runtime variation; no promotion."
+}
