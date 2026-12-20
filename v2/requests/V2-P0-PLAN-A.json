@@ -1,0 +1,60 @@
+{
+  "schema_version": 2,
+  "experiment_id": "V2-P0-PLAN-A",
+  "profile": "lio_gnss_hf",
+  "purpose": "Validate the locked A suite plan and dispatch selectors; no heavy replay or algorithm promotion.",
+  "mode": "plan_only",
+  "datasets": [
+    {
+      "id": "rtk-slam",
+      "baseline_sha": "042ed37914c387ba1b189786db3a2f1afbf44b94",
+      "candidate_sha": "042ed37914c387ba1b189786db3a2f1afbf44b94",
+      "gnss_hz": 10,
+      "playback_rate": 1,
+      "sequences": [
+        "construction_seq1",
+        "construction_seq2",
+        "stadtgarten_seq1"
+      ],
+      "variants": [
+        "C00",
+        "C10",
+        "C01",
+        "C11"
+      ]
+    },
+    {
+      "id": "msn-de",
+      "baseline_sha": "042ed37914c387ba1b189786db3a2f1afbf44b94",
+      "candidate_sha": "042ed37914c387ba1b189786db3a2f1afbf44b94",
+      "gnss_hz": 1,
+      "playback_rate": 1,
+      "sequences": [
+        "06_1128_outdoor_campus",
+        "07_1128_outdoor_campus"
+      ],
+      "variants": [
+        "C00",
+        "C10",
+        "C01",
+        "C11"
+      ]
+    },
+    {
+      "id": "i2nav-robot",
+      "baseline_sha": "b2e3378c238f8ba184e7be587a6ad7fe7a1e216f",
+      "candidate_sha": "b2e3378c238f8ba184e7be587a6ad7fe7a1e216f",
+      "gnss_hz": 1,
+      "playback_rate": 2,
+      "sequences": [
+        "building00"
+      ],
+      "variants": [
+        "baseline",
+        "strict_cov",
+        "innovation",
+        "recovery"
+      ]
+    }
+  ]
+}

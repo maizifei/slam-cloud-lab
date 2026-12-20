@@ -1,0 +1,100 @@
+name: SLAM Cloud Lab v2 - benchmark
+run-name: v2 benchmark at ${{ github.sha }}
+on:
+  push:
+    branches: [main, feature/slam-cloud-lab-v2]
+    paths: ['v2/requests/*.json']
+  workflow_dispatch:
+    inputs:
+      request:
+        description: 'Existing request filename without .json'
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: slam-cloud-lab-v2-benchmark
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      rtk_slam: ${{ steps.resolve.outputs.rtk_slam }}
+      msn_de: ${{ steps.resolve.outputs.msn_de }}
+      i2nav_robot: ${{ steps.resolve.outputs.i2nav_robot }}
+      execute: ${{ steps.resolve.outputs.execute }}
+      plan_sha256: ${{ steps.resolve.outputs.plan_sha256 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Resolve executable plan before download
+        id: resolve
+        env:
+          BEFORE: ${{ github.event.before }}
+          REQUEST: ${{ inputs.request }}
+        run: |
+          set -euo pipefail
+          # Persist both a success and a failed dispatch attempt; no heavy job can run after rejection.
+          set +e
+          python3 v2/resolve.py --before "$BEFORE" --head "$GITHUB_SHA" --manual "$REQUEST" --out resolved-plan.json --github-output "$GITHUB_OUTPUT" 2>&1 | tee plan-check.txt
+          rc=${PIPESTATUS[0]}
+          set -e
+          RC="$rc" python3 - <<'PYCODE'
+          import json,os,pathlib,hashlib
+          p=pathlib.Path("resolved-plan.json")
+          d={"head_sha":os.environ["GITHUB_SHA"],"run_id":int(os.environ["GITHUB_RUN_ID"]),"attempt":int(os.environ["GITHUB_RUN_ATTEMPT"]),"accepted":os.environ["RC"]=="0","plan_sha256":json.loads(p.read_text())["plan_sha256"] if p.exists() else None}
+          pathlib.Path("plan-attempt.json").write_text(json.dumps(d,indent=2)+"\n")
+          PYCODE
+          exit "$rc"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-resolved-plan-a${{ github.run_attempt }}
+          path: |
+            resolved-plan.json
+            plan-attempt.json
+          retention-days: 90
+          if-no-files-found: error
+  rtk-slam:
+    needs: plan
+    if: needs.plan.outputs.execute == 'true' && needs.plan.outputs.rtk_slam == 'true'
+    uses: ./.github/workflows/benchmark-v1-rtk-slam.yml
+  msn-de:
+    needs: plan
+    if: needs.plan.outputs.execute == 'true' && needs.plan.outputs.msn_de == 'true'
+    uses: ./.github/workflows/benchmark-v1-msn-de.yml
+    secrets:
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+  i2nav-robot:
+    needs: plan
+    if: needs.plan.outputs.execute == 'true' && needs.plan.outputs.i2nav_robot == 'true'
+    uses: ./.github/workflows/benchmark-v1-i2nav.yml
+    secrets:
+      ONEDRIVE_RCLONE_CONFIG: ${{ secrets.ONEDRIVE_RCLONE_CONFIG }}
+  receipt:
+    needs: [plan, rtk-slam, msn-de, i2nav-robot]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: v2-resolved-plan-a${{ github.run_attempt }}
+      - name: Compare actual dispatch with immutable plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOBS: '{"rtk-slam":"${{ needs.rtk-slam.result }}","msn-de":"${{ needs.msn-de.result }}","i2nav-robot":"${{ needs.i2nav-robot.result }}"}'
+        run: python3 v2/receipt.py --plan resolved-plan.json --statuses "$JOBS" --out execution-receipt.json --repo "$GITHUB_REPOSITORY" --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --head "$GITHUB_SHA"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-execution-receipt-a${{ github.run_attempt }}
+          path: execution-receipt.json
+          retention-days: 90
+          if-no-files-found: error
