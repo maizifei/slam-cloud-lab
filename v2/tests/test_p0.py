@@ -1,7 +1,7 @@
 import copy,hashlib,json,pathlib,sys,tempfile,unittest,zipfile
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[1]))
 from resolve import ROOT,read,resolve,canonical,digest
-from archive import extract,allow_member
+from archive import extract,allow_member,render_index
 from map_checkpoint import unpack_checkpoint,sha
 class PlanTests(unittest.TestCase):
  def setUp(self):
@@ -59,6 +59,13 @@ class ArchiveTests(unittest.TestCase):
         r=extract(p/'a.zip',p/'out')
         self.assertEqual(len(r['files']),2);self.assertEqual(len(r['skipped_allowlisted']),1)
         self.assertFalse((p/'summary.json').exists());self.assertFalse((p/'out/job/map.pcd').exists())
+ def test_browseable_index(self):
+    with tempfile.TemporaryDirectory() as t:
+        r={'id':1,'attempt':1,'name':'name | test','created_at':'2026','html_url':'https://github.com/owner/repo/actions/runs/1','head_branch':'main','head_sha':'a'*40,'conclusion':'success'}
+        a={'id':2,'run_id':1,'attempt':1,'name':'metrics','url':'https://github.com/owner/repo/actions/runs/1/artifacts/2','archive_status':'compact_saved','compact_file_count':1,'expires_at':'2027','live':True,'experiment_id':'P0'}
+        p=pathlib.Path(t);render_index(p,{'runs':[r],'artifacts':[a]})
+        md=(p/'INDEX.md').read_text()
+        self.assertIn('name \\| test',md);self.assertIn('runs/1/attempt-1.json',md);self.assertIn('artifacts/2/manifest.json',md)
  def test_run12_and_b2(self):
     for name in ['run12_all.json','shared-gate/binary-sha256.txt','legacy-revisions.json','run14dr1/historical_d_audit.json']:
         self.assertTrue(allow_member(name),name)

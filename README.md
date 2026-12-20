@@ -2,6 +2,14 @@
 
 Public-data-only experiment repository. Never upload proprietary code, logs, credentials or datasets.
 
+## v2 architecture upgrade (2026-12-20)
+
+- [Architecture task plan](v2/PLAN.md) — development status and acceptance evidence.
+- [v2 execution and archival guide](v2/README.md) — immutable requests, frozen recipe validation, plan/receipt and recovery.
+- [Durable experiment ledger](https://github.com/maizifei/slam-cloud-lab/blob/evidence/v2/v2-ledger/INDEX.md) — run attempts, artifact manifests and compact evidence.
+
+The existing v1 benchmark entrypoints and frozen algorithms remain available. Use the v2 request interface for new control-plane validation and qualified frozen recipe executions.
+
 ## Build and experiment
 
 The Jazzy build workflow compiles pinned HF and Super-LIO plus GTSAM 4.3.0 and Livox SDK/driver. The previous upstream build passed (run 48490403491). This revision adds the experimental ROS2 adapter and a real-data replay pipeline; its runtime validation is pending.

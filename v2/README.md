@@ -4,7 +4,7 @@
 - [可执行配方和融合能力](catalog.json)
 - [P0 A 轮计划请求](requests/V2-P0-PLAN-A.json)
 - [历史关键 ZIP 备份清单](historical-backup.json)
-- [实验账本](https://github.com/maizifei/slam-cloud-lab/tree/evidence/v2/v2-ledger)
+- [实验账本](https://github.com/maizifei/slam-cloud-lab/blob/evidence/v2/v2-ledger/INDEX.md)
 
 ## 启动方式
 

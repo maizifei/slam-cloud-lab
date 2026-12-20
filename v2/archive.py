@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Incremental Actions evidence ledger. Archive only named, compact files from trusted artifacts."""
-import argparse, hashlib, json, os, pathlib, re, subprocess, tempfile, zipfile
+import argparse, hashlib, html, json, os, pathlib, re, subprocess, tempfile, zipfile
 from collections import defaultdict
 from datetime import datetime, timezone
 
@@ -165,9 +165,30 @@ def archive(repo,root,only_run=None):
             if len(found)==1:
                 row['experiment_id']=json.loads(found[0].read_text()).get('experiment_id')
         av.append(row)
-    dump(root/'index.json',{'schema_version':2,'runs':index,'artifacts':av})
+    summary={'schema_version':2,'runs':index,'artifacts':av}
+    dump(root/'index.json',summary);render_index(root,summary)
     print(f'ledger: {len(index)} attempts, {len(av)} artifacts, {new} downloaded this pass')
     print('archive status:',dict(__import__('collections').Counter(a['archive_status'] for a in av)))
+def render_index(root,index):
+    def cell(v):
+        return html.escape(str(v if v is not None else 'unknown')).replace('|','\\|').replace('\n',' ').replace('\r',' ')
+    lines=['# SLAM Cloud Lab v2 实验账本','','可使用浏览器查找实验名、Run ID、分支、SHA、Artifact ID 或数据集。所有时间为 UTC。每次归档更新此页。','',
+           '执行次数：'+str(len(index['runs']))+'；产物数：'+str(len(index['artifacts']))+'；已提取紧凑证据：'+str(sum(x['archive_status']=='compact_saved' for x in index['artifacts']))+'。','',
+           '工作流成功仅表示该工作流的检查通过，算法精度需看证据中的指标和资格记录。','',
+           '## 执行记录','','| Run / Attempt | 工作流 | 实验 ID | 状态 | 分支 | 提交 | 作业和产物 |','|---|---|---|---|---|---|---|']
+    grouped=defaultdict(list)
+    for x in index['artifacts']:grouped[x['run_id']].append(x)
+    for r in sorted(index['runs'],key=lambda x:(x.get('created_at') or '',x['attempt']),reverse=True):
+        rid=r['id'];attempt=r['attempt'];ars=[x for x in grouped[rid] if x['attempt'] in (attempt,None)]
+        exp=', '.join(sorted({x['experiment_id'] for x in ars if x.get('experiment_id')})) or '—'
+        num=sum(x['compact_file_count'] for x in ars)
+        lines.append('| ['+str(rid)+'/'+str(attempt)+']('+r['html_url']+') | '+cell(r['name'])+' | '+cell(exp)+' | '+cell(r['conclusion'])+' | '+cell(r['head_branch'])+' | `'+cell(r['head_sha'][:10])+'` | [记录](runs/'+str(rid)+'/attempt-'+str(attempt)+'.json) · '+str(len(ars))+' 产物 · '+str(num)+' 文件 |')
+    lines+=['','## 产物清单','','| Artifact | 来源 Run | 归档状态 | 紧凑文件 | 原产物到期 (UTC) | 在线 |','|---|---|---|---:|---|---|']
+    for a in sorted(index['artifacts'],key=lambda x:(x['expires_at'],x['id'])):
+        aid=str(a['id'])
+        lines.append('| ['+aid+']('+a['url']+') '+cell(a['name'])+' | '+str(a['run_id'])+' | [ '+cell(a['archive_status'])+' ](artifacts/'+aid+'/manifest.json) | '+str(a['compact_file_count'])+' | '+cell(a['expires_at'])+' | '+('yes' if a['live'] else 'no')+' |')
+    lines+=['','JSON 全量索引为 [index.json](index.json)。归档清单给出每个已保存文件的 SHA-256、大小和相对路径；在相应 Artifact 文件夹的 files 目录中查看。','']
+    (root/'INDEX.md').write_text('\n'.join(lines))
 def main():
     p=argparse.ArgumentParser();p.add_argument('--repo',required=True);p.add_argument('--root',type=pathlib.Path,required=True);p.add_argument('--run',type=int);a=p.parse_args()
     archive(a.repo,a.root,a.run)
