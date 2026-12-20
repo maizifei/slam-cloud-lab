@@ -33,3 +33,5 @@ python3 v2/query.py /path/to/evidence/v2-ledger 'Run14' --status failure
 ```
 
 每次 dispatch 的计划、回执使用 attempt 后缀。旧 v1 执行器自身的产物名未参数化，原有 run 上重试如遇上传冲突将失败并归档，推荐新增 ID 重新执行。回执不会用其他 attempt 的产物充当当轮结果。
+
+Run14 的 `v2-map-recovery` 产物保存 90 天。周检在剩余期限不足 21 天时，从已验证的最近恢复包续存，校验每个原始 ZIP 的摘要。首次建立备份或最近包不可用时尝试原始 Artifact。归档和续存不写入公共 Git 中的地图或轨迹。若 Actions 的所有可用副本或定时任务失效，可以从私有备份按摘要恢复。

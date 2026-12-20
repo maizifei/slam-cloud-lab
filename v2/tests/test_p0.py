@@ -2,6 +2,7 @@ import copy,hashlib,json,pathlib,sys,tempfile,unittest,zipfile
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[1]))
 from resolve import ROOT,read,resolve,canonical,digest
 from archive import extract,allow_member
+from map_checkpoint import unpack_checkpoint,sha
 class PlanTests(unittest.TestCase):
  def setUp(self):
     self.catalog=read(ROOT/'v2/catalog.json');self.request=read(ROOT/'v2/requests/V2-P0-PLAN-A.json')
@@ -58,4 +59,15 @@ class ArchiveTests(unittest.TestCase):
  def test_run12_and_b2(self):
     for name in ['run12_all.json','shared-gate/binary-sha256.txt','legacy-revisions.json','run14dr1/historical_d_audit.json']:
         self.assertTrue(allow_member(name),name)
+class MapCheckpointTests(unittest.TestCase):
+ def test_verified_renewal(self):
+    with tempfile.TemporaryDirectory() as t:
+        p=pathlib.Path(t);dest=p/'out';dest.mkdir()
+        with zipfile.ZipFile(p/'inner.zip','w') as z:z.writestr('map.pcd','fixture')
+        data=(p/'inner.zip').read_bytes();spec={'artifacts':[{'id':123,'digest':sha(data)}]}
+        with zipfile.ZipFile(p/'outer.zip','w') as z:
+            z.writestr('artifact-123.zip',data);z.writestr('manifest.json',json.dumps(spec))
+        unpack_checkpoint(p/'outer.zip',spec,dest);self.assertEqual((dest/'artifact-123.zip').read_bytes(),data)
+        spec['artifacts'][0]['digest']='sha256:'+'0'*64
+        with self.assertRaises(ValueError):unpack_checkpoint(p/'outer.zip',spec,dest)
 if __name__=='__main__':unittest.main()

@@ -2,11 +2,16 @@ name: SLAM Cloud Lab v2 - map recovery checkpoint
 on:
   push:
     branches: [main, feature/slam-cloud-lab-v2]
-    paths: ['.github/workflows/v2-map-checkpoint.yml', 'v2/map-checkpoint.json']
+    paths: ['.github/workflows/v2-map-checkpoint.yml', 'v2/map-checkpoint.json', 'v2/map_checkpoint.py']
+  schedule:
+    - cron: '23 2 * * 1'
   workflow_dispatch:
 permissions:
   contents: read
   actions: read
+concurrency:
+  group: v2-map-recovery
+  cancel-in-progress: false
 jobs:
   checkpoint:
     runs-on: ubuntu-24.04
@@ -14,26 +19,17 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Preserve exact legacy map and diagnostic ZIPs
+      - name: Verify or renew the original map and diagnostic ZIPs
+        id: preserve
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          mkdir -p recovery
-          python3 - <<'PY'
-          import hashlib,json,os,pathlib,subprocess,zipfile
-          spec=json.load(open('v2/map-checkpoint.json'))
-          root=pathlib.Path('recovery')
-          for a in spec['artifacts']:
-              dest=root/f"artifact-{a['id']}.zip"
-              with dest.open('wb') as f:
-                  subprocess.run(['gh','api',f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/artifacts/{a['id']}/zip"],stdout=f,check=True)
-              assert 'sha256:'+hashlib.sha256(dest.read_bytes()).hexdigest()==a['digest'],a['id']
-              with zipfile.ZipFile(dest) as z:assert z.testzip() is None
-              print(a['id'],dest.stat().st_size,'verified')
-          (root/'manifest.json').write_text(json.dumps(spec,indent=2)+'\n')
-          PY
+          args=()
+          if [[ "$GITHUB_EVENT_NAME" != "schedule" ]]; then args+=(--force); fi
+          python3 v2/map_checkpoint.py --repo "$GITHUB_REPOSITORY" --spec v2/map-checkpoint.json --out recovery --github-output "$GITHUB_OUTPUT" "${args[@]}"
       - uses: actions/upload-artifact@v4
+        if: steps.preserve.outputs.renew == 'true'
         with:
           name: v2-map-recovery
           path: recovery/
