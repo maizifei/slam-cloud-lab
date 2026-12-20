@@ -10,7 +10,7 @@
 | V2-03 | P0 | 统一请求与可执行计划 | A 的 6 序列 24 案例等价；重复、未知变体、错误频率、无合格案例、未验证 SHA 下载前拒绝；请求驱动工作流选择；发出实际执行回执 | 已通过（计划、CI、真实调度与回执） |
 | V2-04 | P1 | B2 兼容回放及共用 GNSS 模块 | 原基线与共享 Gate 的真实数据配对验证，检查因子关联、权重和轨迹；统一策略代码，兼容配置保留 | 通过（RTK/MSN 原速和 i2Nav 1×；2× 不具备资格） |
 | V2-05 | P1 | Campus07 重复性 | 固定输入与配置的重复试验；定位关联和因子序列差异；i2Nav 单独 1× 验证 | 通过（筛查门槛；非确定性保留已知风险） |
-| V2-06 | P1 | 数据来源和标准化分离 | 抽取 provider、包转换和独立参考；新增同格式序列无须改算法或 YAML；冷恢复/缓存校验通过 | 进行中（A 三数据集通过；B1 native Runner 并行资格验证） |
+| V2-06 | P1 | 数据来源和标准化分离 | 抽取 provider、包转换和独立参考；新增同格式序列无须改算法或 YAML；冷恢复/缓存校验通过 | 进行中（A/B1 通过；B2 i2Nav 及跨 Run 恢复验证） |
 | V2-07 | P1 | 地图链路修复 | 固定地图前端重复性及健康观测 HF 隔离检查；独立局部里程计和地图位姿接入；禁用 GNSS 的 B 合格 | 待开始 |
 | V2-08 | P2 | 统一三种融合配置 | 单代码基座，A/B/C 明确观测语义、初始化与源可用性；C 地图-ENU 注册和切换测试 | 待开始 |
 | V2-09 | P2 | 能力驱动 benchmark | 场景级注册、按配置生成矩阵、留出场景、跨配置配对消融；无合格案例显式拒绝 | 待开始 |
@@ -147,3 +147,26 @@ MSN-DE 仍有 5 次完整门控决策不同，sigma 相对差异最大 9.63（�
 
 
 - [V2-P1-06-B1 自动调度](https://github.com/maizifei/slam-cloud-lab/actions/runs/50640448991)（提交 `5af4e08cfa257be52095139cf23612b5dda293b7`）已启动。[数据与 runner 契约预检](https://github.com/maizifei/slam-cloud-lab/actions/runs/50640448991/job/156259227155) 通过（6+2 项测试），[P0 回归 CI](https://github.com/maizifei/slam-cloud-lab/actions/runs/50640448956) 通过。RTK/MSN 两组真实 job 已进入队列；待回放、实际关联、精度评价及归档结果后再验收 B1。未触发 B2 或 V2-07。
+
+### V2-06-B1 最终验收
+
+[Run 50640448991](https://github.com/maizifei/slam-cloud-lab/actions/runs/50640448991) 三作业全部成功。两组紧凑证据已 compact_saved，账本快照 `526a5ffd082f0f2488fabc3d1dec0b82b124bada`。[RTK](https://github.com/maizifei/slam-cloud-lab/tree/526a5ffd082f0f2488fabc3d1dec0b82b124bada/v2-ledger/artifacts/17372672978/files/evidence/native) / [MSN](https://github.com/maizifei/slam-cloud-lab/tree/526a5ffd082f0f2488fabc3d1dec0b82b124bada/v2-ledger/artifacts/17373022054/files/evidence/native)。
+
+| 指标 | RTK Construction02 | MSN Campus07 |
+|---|---:|---:|
+| LIO received / submitted / raw LiDAR | 5867 / 5863 / 5878 | 5906 / 5902 / 5913 |
+| GNSS buffered | 1105 | 281 |
+| 关联拒绝 / 超25 ms | 0 / 0 | 0 / 0 |
+| 三维 RMSE (m) | 0.13928091 | 1.81758816 |
+| 参考 | 16/16 官方控制点 | 560 条件 ENU 天线参考历元 |
+
+历史 metadata 与每流 header stamp hash、四路真实 callback、稳定启动、私有 CAS 冷发布/热恢复、引用隔离、回放及评价全部通过；MSN DB3 与历史字节一致，RTK 未断言字节等价。MSN fixed-reference 326 历元 RMSE 0.733502 m，整体 RMSE 在 P1-05 原速重复性范围内。单轮非精度配对资格，不晋升算法。B1 收口。
+
+### V2-06-B2：i2Nav consumer、跨 Run 恢复及存储边界
+
+- [固定请求](runner/i2nav-request.json) Building00 完整 1× legacy recovery，冻结 snapshot `b2e3378c238f8ba184e7be587a6ad7fe7a1e216f`、P1-05 实际上游五 SHA 与 adapter source hash。独立原版 estimator overlay 编译，不改变 v1 算法参数或门控。
+- [恢复注册表](runner/recovery_catalog.json) 绑定 i2Nav Building00 数据契约到已有 normalized artifact 17313891155 / 历史 Run 50497642432，校验 id/name/run/digest，过期或下载失败才使用原 normalized Actions cache 精确 key；两者均缺失则明确失败，不自动访问 OneDrive、不再上传大型数据。经当前独立 data CLI recover-check/normalize/verify 比对 A 历史六个 payload 文件的 SHA256（sensors、reference、calibration、conversion），source-receipt 单独记录恢复来源。当前 contract_key 来自当前数据契约，不从历史 key 或算法 SHA 硬编码。
+- 复用 B1 的 publish/restore/check_input、私有 CAS、只读 sensor-only view。冻结 hf_short.py 源 SHA/唯一锚点校验，仅替换输入路径和从 manifest/calibration 构造旧 metadata/标定 DTO；以进程关闭边界拆分 replay 与独立 evaluator，后者重用原 20 s 对齐公式、原 full-run gate。真实 replay 用非特权 UID；参考仅 root evaluator 在 replay 返回后读。保留 OEM7 主 GNSS，F9P 原始输入留存但不融合；无独立 RTK fixed 声明。
+- 验收：真实跨 Run normalized 恢复、当前数据契约完整校验、旧 payload 完全一致、原速 full-run gates（含 monitor、覆盖率、航向、轨迹连续性及参考重叠）、实际 buffered LIO/OEM7 因子计数一致、零关联拒绝且偏移 <=25 ms，计算原评估指标。i2Nav 冻结 transport 的监控计数不等于 B1 四路 estimator 内部精确回调，回执明确 exact_callbacks=null；不擅自改变 transport 协议。只验证集成，不为精度晋升。
+- 存储策略：小型 manifest/receipt/config/metric 长期归档；现有授权 workflow-only normalized artifact/cache 是有期限的跨 Run 快速恢复，冷 miss 时后续应交由既有独立 data workflow 重建。未新增公开全量数据镜像或通用持久 CAS；RTK/MSN 跨 Run 全量数据缓存仍待有权限且容量足够的后端。保留这个限制，不把 B2 结果宣传为无限期三数据集缓存。B2 验收后进入 V2-07。
+

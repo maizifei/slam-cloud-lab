@@ -23,3 +23,8 @@ revision, experiment settings, build cache, or fusion variant.
   executor integration are separate B2 work; historical cache recovery is not a
   new generalized persistent CAS. Future profiles/map support require qualified
   sensor roles and evaluator contracts, not cloned data providers.
+
+## B2 i2Nav adapter and recovery
+
+[i2nav-request.json](i2nav-request.json) selects one original-speed full recovery legacy replay. The frozen executable transport is still adapter-specific (not a new algorithm), but it consumes the same sensor-only manifest and local CAS functions as B1. The exact frozen script is split at shutdown; evaluator reads the reference only after replay. A recovery registry holds the historical normalized artifact identity and six payload hashes. The old artifact can expire; fallback is an exact existing normalized cache key, never a hidden raw download. If both fail, rebuild using the existing independent data workflow. No new full data cache or artifact is published. Three datasets' unlimited-retention cross-run storage is not guaranteed.
+
