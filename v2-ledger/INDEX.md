@@ -2,7 +2,7 @@
 
 可使用浏览器查找实验名、Run ID、分支、SHA、Artifact ID 或数据集。所有时间为 UTC。每次归档更新此页。
 
-执行次数：155；产物数：222；已提取紧凑证据：177。
+执行次数：157；产物数：224；已提取紧凑证据：179。
 
 工作流成功仅表示该工作流的检查通过，算法精度需看证据中的指标和资格记录。
 
@@ -10,6 +10,8 @@
 
 | Run / Attempt | 工作流 | 实验 ID | 状态 | 分支 | 提交 | 作业和产物 |
 |---|---|---|---|---|---|---|
+| [50617471139/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50617471139) | SLAM Cloud Lab v2 - P0 CI | — | success | main | `98522edf22` | [记录](runs/50617471139/attempt-1.json) · 0 产物 · 0 文件 |
+| [50617287711/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50617287711) | SLAM Cloud Lab v2 - evidence ledger | — | success | main | `892009d665` | [记录](runs/50617287711/attempt-1.json) · 0 产物 · 0 文件 |
 | [50616242552/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50616242552) | SLAM Cloud Lab v2 - P0 CI | — | success | main | `892009d665` | [记录](runs/50616242552/attempt-1.json) · 0 产物 · 0 文件 |
 | [50616158539/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50616158539) | SLAM Cloud Lab v2 - evidence ledger | — | success | main | `df4fa7b07f` | [记录](runs/50616158539/attempt-1.json) · 0 产物 · 0 文件 |
 | [50616158609/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50616158609) | SLAM Cloud Lab v2 - P0 CI | — | success | main | `df4fa7b07f` | [记录](runs/50616158609/attempt-1.json) · 0 产物 · 0 文件 |
@@ -185,6 +187,7 @@
 | [16739776649](https://github.com/maizifei/slam-cloud-lab/actions/runs/49256953733/artifacts/16739776649) run12-stadtgarten_seq2 | 49256953733 | [ compact_saved ](artifacts/16739776649/manifest.json) | 18 | 2026-12-21T10:22:52Z | yes |
 | [16739551716](https://github.com/maizifei/slam-cloud-lab/actions/runs/49256953733/artifacts/16739551716) run12-summary | 49256953733 | [ compact_saved ](artifacts/16739551716/manifest.json) | 1 | 2026-12-21T10:23:11Z | yes |
 | [17360813613](https://github.com/maizifei/slam-cloud-lab/actions/runs/50614475263/artifacts/17360813613) run13c1-campus-inventory | 50614475263 | [ compact_saved ](artifacts/17360813613/manifest.json) | 3 | 2026-12-21T10:40:25Z | yes |
+| [17362516425](https://github.com/maizifei/slam-cloud-lab/actions/runs/50616158546/artifacts/17362516425) run13c1-campus-inventory | 50616158546 | [ compact_saved ](artifacts/17362516425/manifest.json) | 3 | 2026-12-21T11:09:09Z | yes |
 | [17313891155](https://github.com/maizifei/slam-cloud-lab/actions/runs/50497642432/artifacts/17313891155) i2nav-building00-full-d1-18ba620bc46de1260 | 50497642432 | [ raw_data_not_archived ](artifacts/17313891155/manifest.json) | 0 | 2026-12-22T14:16:18Z | yes |
 | [17074747579](https://github.com/maizifei/slam-cloud-lab/actions/runs/49955150084/artifacts/17074747579) run12-stadtgarten_seq2 | 49955150084 | [ compact_saved ](artifacts/17074747579/manifest.json) | 18 | 2026-12-24T02:47:57Z | yes |
 | [17074847670](https://github.com/maizifei/slam-cloud-lab/actions/runs/49955150084/artifacts/17074847670) run12-summary | 49955150084 | [ compact_saved ](artifacts/17074847670/manifest.json) | 1 | 2026-12-24T02:48:29Z | yes |
@@ -392,5 +395,6 @@
 | [17362041814](https://github.com/maizifei/slam-cloud-lab/actions/runs/50614475263/artifacts/17362041814) v2-p1-04-rtk-compact | 50614475263 | [ compact_saved ](artifacts/17362041814/manifest.json) | 5 | 2027-03-20T10:39:15Z | yes |
 | [17362241898](https://github.com/maizifei/slam-cloud-lab/actions/runs/50614475263/artifacts/17362241898) v2-p1-04-msn-compact | 50614475263 | [ compact_saved ](artifacts/17362241898/manifest.json) | 5 | 2027-03-20T10:39:15Z | yes |
 | [17362253583](https://github.com/maizifei/slam-cloud-lab/actions/runs/50614475263/artifacts/17362253583) v2-p1-04-i2nav-compact | 50614475263 | [ compact_saved ](artifacts/17362253583/manifest.json) | 32 | 2027-03-20T10:39:15Z | yes |
+| [17361964972](https://github.com/maizifei/slam-cloud-lab/actions/runs/50616158546/artifacts/17361964972) v2-p1-04-ar-equivalence | 50616158546 | [ compact_saved ](artifacts/17361964972/manifest.json) | 14 | 2027-03-20T10:56:57Z | yes |
 
 JSON 全量索引为 [index.json](index.json)。归档清单给出每个已保存文件的 SHA-256、大小和相对路径；在相应 Artifact 文件夹的 files 目录中查看。
