@@ -11,9 +11,10 @@
 | V2-04 | P1 | B2 兼容回放及共用 GNSS 模块 | 原基线与共享 Gate 的真实数据配对验证，检查因子关联、权重和轨迹；统一策略代码，兼容配置保留 | 通过（RTK/MSN 原速和 i2Nav 1×；2× 不具备资格） |
 | V2-05 | P1 | Campus07 重复性 | 固定输入与配置的重复试验；定位关联和因子序列差异；i2Nav 单独 1× 验证 | 通过（筛查门槛；非确定性保留已知风险） |
 | V2-06 | P1 | 数据来源和标准化分离 | 抽取 provider、包转换和独立参考；新增同格式序列无须改算法或 YAML；冷恢复/缓存校验通过 | 进行中（A/B1 通过；B2 i2Nav 及跨 Run 恢复验证） |
+| V2-06-C | P1 | FusionPortableV2 数据源扩展与适配 | rclone 经 Actions 认证读取、完整下载、独立 bundle 与恢复、原速融合资格；按场景能力登记，不改变旧数据集或算法 | 已纳入计划（Secret 配置由用户确认；Actions 读取/下载和适配待验证） |
 | V2-07 | P1 | 地图链路修复 | 固定地图前端重复性及健康观测 HF 隔离检查；独立局部里程计和地图位姿接入；禁用 GNSS 的 B 合格 | 待开始 |
-| V2-08 | P2 | 统一三种融合配置 | 单代码基座，A/B/C 明确观测语义、初始化与源可用性；C 地图-ENU 注册和切换测试 | 待开始 |
-| V2-09 | P2 | 能力驱动 benchmark | 场景级注册、按配置生成矩阵、留出场景、跨配置配对消融；无合格案例显式拒绝 | 待开始 |
+| V2-08 | P2 | 统一三种融合配置 | 单代码基座，A/B/C 明确观测语义、初始化与源可用性；C 地图-ENU 注册和切换测试；FPV2 仅进入经资格验证的配置 | 待开始 |
+| V2-09 | P2 | 能力驱动 benchmark | 场景级注册、按配置生成矩阵、留出场景、跨配置配对消融；含合格的 FPV2 场景；无合格案例显式拒绝 | 待开始 |
 
 ## P0 边界
 
@@ -172,3 +173,11 @@ MSN-DE 仍有 5 次完整门控决策不同，sigma 相对差异最大 9.63（�
 
 
 - [V2-P1-06-B2 自动调度](https://github.com/maizifei/slam-cloud-lab/actions/runs/50643953601)（提交 `5625b2d28090a895148f4c68bfb8de0bccca4562`）；[契约预检](https://github.com/maizifei/slam-cloud-lab/actions/runs/50643953601/job/156270229487) 6+5 项测试及计划解析、上传步骤已成功。真实 Building00 full 1× 恢复/replay/evaluation 等待执行；[P0 CI](https://github.com/maizifei/slam-cloud-lab/actions/runs/50643953679) 已调度。不得提前宣布 B2 通过或 V2-07 开始。
+
+
+### V2-06-C：FusionPortableV2（FPV2）新增数据集任务线
+
+- 2026-12-20 用户确认已通过 Google Drive rclone 在仓库 Actions Secrets 中配置访问凭据。此为配置完成声明，不是 Actions 已成功读取或完整下载的验收结果。历史 [FPV2-A-R1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50457712093) 小文件探测和 [FPV2-B-R2](https://github.com/maizifei/slam-cloud-lab/actions/runs/50465329270) 参考/标定元数据探测成功；[FPV2-B](https://github.com/maizifei/slam-cloud-lab/actions/runs/50458468006) 与 [B-R1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50459567502) 的传感器大文件下载未通过。新凭据与历史匿名路径区分，不继承其下载资格。
+- [子任务、验收门槛与数据能力计划](data/fpv2-onboarding.md)：C1 认证获取/完整文件验证 → C2 数据及参考语义调查 → C3 独立 provider/normalizer 与 bundle/CAS → C4 原速真实回放资格；C0 为用户确认的前置配置。严格区分数据源可用、数据适配通过、回放资格及算法精度。当前仅记录计划，不发出运行请求。
+- 作为 V2-06 数据层扩展的独立支线，优先收口已启动的 B2，不打断三套旧基线或阻塞不依赖 FPV2 的 V2-07。后续 C1/C2 可与原地图链路验证独立并行，受 runner 与下载预算约束；V2-07 先用已锁定旧地图链路，FPV2 仅在独立先验地图、时空语义和参考资格成立时接入。
+- V2-08/V2-09 按实际序列能力选择 FPV2 的 LIO-only / A（LIO+GNSS+HF）/ B（LIO+地图定位+HF）/ C（LIO+地图定位+GNSS+HF），C 额外要求可信地图-ENU 注册；数据参考不作为融合输入。没有合格案例时显式拒绝，不向 executable catalog 提前登记，不自动晋升算法。

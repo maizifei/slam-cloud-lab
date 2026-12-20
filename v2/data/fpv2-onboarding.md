@@ -1,0 +1,79 @@
+# FusionPortableV2 数据获取、接入与 benchmark 资格计划
+
+归属：P1 · **V2-06-C**；关联 V2-07 / V2-08 / V2-09。2026-12-20 纳入主计划。
+状态：**已规划，凭据配置由用户确认；未执行新认证路径，未注册可执行 benchmark。**
+
+## 1. 已知来源和证据
+
+- 用户已通过 Google Drive + rclone 方式将访问配置加入本仓库 Actions Secrets。具体 Secret 名、rclone remote、授权范围与目标根目录在 C1 调度前与现有配置逐项核对；仓库文档不保存凭据内容、OAuth token 或私有共享链接。数据发布目录已知为 FusionPortableV2_dataset_release，历史枚举传感器压缩包以及 traj、map；实际目录、文件数及每个 sequence 归属以新认证清单为准。
+- [历史 FPV2-A-R1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50457712093)：直接小文件探测成功，不代表传感器包完整下载。
+- [历史 FPV2-B](https://github.com/maizifei/slam-cloud-lab/actions/runs/50458468006)、[FPV2-B-R1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50459567502)：大文件下载/分段读取失败（旧访问路径有配额限制）。不能将列目录或部分字节当作完成。
+- [历史 FPV2-B-R2](https://github.com/maizifei/slam-cloud-lab/actions/runs/50465329270)：参考与公开标定元数据探测成功，[原始元数据产物](https://github.com/maizifei/slam-cloud-lab/actions/runs/50465329270/artifacts/17300318717)；[账本 manifest](https://github.com/maizifei/slam-cloud-lab/blob/evidence/v2/v2-ledger/artifacts/17300318717/manifest.json) 记录摘要及到期，原始内容未抽取（no_allowed_members），下一次按权限与校验和恢复并提取必要的非敏感元数据。
+- 新 rclone 路径的真实 Actions 认证、完整读取、消息格式、可用 GNSS/航向、参考精度和地图独立性均需单独验证。不得把用户完成 Secret 设置等同于已具备 benchmark 资格。
+
+## 2. 任务表（每项独立 Run/Attempt 和验收记录）
+
+| 子任务 | 工作内容 | 验收与交付物 | 当前状态 |
+|---|---|---|---|
+| V2-P1-06-C0 | 授权准备 | 用户已完成 Actions Secret 配置；不复制或读取明文 | 用户确认完成 |
+| V2-P1-06-C1 | rclone Google Drive 获取资格 | 核对 Secret 名与 remote；只读认证枚举、下载小文件、实际完整下载一个合适的小型传感器包；源锁、大小/摘要、压缩包完整性；无算法构建 | 待执行 |
+| V2-P1-06-C2 | 场景、存储格式和语义调查 | 真实包 topic/type/count、时间轴、标定、GNSS/地图及独立参考资格；逐场景能力清单，选定 smoke 和 full sequence；必要时补齐参考文件 | 待执行 |
+| V2-P1-06-C3 | 通用获取插件与 FPV2 数据适配 | Google Drive provider 与 FPV2 normalizer 独立接入 v2/data；归一化、精确验证、冷/热恢复、隔离与注册契约；回归三套旧数据源 | 待执行 |
+| V2-P1-06-C4 | 统一 runner 原速回放资格 | 30–120 s 可解释 smoke，再完整合格序列 1×；冻结 LIO-only 和符合能力的 A；独立 evaluator、有效轨迹、计数/关联及指标、归档 | 待 C3 通过 |
+| V2-07 / 08 | 地图定位 B、三源融合 C 资格 | 经独立地图验证才接入 B；C 还需 GNSS、明确地图–ENU 注册、初始化和切换门控；不可用则明确跳过 | 条件任务 |
+| V2-09 | 正式跨数据集 benchmark | 合格场景注册、按能力产生矩阵、相同输入配对、留出评测集、独立参考和重复性证据；不自动晋升 | 待执行 |
+
+顺序 C1→C2→C3→C4；先收口已在运行的 B2。轻量 C1/C2 与不依赖 FPV2 的 V2-07 可独立并行。C3/C4 在通用数据和 runner 契约通过后实施。FPV2 不作为原三数据集 P1 收口或原地图链路的强制依赖；其自身资格必须独立通过。后续以新增唯一请求 ID 自动触发，不覆盖旧请求，不在本次计划提交启动计算。
+
+## 3. 数据获取与适配隔离
+
+```
+Actions Secrets (runtime only)
+  -> provider: Google Drive / rclone (read-only)
+  -> source receipt + locked raw payload
+  -> FPV2 normalizer (no credentials, no algorithm YAML)
+  -> verified bundle + contract_key
+       sensors/ + calibration -> common runner / frozen LIO & HF
+       map input (qualified only) -> map consumer (V2-07/08)
+       reference/ -> isolated evaluator (after replay)
+  -> compact evidence + independent qualification status
+```
+
+### C1：认证获取和存储边界
+
+- 只在数据获取 job 内使用现有 Secret 临时生成 rclone 配置（权限 0600、退出清理）；禁止打印配置/授权响应、禁止上传 credential 文件、禁止列举无关目录、禁止写入/删除/同步 Drive 内容。核对 remote 与实际目标目录后，只读枚举目标数据集；不改变已有 Secrets，不引入付费服务。
+- 先小型 reference/calibration，再依据清单选择尺寸在 runner 容量和下载预算内的最小适用传感器归档。单归档完整读取、校验 size、供应端可信摘要（若提供）及本地 SHA256，逐成员/CRC 或相应归档校验；仅 range/列表成功不是通过。若需多个分卷，完整校验所需全部分卷后才可作为 sequence。通过一次真实冷下载才冻结 source spec。云盘限额、超时、空间不足采用有限重试和明确失败，不盲目重下全部序列。
+- source-receipt.json 保存 provider 类型、非敏感对象标识/逻辑相对路径、尺寸、摘要、版本/修改信息（如可用）、获取模式、耗时和失败诊断；不保存 token、个人私有文件夹链接或精确凭据信息。完整原包/标准化包只在受控 runner 或已获授权的恢复机制内使用，不将数据镜像到公开 Git。
+
+### C2：实际数据契约和场景能力
+
+- 调查真实归档结构与 bag/container/message 版本（ROS1/ROS2、MCAP 等以检查为准）；话题、类型、消息数、频率、缺帧及持续时间；LiDAR 型号、每点时间、帧起/末语义；IMU 单位/轴向/重力 convention、时钟来源和同步；传感器外参、GNSS 天线杆臂与位姿参考点。
+- GNSS：实际 topic、位置/状态/精度、时间与 ENU 原点，覆盖率及退化段；是否存在独立双天线航向或可验证运动定航分别登记，不从数据集名称或轨迹文件推定，缺失时不得伪造 fix/covariance/yaw。
+- 地图与真值：检查 map、traj 及标定的实际来源、坐标系、时间范围、精度与独立性；GNSS 输入与 reference 区分，依赖同一 GNSS 的参考须标记 conditional，不能称独立 GT；真值不能用于估计器初始化/在线校准/调参泄漏。B/C 的先验地图来自独立采集或严格留出建图序列并记录地图生成版本/hash、坐标系、配准变换及独立注册依据，不将当前查询序列重建地图冒充独立 prior。
+- 输出逐 sequence 的 inventory、时间语义和 calibration、capability/qualification 表（可用 / 不可用 / 未证实及原因），指定不同场景的开发集、资格验证集与留出候选；真实证据不足的字段保持 unknown。
+
+### C3：复用现有契约而非新建专用算法分支
+
+- 新增/扩展通用 Google Drive rclone provider（可与 OneDrive provider 共享 rclone 运行、回执、安全校验辅助层，但各自保留 provider/source-lock 策略），不在 HF/Super-LIO、融合 YAML 或 benchmark 中写 Drive 下载逻辑。provider 只负责 acquire(spec)，normalizer 只接收本地 raw 及 source receipt。新增同格式场景应仅增加已验证 source spec/registry 和请求；新来源或新格式按插件扩展。
+- 遵守 [数据层契约](README.md)：plan/acquire/recover-check/normalize/verify；现有传感器 schema、标定和角色映射；只含 sensor topics 的 ROS2 bundle、独立 reference/、calibration.json、conversion.json、source-receipt.json、bundle-manifest.json；现有 runner 只读 sensor/calibration view。独立 map input 是 V2-07/08 单独扩展的有版本输入，不能将 reference 目录挂载给 consumer。
+- contract_key 锁定源清单与摘要、normalizer 版本/依赖及语义/标定配置，不绑定估计器 SHA；校验全部 payload SHA256 和实际 topic/type/count、时间戳/内容摘要、传感器范围、参考边界，实际失败先阻止回放。验证同一契约的 cold normalize 与 warm recover，恢复包逐文件一致；若重转换的容器字节非确定，则另按精确消息/时间戳摘要验证逻辑等价，不声称字节一致。跨 Run 恢复遵守 B2 的授权、容量及有效期限制；缺失时可在数据层冷重建而非由算法 job 获取，避免挤出旧缓存。
+- 测试：未知来源/序列、缺少或错误凭据、错误 remote/来源、摘要错误、坏包、缺少 topic/时间标定以及 reference 泄漏均 fail closed；三旧数据源 registry、CLI、runner 契约回归必须通过。C1/C2 未满足前不写 executable catalog，C3 仅登记通过数据层资格的场景；融合执行资格仍由 C4/V2-07/08 管理。
+
+## 4. 算法评测使用与配对关系
+
+| track | 准入条件（逐 sequence） | 最早执行阶段 |
+|---|---|---|
+| LIO-only | IMU+LiDAR 时间、外参、消息解码及独立/明确受限的评价参考已验证 | C4 |
+| A · LIO+GNSS+HF | LIO 条件 + 合格 GNSS 观测、明确杆臂/坐标/质量和航向初始化方式；独立评价 | C4 |
+| B · LIO+地图定位+HF | LIO 条件 + 先验地图/初值/地图定位观测、地图位置参考，明确禁用 GNSS | V2-07/08 |
+| C · LIO+地图定位+GNSS+HF | A+B 条件同时满足，可信的地图–ENU 注册、两类绝对观测的时空及质量契约 | V2-08/09 |
+
+若某 track 无合格序列，则计划阶段拒绝/显式 skip，而不是用真值替代缺失观测。参考缺失/非独立可用于标注过的工程回放诊断，但不能冒充正式独立精度 benchmark。C4 优先使用同一冻结 LIO、同一原速标准化输入、固定算法版本和配置，先 smoke 检查启动、覆盖率、时间/TF、计数、实际因子关联与可计算轨迹，再单个合格完整序列；若 GNSS 不符合资格则 A 不执行。后续以 capability-driven matrix 对相同序列做 LIO-only 与 A/B/C 合格子集的配对消融，非共同场景分开列示，不强行做跨配置排名。地图–ENU 注册必须独立并锁定；初值策略和对齐自由度按 track 预先固定，不使用评价 GT 优化融合。
+
+指标按参考范围、参考点和预定对齐规则报告：轨迹覆盖、ATE/RPE、水平/垂直误差、航向（仅合法参考）、退化漂移及恢复/跳变、健康状态、因子计数/拒绝/时延、回放耗时和资源。保留 1× 基线，使用重复运行估计波动再做精度比较。单轮运行成功不代表精度改善、候选晋升或产品验收。
+
+## 5. 实验持久化与快速定位
+
+每个 C1–C4 和后续评测以独立 experiment ID、Run ID、Attempt、代码 SHA、provider/normalizer 版本、source lock、contract_key、runner/binary/config、有效观测配置及回放倍率关联。C1/C2 归档脱敏 inventory、source-receipt、qualification 与 calibration 语义；C3 归档 bundle manifest、conversion/verify、恢复及隔离回执；C4 归档可执行计划、实际执行回执、指标/诊断及门控判定。必要时先扩展现有紧凑证据白名单（不自动泄露大文件、私有路径或原始参考）；无产物、失败、到期/不可恢复均显式记录。用 [实验账本](https://github.com/maizifei/slam-cloud-lab/blob/evidence/v2/v2-ledger/INDEX.md) 与现有 query.py 按 experiment ID / sequence / Run 筛选；后续每次验收回填主计划及本表证据链接。原始包仅记录可恢复来源、摘要和可用期限，不声称 GitHub Actions 永久保存全部数据。
+
+本次变更只规划任务：不修改算法、运行器、workflow、数据注册表、现有请求和 Secrets，不启动重型下载/回放，不自动晋升任何配置。

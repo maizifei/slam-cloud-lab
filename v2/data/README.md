@@ -69,3 +69,12 @@ checks both actual pinned MSN decoder sources (CustomMsg and PC2), including
 undefined global names and execution of the two calibration-summary expressions.
 This protects against the A-run stale base['frames'] NameError. No estimator
 configuration is introduced, and the real conversion remains a required gate.
+
+
+## Planned provider/normalizer extension: FusionPortableV2
+
+See [FPV2 onboarding and qualification](fpv2-onboarding.md) (V2-06-C).
+The user reports configuring Google Drive rclone credentials in Actions Secrets.
+Authenticated acquisition, full archive integrity, per-sequence sensor/reference semantics,
+normalization and runtime qualification remain separate gates. The plan is not an
+executable registry entry. No existing provider, sequence, or algorithm changes are implied.
