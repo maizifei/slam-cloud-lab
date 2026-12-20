@@ -170,3 +170,5 @@ MSN-DE 仍有 5 次完整门控决策不同，sigma 相对差异最大 9.63（�
 - 验收：真实跨 Run normalized 恢复、当前数据契约完整校验、旧 payload 完全一致、原速 full-run gates（含 monitor、覆盖率、航向、轨迹连续性及参考重叠）、实际 buffered LIO/OEM7 因子计数一致、零关联拒绝且偏移 <=25 ms，计算原评估指标。i2Nav 冻结 transport 的监控计数不等于 B1 四路 estimator 内部精确回调，回执明确 exact_callbacks=null；不擅自改变 transport 协议。只验证集成，不为精度晋升。
 - 存储策略：小型 manifest/receipt/config/metric 长期归档；现有授权 workflow-only normalized artifact/cache 是有期限的跨 Run 快速恢复，冷 miss 时后续应交由既有独立 data workflow 重建。未新增公开全量数据镜像或通用持久 CAS；RTK/MSN 跨 Run 全量数据缓存仍待有权限且容量足够的后端。保留这个限制，不把 B2 结果宣传为无限期三数据集缓存。B2 验收后进入 V2-07。
 
+
+- [V2-P1-06-B2 自动调度](https://github.com/maizifei/slam-cloud-lab/actions/runs/50643953601)（提交 `5625b2d28090a895148f4c68bfb8de0bccca4562`）；[契约预检](https://github.com/maizifei/slam-cloud-lab/actions/runs/50643953601/job/156270229487) 6+5 项测试及计划解析、上传步骤已成功。真实 Building00 full 1× 恢复/replay/evaluation 等待执行；[P0 CI](https://github.com/maizifei/slam-cloud-lab/actions/runs/50643953679) 已调度。不得提前宣布 B2 通过或 V2-07 开始。
