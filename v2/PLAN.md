@@ -8,8 +8,8 @@
 | V2-01 | P0 | 历史证据收口 | 临期 Run12、Run14、B1/B2 原始 ZIP 校验及备份；历史 Run/Attempt/Artifact 索引；小型指标与参数持久化 | 已通过（紧凑证据及原始关键备份） |
 | V2-02 | P0 | 每轮实验自动归档 | 成功、失败、取消、重复执行均有独立记录；缺失证据显式标记；可查询 SHA、指标及产物 | 已通过（真实回放自动归档） |
 | V2-03 | P0 | 统一请求与可执行计划 | A 的 6 序列 24 案例等价；重复、未知变体、错误频率、无合格案例、未验证 SHA 下载前拒绝；请求驱动工作流选择；发出实际执行回执 | 已通过（计划、CI、真实调度与回执） |
-| V2-04 | P1 | B2 兼容回放及共用 GNSS 模块 | 原基线与共享 Gate 的真实数据配对验证，检查因子关联、权重和轨迹；统一策略代码，兼容配置保留 | 进行中（迁移/预检通过；A-R 回放中；i2Nav 闭环重复性待治理） |
-| V2-05 | P1 | Campus07 重复性 | 固定输入与配置的重复试验；定位关联和因子序列差异；i2Nav 单独 1× 验证 | 待开始 |
+| V2-04 | P1 | B2 兼容回放及共用 GNSS 模块 | 原基线与共享 Gate 的真实数据配对验证，检查因子关联、权重和轨迹；统一策略代码，兼容配置保留 | 阶段性收口（RTK/MSN 通过；i2Nav 严格闭环资格依赖 V2-05） |
+| V2-05 | P1 | Campus07 重复性 | 固定输入与配置的重复试验；定位关联和因子序列差异；i2Nav 单独 1× 验证 | 进行中（V2-P1-05-A） |
 | V2-06 | P1 | 数据来源和标准化分离 | 抽取 provider、包转换和独立参考；新增同格式序列无须改算法或 YAML；冷恢复/缓存校验通过 | 待开始 |
 | V2-07 | P1 | 地图链路修复 | 固定地图前端重复性及健康观测 HF 隔离检查；独立局部里程计和地图位姿接入；禁用 GNSS 的 B 合格 | 待开始 |
 | V2-08 | P2 | 统一三种融合配置 | 单代码基座，A/B/C 明确观测语义、初始化与源可用性；C 地图-ENU 注册和切换测试 | 待开始 |
@@ -44,7 +44,7 @@
 - [持续更新实验索引](https://github.com/maizifei/slam-cloud-lab/blob/evidence/v2/v2-ledger/INDEX.md)。以 Run ID、Attempt、实验请求 ID 或分支/SHA 查找证据。原始大包仍需在 Actions 有效期内下载，或由已验证的私有备份/专门恢复包恢复。
 - P0 只验收三套固定执行器的计划能力、i2Nav 四变体的实际调度以及证据收口，不把其他两套执行器在 v2 下的真实回放或算法质量验收视为已完成。P1 从 V2-04 开始，首先限制改动范围并执行 B2 与共享 GNSS Gate 的配对兼容回归，再推进 V2-05/V2-06/V2-07；不改变已验证的 v1 默认基线。
 
-## P1 · V2-04-A 兼容回归（执行中）
+## P1 · V2-04-A 兼容回归（阶段性收口）
 
 - [请求及门槛](p1/request.json)：RTK-SLAM Construction01 10 Hz 原速、MSN-DE Campus06 1 Hz 原速、i2Nav Building00 1 Hz 2×。每组使用原有 recovery 策略，legacy/shared 两臂在同一 runner 和同一只读归一化输入上顺次执行，三数据集并行。RTK/MSN 的 C00 均使用历史 e2c_default；i2Nav 独立使用原 recovery。只改门控实现，不改权重、Hold、连续性、外参、图、前端或回放倍率。
 - 共享 C++ Gate 迁入 `v2/algorithm/gnss_quality.h`，从 B2 精确复制。三类冻结头、estimator 哈希均校验；重编译两个隔离 adapter，保留原有底层缓存。策略参数显式选择 native_10hz/msn_1hz_legacy/i2nav_1hz_legacy，不将两个 1 Hz 策略混同。
@@ -58,3 +58,33 @@
 - [I2-REPEAT](https://github.com/maizifei/slam-cloud-lab/actions/runs/50617741790) 已通过诊断执行：严格校验 P0 与 A 的归一化输入哈希、上游 SHA、有效配置及 2× full recovery 条件。在两次**同一旧实现**跨 Run 比较中，门控完整决策一致率 97.27%、sigma 相对差异 P95 19.77%、全局轨迹差异 RMS 0.3040 m；同样未满足预设 98%/5% 门槛。相比旧版/共享版 97.09%/16.31%/0.2945 m，已确认旧版本本身具有同量级闭环重复性波动，不能将 A 的差异归因于共享 Gate。该结果是跨 runner 诊断，不是同 runner 多轮统计，也不据此调整门槛。i2Nav 兼容迁移的源码/决策等价性已获证，严格闭环资格仍未通过。待 A-R RTK/MSN 实际结果后收口 V2-04，再处理 V2-05 的控制变量重复性；不晋升任何新版本。
 
 - [自动归档账本](https://github.com/maizifei/slam-cloud-lab/blob/evidence/v2/v2-ledger/INDEX.md) 已核验 A、I2-DIAG 和 I2-REPEAT 产物写入 evidence/v2。收口时快照 `fc474c6805455ab334a3760f42fca6440ecf2693`：163 次 Run/Attempt、228 个产物、183 个紧凑证据，A-R 尚在运行。直接查阅 [i2Nav A 对比](https://github.com/maizifei/slam-cloud-lab/tree/evidence/v2/v2-ledger/artifacts/17362253583/files)、[首次差异诊断](https://github.com/maizifei/slam-cloud-lab/tree/evidence/v2/v2-ledger/artifacts/17363130044/files)、[同版本控制对照](https://github.com/maizifei/slam-cloud-lab/tree/evidence/v2/v2-ledger/artifacts/17361674941/files)。下一次先检查 A-R 的真实回放与严格门控，不重复 i2Nav 完整比较，不绕过重复性阻塞。
+
+### V2-04 A-R 真实回放收口
+
+[A-R 完整运行](https://github.com/maizifei/slam-cloud-lab/actions/runs/50616158546) 六个作业成功。核对自动归档中的实际 comparison.json，两个 compatibility_pass 均为 true，回放输入、有效参数、GNSS 提交时间戳、实际 buffered factor、关联和回调完整性均通过。沿用原先 98% 决策一致率、5% sigma 相对差异 P95 等筛查门槛，未放宽。
+
+| 指标 | RTK-SLAM Construction01 | MSN-DE Campus06 |
+|---|---:|---:|
+| Gate 事件共同时间戳 | 1670/1670 | 304/304 |
+| 完整决策一致率 | 100% | 98.3553% |
+| sigma 相对差异 P95 | 7.34e-8 | 4.34e-7 |
+| GNSS 因子提交 | 1651/1651 | 287/287 |
+| LIO 位置差异 RMS | 0 | 0 |
+| HF 全局位置差异 RMS | 0.000620 m | 0.042025 m |
+| HF 全局位置差异 P95 | 0.00002794 m | 0.006499 m |
+| HF 全局位置差异 peak | 0.024109 m | 0.509922 m |
+
+MSN-DE 仍有 5 次完整门控决策不同，sigma 相对差异最大 9.63（约 963%）；P95 门槛通过不等价于尾部完全一致。保留为重复性治理待查项，不晋升。i2Nav 已有同版本重复运行同量级差异证据，因此转入 V2-05 验证原速和同 runner 固定二进制；V2-04 共享源码迁移已实现，RTK/MSN 已取得资格，i2Nav 2× 严格闭环资格未通过、不得默认为已验收。只有重复性门控结果支持时才进入新版本资格验证，不改 V1 默认和 P0 冻结配方。
+
+- [RTK-SLAM comparison.json](https://github.com/maizifei/slam-cloud-lab/blob/b120e15a91da644363fb46fa24c206b5ff765115/v2-ledger/artifacts/17363244299/files/pair/comparison.json)
+- [MSN-DE comparison.json](https://github.com/maizifei/slam-cloud-lab/blob/b120e15a91da644363fb46fa24c206b5ff765115/v2-ledger/artifacts/17363429100/files/pair/comparison.json)
+- A-R 八个产物已自动归档紧凑证据，账本快照 b120e15a91da644363fb46fa24c206b5ff765115，167 次 Run/Attempt、232 个产物、187 个 compact_saved。
+
+## P1 · V2-05-A 重复性治理
+
+[固定请求](p1/repeat/request.json)，MSN 与 i2Nav 并行。先不改任何融合参数或估计器逻辑。
+
+- Campus07：冻结 Run13 1 Hz C00/e2c_default，1× 完整回放，三次使用同一 runner、同一 R2R2/E2D adapter 二进制、同一 LIO 二进制、同一已转换 bag。每次 exact callback 回执校验、相同 C00 DDS domain、比较三组两两差异。原 RTK-only 平移校准的条件 ENU 天线参考，共同参考时间戳上报告三次 RMSE 及极差，不能当作独立 GT 或显著性检验。
+- i2Nav Building00：冻结旧 recovery 模式改为单独 1× full，先同 runner、同一 binary 连续两次完整回放；与 P0 历史 2× 结果分开报告，不将倍率与候选算法同时改变。若两次旧版重复性过关，再自动执行一次共享 Gate 1×（同输入/同 runner，候选 binary 独立构建），与两次旧版分别比较；否则记录明确 skip，不额外重复消耗资源。不自动晋升。
+- 继承 V2-04 相同预设量化门槛；额外记录首个 HF/LIO/门控输入差异、原因/状态、sigma 尾部、实际 buffered factor 的关联状态时间戳（不是未记录的 GTSAM key ID）、factor status 顺序摘要和 quaternion 角差。时间戳/顺序差异用于定位机制，不把单次时序差异自动归因为算法错误。
+- 诊断程序的执行成功与 repeatability_pass/candidate_compatibility_pass 严格区分。二进制、参数、数据质量、回放和证据缺失均不能获得通过。三次/两次重复仅适合筛查和定位，不能据此估计可靠总体方差。先评估实际结果再考虑调度或算法修改，V2-06 和 V2-07 尚未推进。

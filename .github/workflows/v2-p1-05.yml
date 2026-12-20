@@ -1,0 +1,48 @@
+name: SLAM Cloud Lab v2 - P1-05 repeatability
+run-name: V2-P1-05-A Campus07 and i2Nav same-binary repeatability
+on:
+  push:
+    branches: [main]
+    paths: ['v2/p1/repeat/request.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: v2-p1-05
+  cancel-in-progress: false
+jobs:
+  preflight:
+    name: Repeatability fixed request and diagnostic tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate repeatability request and tests
+        run: |
+          set -eo pipefail
+          mkdir -p evidence
+          cp v2/p1/repeat/request.json evidence/resolved-plan.json
+          sudo apt-get update
+          sudo apt-get install -y python3-numpy python3-yaml
+          python3 v2/p1/repeat/validate.py
+          python3 v2/p1/repeat/test_report.py | tee evidence/self-test.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-p1-05-preflight
+          path: evidence/
+          retention-days: 90
+  msn:
+    needs: preflight
+    uses: ./.github/workflows/v2-p1-05-msn.yml
+    secrets:
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+  i2nav:
+    needs: preflight
+    uses: ./.github/workflows/v2-p1-05-i2nav.yml
+    secrets:
+      ONEDRIVE_RCLONE_CONFIG: ${{ secrets.ONEDRIVE_RCLONE_CONFIG }}
