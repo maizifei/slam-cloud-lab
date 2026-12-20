@@ -1,6 +1,9 @@
 """Data conversion adapters only; each returns a sensors-only bag, reference and calibration."""
 import sqlite3
 import sys
+import ast
+import builtins
+import symtable
 from common import *
 
 def copy(src,dst):
@@ -28,13 +31,25 @@ def rtk(spec, bundle):
     P('data/source.db3').unlink()
     return a,spec['calibration'],{'lidar':'livox_ros_driver2/msg/CustomMsg','semantics':'native message stamps retained; scan-end derived by consumer','gnss_hz':10,'gnss_quality':[4]},{spec['topics'][role]:w[source] for role,source in [('lidar','/livox/lidar'),('imu','/livox/imu'),('gnss','/gnss/fix')]}
 
-def patch_msn(spec):
+def unbound_globals(text):
+    """Detect unresolved global names in the actual patched decoder, not just syntax."""
+    table=symtable.symtable(text,'msn-decoder','exec')
+    bound={s.get_name() for s in table.get_symbols() if s.is_assigned() or s.is_imported() or s.is_namespace()}
+    allowed=bound | set(dir(builtins)) | {'__file__','__name__','__package__','__spec__','__doc__'}
+    def walk(t):
+        out={s.get_name() for s in t.get_symbols() if s.is_referenced() and s.is_global() and s.get_name() not in allowed}
+        for child in t.get_children():out.update(walk(child))
+        return out
+    return walk(table)
+
+def patch_msn(spec, root=P('.')):
     """Remove algorithm YAML reads/writes from exact frozen decoder sources.
     Calibration numbers came from the previous frozen physical sensor contract.
     Fail closed if the expected exact text is no longer present.
     """
     cal=spec['calibration']
-    for p in map(P,('experiments/run13c/prepare.py','experiments/run13c_r4/prepare.py')):
+    for rel in ('experiments/run13c/prepare.py','experiments/run13c_r4/prepare.py'):
+        p=P(root)/rel
         txt=p.read_text()
         start=txt.index("base=yaml.safe_load(pathlib.Path('config/rtk_slam/experiment.yaml').read_text())")
         stop=txt.index('# Inspect truth file independently;',start)
@@ -47,13 +62,24 @@ frames['t_imu_base_m']=(IL+IR@R.T@(-t)).tolist()
 (E/'sensor_calibration.json').write_text(json.dumps(frames,indent=2))
 """
         txt=txt[:start]+new+txt[stop:]
-        if 'run13c_r4' in str(p):
+        # These summary fields used to read the YAML-derived base object.
+        # Preserve their values while eliminating the obsolete algorithm config dependency.
+        for key in ('t_imu_antenna_m','t_imu_base_m'):
+            old_ref=f"base['frames']['{key}']"
+            require(txt.count(old_ref)==1,'unexpected frozen summary calibration reference: '+key)
+            txt=txt.replace(old_ref,f"frames['{key}']")
+        if 'run13c_r4' in rel:
             start=txt.index("    lio_path=pathlib.Path('config/rtk_slam/super_lio.yaml')")
             stop=txt.index("    summary['raw_counts_by_topic']",start)
             old=txt[start:stop]
             require("lio_path.write_text" in old and "super_lio_input_delta.json" in old,'unexpected frozen decoder config block')
             txt=txt[:start]+"    assert mapping['super_lio_lidar_type']==3\n"+txt[stop:]
         require('config/rtk_slam/' not in txt, 'algorithm configuration dependency remains')
+        tree=ast.parse(txt)
+        removed={'base','lio_path','before','after','params'}
+        require(not any(isinstance(n,ast.Name) and n.id in removed for n in ast.walk(tree)), 'stale algorithm-calibration variable in decoder')
+        missing=unbound_globals(txt)
+        require(not missing,'unbound global names in patched decoder: '+str(sorted(missing)))
         p.write_text(txt)
 
 def msn(spec,bundle):

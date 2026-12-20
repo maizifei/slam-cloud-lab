@@ -1,0 +1,16 @@
+name: SLAM Cloud Lab v2 - P1-06 data layer retry
+run-name: V2-P1-06-A-R MSN-DE independent dataset preparation
+on:
+  push:
+    branches: [main]
+    paths: ['v2/data/retry.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  retry:
+    uses: ./.github/workflows/v2-p1-06.yml
+    with:
+      request: v2/data/retry.json
+    secrets: inherit

@@ -61,3 +61,11 @@ i2Nav data is upstream academic-use only: https://github.com/i2Nav-WHU/i2Nav-Rob
 No secret or raw measurement/reference content is committed to Git.
 
 Local test: python3 -m unittest discover -s v2/data -p 'test_*.py' -v.
+
+### Failure and retry
+A-R uses retry.json and the same reusable data workflow. Campus07 raw file hashes
+are now explicitly locked from the successful A acquisition. The preflight
+checks both actual pinned MSN decoder sources (CustomMsg and PC2), including
+undefined global names and execution of the two calibration-summary expressions.
+This protects against the A-run stale base['frames'] NameError. No estimator
+configuration is introduced, and the real conversion remains a required gate.

@@ -1,10 +1,12 @@
 import copy
+import ast
 import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
 from common import *
 from bundle import inventory_bag, verify, verify_topics, expected_counts
+from normalizers import patch_msn, unbound_globals
 
 class DataContracts(unittest.TestCase):
     def test_registry_plan_and_second_sequence(self):
@@ -55,6 +57,37 @@ class DataContracts(unittest.TestCase):
             (b/'sensors/extra').unlink()
             (b/'reference/control_points.csv').write_text('corruption')
             with self.assertRaises(ValueError):verify(spec,b)
+
+    def test_unbound_global_guard(self):
+        self.assertEqual(unbound_globals("frames = {}\nsummary = dict(a=base['frames'])"),{'base'})
+        self.assertEqual(unbound_globals("frames = {}\nsummary = dict(a=frames['x'])"),set())
+
+    def test_frozen_msn_decoders(self):
+        fixture=os.environ.get('MSN_DECODER_ROOT')
+        if not fixture:
+            self.skipTest('real pinned decoder checkout is supplied by CI')
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td)
+            # Test both decoder variants from their exact pinned checkout.
+            for rel in ('experiments/run13c/prepare.py','experiments/run13c_r4/prepare.py'):
+                dst=root/rel
+                dst.parent.mkdir(parents=True,exist_ok=True)
+                shutil.copyfile(Path(fixture)/rel,dst)
+            patch_msn(case('msn-de','07_1128_outdoor_campus'),root)
+            frames={'t_imu_antenna_m':[1,2,3],'t_imu_base_m':[4,5,6]}
+            for rel in ('experiments/run13c/prepare.py','experiments/run13c_r4/prepare.py'):
+                txt=(root/rel).read_text()
+                tree=ast.parse(txt)
+                self.assertEqual(unbound_globals(txt),set())
+                self.assertNotIn('config/rtk_slam/',txt)
+                self.assertEqual(sum(isinstance(n,ast.Name) and n.id=='base' for n in ast.walk(tree)),0)
+                # Execute the two actual summary expressions (no sensor download).
+                fields={k.arg:k.value for n in ast.walk(tree) if isinstance(n,ast.Call) for k in n.keywords if k.arg in ('antenna_in_imu','base_in_imu')}
+                self.assertEqual(set(fields),{'antenna_in_imu','base_in_imu'})
+                for k,name in [('antenna_in_imu','t_imu_antenna_m'),('base_in_imu','t_imu_base_m')]:
+                    result=eval(compile(ast.Expression(fields[k]),rel,'eval'),{'frames':frames})
+                    self.assertEqual(result,frames[name])
+                compile(txt,rel,'exec')
 
     def test_role_count_and_unknown_truth_topic(self):
         spec=case('i2nav-robot','building00')

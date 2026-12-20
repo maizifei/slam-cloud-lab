@@ -35,6 +35,8 @@ def kaggle(spec):
     run(sys.executable,'experiments/run13c/fetch_selected.py',env=env)
     raw=P('msn_data/msn-de-campus/extracted')/seq
     files={str(p.relative_to(raw)):digest(p) for p in sorted(raw.rglob('*')) if p.is_file()}
+    locked=spec['sequence_lock'].get('raw_file_sha256')
+    if locked is not None:require(files==locked,'Kaggle raw payload hashes differ from frozen cold source')
     return {'provider':'kaggle','volume_manifest_sha256':digest('inventory/volume_manifest.json'),'central_directory_sha256':digest('inventory/archive_members.json'),'raw_file_sha256':files,'verification':'fresh archive directory lock + ZIP CRC and sidecar SHA256'}
 
 def onedrive(spec):

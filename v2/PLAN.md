@@ -10,7 +10,7 @@
 | V2-03 | P0 | 统一请求与可执行计划 | A 的 6 序列 24 案例等价；重复、未知变体、错误频率、无合格案例、未验证 SHA 下载前拒绝；请求驱动工作流选择；发出实际执行回执 | 已通过（计划、CI、真实调度与回执） |
 | V2-04 | P1 | B2 兼容回放及共用 GNSS 模块 | 原基线与共享 Gate 的真实数据配对验证，检查因子关联、权重和轨迹；统一策略代码，兼容配置保留 | 通过（RTK/MSN 原速和 i2Nav 1×；2× 不具备资格） |
 | V2-05 | P1 | Campus07 重复性 | 固定输入与配置的重复试验；定位关联和因子序列差异；i2Nav 单独 1× 验证 | 通过（筛查门槛；非确定性保留已知风险） |
-| V2-06 | P1 | 数据来源和标准化分离 | 抽取 provider、包转换和独立参考；新增同格式序列无须改算法或 YAML；冷恢复/缓存校验通过 | 进行中（V2-P1-06-A 数据层独立验证；B 消费端集成） |
+| V2-06 | P1 | 数据来源和标准化分离 | 抽取 provider、包转换和独立参考；新增同格式序列无须改算法或 YAML；冷恢复/缓存校验通过 | 进行中（A 两组已通过，MSN 转换修复 A-R；B 待 A-R） |
 | V2-07 | P1 | 地图链路修复 | 固定地图前端重复性及健康观测 HF 隔离检查；独立局部里程计和地图位姿接入；禁用 GNSS 的 B 合格 | 待开始 |
 | V2-08 | P2 | 统一三种融合配置 | 单代码基座，A/B/C 明确观测语义、初始化与源可用性；C 地图-ENU 注册和切换测试 | 待开始 |
 | V2-09 | P2 | 能力驱动 benchmark | 场景级注册、按配置生成矩阵、留出场景、跨配置配对消融；无合格案例显式拒绝 | 待开始 |
@@ -115,3 +115,18 @@ MSN-DE 仍有 5 次完整门控决策不同，sigma 相对差异最大 9.63（�
 
 
 - [V2-P1-06-A 自动调度](https://github.com/maizifei/slam-cloud-lab/actions/runs/50632085721)，提交 `f075363d3788f3feec530645181b5097c52e134d`。[数据契约预检](https://github.com/maizifei/slam-cloud-lab/actions/runs/50632085721/job/156232959447) 4 项测试、请求解析均通过；[P0 回归 CI](https://github.com/maizifei/slam-cloud-lab/actions/runs/50632085781) 通过，三组真实数据准备正在执行。V2-05-A 八个产物均已核验 compact_saved（包括 raw ZIP 的紧凑成员，不等于原始 ZIP 永久保存）。
+
+### V2-06-A 结果及定向重试
+
+[A 完整运行](https://github.com/maizifei/slam-cloud-lab/actions/runs/50632085721)：4 作业中计划及 RTK-SLAM、i2Nav 三作业成功，MSN-DE 失败于 Normalize。四产物均已自动归档（账本快照 f64de264576b9b47c178f6bcac9ca250117e10f0），失败仅归档源回执，未生成完整 bundle，不能作为通过证据。
+
+| 数据集 | 实际数据获取结果 | 完整转换/数据包校验 | 实际消息数量 |
+|---|---|---|---|
+| RTK Construction02 | 冷下载 10,656,112,640 B，源 SHA256 与冻结锁一致 | 通过，独立运行，无算法构建 | LiDAR 5878 / IMU 119819 / GNSS Fix 1382 |
+| i2Nav Building00 | normalized 恢复，完整冻结 payload SHA256 通过；不是新下载 | 通过，reference 与 sensors 分目录校验 | LiDAR 12442 / IMU 248858 / OEM7 1244 / F9P 1244 |
+| MSN Campus07 | 冷取成功，原始 bag 7,088,016,151 B，ZIP CRC、raw SHA256、sidecar 与归档目录锁通过 | 失败，未开始完整转换 | 不报告未生成的标准化计数 |
+
+- [RTK 数据包](https://github.com/maizifei/slam-cloud-lab/blob/f64de264576b9b47c178f6bcac9ca250117e10f0/v2-ledger/artifacts/17368354018/files/data-evidence/bundle-manifest.json)、[i2Nav 数据包](https://github.com/maizifei/slam-cloud-lab/blob/f64de264576b9b47c178f6bcac9ca250117e10f0/v2-ledger/artifacts/17368313580/files/data-evidence/bundle-manifest.json)、[MSN 源回执](https://github.com/maizifei/slam-cloud-lab/blob/f64de264576b9b47c178f6bcac9ca250117e10f0/v2-ledger/artifacts/17368337471/files/source-receipt.json)。
+- MSN 失败根因：前轮将完整算法 YAML 中的 frames 提取为数据标定字典后，两个冻结 decoder 内 summary 的 antenna_in_imu / base_in_imu 仍调用旧 base['frames']。实际 CustomMsg 路径抛 NameError；PC2 路径存在同类遗漏。A 的语法检查没有覆盖执行依赖；不是数据源损坏或估计器问题。
+- A-R 定向修复两个 decoder 的 summary 引用，并对两个实际冻结脚本执行 AST、未定义全局符号检查、summary 标定字段表达式运行及编译回归；旧变量或算法配置路径遗留时在预检失败。新锁定 A 实际获取 Campus07 的 5 个原始文件 SHA256，后续下载必须逐个一致。真实 A-R 只选择 Campus07，复用同一数据层工作流并显式指定独立 retry 请求，避免重跑已经通过的 RTK/i2Nav；不修改算法或门控。共享数据层代码哈希变化使新 contract_key 更新，旧 A 证据仍与原提交唯一关联，不将旧包伪装成新键下的包。
+- V2-06-B 待 A-R 真实全流程通过后进入统一执行器和缓存集成；A 不保存完整 normalized 数据包，只保留紧凑 hash/元数据。现有 i2Nav normalized 缓存已证明完整性校验，不能理解成三套数据都已完成新 bundle cache 冷/热恢复验收。
