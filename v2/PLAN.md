@@ -113,3 +113,5 @@ MSN-DE 仍有 5 次完整门控决策不同，sigma 相对差异最大 9.63（�
 - 同格式已经注册的 RTK 三序列和 MSN 两序列可直接换请求矩阵；新增未登记序列必须提供校验与预期计数，对于不同传感器/语义需新增或扩展 normalizer。Kaggle 当前冻结 Campus 多卷格式；OneDrive Building00 冻结转换器仍需为新场景验证时间基准/外参和 source spec。不是宣称所有新数据集已无需修改适配代码。
 - 本轮只上传紧凑数据包 manifest、source receipt、conversion、calibration，不重复上传或缓存大型完整数据，避免挤出已有效的 v1 缓存。下一阶段 V2-06-B 接入独立 runner consumer 与按 contract key 的持久化/缓存策略，验证不读取 reference、端到端真实融合回放、同内容 parity 和冷/热缓存；A 的真实结果未完成前不称 V2-06 已通过。
 
+
+- [V2-P1-06-A 自动调度](https://github.com/maizifei/slam-cloud-lab/actions/runs/50632085721)，提交 `f075363d3788f3feec530645181b5097c52e134d`。[数据契约预检](https://github.com/maizifei/slam-cloud-lab/actions/runs/50632085721/job/156232959447) 4 项测试、请求解析均通过；[P0 回归 CI](https://github.com/maizifei/slam-cloud-lab/actions/runs/50632085781) 通过，三组真实数据准备正在执行。V2-05-A 八个产物均已核验 compact_saved（包括 raw ZIP 的紧凑成员，不等于原始 ZIP 永久保存）。
