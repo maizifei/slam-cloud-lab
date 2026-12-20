@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""Incremental Actions evidence ledger. Archive only named, compact files from trusted artifacts."""
+import argparse, hashlib, json, os, pathlib, re, subprocess, tempfile, zipfile
+from collections import defaultdict
+from datetime import datetime, timezone
+
+MAX_MEMBER=4*1024**2
+MAX_ZIP=160*1024**2
+MAX_BATCH=1600*1024**2
+MAX_COMPACT=24*1024**2
+# Keep computed metrics, contracts, effective parameters, checksums and narrow test output.
+JSON_NAMES={
+ 'summary.json','metrics.json','comparison.json','accuracy.json','gates.json','gate.json',
+ 'repeatability.json','contract.json','contract_used.json','conversion.json','map_manifest.json',
+ 'map_enu_calibration.json','initial_hypothesis.json','sha256.json','provenance.json',
+ 'resolved-plan.json','execution-receipt.json','gate-migration.json','b1-diagnostics.json',
+ 'run12-summary.json','run13rp1-summary.json','run13rp2-summary.json','paired_metrics.json',
+ 'trajectory_stats.json','runtime.json','fusion_summary.json','adapter_summary.json',
+ 'association_input.json','association_audit.json','sensor_delivery_audit.json',
+ 'receipt_conversion.json','explicit_gate_audit.json','rp2_integrity.json','startup_gate.json',
+ 'quality_accuracy.json','gnss_quality_segments.json','gate_decisions.json','input_audit.json',
+ 'volume_manifest.json','archive_members.json','selection.json','source.json','manifest.json',
+ 'disk-budget.json','build-receipt.json','qualification.json','evaluation.json','checkpoint_summary.json',
+ 'evaluation_summary.json','source-revisions.json','integrity.json'
+}
+TEXT_NAMES={'source-revisions.txt','equivalence.txt','self-test.txt','adapter-self-test.txt',
+ 'gate-migration.patch','hf-diagnostic-instrumentation.patch','super-lio-gravity-experiment.patch',
+ 'converted_hashes.txt','dataset.sha256','experiment_stage.txt','e2d-header-sha256.txt',
+ 'replay_exit_codes.txt','map.sha256'}
+YAML_NAMES={'adapter_params.yaml','experiment.yaml','super_lio.yaml','hf_core.yaml',
+ 'localization.yaml','mapping.yaml','sensor_qos.yaml','imu_qos.yaml','converted-metadata.yaml'}
+# Do not publish logs, credentials, signed download URLs or raw sensor or truth files.
+SENSITIVE=re.compile(rb'(?i)(?:access[_-]?token|refresh[_-]?token|client[_-]?secret|authorization|password|rclone_config|kaggle_key)\s*["\x27]?\s*[:=]\s*["\x27]?[^\s"\x27,}]+|https?://[^\s"\x27]+[?&](?:sig|token|x-amz-signature|access_token)=|-----BEGIN [A-Z ]*PRIVATE KEY-----')
+SAFE_PATH=re.compile(r'^[A-Za-z0-9_. /+-]+$')
+SPECIAL_NAMES=re.compile(r'(?:summary|comparison|diagnostic|equivalence|overlay|run14|run12|run13rp[123]|b1-campus|v2-|access-07-[de]|compact-dataset|catalog|inventory)',re.I)
+RAW_ART=re.compile(r'^i2nav-building00-(?:full|125s)|(?:reduced|raw)[-_]bag|^v2-map-recovery',re.I)
+
+def dump(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data,ensure_ascii=False,sort_keys=True,indent=2,allow_nan=False)+'\n')
+def sha(data): return hashlib.sha256(data).hexdigest()
+def fsha(path):
+    with path.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+def allow_member(name):
+    p=pathlib.PurePosixPath(name)
+    if p.is_absolute() or '..' in p.parts or not SAFE_PATH.fullmatch(name) or len(name)>240:
+        return False
+    n=p.name
+    return (n in JSON_NAMES or n in TEXT_NAMES or n in YAML_NAMES or
+            (n.endswith('.yaml') and 'rendered-parameter-matrix' in p.parts and n in {'C00.yaml','C01.yaml','C10.yaml','C11.yaml'}))
+def extract(zip_path,dest):
+    saved=[]; skipped=[]; total=0; seen=set()
+    with zipfile.ZipFile(zip_path) as z:
+        for member in z.infolist():
+            n=member.filename
+            if member.is_dir() or not allow_member(n):continue
+            if n in seen: raise ValueError("duplicate ZIP path")
+            seen.add(n)
+            if member.file_size>MAX_MEMBER or total+member.file_size>MAX_COMPACT:
+                skipped.append({'path':n,'reason':'compact_size_limit'});continue
+            raw=z.read(member)
+            try:
+                raw.decode('utf8')
+                if n.endswith('.json'): json.loads(raw,parse_constant=lambda x: (_ for _ in ()).throw(ValueError(x)))
+            except (UnicodeError,ValueError):
+                skipped.append({'path':n,'reason':'invalid_text_or_json'});continue
+            if SENSITIVE.search(raw):
+                skipped.append({'path':n,'reason':'sensitive_pattern'});continue
+            target=dest/n; target.parent.mkdir(parents=True,exist_ok=True)
+            target.write_bytes(raw)
+            total+=len(raw); saved.append({'path':n,'sha256':sha(raw),'bytes':len(raw)})
+    return {'files':saved,'skipped_allowlisted':skipped,'bytes':total}
+def pages(endpoint,key):
+    p=subprocess.run(['gh','api','--paginate','--slurp',endpoint],check=True,capture_output=True,text=True)
+    return [v for page in json.loads(p.stdout) for v in page[key]]
+def get(endpoint):
+    return json.loads(subprocess.check_output(['gh','api',endpoint],text=True))
+def pick(obj,keys):return {k:obj.get(k) for k in keys.split()}
+def run_record(r,attempt,jobs):
+    out=pick(r,'id name path head_branch head_sha event status conclusion created_at updated_at run_started_at html_url run_number')
+    out['attempt']=attempt
+    out['referenced_workflows']=[pick(w,'path sha ref') for w in r.get('referenced_workflows',[])]
+    out['jobs']=[{**pick(j,'id name status conclusion started_at completed_at html_url run_attempt'),
+                   'steps':[pick(s,'name number status conclusion started_at completed_at') for s in j.get('steps',[])]} for j in jobs]
+    out['execution_status']=out['conclusion'];out['accuracy_status']='see archived per-case gates; workflow success alone is not accuracy'
+    return out
+def archive(repo,root,only_run=None):
+    root.mkdir(parents=True,exist_ok=True)
+    runs=pages(f'repos/{repo}/actions/runs?per_page=100','workflow_runs')
+    arts=pages(f'repos/{repo}/actions/artifacts?per_page=100','artifacts')
+    byrun=defaultdict(list)
+    for a in arts:byrun[a['workflow_run']['id']].append(a)
+    current={r['id']:r for r in runs}
+    # Every attempt has its own record; refresh pending/failure observations without overwriting data evidence.
+    for r in runs:
+        if r['status']!='completed':continue
+        for attempt in range(1,r['run_attempt']+1):
+            path=root/'runs'/str(r['id'])/f'attempt-{attempt}.json'
+            if path.exists() and json.loads(path.read_text()).get('jobs_status')=='complete':continue
+            try:
+                old=r if attempt==r['run_attempt'] else get(f'repos/{repo}/actions/runs/{r["id"]}/attempts/{attempt}')
+                jobs=pages(f'repos/{repo}/actions/runs/{r["id"]}/attempts/{attempt}/jobs?per_page=100','jobs')
+                v=run_record(old,attempt,jobs);v['jobs_status']='complete'
+            except (subprocess.CalledProcessError,KeyError,ValueError):
+                v=run_record(r,attempt,[]);v['jobs_status']='unavailable'
+                if attempt!=r['run_attempt']:v['status']=v['conclusion']=None;v['execution_status']=None
+            dump(path,v)
+    total=0;new=0
+    # Critical historical runs and current requested run first, then nearest expiry.
+    critical={49222520166,49248203303,49256953733,49955150084,49937830989,49950057641,49955149814,49962045421,50562789561,50562308822,50507208060}
+    def order(a):
+        rid=a['workflow_run']['id']
+        return (0 if rid==only_run else 1 if rid in critical else 2,a['expires_at'],a['size_in_bytes'])
+    for a in sorted(arts,key=order):
+        aid=a['id']; rid=a['workflow_run']['id']; folder=root/'artifacts'/str(aid)
+        path=folder/'manifest.json'
+        if path.exists():
+            old=json.loads(path.read_text())
+            if old.get('archive_status') in ('compact_saved','no_allowed_members'):continue
+        meta=pick(a,'id name size_in_bytes digest created_at expires_at expired')
+        meta['run_id']=rid;meta['url']=f'https://github.com/{repo}/actions/runs/{rid}/artifacts/{aid}'
+        if a['expired']:meta['archive_status']='expired'
+        elif RAW_ART.search(a['name']):meta['archive_status']='raw_data_not_archived'
+        elif a['size_in_bytes']>MAX_ZIP:meta['archive_status']='archive_size_limit'
+        elif not SPECIAL_NAMES.search(a['name']) and not a['name'].startswith(('rp','access-','run','benchmark-')):
+            meta['archive_status']='metadata_only_unclassified'
+        elif total+a['size_in_bytes']>MAX_BATCH:meta['archive_status']='deferred_batch_budget'
+        else:
+            total+=a['size_in_bytes']
+            try:
+                with tempfile.TemporaryDirectory() as td:
+                    z=pathlib.Path(td)/'evidence.zip'
+                    with z.open('wb') as f:
+                        subprocess.run(['gh','api',f'repos/{repo}/actions/artifacts/{aid}/zip'],stdout=f,stderr=subprocess.PIPE,check=True)
+                    actual=fsha(z);expected=a.get('digest')
+                    if not expected or expected!='sha256:'+actual:raise ValueError('archive digest missing/mismatch')
+                    report=extract(z,folder/'files')
+                meta.update(report,zip_sha256=actual,archive_status='compact_saved' if report['files'] else 'no_allowed_members')
+                new+=1
+            except (OSError,ValueError,zipfile.BadZipFile,subprocess.CalledProcessError) as exc:
+                meta['archive_status']='download_or_validation_failed';meta['error_type']=type(exc).__name__
+        dump(path,meta)
+    # Rebuild index from durable records, including artifacts no longer listed by API.
+    index=[]
+    for p in sorted((root/'runs').glob('*/attempt-*.json')):
+        r=json.loads(p.read_text());index.append(pick(r,'id name path head_branch head_sha attempt status conclusion created_at html_url jobs_status'))
+    av=[]
+    for p in sorted((root/'artifacts').glob('*/manifest.json')):
+        a=json.loads(p.read_text());live=next((x for x in byrun.get(a['run_id'],[]) if x['id']==a['id']),None)
+        row=pick(a,'id name run_id digest size_in_bytes expires_at archive_status url')
+        row['live']=bool(live and not live['expired']);row['compact_file_count']=len(a.get('files',[]));av.append(row)
+    dump(root/'index.json',{'schema_version':2,'runs':index,'artifacts':av})
+    print(f'ledger: {len(index)} attempts, {len(av)} artifacts, {new} downloaded this pass')
+    print('archive status:',dict(__import__('collections').Counter(a['archive_status'] for a in av)))
+def main():
+    p=argparse.ArgumentParser();p.add_argument('--repo',required=True);p.add_argument('--root',type=pathlib.Path,required=True);p.add_argument('--run',type=int);a=p.parse_args()
+    archive(a.repo,a.root,a.run)
+if __name__=='__main__':main()
