@@ -2,7 +2,7 @@
 
 可使用浏览器查找实验名、Run ID、分支、SHA、Artifact ID 或数据集。所有时间为 UTC。每次归档更新此页。
 
-执行次数：176；产物数：241；已提取紧凑证据：196。
+执行次数：177；产物数：241；已提取紧凑证据：196。
 
 工作流成功仅表示该工作流的检查通过，算法精度需看证据中的指标和资格记录。
 
@@ -10,6 +10,7 @@
 
 | Run / Attempt | 工作流 | 实验 ID | 状态 | 分支 | 提交 | 作业和产物 |
 |---|---|---|---|---|---|---|
+| [50629844926/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50629844926) | SLAM Cloud Lab v2 - evidence ledger | — | success | main | `8b5ea4b1a4` | [记录](runs/50629844926/attempt-1.json) · 0 产物 · 0 文件 |
 | [50622973701/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50622973701) | SLAM Cloud Lab v2 - P0 CI | — | success | main | `8b5ea4b1a4` | [记录](runs/50622973701/attempt-1.json) · 0 产物 · 0 文件 |
 | [50622859639/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50622859639) | SLAM Cloud Lab v2 - evidence ledger | — | success | main | `2e1dc12f10` | [记录](runs/50622859639/attempt-1.json) · 0 产物 · 0 文件 |
 | [50622756362/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50622756362) | V2-P1-05-A-PRIOR-DIAG real-log parser validation | V2-P1-05-A-PRIOR-DIAG | success | main | `2e1dc12f10` | [记录](runs/50622756362/attempt-1.json) · 1 产物 · 2 文件 |
