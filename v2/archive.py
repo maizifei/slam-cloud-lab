@@ -20,7 +20,7 @@ JSON_NAMES={
  'receipt_conversion.json','explicit_gate_audit.json','rp2_integrity.json','startup_gate.json',
  'quality_accuracy.json','gnss_quality_segments.json','gate_decisions.json','input_audit.json',
  'volume_manifest.json','archive_members.json','selection.json','source.json','manifest.json',
- 'disk-budget.json','build-receipt.json','qualification.json','evaluation.json','checkpoint_summary.json',
+ 'disk-budget.json','build-receipt.json','qualification.json','evaluation.json','checkpoint_summary.json','run13e1_all.json','run13e1r2_all.json','run13rp3a-summary.json','run13rp3b-summary.json','antenna_metrics.json','rate_comparison.json','gnss_audit.json','bag_audit.json','sidecar_audit.json','inventory.json','audit-full.json',
  'evaluation_summary.json','source-revisions.json','integrity.json'
 }
 TEXT_NAMES={'source-revisions.txt','binary-sha256.txt','cache-fingerprints.txt','dataset_manifest.txt','equivalence.txt','self-test.txt','adapter-self-test.txt',
@@ -32,7 +32,7 @@ YAML_NAMES={'adapter_params.yaml','experiment.yaml','super_lio.yaml','hf_core.ya
 # Do not publish logs, credentials, signed download URLs or raw sensor or truth files.
 SENSITIVE=re.compile(rb'(?i)(?:access[_-]?token|refresh[_-]?token|client[_-]?secret|authorization|password|rclone_config|kaggle_key)\s*["\x27]?\s*[:=]\s*["\x27]?[^\s"\x27,}]+|https?://[^\s"\x27]+[?&](?:sig|token|x-amz-signature|access_token)=|-----BEGIN [A-Z ]*PRIVATE KEY-----')
 SAFE_PATH=re.compile(r'^[A-Za-z0-9_. /+-]+$')
-SPECIAL_NAMES=re.compile(r'(?:summary|comparison|diagnostic|equivalence|overlay|run14|run12|run13rp[123]|b1-campus|v2-|access-07-[de]|compact-dataset|catalog|inventory)',re.I)
+SPECIAL_NAMES=re.compile(r'(?:summary|comparison|diagnostic|equivalence|overlay|run14|run12|run13rp[123]|b1-campus|v2-|access-07-[de]|compact-dataset|catalog|inventory|jazzy-build-evidence|dataset-source-)',re.I)
 RAW_ART=re.compile(r'^i2nav-building00-(?:full|125s)|(?:reduced|raw)[-_]bag|^v2-map-recovery',re.I)
 
 def dump(path, data):
@@ -110,15 +110,15 @@ def archive(repo,root,only_run=None):
     critical={49222520166,49248203303,49256953733,49955150084,49937830989,49950057641,49955149814,49962045421,50562789561,50562308822,50507208060}
     def order(a):
         rid=a['workflow_run']['id']
-        return (0 if rid==only_run else 1 if rid in critical else 2,a['expires_at'],a['size_in_bytes'])
+        return (0 if rid==only_run or a['name'].startswith(('v2-resolved-plan','v2-execution-receipt')) else 1 if rid in critical else 2,a['expires_at'],a['size_in_bytes'])
     for a in sorted(arts,key=order):
         aid=a['id']; rid=a['workflow_run']['id']; folder=root/'artifacts'/str(aid)
         path=folder/'manifest.json'
         if path.exists():
             old=json.loads(path.read_text())
-            if old.get('allowlist_revision')==2 and old.get('archive_status') in ('compact_saved','no_allowed_members'):continue
+            if old.get('archive_status')=='compact_saved' or (old.get('allowlist_revision')==3 and old.get('archive_status')=='no_allowed_members'):continue
         meta=pick(a,'id name size_in_bytes digest created_at expires_at expired')
-        meta['allowlist_revision']=2;meta['run_id']=rid;meta['url']=f'https://github.com/{repo}/actions/runs/{rid}/artifacts/{aid}'
+        meta['allowlist_revision']=3;meta['run_id']=rid;meta['url']=f'https://github.com/{repo}/actions/runs/{rid}/artifacts/{aid}'
         if a['expired']:meta['archive_status']='expired'
         elif rid not in current or (current[rid].get('head_repository') or {}).get('full_name') not in (repo, None) or current[rid].get('event')=='pull_request':meta['archive_status']='metadata_only_untrusted_run'
         elif RAW_ART.search(a['name']):meta['archive_status']='raw_data_not_archived'

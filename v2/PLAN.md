@@ -29,3 +29,6 @@
 - [A 轮预览](https://github.com/maizifei/slam-cloud-lab/actions/runs/50588004260)：通过，计划 24 个案例、三个重型子工作流均正确跳过。
 - [P0 CI](https://github.com/maizifei/slam-cloud-lab/actions/runs/50588004311)：通过，验证请求和归档契约。
 - [Run14 恢复包](https://github.com/maizifei/slam-cloud-lab/actions/runs/50588004266/artifacts/17350846022)：原始四个 ZIP 的摘要与历史 Artifact 一致，保存 90 天。另有文件库中 12 份关键历史 ZIP 的私有备份，校验和见 historical-backup.json。
+- [PR #1](https://github.com/maizifei/slam-cloud-lab/pull/1) 已合并 main。v1 工作流逐字节保持原样，v2 保存独立配置和归档。
+- [main 计划预览](https://github.com/maizifei/slam-cloud-lab/actions/runs/50588234150) 已通过新版按 attempt 命名的计划和回执。
+- [P0 真实调度](https://github.com/maizifei/slam-cloud-lab/actions/runs/50588249667) 已启动，单独选择 i2Nav Building00 的四变体完整回放，实际 RTK-SLAM 和 MSN-DE 作业跳过。实验条件已写入请求 `V2-P0-EXEC-I2NAV.json`。等待完整回放、回执与归档，不自动晋升任何配置。
