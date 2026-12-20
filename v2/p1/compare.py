@@ -50,16 +50,16 @@ def assoc(p,name):
                 if not passed:bad+=1
                 d[eventkey(t)]=(passed,None)
     return d,observed,bad
-def main(base,dataset):
+def main(base,dataset,same_version=False):
     req=load(base/'resolved-plan.json')
     cfg=next(r for r in req['replays'] if r['dataset']==dataset)
     lim=req['compatibility_limits'];a,b=[base/k for k in ('legacy','shared')]
-    report={'experiment_id':req['experiment_id'],'dataset':dataset,'protocol':cfg,'limits':lim,'promotion':False}
+    report={'experiment_id':'V2-P1-04-I2-REPEAT' if same_version else req['experiment_id'],'comparison_kind':'cross-run same frozen legacy' if same_version else 'legacy/shared candidate','dataset':dataset,'protocol':cfg,'limits':lim,'promotion':False}
     checks={}
     try:
         params=[yaml.safe_load((x/'adapter_params.yaml').read_text())['/rtk_hf_estimator']['ros__parameters'] for x in (a,b)]
         for p in params:p['adapter'].pop('output_dir')
-        checks['explicit_profile']=params[1]['adapter'].pop('gnss_gate_profile')==cfg['profile']
+        checks['explicit_profile']=(all('gnss_gate_profile' not in p['adapter'] for p in params) if same_version else params[1]['adapter'].pop('gnss_gate_profile')==cfg['profile'])
         checks['all_other_parameters_equal']=params[0]==params[1] and params[0]['adapter']['gnss_quality_mode']=='recovery'
         qa,qb=[keyed(readcsv(x/'gnss_quality.csv')) for x in (a,b)]
         common=set(qa)&set(qb);assert common

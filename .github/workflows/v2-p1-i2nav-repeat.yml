@@ -1,0 +1,45 @@
+name: SLAM Cloud Lab v2 - P1-04 i2Nav repeatability
+run-name: V2-P1-04-I2-REPEAT historical same-version diagnostic
+on:
+  push:
+    branches: [main]
+    paths: ['v2/p1/i2nav-repeat.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify and download exact prior evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p raw evidence
+          cp v2/p1/i2nav-repeat.json evidence/plan-attempt.json
+          python3 - <<'PY'
+          import hashlib,json,pathlib,subprocess,zipfile
+          q=json.load(open('v2/p1/i2nav-repeat.json'))
+          for a in q['source_artifacts']:
+              path=pathlib.Path('raw',a['role'])
+              path.mkdir()
+              with (path/'artifact.zip').open('wb') as f:
+                  subprocess.run(['gh','api',f"repos/{__import__('os').environ['GITHUB_REPOSITORY']}/actions/artifacts/{a['id']}/zip"],check=True,stdout=f)
+              assert hashlib.sha256((path/'artifact.zip').read_bytes()).hexdigest()==a['sha256']
+              with zipfile.ZipFile(path/'artifact.zip') as z:z.extractall(path)
+          PY
+          sudo apt-get update && sudo apt-get install -y python3-numpy python3-yaml
+      - name: Compare cross-run frozen legacy without retriggering expensive replay
+        run: python3 v2/p1/repeat_i2nav.py raw evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-p1-04-i2nav-repeatability
+          path: evidence/
+          retention-days: 90
