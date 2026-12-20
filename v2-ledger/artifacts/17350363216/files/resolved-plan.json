@@ -1,0 +1,107 @@
+{
+  "schema_version": 2,
+  "experiment_id": "V2-P0-EXEC-I2NAV",
+  "purpose": "Validate the v2 live dispatch and evidence receipt using the previously qualified Building00 2x four-variant regression. No algorithm promotion or parameter tuning.",
+  "mode": "execute",
+  "profile": "lio_gnss_hf",
+  "request_sha256": "e2cf133155a56b6d49d807695466477d30633ba41e34b840eacded3e501be5aa",
+  "catalog_sha256": "4dc19f72f29a17e7539a18c1ab4fcc080d41042eacd96ddccc6b044da6ef378d",
+  "datasets": [
+    {
+      "id": "i2nav-robot",
+      "baseline_sha": "b2e3378c238f8ba184e7be587a6ad7fe7a1e216f",
+      "candidate_sha": "b2e3378c238f8ba184e7be587a6ad7fe7a1e216f",
+      "gnss_hz": 1,
+      "playback_rate": 2,
+      "sequences": [
+        "building00"
+      ],
+      "variants": [
+        "baseline",
+        "strict_cov",
+        "innovation",
+        "recovery"
+      ],
+      "code_snapshot": "b2e3378c238f8ba184e7be587a6ad7fe7a1e216f",
+      "workflow": ".github/workflows/benchmark-v1-i2nav.yml",
+      "workflow_sha256": "229be8b5f33f3e4cb45e22c9d22e2c44570f352b8b6aa181eda4e6ec2073eef2",
+      "reference": "dense ADIS-derived reference transformed to internal MID360 IMU ENU; frozen initial 20 s alignment; not absolute geodetic accuracy",
+      "source_lock": {
+        "provider": "onedrive-rclone",
+        "public_url": "https://1drv.ms/f/c/7da41598f6f07e02/EgJ-8PaYFaQggH3CBQAAAAABlmP45s_NHaBuLd3xXk04AA?e=sMNBhd",
+        "upstream": "https://github.com/i2Nav-WHU/i2Nav-Robot",
+        "upstream_revision": "2ffdca6d56e6432d4daf27c070e570171548f32d",
+        "remote": "onedrive",
+        "drive_id": "7DA41598F6F07E02",
+        "root_folder_id": "7DA41598F6F07E02!1474",
+        "secrets": [
+          "ONEDRIVE_RCLONE_CONFIG"
+        ],
+        "sequence": "building00",
+        "conversion_fingerprint": "18ba620bc46de1260c96635e9b045c198d1d88c488bae38e8eeafc82acf49371",
+        "reduced_cache_key": "i2nav-ros1-v1-building00-3af3cc3ac04e672a1c23a774efbac7f23d63586caf69a518a3d19a27122c248f",
+        "normalized_cache_key": "i2nav-ros2-v1-building00-3af3cc3ac04e672a1c23a774efbac7f23d63586caf69a518a3d19a27122c248f-18ba620bc46de1260c96635e9b045c198d1d88c488bae38e8eeafc82acf49371",
+        "counts": {
+          "/livox/mid360/imu": 248858,
+          "/livox/mid360/points": 12442,
+          "/novatel/oem7/fix": 1244,
+          "/ublox/f9p/fix": 1244
+        },
+        "duration_seconds": 1244.295,
+        "source_manifest_hashfiles_sha256": "3af3cc3ac04e672a1c23a774efbac7f23d63586caf69a518a3d19a27122c248f"
+      }
+    }
+  ],
+  "cases": [
+    {
+      "id": "i2nav-robot/building00/baseline",
+      "dataset": "i2nav-robot",
+      "sequence": "building00",
+      "variant": "baseline",
+      "source_sha": "b2e3378c238f8ba184e7be587a6ad7fe7a1e216f",
+      "gnss_hz": 1,
+      "playback_rate": 2,
+      "reference": "dense ADIS-derived reference transformed to internal MID360 IMU ENU; frozen initial 20 s alignment; not absolute geodetic accuracy"
+    },
+    {
+      "id": "i2nav-robot/building00/strict_cov",
+      "dataset": "i2nav-robot",
+      "sequence": "building00",
+      "variant": "strict_cov",
+      "source_sha": "b2e3378c238f8ba184e7be587a6ad7fe7a1e216f",
+      "gnss_hz": 1,
+      "playback_rate": 2,
+      "reference": "dense ADIS-derived reference transformed to internal MID360 IMU ENU; frozen initial 20 s alignment; not absolute geodetic accuracy"
+    },
+    {
+      "id": "i2nav-robot/building00/innovation",
+      "dataset": "i2nav-robot",
+      "sequence": "building00",
+      "variant": "innovation",
+      "source_sha": "b2e3378c238f8ba184e7be587a6ad7fe7a1e216f",
+      "gnss_hz": 1,
+      "playback_rate": 2,
+      "reference": "dense ADIS-derived reference transformed to internal MID360 IMU ENU; frozen initial 20 s alignment; not absolute geodetic accuracy"
+    },
+    {
+      "id": "i2nav-robot/building00/recovery",
+      "dataset": "i2nav-robot",
+      "sequence": "building00",
+      "variant": "recovery",
+      "source_sha": "b2e3378c238f8ba184e7be587a6ad7fe7a1e216f",
+      "gnss_hz": 1,
+      "playback_rate": 2,
+      "reference": "dense ADIS-derived reference transformed to internal MID360 IMU ENU; frozen initial 20 s alignment; not absolute geodetic accuracy"
+    }
+  ],
+  "case_count": 4,
+  "expected_artifacts": [
+    "access-07-e-baseline",
+    "access-07-e-strict_cov",
+    "access-07-e-innovation",
+    "access-07-e-recovery",
+    "access-07-e-comparison"
+  ],
+  "promotion": "never automatic",
+  "plan_sha256": "00a2a47bb032bbb4f44d5940fcac7386a4c92b7fefad210909c37f66726a81fc"
+}
