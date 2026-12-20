@@ -1,0 +1,25 @@
+{
+  "schema_version": 2,
+  "experiment_id": "V2-P0-EXEC-I2NAV",
+  "profile": "lio_gnss_hf",
+  "purpose": "Validate the v2 live dispatch and evidence receipt using the previously qualified Building00 2x four-variant regression. No algorithm promotion or parameter tuning.",
+  "mode": "execute",
+  "datasets": [
+    {
+      "id": "i2nav-robot",
+      "baseline_sha": "b2e3378c238f8ba184e7be587a6ad7fe7a1e216f",
+      "candidate_sha": "b2e3378c238f8ba184e7be587a6ad7fe7a1e216f",
+      "gnss_hz": 1,
+      "playback_rate": 2,
+      "sequences": [
+        "building00"
+      ],
+      "variants": [
+        "baseline",
+        "strict_cov",
+        "innovation",
+        "recovery"
+      ]
+    }
+  ]
+}
