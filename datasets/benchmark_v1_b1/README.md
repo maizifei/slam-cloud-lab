@@ -1,0 +1,5 @@
+# Benchmark-3D-v1-B1: Campus07 reproducibility diagnosis
+
+A (50507208060) C10 1.951648 m vs RP2 (50297367483) 1.673381 m with 178 s GNSS gap; other 23/24 changes within 0.02 m. Two independent native-1Hz full Campus07 repetitions, same locked Run13 snapshot, unchanged parameters and full C00/C10/C01/C11 factorial. Reuse warm fingerprint and fresh Kaggle inventory compared to durable source lock. Eight full replays; no production change. Keep existing exact callbacks, association gates and conditional reference.
+
+Aggregate fresh repetitions and A/RP2 evidence when still available; compare exact input stamp manifest, logical bag hash, LIO SHA, GNSS acceptance/reason, NIS, covariance age, Hold clocks, process timestamps, alignment and factor keys. Report first significant differences at common timestamps and missing timestamp counts; diagnostics are descriptive, not automatic causality. Missing historical artifacts are explicitly reported, not silently treated as equal. Fail if two fresh runs fail integrity/provenance. No automatic policy promotion.
