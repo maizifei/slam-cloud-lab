@@ -42,6 +42,11 @@ def resolve(request,catalog,root=ROOT):
     require(request['mode'] in ('plan_only','execute'),'unknown mode')
     require(request['profile'] in catalog['profiles'],'unknown fusion profile')
     profile=catalog['profiles'][request['profile']]
+    fields(profile,['requires','disabled'],'profile')
+    identifiers(profile['requires'],'required capabilities')
+    require(type(profile['disabled']) is list and all(type(x) is str and ID.fullmatch(x) for x in profile['disabled']),'invalid disabled observations')
+    require(len(set(profile['disabled']))==len(profile['disabled']),'duplicate disabled observation')
+    require(not set(profile['requires'])&set(profile['disabled']),'required capability disabled by profile')
     require(type(request['datasets']) is list and len(request['datasets'])>0,'empty datasets')
     ds=[];seen=set();cases=[]; artifacts=[]
     for spec in request['datasets']:
@@ -49,7 +54,7 @@ def resolve(request,catalog,root=ROOT):
         key=spec['id'];require(type(key) is str and key in recipes,'unknown recipe: '+str(key))
         require(key not in seen,'duplicate dataset: '+key);seen.add(key)
         d=recipes[key]; capabilities=set(d['capabilities'])
-        require(set(profile['requires'])<=capabilities and not set(profile['disabled'])&capabilities,
+        require(set(profile['requires'])<=capabilities,
                 'profile not qualified for recipe '+key)
         require(request['profile'] in d['qualified_profiles'],'unqualified profile: '+key)
         # No silent fallback to legacy source. P0 recipes pin a complete existing executable matrix.
@@ -67,7 +72,7 @@ def resolve(request,catalog,root=ROOT):
         artifacts+=d['expected_artifacts']
     require(bool(cases),'zero qualified cases');require(len(set(artifacts))==len(artifacts),'artifact name collision')
     plan={'schema_version':2,'experiment_id':request['experiment_id'],'purpose':request['purpose'],
-          'mode':request['mode'],'profile':request['profile'],'request_sha256':digest(canonical(request)),
+          'mode':request['mode'],'profile':request['profile'],'required_capabilities':profile['requires'],'disabled_observations':profile['disabled'],'request_sha256':digest(canonical(request)),
           'catalog_sha256':digest(canonical(catalog)),'datasets':ds,'cases':cases,
           'case_count':len(cases),'expected_artifacts':artifacts,'promotion':'never automatic'}
     plan['plan_sha256']=digest(canonical(plan))

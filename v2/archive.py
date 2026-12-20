@@ -23,7 +23,7 @@ JSON_NAMES={
  'disk-budget.json','build-receipt.json','qualification.json','evaluation.json','checkpoint_summary.json','run13e1_all.json','run13e1r2_all.json','run13rp3a-summary.json','run13rp3b-summary.json','antenna_metrics.json','rate_comparison.json','gnss_audit.json','bag_audit.json','sidecar_audit.json','inventory.json','audit-full.json',
  'evaluation_summary.json','source-revisions.json','integrity.json'
 }
-TEXT_NAMES={'source-revisions.txt','binary-sha256.txt','cache-fingerprints.txt','dataset_manifest.txt','equivalence.txt','self-test.txt','adapter-self-test.txt',
+TEXT_NAMES={'source-revisions.txt','plan-check.txt','binary-sha256.txt','cache-fingerprints.txt','dataset_manifest.txt','equivalence.txt','self-test.txt','adapter-self-test.txt',
  'gate-migration.patch','hf-diagnostic-instrumentation.patch','super-lio-gravity-experiment.patch',
  'converted_hashes.txt','dataset.sha256','experiment_stage.txt','e2d-header-sha256.txt',
  'replay_exit_codes.txt','map.sha256'}

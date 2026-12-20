@@ -32,6 +32,9 @@ class PlanTests(unittest.TestCase):
            lambda q:q.update(profile='lio_map_gnss_hf'),
            lambda q:q.update(typo=True)]
     for fn in edits:self.reject(fn)
+ def test_profile_conflict(self):
+    self.catalog["profiles"]["lio_gnss_hf"]["disabled"].append("gnss")
+    with self.assertRaises(ValueError):resolve(self.request,self.catalog)
  def test_catalog_drift(self):
     self.catalog["recipes"][0]["sequences"]=["fake"]
     self.request["datasets"][0]["sequences"]=["fake"]
