@@ -1,0 +1,783 @@
+{
+  "case": {
+    "id": "HF-03",
+    "scene": "ANYmal Parkour",
+    "priority": "P1",
+    "reference_kind": "verify_mocap_and_sequence_mapping",
+    "files": [
+      {
+        "name": "line_mocap.bag",
+        "id": "1aFgYWOK2RhFEaLU4kPNHuQoPvUnj9Q4e",
+        "size_bytes": 1203698019
+      },
+      {
+        "name": "mocap2.bag",
+        "id": "1jbJkRx9zeKmj_pQLh2xethEQgQW45xt5",
+        "size_bytes": 1297584683
+      }
+    ]
+  },
+  "bags": [
+    {
+      "source": {
+        "name": "line_mocap.bag",
+        "id": "1aFgYWOK2RhFEaLU4kPNHuQoPvUnj9Q4e",
+        "size_bytes": 1203698019
+      },
+      "observed_bytes": 1203698019,
+      "sha256": "f82be326317d40d4673ff9ab3cc002b7eb8d4386bc0733f97d7e053f09d03594",
+      "start_ns": 1681736559837918922,
+      "end_ns": 1681736586414353781,
+      "duration_sec": 26.576434859,
+      "message_count": 84473,
+      "topics": [
+        {
+          "topic": "/depth_camera_front_lower/depth/camera_info",
+          "type": "sensor_msgs/msg/CameraInfo",
+          "count": 798,
+          "roles_candidate": [],
+          "connection_id": 2
+        },
+        {
+          "topic": "/depth_camera_front_lower/depth/image_rect_raw",
+          "type": "sensor_msgs/msg/Image",
+          "count": 798,
+          "roles_candidate": [],
+          "connection_id": 5
+        },
+        {
+          "topic": "/depth_camera_front_upper/depth/camera_info",
+          "type": "sensor_msgs/msg/CameraInfo",
+          "count": 798,
+          "roles_candidate": [],
+          "connection_id": 1
+        },
+        {
+          "topic": "/depth_camera_front_upper/depth/image_rect_raw",
+          "type": "sensor_msgs/msg/Image",
+          "count": 798,
+          "roles_candidate": [],
+          "connection_id": 6
+        },
+        {
+          "topic": "/depth_camera_left/depth/camera_info",
+          "type": "sensor_msgs/msg/CameraInfo",
+          "count": 797,
+          "roles_candidate": [],
+          "connection_id": 7
+        },
+        {
+          "topic": "/depth_camera_left/depth/image_rect_raw",
+          "type": "sensor_msgs/msg/Image",
+          "count": 797,
+          "roles_candidate": [],
+          "connection_id": 8
+        },
+        {
+          "topic": "/depth_camera_rear_lower/depth/camera_info",
+          "type": "sensor_msgs/msg/CameraInfo",
+          "count": 797,
+          "roles_candidate": [],
+          "connection_id": 10
+        },
+        {
+          "topic": "/depth_camera_rear_lower/depth/image_rect_raw",
+          "type": "sensor_msgs/msg/Image",
+          "count": 797,
+          "roles_candidate": [],
+          "connection_id": 12
+        },
+        {
+          "topic": "/depth_camera_rear_upper/depth/camera_info",
+          "type": "sensor_msgs/msg/CameraInfo",
+          "count": 797,
+          "roles_candidate": [],
+          "connection_id": 9
+        },
+        {
+          "topic": "/depth_camera_rear_upper/depth/image_rect_raw",
+          "type": "sensor_msgs/msg/Image",
+          "count": 797,
+          "roles_candidate": [],
+          "connection_id": 11
+        },
+        {
+          "topic": "/depth_camera_right/depth/camera_info",
+          "type": "sensor_msgs/msg/CameraInfo",
+          "count": 798,
+          "roles_candidate": [],
+          "connection_id": 0
+        },
+        {
+          "topic": "/depth_camera_right/depth/image_rect_raw",
+          "type": "sensor_msgs/msg/Image",
+          "count": 798,
+          "roles_candidate": [],
+          "connection_id": 3
+        },
+        {
+          "topic": "/foot_scan",
+          "type": "visualization_msgs/msg/Marker",
+          "count": 766,
+          "roles_candidate": [],
+          "connection_id": 36
+        },
+        {
+          "topic": "/goal_marker",
+          "type": "visualization_msgs/msg/Marker",
+          "count": 77,
+          "roles_candidate": [],
+          "connection_id": 34
+        },
+        {
+          "topic": "/lidar/point_cloud",
+          "type": "sensor_msgs/msg/PointCloud2",
+          "count": 266,
+          "roles_candidate": [],
+          "connection_id": 4
+        },
+        {
+          "topic": "/neural_elevation_map",
+          "type": "grid_map_msgs/msg/GridMap",
+          "count": 720,
+          "roles_candidate": [],
+          "connection_id": 13
+        },
+        {
+          "topic": "/qualisys/base/odom",
+          "type": "nav_msgs/msg/Odometry",
+          "count": 1338,
+          "roles_candidate": [
+            "reference_candidate"
+          ],
+          "connection_id": 39,
+          "first_record_ns": 1681736567286033003,
+          "first_header_ns": 1681736567293015957,
+          "first_frame_id": "odom2",
+          "first_child_frame_id": "base/base_link"
+        },
+        {
+          "topic": "/qualisys/base/pose",
+          "type": "geometry_msgs/msg/PoseStamped",
+          "count": 1457,
+          "roles_candidate": [
+            "reference_candidate"
+          ],
+          "connection_id": 37,
+          "first_record_ns": 1681736567265523774,
+          "first_header_ns": 1681736567273015976,
+          "first_frame_id": "odom2"
+        },
+        {
+          "topic": "/qualisys/base/velocity",
+          "type": "geometry_msgs/msg/TwistStamped",
+          "count": 1339,
+          "roles_candidate": [
+            "reference_candidate"
+          ],
+          "connection_id": 38,
+          "first_record_ns": 1681736567285919977,
+          "first_header_ns": 1681736567293015957,
+          "first_frame_id": "odom2"
+        },
+        {
+          "topic": "/selected_policy",
+          "type": "std_msgs/msg/Int8",
+          "count": 77,
+          "roles_candidate": [],
+          "connection_id": 35
+        },
+        {
+          "topic": "/sensors/imu",
+          "type": "sensor_msgs/msg/Imu",
+          "count": 10582,
+          "roles_candidate": [
+            "imu"
+          ],
+          "connection_id": 14,
+          "first_record_ns": 1681736559962950620,
+          "first_header_ns": 1681736559960613934,
+          "first_frame_id": "imu_link"
+        },
+        {
+          "topic": "/state_estimator/anymal_state",
+          "type": "anymal_msgs/msg/AnymalState",
+          "count": 10580,
+          "roles_candidate": [
+            "leg_odom"
+          ],
+          "connection_id": 15
+        },
+        {
+          "topic": "/state_estimator/joint_states",
+          "type": "any_msgs/msg/ExtendedJointState",
+          "count": 10579,
+          "roles_candidate": [
+            "leg_odom"
+          ],
+          "connection_id": 16
+        },
+        {
+          "topic": "/tf",
+          "type": "tf2_msgs/msg/TFMessage",
+          "count": 10580,
+          "roles_candidate": [
+            "transforms"
+          ],
+          "connection_id": 17
+        },
+        {
+          "topic": "/tf",
+          "type": "tf2_msgs/msg/TFMessage",
+          "count": 20126,
+          "roles_candidate": [
+            "transforms"
+          ],
+          "connection_id": 18
+        },
+        {
+          "topic": "/tf",
+          "type": "tf2_msgs/msg/TFMessage",
+          "count": 2645,
+          "roles_candidate": [
+            "transforms"
+          ],
+          "connection_id": 19
+        },
+        {
+          "topic": "/tf",
+          "type": "tf2_msgs/msg/TFMessage",
+          "count": 717,
+          "roles_candidate": [
+            "transforms"
+          ],
+          "connection_id": 32
+        },
+        {
+          "topic": "/tf",
+          "type": "tf2_msgs/msg/TFMessage",
+          "count": 1584,
+          "roles_candidate": [
+            "transforms"
+          ],
+          "connection_id": 33
+        },
+        {
+          "topic": "/tf",
+          "type": "tf2_msgs/msg/TFMessage",
+          "count": 1458,
+          "roles_candidate": [
+            "transforms"
+          ],
+          "connection_id": 40
+        },
+        {
+          "topic": "/tf_static",
+          "type": "tf2_msgs/msg/TFMessage",
+          "count": 1,
+          "roles_candidate": [
+            "transforms"
+          ],
+          "connection_id": 20
+        },
+        {
+          "topic": "/tf_static",
+          "type": "tf2_msgs/msg/TFMessage",
+          "count": 1,
+          "roles_candidate": [
+            "transforms"
+          ],
+          "connection_id": 21
+        },
+        {
+          "topic": "/tf_static",
+          "type": "tf2_msgs/msg/TFMessage",
+          "count": 1,
+          "roles_candidate": [
+            "transforms"
+          ],
+          "connection_id": 22
+        },
+        {
+          "topic": "/tf_static",
+          "type": "tf2_msgs/msg/TFMessage",
+          "count": 1,
+          "roles_candidate": [
+            "transforms"
+          ],
+          "connection_id": 23
+        },
+        {
+          "topic": "/tf_static",
+          "type": "tf2_msgs/msg/TFMessage",
+          "count": 1,
+          "roles_candidate": [
+            "transforms"
+          ],
+          "connection_id": 24
+        },
+        {
+          "topic": "/tf_static",
+          "type": "tf2_msgs/msg/TFMessage",
+          "count": 1,
+          "roles_candidate": [
+            "transforms"
+          ],
+          "connection_id": 25
+        },
+        {
+          "topic": "/tf_static",
+          "type": "tf2_msgs/msg/TFMessage",
+          "count": 1,
+          "roles_candidate": [
+            "transforms"
+          ],
+          "connection_id": 26
+        },
+        {
+          "topic": "/tf_static",
+          "type": "tf2_msgs/msg/TFMessage",
+          "count": 1,
+          "roles_candidate": [
+            "transforms"
+          ],
+          "connection_id": 27
+        },
+        {
+          "topic": "/tf_static",
+          "type": "tf2_msgs/msg/TFMessage",
+          "count": 1,
+          "roles_candidate": [
+            "transforms"
+          ],
+          "connection_id": 28
+        },
+        {
+          "topic": "/tf_static",
+          "type": "tf2_msgs/msg/TFMessage",
+          "count": 1,
+          "roles_candidate": [
+            "transforms"
+          ],
+          "connection_id": 29
+        },
+        {
+          "topic": "/tf_static",
+          "type": "tf2_msgs/msg/TFMessage",
+          "count": 1,
+          "roles_candidate": [
+            "transforms"
+          ],
+          "connection_id": 30
+        },
+        {
+          "topic": "/tf_static",
+          "type": "tf2_msgs/msg/TFMessage",
+          "count": 1,
+          "roles_candidate": [
+            "transforms"
+          ],
+          "connection_id": 31
+        }
+      ]
+    },
+    {
+      "source": {
+        "name": "mocap2.bag",
+        "id": "1jbJkRx9zeKmj_pQLh2xethEQgQW45xt5",
+        "size_bytes": 1297584683
+      },
+      "observed_bytes": 1297584683,
+      "sha256": "da45a1bdeaad3124bdb4b9b935b2abba68461b131de0b5e78985c05ff2866157",
+      "start_ns": 1681734756739297800,
+      "end_ns": 1681734785289783215,
+      "duration_sec": 28.550485415,
+      "message_count": 96445,
+      "topics": [
+        {
+          "topic": "/depth_camera_front_lower/depth/camera_info",
+          "type": "sensor_msgs/msg/CameraInfo",
+          "count": 857,
+          "roles_candidate": [],
+          "connection_id": 2
+        },
+        {
+          "topic": "/depth_camera_front_lower/depth/image_rect_raw",
+          "type": "sensor_msgs/msg/Image",
+          "count": 857,
+          "roles_candidate": [],
+          "connection_id": 4
+        },
+        {
+          "topic": "/depth_camera_front_upper/depth/camera_info",
+          "type": "sensor_msgs/msg/CameraInfo",
+          "count": 856,
+          "roles_candidate": [],
+          "connection_id": 15
+        },
+        {
+          "topic": "/depth_camera_front_upper/depth/image_rect_raw",
+          "type": "sensor_msgs/msg/Image",
+          "count": 856,
+          "roles_candidate": [],
+          "connection_id": 18
+        },
+        {
+          "topic": "/depth_camera_left/depth/camera_info",
+          "type": "sensor_msgs/msg/CameraInfo",
+          "count": 857,
+          "roles_candidate": [],
+          "connection_id": 0
+        },
+        {
+          "topic": "/depth_camera_left/depth/image_rect_raw",
+          "type": "sensor_msgs/msg/Image",
+          "count": 857,
+          "roles_candidate": [],
+          "connection_id": 1
+        },
+        {
+          "topic": "/depth_camera_rear_lower/depth/camera_info",
+          "type": "sensor_msgs/msg/CameraInfo",
+          "count": 856,
+          "roles_candidate": [],
+          "connection_id": 3
+        },
+        {
+          "topic": "/depth_camera_rear_lower/depth/image_rect_raw",
+          "type": "sensor_msgs/msg/Image",
+          "count": 856,
+          "roles_candidate": [],
+          "connection_id": 5
+        },
+        {
+          "topic": "/depth_camera_rear_upper/depth/camera_info",
+          "type": "sensor_msgs/msg/CameraInfo",
+          "count": 856,
+          "roles_candidate": [],
+          "connection_id": 9
+        },
+        {
+          "topic": "/depth_camera_rear_upper/depth/image_rect_raw",
+          "type": "sensor_msgs/msg/Image",
+          "count": 856,
+          "roles_candidate": [],
+          "connection_id": 17
+        },
+        {
+          "topic": "/depth_camera_right/depth/camera_info",
+          "type": "sensor_msgs/msg/CameraInfo",
+          "count": 856,
+          "roles_candidate": [],
+          "connection_id": 14
+        },
+        {
+          "topic": "/depth_camera_right/depth/image_rect_raw",
+          "type": "sensor_msgs/msg/Image",
+          "count": 856,
+          "roles_candidate": [],
+          "connection_id": 16
+        },
+        {
+          "topic": "/foot_scan",
+          "type": "visualization_msgs/msg/Marker",
+          "count": 1090,
+          "roles_candidate": [],
+          "connection_id": 40
+        },
+        {
+          "topic": "/goal_marker",
+          "type": "visualization_msgs/msg/Marker",
+          "count": 109,
+          "roles_candidate": [],
+          "connection_id": 38
+        },
+        {
+          "topic": "/lidar/point_cloud",
+          "type": "sensor_msgs/msg/PointCloud2",
+          "count": 285,
+          "roles_candidate": [],
+          "connection_id": 36
+        },
+        {
+          "topic": "/neural_elevation_map",
+          "type": "grid_map_msgs/msg/GridMap",
+          "count": 852,
+          "roles_candidate": [],
+          "connection_id": 27
+        },
+        {
+          "topic": "/qualisys/base/odom",
+          "type": "nav_msgs/msg/Odometry",
+          "count": 2426,
+          "roles_candidate": [
+            "reference_candidate"
+          ],
+          "connection_id": 11,
+          "first_record_ns": 1681734756766860967,
+          "first_header_ns": 1681734756773733616,
+          "first_frame_id": "odom2",
+          "first_child_frame_id": "base/base_link"
+        },
+        {
+          "topic": "/qualisys/base/pose",
+          "type": "geometry_msgs/msg/PoseStamped",
+          "count": 2528,
+          "roles_candidate": [
+            "reference_candidate"
+          ],
+          "connection_id": 12,
+          "first_record_ns": 1681734756766869488,
+          "first_header_ns": 1681734756773733616,
+          "first_frame_id": "odom2"
+        },
+        {
+          "topic": "/qualisys/base/velocity",
+          "type": "geometry_msgs/msg/TwistStamped",
+          "count": 2426,
+          "roles_candidate": [
+            "reference_candidate"
+          ],
+          "connection_id": 13,
+          "first_record_ns": 1681734756766872920,
+          "first_header_ns": 1681734756773733616,
+          "first_frame_id": "odom2"
+        },
+        {
+          "topic": "/selected_policy",
+          "type": "std_msgs/msg/Int8",
+          "count": 109,
+          "roles_candidate": [],
+          "connection_id": 39
+        },
+        {
+          "topic": "/sensors/imu",
+          "type": "sensor_msgs/msg/Imu",
+          "count": 11414,
+          "roles_candidate": [
+            "imu"
+          ],
+          "connection_id": 6,
+          "first_record_ns": 1681734756757570057,
+          "first_header_ns": 1681734756757445365,
+          "first_frame_id": "imu_link"
+        },
+        {
+          "topic": "/state_estimator/anymal_state",
+          "type": "anymal_msgs/msg/AnymalState",
+          "count": 11412,
+          "roles_candidate": [
+            "leg_odom"
+          ],
+          "connection_id": 8
+        },
+        {
+          "topic": "/state_estimator/joint_states",
+          "type": "any_msgs/msg/ExtendedJointState",
+          "count": 11410,
+          "roles_candidate": [
+            "leg_odom"
+          ],
+          "connection_id": 7
+        },
+        {
+          "topic": "/tf",
+          "type": "tf2_msgs/msg/TFMessage",
+          "count": 11412,
+          "roles_candidate": [
+            "transforms"
+          ],
+          "connection_id": 10
+        },
+        {
+          "topic": "/tf",
+          "type": "tf2_msgs/msg/TFMessage",
+          "count": 22818,
+          "roles_candidate": [
+            "transforms"
+          ],
+          "connection_id": 19
+        },
+        {
+          "topic": "/tf",
+          "type": "tf2_msgs/msg/TFMessage",
+          "count": 2853,
+          "roles_candidate": [
+            "transforms"
+          ],
+          "connection_id": 24
+        },
+        {
+          "topic": "/tf",
+          "type": "tf2_msgs/msg/TFMessage",
+          "count": 2451,
+          "roles_candidate": [
+            "transforms"
+          ],
+          "connection_id": 30
+        },
+        {
+          "topic": "/tf",
+          "type": "tf2_msgs/msg/TFMessage",
+          "count": 851,
+          "roles_candidate": [
+            "transforms"
+          ],
+          "connection_id": 35
+        },
+        {
+          "topic": "/tf",
+          "type": "tf2_msgs/msg/TFMessage",
+          "count": 1711,
+          "roles_candidate": [
+            "transforms"
+          ],
+          "connection_id": 37
+        },
+        {
+          "topic": "/tf_static",
+          "type": "tf2_msgs/msg/TFMessage",
+          "count": 1,
+          "roles_candidate": [
+            "transforms"
+          ],
+          "connection_id": 20
+        },
+        {
+          "topic": "/tf_static",
+          "type": "tf2_msgs/msg/TFMessage",
+          "count": 1,
+          "roles_candidate": [
+            "transforms"
+          ],
+          "connection_id": 21
+        },
+        {
+          "topic": "/tf_static",
+          "type": "tf2_msgs/msg/TFMessage",
+          "count": 1,
+          "roles_candidate": [
+            "transforms"
+          ],
+          "connection_id": 22
+        },
+        {
+          "topic": "/tf_static",
+          "type": "tf2_msgs/msg/TFMessage",
+          "count": 1,
+          "roles_candidate": [
+            "transforms"
+          ],
+          "connection_id": 23
+        },
+        {
+          "topic": "/tf_static",
+          "type": "tf2_msgs/msg/TFMessage",
+          "count": 1,
+          "roles_candidate": [
+            "transforms"
+          ],
+          "connection_id": 25
+        },
+        {
+          "topic": "/tf_static",
+          "type": "tf2_msgs/msg/TFMessage",
+          "count": 1,
+          "roles_candidate": [
+            "transforms"
+          ],
+          "connection_id": 26
+        },
+        {
+          "topic": "/tf_static",
+          "type": "tf2_msgs/msg/TFMessage",
+          "count": 1,
+          "roles_candidate": [
+            "transforms"
+          ],
+          "connection_id": 28
+        },
+        {
+          "topic": "/tf_static",
+          "type": "tf2_msgs/msg/TFMessage",
+          "count": 1,
+          "roles_candidate": [
+            "transforms"
+          ],
+          "connection_id": 29
+        },
+        {
+          "topic": "/tf_static",
+          "type": "tf2_msgs/msg/TFMessage",
+          "count": 1,
+          "roles_candidate": [
+            "transforms"
+          ],
+          "connection_id": 31
+        },
+        {
+          "topic": "/tf_static",
+          "type": "tf2_msgs/msg/TFMessage",
+          "count": 1,
+          "roles_candidate": [
+            "transforms"
+          ],
+          "connection_id": 32
+        },
+        {
+          "topic": "/tf_static",
+          "type": "tf2_msgs/msg/TFMessage",
+          "count": 1,
+          "roles_candidate": [
+            "transforms"
+          ],
+          "connection_id": 33
+        },
+        {
+          "topic": "/tf_static",
+          "type": "tf2_msgs/msg/TFMessage",
+          "count": 1,
+          "roles_candidate": [
+            "transforms"
+          ],
+          "connection_id": 34
+        }
+      ]
+    }
+  ],
+  "status": "inventory_complete",
+  "errors": [],
+  "official_default_inputs": {
+    "imu": {
+      "topic": "/sensors/imu",
+      "type": "sensor_msgs/msg/Imu",
+      "count": 21996
+    },
+    "lidar_odom": {
+      "topic": "/open3d_slam/scan2map_odometry",
+      "type": "nav_msgs/msg/Odometry",
+      "count": 0
+    },
+    "leg_odom": {
+      "topic": "/state_estimator/odometry",
+      "type": "nav_msgs/msg/Odometry",
+      "count": 0
+    },
+    "leg_pose": {
+      "topic": "/state_estimator/pose_in_odom",
+      "type": "geometry_msgs/msg/PoseWithCovarianceStamped",
+      "count": 0
+    }
+  },
+  "reference_candidates": [
+    "/qualisys/base/odom",
+    "/qualisys/base/pose",
+    "/qualisys/base/velocity"
+  ],
+  "common_record_interval_seconds": 0.0,
+  "replay_readiness_for_review": {
+    "all_three_default_inputs_present": false,
+    "reference_candidate_present": true,
+    "positive_common_record_interval": false
+  }
+}

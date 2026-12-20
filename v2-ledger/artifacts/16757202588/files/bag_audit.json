@@ -1,0 +1,323 @@
+{
+  "source": "msn_data/msn-de-open-sky/extracted/01_0705_outdoor_open-sky/2025-07-05-18-49-20.bag",
+  "topics": [
+    {
+      "topic": "/livox/imu",
+      "type": "sensor_msgs/msg/Imu",
+      "count": 146854,
+      "definition": "# This is a message to hold data from an IMU (Inertial Measurement Unit)\n#\n# Accelerations should be in m/s^2 (not in g's), and rotational velocity should be in rad/sec\n#\n# If the covariance of the measurement is known, it should be filled in (if all you know is the \n# variance of each measurement, e.g. from the datasheet, just put those along the diagonal)\n# A covariance matrix of all zeros will be interpreted as \"covariance unknown\", and to use the\n# data a covariance will have to be assumed or gotten from some other source\n#\n# If you have no estimate for one of the data elements (e.g. your IMU doesn't produce an orientation \n# estimate), please set element 0 of the associated covariance matrix to -1\n# If you are interpreting this message, please check for a value of -1 in the first element of each \n# covariance matrix, and disregard the associated estimate.\n\nHeader header\n\ngeometry_msgs/Quaternion orientation\nfloat64[9] orientation_covariance # Row major about x, y, z axes\n\ngeometry_msgs/Vector3 angular_velocity\nfloat64[9] angular_velocity_covariance # Row major about x, y, z axes\n\ngeometry_msgs/Vector3 linear_acceleration\nfloat64[9] linear_acceleration_covariance # Row major x, y z \n\n================================================================================\nMSG: std_msgs/Header\n# Standard metadata for higher-level stamped data types.\n# This is generally used to communicate timestamped data \n# in a particular coordinate frame.\n# \n# sequence ID: consecutively increasing ID \nuint32 seq\n#Two-integer timestamp that is expressed as:\n# * stamp.sec: seconds (stamp_secs) since epoch (in Python the variable is called 'secs')\n# * stamp.nsec: nanoseconds since stamp_secs (in Python the variable is called 'nsecs')\n# time-handling sugar is provided by the client library\ntime stamp\n#Frame this data is associated with\nstring frame_id\n\n================================================================================\nMSG: geometry_msgs/Quaternion\n# This represents an orientation in free space in quaternion form.\n\nfloat64 x\nfloat64 y\nfloat64 z\nfloat64 w\n\n================================================================================\nMSG: geometry_msgs/Vector3\n# This represents a vector in free space. \n# It is only meant to represent a direction. Therefore, it does not\n# make sense to apply a translation to it (e.g., when applying a \n# generic rigid transformation to a Vector3, tf2 will only apply the\n# rotation). If you want your data to be translatable too, use the\n# geometry_msgs/Point message instead.\n\nfloat64 x\nfloat64 y\nfloat64 z\n"
+    },
+    {
+      "topic": "/byh_uav/RM3100",
+      "type": "byh_uav/msg/uav_magnet",
+      "count": 128736,
+      "definition": "Header header\nuint64 count\nstring name\nuint32 number\ngeometry_msgs/Vector3 magnet\nfloat64 sample_time\nfloat64 magnet_gps_time\nfloat64 magnet_mcu_time\n\n================================================================================\nMSG: std_msgs/Header\n# Standard metadata for higher-level stamped data types.\n# This is generally used to communicate timestamped data \n# in a particular coordinate frame.\n# \n# sequence ID: consecutively increasing ID \nuint32 seq\n#Two-integer timestamp that is expressed as:\n# * stamp.sec: seconds (stamp_secs) since epoch (in Python the variable is called 'secs')\n# * stamp.nsec: nanoseconds since stamp_secs (in Python the variable is called 'nsecs')\n# time-handling sugar is provided by the client library\ntime stamp\n#Frame this data is associated with\nstring frame_id\n\n================================================================================\nMSG: geometry_msgs/Vector3\n# This represents a vector in free space. \n# It is only meant to represent a direction. Therefore, it does not\n# make sense to apply a translation to it (e.g., when applying a \n# generic rigid transformation to a Vector3, tf2 will only apply the\n# rotation). If you want your data to be translatable too, use the\n# geometry_msgs/Point message instead.\n\nfloat64 x\nfloat64 y\nfloat64 z\n"
+    },
+    {
+      "topic": "/byh_uav/ADIS16470",
+      "type": "byh_uav/msg/uav_imu",
+      "count": 147315,
+      "definition": "Header header\nuint64 count\nstring name\nuint32 number\n\ngeometry_msgs/Quaternion orientation \nfloat64[9] orientation_covariance\ngeometry_msgs/Vector3 linear_acceleration\nfloat64[9] linear_acceleration_covariance \ngeometry_msgs/Vector3 angular_velocity\nfloat64[9] angular_velocity_covariance\n\nfloat64 sample_time\n\nfloat64 accel_mcu_time\nfloat64 gyro_mcu_time\nfloat64 accel_gps_time\nfloat64 gyro_gps_time\n\n================================================================================\nMSG: std_msgs/Header\n# Standard metadata for higher-level stamped data types.\n# This is generally used to communicate timestamped data \n# in a particular coordinate frame.\n# \n# sequence ID: consecutively increasing ID \nuint32 seq\n#Two-integer timestamp that is expressed as:\n# * stamp.sec: seconds (stamp_secs) since epoch (in Python the variable is called 'secs')\n# * stamp.nsec: nanoseconds since stamp_secs (in Python the variable is called 'nsecs')\n# time-handling sugar is provided by the client library\ntime stamp\n#Frame this data is associated with\nstring frame_id\n\n================================================================================\nMSG: geometry_msgs/Quaternion\n# This represents an orientation in free space in quaternion form.\n\nfloat64 x\nfloat64 y\nfloat64 z\nfloat64 w\n\n================================================================================\nMSG: geometry_msgs/Vector3\n# This represents a vector in free space. \n# It is only meant to represent a direction. Therefore, it does not\n# make sense to apply a translation to it (e.g., when applying a \n# generic rigid transformation to a Vector3, tf2 will only apply the\n# rotation). If you want your data to be translatable too, use the\n# geometry_msgs/Point message instead.\n\nfloat64 x\nfloat64 y\nfloat64 z\n"
+    },
+    {
+      "topic": "/byh_uav/BMI088",
+      "type": "byh_uav/msg/uav_imu",
+      "count": 146760,
+      "definition": "Header header\nuint64 count\nstring name\nuint32 number\n\ngeometry_msgs/Quaternion orientation \nfloat64[9] orientation_covariance\ngeometry_msgs/Vector3 linear_acceleration\nfloat64[9] linear_acceleration_covariance \ngeometry_msgs/Vector3 angular_velocity\nfloat64[9] angular_velocity_covariance\n\nfloat64 sample_time\n\nfloat64 accel_mcu_time\nfloat64 gyro_mcu_time\nfloat64 accel_gps_time\nfloat64 gyro_gps_time\n\n================================================================================\nMSG: std_msgs/Header\n# Standard metadata for higher-level stamped data types.\n# This is generally used to communicate timestamped data \n# in a particular coordinate frame.\n# \n# sequence ID: consecutively increasing ID \nuint32 seq\n#Two-integer timestamp that is expressed as:\n# * stamp.sec: seconds (stamp_secs) since epoch (in Python the variable is called 'secs')\n# * stamp.nsec: nanoseconds since stamp_secs (in Python the variable is called 'nsecs')\n# time-handling sugar is provided by the client library\ntime stamp\n#Frame this data is associated with\nstring frame_id\n\n================================================================================\nMSG: geometry_msgs/Quaternion\n# This represents an orientation in free space in quaternion form.\n\nfloat64 x\nfloat64 y\nfloat64 z\nfloat64 w\n\n================================================================================\nMSG: geometry_msgs/Vector3\n# This represents a vector in free space. \n# It is only meant to represent a direction. Therefore, it does not\n# make sense to apply a translation to it (e.g., when applying a \n# generic rigid transformation to a Vector3, tf2 will only apply the\n# rotation). If you want your data to be translatable too, use the\n# geometry_msgs/Point message instead.\n\nfloat64 x\nfloat64 y\nfloat64 z\n"
+    },
+    {
+      "topic": "/livox/lidar",
+      "type": "livox_ros_driver2/msg/CustomMsg",
+      "count": 7343,
+      "definition": "# Livox publish pointcloud msg format.\n\nstd_msgs/Header header    # ROS standard message header\nuint64 timebase           # The time of first point\nuint32 point_num          # Total number of pointclouds\nuint8  lidar_id           # Lidar device id number\nuint8[3]  rsvd            # Reserved use\nCustomPoint[] points      # Pointcloud data\n\n\n================================================================================\nMSG: std_msgs/Header\n# Standard metadata for higher-level stamped data types.\n# This is generally used to communicate timestamped data \n# in a particular coordinate frame.\n# \n# sequence ID: consecutively increasing ID \nuint32 seq\n#Two-integer timestamp that is expressed as:\n# * stamp.sec: seconds (stamp_secs) since epoch (in Python the variable is called 'secs')\n# * stamp.nsec: nanoseconds since stamp_secs (in Python the variable is called 'nsecs')\n# time-handling sugar is provided by the client library\ntime stamp\n#Frame this data is associated with\nstring frame_id\n\n================================================================================\nMSG: livox_ros_driver2/CustomPoint\n# Livox costom pointcloud format.\n\nuint32 offset_time      # offset time relative to the base time\nfloat32 x               # X axis, unit:m\nfloat32 y               # Y axis, unit:m\nfloat32 z               # Z axis, unit:m\nuint8 reflectivity      # reflectivity, 0~255\nuint8 tag               # livox tag\nuint8 line              # laser number in lidar\n\n"
+    },
+    {
+      "topic": "/byh_uav/D435i",
+      "type": "byh_uav/msg/uav_frequence",
+      "count": 14685,
+      "definition": "Header header\nuint64 count\nstring name\nuint32 number\n\nfloat64 pulse_gps_time\nfloat64 pulse_mcu_time\n================================================================================\nMSG: std_msgs/Header\n# Standard metadata for higher-level stamped data types.\n# This is generally used to communicate timestamped data \n# in a particular coordinate frame.\n# \n# sequence ID: consecutively increasing ID \nuint32 seq\n#Two-integer timestamp that is expressed as:\n# * stamp.sec: seconds (stamp_secs) since epoch (in Python the variable is called 'secs')\n# * stamp.nsec: nanoseconds since stamp_secs (in Python the variable is called 'nsecs')\n# time-handling sugar is provided by the client library\ntime stamp\n#Frame this data is associated with\nstring frame_id\n"
+    },
+    {
+      "topic": "/sensor/cam0",
+      "type": "sensor_msgs/msg/Image",
+      "count": 14684,
+      "definition": "# This message contains an uncompressed image\n# (0, 0) is at top-left corner of image\n#\n\nHeader header        # Header timestamp should be acquisition time of image\n                     # Header frame_id should be optical frame of camera\n                     # origin of frame should be optical center of camera\n                     # +x should point to the right in the image\n                     # +y should point down in the image\n                     # +z should point into to plane of the image\n                     # If the frame_id here and the frame_id of the CameraInfo\n                     # message associated with the image conflict\n                     # the behavior is undefined\n\nuint32 height         # image height, that is, number of rows\nuint32 width          # image width, that is, number of columns\n\n# The legal values for encoding are in file src/image_encodings.cpp\n# If you want to standardize a new string format, join\n# ros-users@lists.sourceforge.net and send an email proposing a new encoding.\n\nstring encoding       # Encoding of pixels -- channel meaning, ordering, size\n                      # taken from the list of strings in include/sensor_msgs/image_encodings.h\n\nuint8 is_bigendian    # is this data bigendian?\nuint32 step           # Full row length in bytes\nuint8[] data          # actual matrix data, size is (step * rows)\n\n================================================================================\nMSG: std_msgs/Header\n# Standard metadata for higher-level stamped data types.\n# This is generally used to communicate timestamped data \n# in a particular coordinate frame.\n# \n# sequence ID: consecutively increasing ID \nuint32 seq\n#Two-integer timestamp that is expressed as:\n# * stamp.sec: seconds (stamp_secs) since epoch (in Python the variable is called 'secs')\n# * stamp.nsec: nanoseconds since stamp_secs (in Python the variable is called 'nsecs')\n# time-handling sugar is provided by the client library\ntime stamp\n#Frame this data is associated with\nstring frame_id\n"
+    },
+    {
+      "topic": "/sensor/cam1",
+      "type": "sensor_msgs/msg/Image",
+      "count": 14684,
+      "definition": "# This message contains an uncompressed image\n# (0, 0) is at top-left corner of image\n#\n\nHeader header        # Header timestamp should be acquisition time of image\n                     # Header frame_id should be optical frame of camera\n                     # origin of frame should be optical center of camera\n                     # +x should point to the right in the image\n                     # +y should point down in the image\n                     # +z should point into to plane of the image\n                     # If the frame_id here and the frame_id of the CameraInfo\n                     # message associated with the image conflict\n                     # the behavior is undefined\n\nuint32 height         # image height, that is, number of rows\nuint32 width          # image width, that is, number of columns\n\n# The legal values for encoding are in file src/image_encodings.cpp\n# If you want to standardize a new string format, join\n# ros-users@lists.sourceforge.net and send an email proposing a new encoding.\n\nstring encoding       # Encoding of pixels -- channel meaning, ordering, size\n                      # taken from the list of strings in include/sensor_msgs/image_encodings.h\n\nuint8 is_bigendian    # is this data bigendian?\nuint32 step           # Full row length in bytes\nuint8[] data          # actual matrix data, size is (step * rows)\n\n================================================================================\nMSG: std_msgs/Header\n# Standard metadata for higher-level stamped data types.\n# This is generally used to communicate timestamped data \n# in a particular coordinate frame.\n# \n# sequence ID: consecutively increasing ID \nuint32 seq\n#Two-integer timestamp that is expressed as:\n# * stamp.sec: seconds (stamp_secs) since epoch (in Python the variable is called 'secs')\n# * stamp.nsec: nanoseconds since stamp_secs (in Python the variable is called 'nsecs')\n# time-handling sugar is provided by the client library\ntime stamp\n#Frame this data is associated with\nstring frame_id\n"
+    },
+    {
+      "topic": "/byh_uav/ZEDF9P",
+      "type": "byh_uav/msg/uav_gps",
+      "count": 734,
+      "definition": "Header header\nuint64 count\nstring name\nuint32 number\n\nbool valid\nbool filter_en\n\nfloat64 gps_scale\nfloat64 pps_gps_time\nfloat64 pps_mcu_time\nfloat64 gps_error_time\nfloat64 gps_extra_error_time\n\nfloat64 longitude\nfloat64 latitude\nfloat64 height\ngeometry_msgs/Vector3 gps_velocity\n================================================================================\nMSG: std_msgs/Header\n# Standard metadata for higher-level stamped data types.\n# This is generally used to communicate timestamped data \n# in a particular coordinate frame.\n# \n# sequence ID: consecutively increasing ID \nuint32 seq\n#Two-integer timestamp that is expressed as:\n# * stamp.sec: seconds (stamp_secs) since epoch (in Python the variable is called 'secs')\n# * stamp.nsec: nanoseconds since stamp_secs (in Python the variable is called 'nsecs')\n# time-handling sugar is provided by the client library\ntime stamp\n#Frame this data is associated with\nstring frame_id\n\n================================================================================\nMSG: geometry_msgs/Vector3\n# This represents a vector in free space. \n# It is only meant to represent a direction. Therefore, it does not\n# make sense to apply a translation to it (e.g., when applying a \n# generic rigid transformation to a Vector3, tf2 will only apply the\n# rotation). If you want your data to be translatable too, use the\n# geometry_msgs/Point message instead.\n\nfloat64 x\nfloat64 y\nfloat64 z\n"
+    }
+  ],
+  "streams": {
+    "/livox/imu": {
+      "n": 146854,
+      "first": 1751712560784781456,
+      "last": 1751713295054979563,
+      "nonmonotonic": 0,
+      "dt": {
+        "n": 146853,
+        "min": 0.003927946,
+        "median": 0.0048387050000000004,
+        "max": 0.00605917
+      },
+      "record_minus_header_s": {
+        "n": 146854,
+        "min": 0.000282547,
+        "median": 0.0004785535,
+        "max": 0.019536675
+      },
+      "fields": [
+        "header",
+        "orientation",
+        "orientation_covariance",
+        "angular_velocity",
+        "angular_velocity_covariance",
+        "linear_acceleration",
+        "linear_acceleration_covariance",
+        "__msgtype__"
+      ]
+    },
+    "/byh_uav/ADIS16470": {
+      "n": 147315,
+      "first": 1751712560791649843,
+      "last": 1751713295054846875,
+      "nonmonotonic": 0,
+      "dt": {
+        "n": 147314,
+        "min": 0.000249894,
+        "median": 0.004979247000000001,
+        "max": 0.013663280000000002
+      },
+      "record_minus_header_s": {
+        "n": 147315,
+        "min": 9.657800000000001e-05,
+        "median": 0.000294824,
+        "max": 0.011390128000000001
+      },
+      "fields": [
+        "header",
+        "count",
+        "name",
+        "number",
+        "orientation",
+        "orientation_covariance",
+        "linear_acceleration",
+        "linear_acceleration_covariance",
+        "angular_velocity",
+        "angular_velocity_covariance",
+        "sample_time",
+        "accel_mcu_time",
+        "gyro_mcu_time",
+        "accel_gps_time",
+        "gyro_gps_time",
+        "__msgtype__"
+      ]
+    },
+    "/byh_uav/BMI088": {
+      "n": 146760,
+      "first": 1751712560791858553,
+      "last": 1751713295055822037,
+      "nonmonotonic": 0,
+      "dt": {
+        "n": 146759,
+        "min": 0.000277671,
+        "median": 0.004991604,
+        "max": 0.014764807000000001
+      },
+      "record_minus_header_s": {
+        "n": 146760,
+        "min": 8.0386e-05,
+        "median": 0.00025264600000000003,
+        "max": 0.011677544000000002
+      },
+      "fields": [
+        "header",
+        "count",
+        "name",
+        "number",
+        "orientation",
+        "orientation_covariance",
+        "linear_acceleration",
+        "linear_acceleration_covariance",
+        "angular_velocity",
+        "angular_velocity_covariance",
+        "sample_time",
+        "accel_mcu_time",
+        "gyro_mcu_time",
+        "accel_gps_time",
+        "gyro_gps_time",
+        "__msgtype__"
+      ]
+    },
+    "/livox/lidar": {
+      "n": 7343,
+      "first": 1751712560700328350,
+      "last": 1751713294900113106,
+      "nonmonotonic": 0,
+      "dt": {
+        "n": 7342,
+        "min": 0.09969019900000001,
+        "median": 0.09984016400000001,
+        "max": 0.100335121
+      },
+      "record_minus_header_s": {
+        "n": 7343,
+        "min": 0.101316609,
+        "median": 0.102761213,
+        "max": 0.12116166800000001
+      },
+      "fields": [
+        "header",
+        "timebase",
+        "point_num",
+        "lidar_id",
+        "rsvd",
+        "points",
+        "__msgtype__"
+      ]
+    },
+    "/byh_uav/ZEDF9P": {
+      "n": 734,
+      "first": 1751712561125313117,
+      "last": 1751713294138560137,
+      "nonmonotonic": 0,
+      "dt": {
+        "n": 733,
+        "min": 0.9709873920000001,
+        "median": 1.000438282,
+        "max": 1.03089307
+      },
+      "record_minus_header_s": {
+        "n": 734,
+        "min": 0.000171749,
+        "median": 0.000423484,
+        "max": 0.0052991010000000005
+      },
+      "fields": [
+        "header",
+        "count",
+        "name",
+        "number",
+        "valid",
+        "filter_en",
+        "gps_scale",
+        "pps_gps_time",
+        "pps_mcu_time",
+        "gps_error_time",
+        "gps_extra_error_time",
+        "longitude",
+        "latitude",
+        "height",
+        "gps_velocity",
+        "__msgtype__"
+      ]
+    }
+  },
+  "errors": [],
+  "gnss_quality": "unknown",
+  "reference_usable": false,
+  "bag_duration_s": 734.267995377,
+  "lidar": {
+    "/livox/lidar": {
+      "frames": 7343,
+      "empty": 0,
+      "count_mismatch": 0,
+      "offset_max_ns": {
+        "n": 7343,
+        "min": 99680053,
+        "median": 99829965,
+        "max": 100325109
+      },
+      "timebase_minus_header_ns": {
+        "n": 7343,
+        "min": -244,
+        "median": -3,
+        "max": 243
+      }
+    }
+  },
+  "imu": {
+    "/livox/imu": {
+      "acc_norm": {
+        "n": 146854,
+        "min": 0.5353098154471153,
+        "median": 0.9957417709216322,
+        "max": 3.993727727300921
+      },
+      "gyro_norm": {
+        "n": 146854,
+        "min": 0.0005498796656149501,
+        "median": 0.04518431042537428,
+        "max": 0.7699650522769372
+      }
+    },
+    "/byh_uav/ADIS16470": {
+      "acc_norm": {
+        "n": 147315,
+        "min": 4.8481343553549126,
+        "median": 9.798524701310571,
+        "max": 14.939111680740403
+      },
+      "gyro_norm": {
+        "n": 147315,
+        "min": 0.00017639122749216107,
+        "median": 0.03927473566848878,
+        "max": 0.7773331270077837
+      }
+    },
+    "/byh_uav/BMI088": {
+      "acc_norm": {
+        "n": 146760,
+        "min": 4.651982003016168,
+        "median": 9.868650032317568,
+        "max": 16.031180289609974
+      },
+      "gyro_norm": {
+        "n": 146760,
+        "min": 0.0,
+        "median": 0.039986458338820384,
+        "max": 0.7856468194060907
+      }
+    }
+  },
+  "pointcloud2": {},
+  "preview_counts": {
+    "/livox/imu": 4001,
+    "/byh_uav/ADIS16470": 4012,
+    "/byh_uav/BMI088": 3997,
+    "/livox/lidar": 200,
+    "/byh_uav/ZEDF9P": 20
+  },
+  "preview_expected": {
+    "/livox/imu": 4001,
+    "/byh_uav/ADIS16470": 4012,
+    "/byh_uav/BMI088": 3997,
+    "/livox/lidar": 200,
+    "/byh_uav/ZEDF9P": 20
+  },
+  "error_counts": {},
+  "preview_pass": true,
+  "gnss_fields": [
+    "filter_en",
+    "height",
+    "latitude",
+    "longitude",
+    "stamp_ns",
+    "topic",
+    "valid"
+  ],
+  "gnss_valid_counts": {
+    "True": 734
+  },
+  "gnss_fix_status_counts": {
+    "absent": 734
+  }
+}

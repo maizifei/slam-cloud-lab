@@ -1,0 +1,341 @@
+{
+  "lio_local.tum": {
+    "common_1x_samples": 12436,
+    "overlap_fraction": 1.0,
+    "exact_timestamp_pairs": 12436,
+    "span_s": 1243.5052437782288,
+    "rmse_m": 0.0,
+    "horizontal_rmse_m": 0.0,
+    "vertical_rmse_m": 0.0,
+    "p95_m": 0.0,
+    "max_m": 0.0
+  },
+  "hf_local.tum": {
+    "common_1x_samples": 24864,
+    "overlap_fraction": 0.9999597828272673,
+    "exact_timestamp_pairs": 2336,
+    "span_s": 1243.1696004867554,
+    "rmse_m": 0.1772215471372568,
+    "horizontal_rmse_m": 0.1379236107619763,
+    "vertical_rmse_m": 0.11128591269384368,
+    "p95_m": 0.4019843204862624,
+    "max_m": 2.934032270947491
+  },
+  "traj_online.txt": {
+    "common_1x_samples": 23790,
+    "overlap_fraction": 0.9999579672985582,
+    "exact_timestamp_pairs": 2336,
+    "span_s": 1189.469074010849,
+    "rmse_m": 0.16820136294985982,
+    "horizontal_rmse_m": 0.12388095155472863,
+    "vertical_rmse_m": 0.11377701147457449,
+    "p95_m": 0.3982807078923515,
+    "max_m": 2.9637252477779135
+  },
+  "same_gnss_origin": true,
+  "method": "Raw exported positions; no rigid alignment; interpolate rate2 at rate1 timestamps only within <=0.2 s bracketing gap, or exact match. Global delta is interpretable only for same GNSS origin; local delta includes initialization differences.",
+  "rate1": {
+    "runtime": {
+      "ready": true,
+      "survived": true,
+      "timed_out": false,
+      "player_exit": 0,
+      "node_exit_codes": [
+        0,
+        0
+      ],
+      "monitor_received": {
+        "imu": 248858,
+        "gnss": 1244,
+        "lio": 12436,
+        "global": 23791
+      },
+      "mode": "full",
+      "rate": 1.0,
+      "requested_duration_s": 1244.294955254,
+      "replay_wall_s": 1248.051395635,
+      "expected_imu": 248858,
+      "expected_gnss": 1244
+    },
+    "fusion_summary": {
+      "lio_received": 12436,
+      "lio_submitted": 12432,
+      "gnss_submitted": 1099,
+      "global_samples": 23791,
+      "heading_locked": true,
+      "gnss_seen": 1244,
+      "gnss_rejected": 18,
+      "gnss_waiting": 73,
+      "gnss_admitted": 1153,
+      "gnss_matched": 1153
+    },
+    "gates": {
+      "runtime_ok": true,
+      "lio_count": true,
+      "lio_span": true,
+      "lio_submitted": true,
+      "hf_local_span": true,
+      "sensor_monitor_imu": true,
+      "sensor_monitor_gnss": true,
+      "primary_received": true,
+      "motion_heading_lock": true,
+      "gnss_submissions": true,
+      "global_span": true,
+      "common_truth_overlap": true,
+      "heading_lock_within_120s": true,
+      "lio_max_gap_under_1s": true,
+      "hf_global_max_gap_under_1s": true
+    },
+    "accuracy": {
+      "status": "diagnostic",
+      "common_samples": 11739,
+      "common_duration_s": 1173.8044271469116,
+      "pure_lio_initial_20s_yaw": {
+        "all": {
+          "rmse_m": 8.111426545583097,
+          "horizontal_rmse_m": 7.6523415664173005,
+          "vertical_rmse_m": 2.6901503964039173,
+          "end_m": 18.801890027959548
+        },
+        "fit_count": 200,
+        "yaw_deg": -4.64491070367295,
+        "translation_m": [
+          -1.395333444230637,
+          0.09391936160282144,
+          -0.2339063500048913
+        ],
+        "post_fit": {
+          "rmse_m": 8.181415090057424,
+          "horizontal_rmse_m": 7.718373700414323,
+          "vertical_rmse_m": 2.7133485394567054,
+          "end_m": 18.801890027959548
+        }
+      },
+      "hf_initial_20s_translation_only": {
+        "all": {
+          "rmse_m": 8.208145752482984,
+          "horizontal_rmse_m": 7.502317328636435,
+          "vertical_rmse_m": 3.329998707874511,
+          "end_m": 0.23579695201194398
+        },
+        "fit_count": 200,
+        "yaw_deg": 0.0,
+        "translation_m": [
+          -1.3537147909018614,
+          0.26014782463843256,
+          0.19354702484976705
+        ],
+        "post_fit": {
+          "rmse_m": 8.27897359822464,
+          "horizontal_rmse_m": 7.567054764853438,
+          "vertical_rmse_m": 3.358732800597499,
+          "end_m": 0.23579695201194398
+        }
+      },
+      "hf_initial_20s_yaw": {
+        "all": {
+          "rmse_m": 8.204220191494588,
+          "horizontal_rmse_m": 7.498022242970582,
+          "vertical_rmse_m": 3.329998707874511,
+          "end_m": 0.22153859378768467
+        },
+        "fit_count": 200,
+        "yaw_deg": 0.05207814854788137,
+        "translation_m": [
+          -1.3540589624020427,
+          0.21459061302889587,
+          0.19354702484976705
+        ],
+        "post_fit": {
+          "rmse_m": 8.275014228475559,
+          "horizontal_rmse_m": 7.562722688004859,
+          "vertical_rmse_m": 3.358732800597499,
+          "end_m": 0.22153859378768467
+        }
+      },
+      "pure_lio_global_yaw": {
+        "all": {
+          "rmse_m": 3.7934198633758185,
+          "horizontal_rmse_m": 3.4270627788112065,
+          "vertical_rmse_m": 1.626430130666862,
+          "end_m": 10.579031180060259
+        },
+        "fit_count": 11739,
+        "yaw_deg": 1.2825884527715399,
+        "translation_m": [
+          -5.802714534586727,
+          -7.960161896476119,
+          -2.376716230822868
+        ]
+      },
+      "hf_global_yaw": {
+        "all": {
+          "rmse_m": 7.70959653828116,
+          "horizontal_rmse_m": 7.1254653964812835,
+          "vertical_rmse_m": 2.9437427989932625,
+          "end_m": 4.253605601288287
+        },
+        "fit_count": 11739,
+        "yaw_deg": -0.9518160371587419,
+        "translation_m": [
+          -0.29450058996289386,
+          3.8781225488588973,
+          -1.3631384693401283
+        ]
+      },
+      "datum_note": "Truth local ENU and GNSS ENU origins differ; these are evaluation-only alignments, not absolute geodetic errors. Identical common times; HF translation-only preserves its causal yaw."
+    }
+  },
+  "rate2": {
+    "runtime": {
+      "ready": true,
+      "survived": true,
+      "timed_out": false,
+      "player_exit": 0,
+      "node_exit_codes": [
+        0,
+        0
+      ],
+      "monitor_received": {
+        "imu": 248858,
+        "gnss": 1244,
+        "lio": 12436,
+        "global": 23791
+      },
+      "mode": "full",
+      "rate": 2.0,
+      "requested_duration_s": 1244.294955254,
+      "replay_wall_s": 626.0129862399999,
+      "expected_imu": 248858,
+      "expected_gnss": 1244
+    },
+    "fusion_summary": {
+      "lio_received": 12436,
+      "lio_submitted": 12432,
+      "gnss_submitted": 1099,
+      "global_samples": 23791,
+      "heading_locked": true,
+      "gnss_seen": 1244,
+      "gnss_rejected": 18,
+      "gnss_waiting": 73,
+      "gnss_admitted": 1153,
+      "gnss_matched": 1153
+    },
+    "gates": {
+      "runtime_ok": true,
+      "lio_count": true,
+      "lio_span": true,
+      "lio_submitted": true,
+      "hf_local_span": true,
+      "sensor_monitor_imu": true,
+      "sensor_monitor_gnss": true,
+      "primary_received": true,
+      "motion_heading_lock": true,
+      "gnss_submissions": true,
+      "global_span": true,
+      "common_truth_overlap": true,
+      "heading_lock_within_120s": true,
+      "lio_max_gap_under_1s": true,
+      "hf_global_max_gap_under_1s": true
+    },
+    "accuracy": {
+      "status": "diagnostic",
+      "common_samples": 11739,
+      "common_duration_s": 1173.8044271469116,
+      "pure_lio_initial_20s_yaw": {
+        "all": {
+          "rmse_m": 8.111426545583097,
+          "horizontal_rmse_m": 7.6523415664173005,
+          "vertical_rmse_m": 2.6901503964039173,
+          "end_m": 18.801890027959548
+        },
+        "fit_count": 200,
+        "yaw_deg": -4.64491070367295,
+        "translation_m": [
+          -1.395333444230637,
+          0.09391936160282144,
+          -0.2339063500048913
+        ],
+        "post_fit": {
+          "rmse_m": 8.181415090057424,
+          "horizontal_rmse_m": 7.718373700414323,
+          "vertical_rmse_m": 2.7133485394567054,
+          "end_m": 18.801890027959548
+        }
+      },
+      "hf_initial_20s_translation_only": {
+        "all": {
+          "rmse_m": 8.214703957920802,
+          "horizontal_rmse_m": 7.533356271802285,
+          "vertical_rmse_m": 3.2756532781075727,
+          "end_m": 0.24575226591634844
+        },
+        "fit_count": 200,
+        "yaw_deg": 0.0,
+        "translation_m": [
+          -1.343370164513857,
+          0.2605133702062582,
+          0.19196779282320528
+        ],
+        "post_fit": {
+          "rmse_m": 8.285588293911722,
+          "horizontal_rmse_m": 7.598361446288819,
+          "vertical_rmse_m": 3.3039183869700337,
+          "end_m": 0.24575226591634844
+        }
+      },
+      "hf_initial_20s_yaw": {
+        "all": {
+          "rmse_m": 8.21045933224574,
+          "horizontal_rmse_m": 7.528727518517606,
+          "vertical_rmse_m": 3.2756532781075727,
+          "end_m": 0.23078522083514688
+        },
+        "fit_count": 200,
+        "yaw_deg": 0.056948767574965295,
+        "translation_m": [
+          -1.3437447756885277,
+          0.2107056776477862,
+          0.19196779282320528
+        ],
+        "post_fit": {
+          "rmse_m": 8.281307118873313,
+          "horizontal_rmse_m": 7.593692836120193,
+          "vertical_rmse_m": 3.3039183869700337,
+          "end_m": 0.23078522083514688
+        }
+      },
+      "pure_lio_global_yaw": {
+        "all": {
+          "rmse_m": 3.7934198633758185,
+          "horizontal_rmse_m": 3.4270627788112065,
+          "vertical_rmse_m": 1.626430130666862,
+          "end_m": 10.579031180060259
+        },
+        "fit_count": 11739,
+        "yaw_deg": 1.2825884527715399,
+        "translation_m": [
+          -5.802714534586727,
+          -7.960161896476119,
+          -2.376716230822868
+        ]
+      },
+      "hf_global_yaw": {
+        "all": {
+          "rmse_m": 7.714637799661916,
+          "horizontal_rmse_m": 7.154661661307243,
+          "vertical_rmse_m": 2.885559372494829,
+          "end_m": 4.269739428651438
+        },
+        "fit_count": 11739,
+        "yaw_deg": -0.9532783623859612,
+        "translation_m": [
+          -0.2972133667103236,
+          3.8945854921321015,
+          -1.3583391142710464
+        ]
+      },
+      "datum_note": "Truth local ENU and GNSS ENU origins differ; these are evaluation-only alignments, not absolute geodetic errors. Identical common times; HF translation-only preserves its causal yaw."
+    }
+  }
+}
