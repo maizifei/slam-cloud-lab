@@ -37,11 +37,25 @@ jobs:
           REQUEST: ${{ inputs.request }}
         run: |
           set -euo pipefail
-          python3 v2/resolve.py --before "$BEFORE" --head "$GITHUB_SHA" --manual "$REQUEST" --out resolved-plan.json --github-output "$GITHUB_OUTPUT"
+          # Persist both a success and a failed dispatch attempt; no heavy job can run after rejection.
+          set +e
+          python3 v2/resolve.py --before "$BEFORE" --head "$GITHUB_SHA" --manual "$REQUEST" --out resolved-plan.json --github-output "$GITHUB_OUTPUT" 2>&1 | tee plan-check.txt
+          rc=${PIPESTATUS[0]}
+          set -e
+          RC="$rc" python3 - <<'PYCODE'
+          import json,os,pathlib,hashlib
+          p=pathlib.Path("resolved-plan.json")
+          d={"head_sha":os.environ["GITHUB_SHA"],"run_id":int(os.environ["GITHUB_RUN_ID"]),"attempt":int(os.environ["GITHUB_RUN_ATTEMPT"]),"accepted":os.environ["RC"]=="0","plan_sha256":json.loads(p.read_text())["plan_sha256"] if p.exists() else None}
+          pathlib.Path("plan-attempt.json").write_text(json.dumps(d,indent=2)+"\n")
+          PYCODE
+          exit "$rc"
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: v2-resolved-plan
-          path: resolved-plan.json
+          name: v2-resolved-plan-a${{ github.run_attempt }}
+          path: |
+            resolved-plan.json
+            plan-attempt.json
           retention-days: 90
           if-no-files-found: error
   rtk-slam:
@@ -71,7 +85,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          name: v2-resolved-plan
+          name: v2-resolved-plan-a${{ github.run_attempt }}
       - name: Compare actual dispatch with immutable plan
         env:
           GH_TOKEN: ${{ github.token }}
@@ -80,7 +94,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v2-execution-receipt
+          name: v2-execution-receipt-a${{ github.run_attempt }}
           path: execution-receipt.json
           retention-days: 90
           if-no-files-found: error

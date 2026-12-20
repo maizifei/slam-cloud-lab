@@ -13,7 +13,7 @@ JSON_NAMES={
  'summary.json','metrics.json','comparison.json','accuracy.json','gates.json','gate.json',
  'repeatability.json','contract.json','contract_used.json','conversion.json','map_manifest.json',
  'map_enu_calibration.json','initial_hypothesis.json','sha256.json','provenance.json',
- 'resolved-plan.json','execution-receipt.json','gate-migration.json','b1-diagnostics.json',
+ 'resolved-plan.json','plan-attempt.json','execution-receipt.json','gate-migration.json','b1-diagnostics.json',
  'run12-summary.json','run12_all.json','legacy-revisions.json','historical_d_audit.json','native_rate_audit.json','enu_origin.json','source_map_manifest.json','baseline_c_initial_hypothesis.json','baseline_c_map_enu_calibration.json','baseline_c_metrics.json','run13rp1-summary.json','run13rp2-summary.json','paired_metrics.json',
  'trajectory_stats.json','runtime.json','fusion_summary.json','adapter_summary.json',
  'association_input.json','association_audit.json','sensor_delivery_audit.json',
@@ -145,11 +145,26 @@ def archive(repo,root,only_run=None):
     index=[]
     for p in sorted((root/'runs').glob('*/attempt-*.json')):
         r=json.loads(p.read_text());index.append(pick(r,'id name path head_branch head_sha attempt status conclusion created_at html_url jobs_status'))
+    by_id=defaultdict(list)
+    for entry in index:by_id[entry['id']].append(entry)
     av=[]
     for p in sorted((root/'artifacts').glob('*/manifest.json')):
         a=json.loads(p.read_text());live=next((x for x in byrun.get(a['run_id'],[]) if x['id']==a['id']),None)
         row=pick(a,'id name run_id digest size_in_bytes expires_at archive_status url')
-        row['live']=bool(live and not live['expired']);row['compact_file_count']=len(a.get('files',[]));av.append(row)
+        row['live']=bool(live and not live['expired']);row['compact_file_count']=len(a.get('files',[]))
+        row['attempt']=None
+        # API artifact metadata has no attempt field. For repeated runs use the recorded attempt start bounds.
+        attempts=[]
+        for item in by_id.get(a['run_id'],[]):
+            rec=json.loads((root/'runs'/str(a['run_id'])/f"attempt-{item['attempt']}.json").read_text())
+            if rec.get('run_started_at') and rec['run_started_at']<=a['created_at']:attempts.append((rec['run_started_at'],item['attempt']))
+        if attempts:row['attempt']=max(attempts)[1]
+        row['experiment_id']=None
+        for n in ('resolved-plan.json','execution-receipt.json'):
+            found=list((p.parent/'files').rglob(n)) if (p.parent/'files').is_dir() else []
+            if len(found)==1:
+                row['experiment_id']=json.loads(found[0].read_text()).get('experiment_id')
+        av.append(row)
     dump(root/'index.json',{'schema_version':2,'runs':index,'artifacts':av})
     print(f'ledger: {len(index)} attempts, {len(av)} artifacts, {new} downloaded this pass')
     print('archive status:',dict(__import__('collections').Counter(a['archive_status'] for a in av)))

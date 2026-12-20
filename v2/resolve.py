@@ -3,6 +3,8 @@
 import argparse, hashlib, json, pathlib, re, subprocess, sys
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 ID=re.compile(r'^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$')
+# The P0 executor mapping is an audited lock of the three existing recipes.
+FROZEN_RECIPE_DIGESTS={'rtk-slam': '723a9cca47f0ca2e45e76852e870b5b80b4fec0aa650ae6743eb5fcf57dfd5a6', 'msn-de': '84f691ac8f304b01cb52625533a0a428ca0b2f4e70aa3b3eb3dd7f7bb71109db', 'i2nav-robot': 'c956a49b7e6a8be2b4651eb6680b29e9385d0d210c5218a5c5bbeea18f6bf0bd'}
 SHA=re.compile(r'^[a-f0-9]{40}$')
 def require(ok,msg):
     if not ok:raise ValueError(msg)
@@ -24,6 +26,7 @@ def catalog_check(catalog,root):
     require(catalog['schema_version']==2,'unknown catalog schema')
     ids=[x['id'] for x in catalog['recipes']]; identifiers(ids,'recipe IDs')
     for d in catalog['recipes']:
+        require(d['id'] in FROZEN_RECIPE_DIGESTS and digest(canonical(d))==FROZEN_RECIPE_DIGESTS[d['id']], 'unverified recipe content: '+d['id'])
         require(SHA.fullmatch(d['snapshot']) is not None,'invalid snapshot')
         identifiers(d['sequences'],'sequences');identifiers(d['variants'],'variants')
         require(type(d['gnss_hz']) in (int,float) and d['gnss_hz']>0,'invalid frequency')

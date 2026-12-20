@@ -24,3 +24,12 @@ python3 v2/resolve.py --request v2/requests/V2-P0-PLAN-A.json --out /tmp/resolve
 ```
 
 P0 支持按数据集选择完整冻结配方。进一步拆分构建、回放与评价脚本，移除数据集相关源码生成器，新增地图融合配置，以及实际候选 checkout 参数化属于 P1/P2。禁止仅改请求中的 SHA 就声称候选已执行。
+
+也可用脚本快速查找，参数为证据分支检出的账本目录。
+
+```bash
+python3 v2/query.py /path/to/evidence/v2-ledger 'Campus07' --details
+python3 v2/query.py /path/to/evidence/v2-ledger 'Run14' --status failure
+```
+
+每次 dispatch 的计划、回执使用 attempt 后缀。旧 v1 执行器自身的产物名未参数化，原有 run 上重试如遇上传冲突将失败并归档，推荐新增 ID 重新执行。回执不会用其他 attempt 的产物充当当轮结果。

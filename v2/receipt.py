@@ -11,7 +11,10 @@ def main():
     if execute:
         raw=subprocess.check_output(['gh','api','--paginate','--slurp',f'repos/{a.repo}/actions/runs/{a.run_id}/artifacts?per_page=100'],text=True)
         rows=[x for page in json.loads(raw) for x in page['artifacts']]
-        byname={x['name']:x for x in rows}
+        attempt=json.loads(subprocess.check_output(['gh','api',f'repos/{a.repo}/actions/runs/{a.run_id}/attempts/{a.attempt}'],text=True))
+        started=attempt.get('run_started_at')
+        require(started is not None,'attempt start not available')
+        byname={x['name']:x for x in rows if x['created_at']>=started and not x['expired']}
         for name in plan['expected_artifacts']:
             if name not in byname:missing.append(name)
             else:artifacts.append({k:byname[name][k] for k in ('id','name','digest','size_in_bytes','expires_at')})
