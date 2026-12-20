@@ -8,7 +8,7 @@
 | V2-01 | P0 | 历史证据收口 | 临期 Run12、Run14、B1/B2 原始 ZIP 校验及备份；历史 Run/Attempt/Artifact 索引；小型指标与参数持久化 | 已通过（紧凑证据及原始关键备份） |
 | V2-02 | P0 | 每轮实验自动归档 | 成功、失败、取消、重复执行均有独立记录；缺失证据显式标记；可查询 SHA、指标及产物 | 已通过（真实回放自动归档） |
 | V2-03 | P0 | 统一请求与可执行计划 | A 的 6 序列 24 案例等价；重复、未知变体、错误频率、无合格案例、未验证 SHA 下载前拒绝；请求驱动工作流选择；发出实际执行回执 | 已通过（计划、CI、真实调度与回执） |
-| V2-04 | P1 | B2 兼容回放及共用 GNSS 模块 | 原基线与共享 Gate 的真实数据配对验证，检查因子关联、权重和轨迹；统一策略代码，兼容配置保留 | 进行中（V2-P1-04-A 真实配对） |
+| V2-04 | P1 | B2 兼容回放及共用 GNSS 模块 | 原基线与共享 Gate 的真实数据配对验证，检查因子关联、权重和轨迹；统一策略代码，兼容配置保留 | 进行中（迁移/预检通过；A-R 回放中；i2Nav 闭环重复性待治理） |
 | V2-05 | P1 | Campus07 重复性 | 固定输入与配置的重复试验；定位关联和因子序列差异；i2Nav 单独 1× 验证 | 待开始 |
 | V2-06 | P1 | 数据来源和标准化分离 | 抽取 provider、包转换和独立参考；新增同格式序列无须改算法或 YAML；冷恢复/缓存校验通过 | 待开始 |
 | V2-07 | P1 | 地图链路修复 | 固定地图前端重复性及健康观测 HF 隔离检查；独立局部里程计和地图位姿接入；禁用 GNSS 的 B 合格 | 待开始 |
@@ -56,3 +56,5 @@
 - A 轮最终结果：RTK/MSN 同一 replay-stage SHA 防护失败；i2Nav 两臂完整运行，1100 左右质量事件中的共同时间戳为 1099/1099，提交 880/880（时间戳完全一致），880/880 OEM7 因子成功关联，LIO 差异为 0，全局轨迹差异 RMS 0.2945 m、P95 0.8159 m，全部轨迹门槛通过。但完整原因/状态/接纳一致率 97.09% < 98%，实际 sigma 相对差异 P95 16.31% > 5%。冻结门控算法等价性与闭环运行等价性必须区分；不提升候选。A-R 预检（实际 replay 阶段哈希、五种 B2 等价性）通过，并已启动 RTK/MSN 重试。新增只读诊断 I2-DIAG 用原始 ZIP SHA 校验后定位最早状态/门控差异，不放宽门槛。
 - [I2-DIAG](https://github.com/maizifei/slam-cloud-lab/actions/runs/50617471079) 已通过：接纳决策 1099/1099 完全一致，原因不同 32 次、状态 20 次。首次原因变化在首个 Gate 日志后 426 s，但 HF 局部轨迹在首个 Gate 前 47.14 s 已有微小差异、前 19.59 s 已出现 >1 cm 差异；首次 Gate 输入的 residual 与 covariance age 已不同（0.0962 vs 0.1103 s）。这表明闭环差异先于 Gate 输出差异，不能归因为共享 Gate 的状态机逻辑修改。先复用 P0 的同版本 recovery 原始结果做同条件跨 Run 重复性诊断；不放宽兼容门槛，不宣布 V2-04 完成。
 - [I2-REPEAT](https://github.com/maizifei/slam-cloud-lab/actions/runs/50617741790) 已通过诊断执行：严格校验 P0 与 A 的归一化输入哈希、上游 SHA、有效配置及 2× full recovery 条件。在两次**同一旧实现**跨 Run 比较中，门控完整决策一致率 97.27%、sigma 相对差异 P95 19.77%、全局轨迹差异 RMS 0.3040 m；同样未满足预设 98%/5% 门槛。相比旧版/共享版 97.09%/16.31%/0.2945 m，已确认旧版本本身具有同量级闭环重复性波动，不能将 A 的差异归因于共享 Gate。该结果是跨 runner 诊断，不是同 runner 多轮统计，也不据此调整门槛。i2Nav 兼容迁移的源码/决策等价性已获证，严格闭环资格仍未通过。待 A-R RTK/MSN 实际结果后收口 V2-04，再处理 V2-05 的控制变量重复性；不晋升任何新版本。
+
+- [自动归档账本](https://github.com/maizifei/slam-cloud-lab/blob/evidence/v2/v2-ledger/INDEX.md) 已核验 A、I2-DIAG 和 I2-REPEAT 产物写入 evidence/v2。收口时快照 `fc474c6805455ab334a3760f42fca6440ecf2693`：163 次 Run/Attempt、228 个产物、183 个紧凑证据，A-R 尚在运行。直接查阅 [i2Nav A 对比](https://github.com/maizifei/slam-cloud-lab/tree/evidence/v2/v2-ledger/artifacts/17362253583/files)、[首次差异诊断](https://github.com/maizifei/slam-cloud-lab/tree/evidence/v2/v2-ledger/artifacts/17363130044/files)、[同版本控制对照](https://github.com/maizifei/slam-cloud-lab/tree/evidence/v2/v2-ledger/artifacts/17361674941/files)。下一次先检查 A-R 的真实回放与严格门控，不重复 i2Nav 完整比较，不绕过重复性阻塞。
