@@ -145,3 +145,5 @@ MSN-DE 仍有 5 次完整门控决策不同，sigma 相对差异最大 9.63（�
 - 严格门槛：与历史 metadata 及 IMU/LiDAR/GNSS 每流 header stamp digest 一致，MSN 额外要求 DB3 完全相同；四路收发精确一致、稳定启动 gate、有效轨迹、LIO received/submitted >=98%/97%、锁定航向、实际因子成功关联且无超 25ms/拒绝。每组一轮仅验证集成和指标可计算，不是同 runner 旧/新配对精度等价或候选晋升；保留已有 P1-05 重复性波动。
 - B1 的本地 CAS 在 Actions runner 生命周期内有效。跨 Run 大型标准化数据存储尚未验收：不擅自额外向公开仓库/cache 发布原始数据，现有 i2Nav normalized 恢复机制保留。B2 迁移 i2Nav 执行器到同一 runner 输入契约，验证跨运行恢复路径及确定长期存储策略；之后才推进 V2-07 地图定位链路。保留 P0/v1 工作流及默认基线。
 
+
+- [V2-P1-06-B1 自动调度](https://github.com/maizifei/slam-cloud-lab/actions/runs/50640448991)（提交 `5af4e08cfa257be52095139cf23612b5dda293b7`）已启动。[数据与 runner 契约预检](https://github.com/maizifei/slam-cloud-lab/actions/runs/50640448991/job/156259227155) 通过（6+2 项测试），[P0 回归 CI](https://github.com/maizifei/slam-cloud-lab/actions/runs/50640448956) 通过。RTK/MSN 两组真实 job 已进入队列；待回放、实际关联、精度评价及归档结果后再验收 B1。未触发 B2 或 V2-07。
