@@ -8,9 +8,9 @@
 | V2-01 | P0 | 历史证据收口 | 临期 Run12、Run14、B1/B2 原始 ZIP 校验及备份；历史 Run/Attempt/Artifact 索引；小型指标与参数持久化 | 已通过（紧凑证据及原始关键备份） |
 | V2-02 | P0 | 每轮实验自动归档 | 成功、失败、取消、重复执行均有独立记录；缺失证据显式标记；可查询 SHA、指标及产物 | 已通过（真实回放自动归档） |
 | V2-03 | P0 | 统一请求与可执行计划 | A 的 6 序列 24 案例等价；重复、未知变体、错误频率、无合格案例、未验证 SHA 下载前拒绝；请求驱动工作流选择；发出实际执行回执 | 已通过（计划、CI、真实调度与回执） |
-| V2-04 | P1 | B2 兼容回放及共用 GNSS 模块 | 原基线与共享 Gate 的真实数据配对验证，检查因子关联、权重和轨迹；统一策略代码，兼容配置保留 | 阶段性收口（RTK/MSN 通过；i2Nav 严格闭环资格依赖 V2-05） |
-| V2-05 | P1 | Campus07 重复性 | 固定输入与配置的重复试验；定位关联和因子序列差异；i2Nav 单独 1× 验证 | 进行中（V2-P1-05-A） |
-| V2-06 | P1 | 数据来源和标准化分离 | 抽取 provider、包转换和独立参考；新增同格式序列无须改算法或 YAML；冷恢复/缓存校验通过 | 待开始 |
+| V2-04 | P1 | B2 兼容回放及共用 GNSS 模块 | 原基线与共享 Gate 的真实数据配对验证，检查因子关联、权重和轨迹；统一策略代码，兼容配置保留 | 通过（RTK/MSN 原速和 i2Nav 1×；2× 不具备资格） |
+| V2-05 | P1 | Campus07 重复性 | 固定输入与配置的重复试验；定位关联和因子序列差异；i2Nav 单独 1× 验证 | 通过（筛查门槛；非确定性保留已知风险） |
+| V2-06 | P1 | 数据来源和标准化分离 | 抽取 provider、包转换和独立参考；新增同格式序列无须改算法或 YAML；冷恢复/缓存校验通过 | 进行中（V2-P1-06-A 数据层独立验证；B 消费端集成） |
 | V2-07 | P1 | 地图链路修复 | 固定地图前端重复性及健康观测 HF 隔离检查；独立局部里程计和地图位姿接入；禁用 GNSS 的 B 合格 | 待开始 |
 | V2-08 | P2 | 统一三种融合配置 | 单代码基座，A/B/C 明确观测语义、初始化与源可用性；C 地图-ENU 注册和切换测试 | 待开始 |
 | V2-09 | P2 | 能力驱动 benchmark | 场景级注册、按配置生成矩阵、留出场景、跨配置配对消融；无合格案例显式拒绝 | 待开始 |
@@ -90,3 +90,26 @@ MSN-DE 仍有 5 次完整门控决策不同，sigma 相对差异最大 9.63（�
 - 诊断程序的执行成功与 repeatability_pass/candidate_compatibility_pass 严格区分。二进制、参数、数据质量、回放和证据缺失均不能获得通过。三次/两次重复仅适合筛查和定位，不能据此估计可靠总体方差。先评估实际结果再考虑调度或算法修改，V2-06 和 V2-07 尚未推进。
 - [V2-P1-05-A](https://github.com/maizifei/slam-cloud-lab/actions/runs/50622526352) 已自动触发（提交 b7ddbe2c5d000290bf32d4b9640c7f77cba3db34）。[预检](https://github.com/maizifei/slam-cloud-lab/actions/runs/50622526352/job/156203152858) 与 [P0 CI](https://github.com/maizifei/slam-cloud-lab/actions/runs/50622526270) 已通过，Campus07、i2Nav 并行准备。另增加 P1-04 原始产物 SHA 校验后的轻量回溯诊断，验证新关联时间戳解析器并定位 MSN06 sigma 尾部，不重复真实回放。
 - [V2-P1-05-A-PRIOR-DIAG](https://github.com/maizifei/slam-cloud-lab/actions/runs/50622756362) 已完成并自动归档，[完整诊断 JSON](https://github.com/maizifei/slam-cloud-lab/blob/c20fdb1142adbafa16fa7ee6c3622d600ad13cf8/v2-ledger/artifacts/17365110072/files/comparison.json)。三份原始产物的 SHA 均校验通过，验证真实日志的关联时间戳解析。RTK 8922、MSN 6566 个 matched buffered 因子的关联状态时间戳完全一致，factor status 日志顺序一致；MSN 有 5 个 sigma 相对差异超过 5% 的 epoch，最大 963.15% 出现在首个 Gate 后 542 s，legacy trusted/innovation_pass vs shared candidate/soft_recovery（sigma_x 0.0300 vs 0.3186 m），故不能只看 P95。i2Nav 13312 个匹配 buffered 因子全部状态一致，但 11304 个关联状态时间戳差异 >1 us，关联偏移差 P95 19.96 ms，日志中的因子状态顺序不同。HF 局部轨迹 >1 cm 差异早于首个 Gate 19.59 s，LIO 位置仍完全一致。这是回放/后端状态关联不一致的证据，尚不能单凭此确定调度、初始化或优化器底层的唯一原因。P1-05-A 的 i2Nav 1× 同版本控制实验继续运行；不抢跑新调参实验。
+
+### V2-05-A 验收与阶段性结论
+
+[V2-P1-05-A](https://github.com/maizifei/slam-cloud-lab/actions/runs/50622526352) 六作业成功，8 个产物已归档索引。MSN 3 次（3 个配对）、i2Nav 原速 2 次（1 个配对）全部 repeatability_pass=true；i2Nav 自动执行共享 Gate 候选，与两次旧版均通过 candidate_compatibility_pass，原门槛未改。证据：[MSN 重复性](https://github.com/maizifei/slam-cloud-lab/blob/a209d7f8878cc5241fa4f13b15b9cdcc41ca34b0/v2-ledger/artifacts/17366342778/files/repeat/repeatability.json)、[MSN 条件参考](https://github.com/maizifei/slam-cloud-lab/blob/a209d7f8878cc5241fa4f13b15b9cdcc41ca34b0/v2-ledger/artifacts/17366342778/files/repeat/paired_metrics.json)、[i2Nav 重复性与候选](https://github.com/maizifei/slam-cloud-lab/blob/a209d7f8878cc5241fa4f13b15b9cdcc41ca34b0/v2-ledger/artifacts/17367517329/files/repeat/repeatability.json)。
+
+| 配对 | 决策一致率 | sigma 相对 P95 | HF 全局位置差异 RMS | P95 | peak |
+|---|---:|---:|---:|---:|---:|
+| MSN r1/r2 | 100% | 2.24e-8 | 0.00414 m | 0.00724 m | 0.13058 m |
+| MSN r1/r3 | 99.6633% | 6.03e-12 | 0.33703 m | 0.74073 m | 1.96709 m |
+| MSN r2/r3 | 99.6633% | 2.25e-8 | 0.33687 m | 0.74052 m | 1.96674 m |
+| i2Nav r1/r2 1× | 98.1802% | 0.2310% | 0.02426 m | 0.03619 m | 0.54180 m |
+| i2Nav r1/candidate | 98.9081% | 0.2799% | 0.02077 m | 0.04846 m | 0.54208 m |
+| i2Nav r2/candidate | 98.7261% | 0.2093% | 0.02262 m | 0.04825 m | 0.32826 m |
+
+全部 LIO 轨迹字节一致；MSN 6183、i2Nav 13312 个匹配 buffered 因子关联状态时间戳完全一致。i2Nav 原速的同版本 RMS 2.43 cm，候选 2.08/2.26 cm，相较此前 2× 同版本 30.40 cm 和候选 29.45 cm 明显改善；跨 Run 与同 runner/原速条件同时变化，不能量化回放倍率的独立因果贡献。原速下 i2Nav 仍有 factor status 日志顺序和 covariance age 差异、sigma 尾部最大 257.2%。MSN 同版本 r3 全局轨迹差异最大 1.967 m（接近 2 m 门槛）；560 个公共 ENU 天线条件参考 RMSE 为 2.05082/2.05146/1.81755 m，极差 0.23391 m；sigma 单个 epoch 尾部最大 314.5%，首个 Gate 前 HF 已变化，关联时间戳相同。因此仅确认工程筛查资格，不声称确定性或解决 HF 底层调度问题，RMSE 改善小于既有重复波动不能单轮晋升。正式后续基准优先使用原速；i2Nav 2× 仅保留历史及探索试验，未通过兼容资格。无算法晋升、保持 v1 默认。V2-04/V2-05 阶段收口，V2-06 可继续。
+
+## P1 · V2-06-A 独立数据层
+
+三类已验证数据源保持既有源锁与传感器语义。新增 `v2/data` 数据源注册、provider 接口、数据格式 normalizer、统一只含 sensors 的 ROS2 bag、隔离 reference 和 calibration、转换与源回执、内容哈希/实际 SQLite topic/type/count 验证。CLI 分为 plan/acquire/recover-check/normalize/verify；真实 job 不构建 HF、Super-LIO 或 GTSAM。RTK 仅构建 Livox 自定义消息 wire schema，不引入完整驱动。MSN 冻结转换器只迁出物理标定及 PC2/CustomMsg 解码配置依赖，严格源片段匹配，不再写入算法 YAML。i2Nav 首选经 hash 校验的 normalized/现有工作流产物，其次 reduced cache，否则使用锁定 OneDrive 清单的独立获取与 ROS1 reduce/ROS2 转换。
+- [数据请求](data/request.json) 初次选 RTK Construction02 和 MSN Campus07 冷取及完整转换，i2Nav Building00 恢复/校验。三案例独立并行，真实计数与冻结历史验收一致，无重型融合回放；不把历史恢复报告成新下载。
+- 同格式已经注册的 RTK 三序列和 MSN 两序列可直接换请求矩阵；新增未登记序列必须提供校验与预期计数，对于不同传感器/语义需新增或扩展 normalizer。Kaggle 当前冻结 Campus 多卷格式；OneDrive Building00 冻结转换器仍需为新场景验证时间基准/外参和 source spec。不是宣称所有新数据集已无需修改适配代码。
+- 本轮只上传紧凑数据包 manifest、source receipt、conversion、calibration，不重复上传或缓存大型完整数据，避免挤出已有效的 v1 缓存。下一阶段 V2-06-B 接入独立 runner consumer 与按 contract key 的持久化/缓存策略，验证不读取 reference、端到端真实融合回放、同内容 parity 和冷/热缓存；A 的真实结果未完成前不称 V2-06 已通过。
+

@@ -1,0 +1,204 @@
+{
+  "schema_version": 1,
+  "datasets": {
+    "rtk-slam": {
+      "snapshot": "042ed37914c387ba1b189786db3a2f1afbf44b94",
+      "provider": "huggingface",
+      "normalizer": "rtk-slam",
+      "reference_scope": "official sparse control points, not continuous dense trajectory",
+      "source": {
+        "provider": "huggingface",
+        "public_url": "https://huggingface.co/datasets/Willyzw/rtk-slam-dataset",
+        "revision": "8abf10110b6e41ae2c9d0a03906d1027b48b8cf8",
+        "eval_repo": "https://github.com/Willyzw/rtk-slam-eval",
+        "eval_revision": "f2921a58caf5a87c1f4f73b48c6f2a5e35f92924",
+        "secrets": []
+      },
+      "sequences": {
+        "construction_seq1": {
+          "sequence": "construction_seq1",
+          "bytes": 13180936192,
+          "sha256": "adf7e5e8f8d73a0a3a0c09f80d846ca3a88446809ee391a818260d4bd3d03a7a",
+          "lidar_count": 7286,
+          "counts": [
+            7286,
+            148203,
+            1885
+          ]
+        },
+        "construction_seq2": {
+          "sequence": "construction_seq2",
+          "bytes": 10656112640,
+          "sha256": "9e808703a57d7be6afa6a37abb8f5d65c6566f71f4864cd4c24cb01f6ab82af5",
+          "lidar_count": 5878,
+          "counts": [
+            5878,
+            119819,
+            1382
+          ]
+        },
+        "stadtgarten_seq1": {
+          "sequence": "stadtgarten_seq1",
+          "bytes": 30263574528,
+          "sha256": "6f674fff7182e54d2aa12cac36b0be36d022f67e8624b3df4d1acf8018fa6e5b",
+          "lidar_count": 15795,
+          "counts": [
+            15795,
+            320460,
+            8720
+          ]
+        }
+      },
+      "topics": {
+        "lidar": "/rtk/livox_lidar",
+        "imu": "/livox/imu",
+        "gnss": "/rtk/fixed"
+      },
+      "calibration": {
+        "t_imu_lidar_m": [
+          -0.011,
+          -0.023,
+          0.044
+        ],
+        "r_imu_lidar_row_major": [
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "t_imu_antenna_m": [
+          0.023,
+          -0.023,
+          0.09
+        ],
+        "t_imu_base_m": [
+          -0.073,
+          -0.023,
+          -0.172
+        ]
+      }
+    },
+    "msn-de": {
+      "snapshot": "042ed37914c387ba1b189786db3a2f1afbf44b94",
+      "provider": "kaggle",
+      "normalizer": "msn-de",
+      "reference_scope": "conditional ENU antenna GNSS/INS reference, not independent ground truth",
+      "source": {
+        "provider": "kaggle",
+        "public_url": "https://www.kaggle.com/datasets/lizhipro2025/msn-de-campus",
+        "owner": "lizhipro2025",
+        "slugs": [
+          "msn-de-campus",
+          "msn-de-campus-2",
+          "msn-de-campus-3"
+        ],
+        "optional_secrets": [
+          "KAGGLE_USERNAME",
+          "KAGGLE_KEY"
+        ],
+        "parts": 34,
+        "part_bytes": 2097152000,
+        "last_part": "campus.z00",
+        "last_part_bytes": 315842275,
+        "open_sky": "msn-de-open-sky (Run13-B3, 49429779810)"
+      },
+      "sequences": {
+        "06_1128_outdoor_campus": {
+          "counts": [
+            125822,
+            6291,
+            373
+          ]
+        },
+        "07_1128_outdoor_campus": {
+          "counts": [
+            118266,
+            5913,
+            346
+          ]
+        }
+      },
+      "topics": {
+        "lidar": "/rtk/livox_lidar",
+        "imu": "/livox/imu",
+        "gnss": "/rtk/fixed"
+      },
+      "calibration": {
+        "t_imu_lidar_m": [
+          -0.011,
+          -0.023,
+          0.044
+        ],
+        "r_imu_lidar_row_major": [
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    "i2nav-robot": {
+      "snapshot": "b2e3378c238f8ba184e7be587a6ad7fe7a1e216f",
+      "provider": "onedrive-rclone",
+      "normalizer": "i2nav-robot",
+      "reference_scope": "dense ADIS-derived reference transformed to internal MID360 IMU ENU; frozen initial 20 s alignment; not absolute geodetic accuracy",
+      "source": {
+        "provider": "onedrive-rclone",
+        "public_url": "https://1drv.ms/f/c/7da41598f6f07e02/EgJ-8PaYFaQggH3CBQAAAAABlmP45s_NHaBuLd3xXk04AA?e=sMNBhd",
+        "upstream": "https://github.com/i2Nav-WHU/i2Nav-Robot",
+        "upstream_revision": "2ffdca6d56e6432d4daf27c070e570171548f32d",
+        "remote": "onedrive",
+        "drive_id": "7DA41598F6F07E02",
+        "root_folder_id": "7DA41598F6F07E02!1474",
+        "secrets": [
+          "ONEDRIVE_RCLONE_CONFIG"
+        ],
+        "sequence": "building00",
+        "conversion_fingerprint": "18ba620bc46de1260c96635e9b045c198d1d88c488bae38e8eeafc82acf49371",
+        "reduced_cache_key": "i2nav-ros1-v1-building00-3af3cc3ac04e672a1c23a774efbac7f23d63586caf69a518a3d19a27122c248f",
+        "normalized_cache_key": "i2nav-ros2-v1-building00-3af3cc3ac04e672a1c23a774efbac7f23d63586caf69a518a3d19a27122c248f-18ba620bc46de1260c96635e9b045c198d1d88c488bae38e8eeafc82acf49371",
+        "counts": {
+          "/livox/mid360/imu": 248858,
+          "/livox/mid360/points": 12442,
+          "/novatel/oem7/fix": 1244,
+          "/ublox/f9p/fix": 1244
+        },
+        "duration_seconds": 1244.295,
+        "source_manifest_hashfiles_sha256": "3af3cc3ac04e672a1c23a774efbac7f23d63586caf69a518a3d19a27122c248f",
+        "normalized_artifact": "i2nav-building00-full-d1-18ba620bc46de1260"
+      },
+      "sequences": {
+        "building00": {
+          "counts": {
+            "/livox/mid360/imu": 248858,
+            "/livox/mid360/points": 12442,
+            "/novatel/oem7/fix": 1244,
+            "/ublox/f9p/fix": 1244
+          },
+          "payload_lock": {
+            "bag/bag.db3": "33fc54751d42ba74d010a1d24cce0988d555282f16d6b7b96f46f945b191c386",
+            "contract.json": "4d3624528aa70214feabe2fd65d86f8fa017aa0fa8ed6393e7c863463e34f302",
+            "truth_adis_ned_unix.tum": "e09856b2910d28e7adf73e5dd118e050d7958c20285a6dcdd641544d71c7719c",
+            "truth_mid360_enu_flu.tum": "cc8bffb9b1d7232c5572faa5d96d977c6a915c52ce9d608e1e4138e7d4e7b576"
+          }
+        }
+      },
+      "topics": {
+        "lidar": "/livox/mid360/points",
+        "imu": "/livox/mid360/imu",
+        "gnss": "/novatel/oem7/fix",
+        "gnss_secondary": "/ublox/f9p/fix"
+      }
+    }
+  }
+}

@@ -1,0 +1,185 @@
+name: SLAM Cloud Lab v2 - P1-06 data layer
+run-name: V2-P1-06-A independent dataset preparation
+on:
+  push:
+    branches: [main]
+    paths: ['v2/data/request.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: v2-p1-06-data
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test registry, bundle and provider contracts
+        run: python3 -m unittest discover -s v2/data -p 'test_*.py' -v
+      - name: Resolve immutable data-only request
+        id: plan
+        run: python3 v2/data/cli.py plan
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v2-p1-06-plan
+          path: data-evidence/
+  prepare:
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    name: Data only - ${{ matrix.id }}
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base
+    timeout-minutes: 240
+    defaults:
+      run:
+        shell: bash
+    env:
+      DATASET: ${{ matrix.dataset }}
+      SEQUENCE: ${{ matrix.sequence }}
+      CASE_KEY: ${{ matrix.key }}
+    steps:
+      - name: Install only data tooling
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git curl python3-venv python3-numpy ca-certificates
+          if [[ "$DATASET" == rtk-slam ]]; then
+            apt-get install -y --no-install-recommends build-essential cmake python3-colcon-common-extensions ros-jazzy-rosidl-default-generators ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-rosbag2-py
+          fi
+          apt-get clean
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.snapshot }}
+          path: legacy
+          persist-credentials: false
+      - name: Set up independent decoders
+        working-directory: legacy
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ matrix.snapshot }}"
+          if [[ "$DATASET" == rtk-slam ]]; then
+            bash ../v2/data/setup_rtk.sh
+          else
+            python3 -m venv .data-venv --system-site-packages
+            if [[ "$DATASET" == msn-de ]]; then
+              .data-venv/bin/pip install 'numpy==2.2.6' 'rosbags==0.10.11' 'requests==2.32.5' 'PyYAML==6.0.2' 'scipy==1.15.3'
+            else
+              .data-venv/bin/pip install 'rosbags==0.11.11' 'numpy==2.5.5' 'PyYAML==6.0.2'
+            fi
+          fi
+          # Keep frozen converters for parity, but eliminate access to any estimator configuration.
+          rm -rf config adapter
+      - uses: actions/cache/restore@v4
+        if: matrix.provider == 'onedrive-rclone' && matrix.mode == 'recover'
+        with:
+          path: legacy/i2nav_ready
+          key: ${{ matrix.normalized_cache_key }}
+      - name: Locate available normalized workflow-only bundle
+        id: previous
+        if: matrix.provider == 'onedrive-rclone' && matrix.mode == 'recover'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_NAME: ${{ matrix.legacy_artifact }}
+        run: |
+          if [[ ! -d legacy/i2nav_ready ]]; then
+            python3 - <<'PY'
+          import json,os,urllib.request,urllib.parse
+          u='https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/artifacts?'+urllib.parse.urlencode({'name':os.environ['ARTIFACT_NAME'],'per_page':100})
+          req=urllib.request.Request(u,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json'})
+          with urllib.request.urlopen(req) as r: rows=json.load(r)['artifacts']
+          rows=[x for x in rows if not x['expired'] and (x.get('workflow_run') or {}).get('head_branch')=='main']
+          if rows:
+              with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('run_id='+str(max(rows,key=lambda x:x['created_at'])['workflow_run']['id'])+'\n')
+          PY
+          fi
+      - uses: actions/download-artifact@v4
+        if: matrix.provider == 'onedrive-rclone' && steps.previous.outputs.run_id != ''
+        continue-on-error: true
+        with:
+          name: ${{ matrix.legacy_artifact }}
+          path: legacy/i2nav_ready
+          run-id: ${{ steps.previous.outputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Verify recovered normalized bundle
+        id: recovered
+        if: matrix.provider == 'onedrive-rclone'
+        working-directory: legacy
+        run: |
+          if [[ -d i2nav_ready ]] && python3 ../v2/data/cli.py recover-check --dataset "$DATASET" --sequence "$SEQUENCE" --recovery normalized; then
+            echo 'ready=true' >> "$GITHUB_OUTPUT"
+          else
+            rm -rf i2nav_ready
+            echo 'ready=false' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/cache/restore@v4
+        if: matrix.provider == 'onedrive-rclone' && matrix.mode == 'recover' && steps.recovered.outputs.ready != 'true'
+        with:
+          path: legacy/prepared
+          key: ${{ matrix.reduced_cache_key }}
+      - name: Verify recovered reduced data
+        id: reduced
+        if: matrix.provider == 'onedrive-rclone' && steps.recovered.outputs.ready != 'true'
+        working-directory: legacy
+        run: |
+          if [[ -d prepared ]] && python3 ../v2/data/cli.py recover-check --dataset "$DATASET" --sequence "$SEQUENCE" --recovery reduced; then
+            echo 'ready=true' >> "$GITHUB_OUTPUT"
+          else
+            rm -rf prepared
+            echo 'ready=false' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Acquire source from configured provider (no fusion code)
+        if: matrix.provider != 'onedrive-rclone' || (steps.recovered.outputs.ready != 'true' && steps.reduced.outputs.ready != 'true')
+        working-directory: legacy
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          RCLONE_CONFIG_TEXT: ${{ secrets.ONEDRIVE_RCLONE_CONFIG }}
+        run: |
+          set -euo pipefail
+          # Scope credentials to only the selected provider.
+          if [[ "$DATASET" != msn-de ]]; then unset KAGGLE_USERNAME KAGGLE_KEY; fi
+          if [[ "$DATASET" != i2nav-robot ]]; then unset RCLONE_CONFIG_TEXT; fi
+          if [[ "$DATASET" == i2nav-robot ]]; then apt-get install -y --no-install-recommends rclone; fi
+          if [[ "$DATASET" == rtk-slam ]]; then py=python3; else py=.data-venv/bin/python; fi
+          "$py" ../v2/data/cli.py acquire --dataset "$DATASET" --sequence "$SEQUENCE"
+      - name: Normalize into sensors plus isolated reference
+        working-directory: legacy
+        run: |
+          set -eo pipefail
+          if [[ "$DATASET" == rtk-slam ]]; then
+            source /opt/ros/jazzy/setup.bash
+            source msg_ws/install/setup.bash
+            py=python3
+          else
+            py=.data-venv/bin/python
+          fi
+          "$py" ../v2/data/cli.py normalize --dataset "$DATASET" --sequence "$SEQUENCE"
+      - name: Verify bundle independently of provider and decoder runtime
+        working-directory: legacy
+        run: |
+          python3 ../v2/data/cli.py verify --dataset "$DATASET" --sequence "$SEQUENCE"
+          python3 - <<'PY'
+          import json,os
+          m=json.load(open('bundle/bundle-manifest.json'))
+          assert m['contract_key']==os.environ['CASE_KEY']
+          assert m['reference_evaluation_only']
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-p1-06-${{ matrix.id }}-compact
+          path: |
+            legacy/data-evidence/
+            legacy/source-receipt.json
+          if-no-files-found: warn
+          retention-days: 90
