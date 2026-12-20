@@ -6,7 +6,7 @@ on:
       - '.github/workflows/v2-evidence.yml'
       - 'v2/archive.py'
   workflow_run:
-    workflows: ['SLAM Cloud Lab v2 - benchmark', 'SLAM Cloud Lab v2 - P1-04 compatibility', 'SLAM Cloud Lab v2 - P1-04 compatibility retry', 'SLAM Cloud Lab v2 - P1-04 i2Nav diagnosis', 'SLAM Cloud Lab v2 - P1-04 i2Nav repeatability', 'SLAM Cloud Lab v2 - P1-05 repeatability', 'SLAM Cloud Lab v2 - P1-05 prior evidence diagnosis', 'SLAM Cloud Lab v2 - P1-06 data layer', 'SLAM Cloud Lab v2 - P1-06 data layer retry']
+    workflows: ['SLAM Cloud Lab v2 - benchmark', 'SLAM Cloud Lab v2 - P1-04 compatibility', 'SLAM Cloud Lab v2 - P1-04 compatibility retry', 'SLAM Cloud Lab v2 - P1-04 i2Nav diagnosis', 'SLAM Cloud Lab v2 - P1-04 i2Nav repeatability', 'SLAM Cloud Lab v2 - P1-05 repeatability', 'SLAM Cloud Lab v2 - P1-05 prior evidence diagnosis', 'SLAM Cloud Lab v2 - P1-06 data layer', 'SLAM Cloud Lab v2 - P1-06 data layer retry', 'SLAM Cloud Lab v2 - P1-06 native runner']
     types: [completed]
   schedule:
     - cron: '17 1,7,13,19 * * *'
@@ -50,4 +50,5 @@ jobs:
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Reconcile v2 experiment ledger (run ${GITHUB_RUN_ID})"
           git push origin HEAD:refs/heads/evidence/v2
+
 

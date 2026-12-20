@@ -1,0 +1,25 @@
+# Native consumer (V2-P1-06-B1)
+ 
+Use `request.json` on main to auto-submit the two frozen native cases. The data
+contract_key comes exclusively from v2/data; it is not derived from the algorithm
+revision, experiment settings, build cache, or fusion variant.
+ 
+- `native.py plan` resolves and rejects unaudited sequence/transport/profile pairs.
+- Provider and decoder run in an independent frozen checkout, without algorithm
+  configuration. `publish` verifies and atomically renames bundle into a private
+  same-filesystem CAS; `restore` verifies the cold manifest hash and all members
+  before linking sensor-only files. It makes no provider call.
+- The consumer sees input-manifest, calibration and sensors only. Input hashes are
+  checked before and after replay. The replay UID is unable to traverse the CAS,
+  and receives no source credentials. Only a root evaluator accesses reference.
+- Frozen legacy C00 (not shared Gate), 1x, two independent jobs. Build cache is
+  independent from data cache. Strict timestamp/callback and association audits
+  plus evaluation are required; no accuracy improvement or version promotion
+  inferred from successful execution.
+- Receipts, calibration, binary/source/config hashes, metrics and status go to the
+  experiment ledger. Larger raw run logs/trajectories are time-limited Actions
+  evidence and no full normalized bag is published.
+- B1 CAS is **local to the runner lifecycle**. Cross-run storage and native i2Nav
+  executor integration are separate B2 work; historical cache recovery is not a
+  new generalized persistent CAS. Future profiles/map support require qualified
+  sensor roles and evaluator contracts, not cloned data providers.

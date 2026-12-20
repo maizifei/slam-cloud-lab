@@ -40,3 +40,6 @@ Run14 的 `v2-map-recovery` 产物保存 90 天。周检在剩余期限不足 21
 
 参见 [数据层契约](data/README.md)。P1-06-A 独立运行 provider 和 normalizer，不构建融合算法；后续 B 再接入实际融合 consumer。
 
+
+- [V2-06-B1 native runner](runner/README.md)：独立数据包 consumer、runner-local CAS 和非特权 replay；RTK/MSN 原速真实验收待运行结果。i2Nav 及跨运行存储随后单独验证。
+

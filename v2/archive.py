@@ -11,7 +11,7 @@ MAX_COMPACT=24*1024**2
 # Keep computed metrics, contracts, effective parameters, checksums and narrow test output.
 JSON_NAMES={
  'summary.json','metrics.json','comparison.json','accuracy.json','gates.json','gate.json',
- 'bundle-manifest.json','source-receipt.json','calibration.json','repeatability.json','contract.json','contract_used.json','conversion.json','map_manifest.json',
+ 'input-manifest.json','cache-receipt.json','expected_receipt_manifest.json','bundle-manifest.json','source-receipt.json','calibration.json','repeatability.json','contract.json','contract_used.json','conversion.json','map_manifest.json',
  'map_enu_calibration.json','initial_hypothesis.json','sha256.json','provenance.json',
  'resolved-plan.json','plan-attempt.json','execution-receipt.json','gate-migration.json','b1-diagnostics.json',
  'run12-summary.json','run12_all.json','legacy-revisions.json','historical_d_audit.json','native_rate_audit.json','enu_origin.json','source_map_manifest.json','baseline_c_initial_hypothesis.json','baseline_c_map_enu_calibration.json','baseline_c_metrics.json','run13rp1-summary.json','run13rp2-summary.json','paired_metrics.json',
@@ -23,7 +23,7 @@ JSON_NAMES={
  'disk-budget.json','build-receipt.json','qualification.json','evaluation.json','checkpoint_summary.json','run13e1_all.json','run13e1r2_all.json','run13rp3a-summary.json','run13rp3b-summary.json','antenna_metrics.json','rate_comparison.json','gnss_audit.json','bag_audit.json','sidecar_audit.json','inventory.json','audit-full.json',
  'evaluation_summary.json','source-revisions.json','integrity.json'
 }
-TEXT_NAMES={'source-revisions.txt','plan-check.txt','binary-sha256.txt','cache-fingerprints.txt','dataset_manifest.txt','equivalence.txt','self-test.txt','adapter-self-test.txt',
+TEXT_NAMES={'isolation.txt','source-revisions.txt','plan-check.txt','binary-sha256.txt','cache-fingerprints.txt','dataset_manifest.txt','equivalence.txt','self-test.txt','adapter-self-test.txt',
  'gate-migration.patch','hf-diagnostic-instrumentation.patch','super-lio-gravity-experiment.patch',
  'converted_hashes.txt','dataset.sha256','experiment_stage.txt','e2d-header-sha256.txt',
  'replay_exit_codes.txt','map.sha256'}
@@ -193,4 +193,5 @@ def main():
     p=argparse.ArgumentParser();p.add_argument('--repo',required=True);p.add_argument('--root',type=pathlib.Path,required=True);p.add_argument('--run',type=int);a=p.parse_args()
     archive(a.repo,a.root,a.run)
 if __name__=='__main__':main()
+
 
