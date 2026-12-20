@@ -1,0 +1,137 @@
+--- legacy/estimator.cpp
++++ shared/estimator.cpp
+@@ -107,7 +107,7 @@
+     if(gnss_rate_!=10.0 && gnss_rate_!=1.0) throw std::runtime_error("unsupported audited GNSS rate");
+     if(gnss_rate_==1.0){
+       gnss_continuity_s_=1.5;hold_clock_.outage_s=1.5;
+-      quality_.max_gap=1.5;quality_.max_step=1.5;quality_.recovery_samples=3;quality_.recovery_window=2.0;
++      // GNSS Gate rate profile is set below; Hold/continuity remain local.
+     }
+     // Zero preserves the original scheduling; a positive sensor-time delay is an isolated P1 ablation.
+     factor_delay_=declare_parameter("adapter.factor_delay_s",0.0);
+@@ -118,6 +118,7 @@
+     reserve_fixes_=(alignment_policy_=="split_hold" || alignment_policy_=="long");
+     if(alignment_policy_!="baseline" && alignment_policy_!="hold" && alignment_policy_!="posterior" &&
+        alignment_policy_!="split_hold" && alignment_policy_!="long") throw std::runtime_error("invalid alignment policy");
++    quality_.profile=rtk_quality::selectProfile(declare_parameter("adapter.gnss_gate_profile",std::string("compat")),gnss_rate_,gnss_rate_==10.?rtk_quality::Profile::Native10Hz:rtk_quality::Profile::Msn1HzLegacy);
+     const auto quality_mode=declare_parameter("adapter.gnss_quality_mode",std::string("off"));
+     if(quality_mode=="innovation") quality_.mode=rtk_quality::Mode::Innovation;
+     else if(quality_mode=="recovery") quality_.mode=rtk_quality::Mode::Recovery;
+@@ -427,10 +428,7 @@
+         Eigen::Matrix3d S=rtk_quality::predictionCov(quality_cov_,valid,w,valid?age:1.,gap,&cov_used);
+         S.diagonal()+=sigma.cwiseProduct(sigma);
+         const auto q=quality_.evaluate(g.t,z,w,lo,S);
+-        if(q.accept){
+-          sigma*=q.scale;
+-          if(std::string(q.reason)=="soft_recovery") sigma=sigma.cwiseMax(V3::Constant((z-w).norm()/3.));
+-        }
++        sigma=rtk_quality::effectiveSigma(sigma,q,(z-w).norm());
+         // No accepted/rejected set or Hold clock is modified directly here.
+         // Use only the last reported decentered alignment and causal LIO antenna.
+         const bool normal_trusted=q.accept && quality_.trusted && std::string(q.reason)=="innovation_pass";
+--- legacy/gnss_quality.h
++++ shared/gnss_quality.h
+@@ -4,6 +4,8 @@
+ #include <algorithm>
+ #include <cmath>
+ #include <limits>
++#include <stdexcept>
++#include <string_view>
+ 
+ namespace rtk_quality {
+ using V3 = Eigen::Vector3d;
+@@ -37,13 +39,42 @@
+   return residual.dot(llt.solve(residual));
+ }
+ enum class Mode{Off,Innovation,Recovery};
++// Explicit compatibility profiles; do not infer a dataset from message cadence.
++enum class Profile{Native10Hz,Msn1HzLegacy,I2nav1HzLegacy};
++struct Limits { double gap, step, relative; int samples; double duration, ramp; };
++inline Limits limits(Profile profile){
++  switch(profile){
++    case Profile::Native10Hz: return {.5,.25,.30,10,.9-1e-6,2.};
++    case Profile::Msn1HzLegacy: return {1.5,1.5,.30,3,2.-1e-6,2.};
++    case Profile::I2nav1HzLegacy: return {1.6,1.6,.75,5,3.9,5.};
++  }
++  throw std::invalid_argument("unknown GNSS quality profile");
++}
++inline Profile selectProfile(std::string_view name,double rate,Profile compat){
++  Profile p=compat;
++  if(name=="native_10hz") p=Profile::Native10Hz;
++  else if(name=="msn_1hz_legacy") p=Profile::Msn1HzLegacy;
++  else if(name=="i2nav_1hz_legacy" || name=="shared_1hz") p=Profile::I2nav1HzLegacy;
++  else if(name!="compat") throw std::invalid_argument("unknown GNSS gate profile");
++  if(rate!=(p==Profile::Native10Hz?10.:1.))
++    throw std::invalid_argument("GNSS gate profile incompatible with declared rate");
++  return p;
++}
+ struct Decision{
+   bool accept=false; double scale=1.,nis=0.,bridge_error=0.,bridge_limit=0.,relative_error=0.;
+   const char* reason="reject"; const char* state="degraded";
+ };
++// Exactly the original accepted-observation inflation and soft-recovery floor.
++inline V3 effectiveSigma(V3 sigma,const Decision& d,double residual){
++  if(d.accept){
++    sigma*=d.scale;
++    if(std::string_view(d.reason)=="soft_recovery") sigma=sigma.cwiseMax(V3::Constant(residual/3.));
++  }
++  return sigma;
++}
+ struct Gate {
+   Mode mode=Mode::Off;
+-  double max_gap=.5, max_step=.25, recovery_window=.9; int recovery_samples=10;
++  Profile profile=Profile::Native10Hz;
+   double last=-1., first=-1., prev=-1., ramp_start=-1.; int n=0;
+   V3 anchor_g=V3::Zero(),anchor_o=V3::Zero(),prev_g=V3::Zero(),prev_o=V3::Zero();
+   bool anchor=false, trusted=false;
+@@ -62,10 +93,11 @@
+     }
+     // A candidate can be coherent over short windows yet globally displaced.
+     // Preserve the last trusted bridge across disconnection, not last raw fix.
+-    if(gap>max_gap)trusted=false;
++    const auto lim=limits(profile);
++    if(gap>lim.gap)trusted=false;
+     const double step=prev<0.?0.:t-prev;
+     d.relative_error=prev<0.?0.:std::abs((g-prev_g).norm()-(odom-prev_o).norm());
+-    if(prev<0. || step>max_step || step<=0. || d.relative_error>.30){first=t;n=1;}
++    if(prev<0. || step>lim.step || step<=0. || d.relative_error>lim.relative){first=t;n=1;}
+     else ++n;
+     prev=t;prev_g=g;prev_o=odom;
+     if(anchor){
+@@ -75,14 +107,14 @@
+     }
+     const bool normal=std::isfinite(d.nis)&&d.nis<=nis_threshold;
+     const bool bridge_ok=!anchor||d.bridge_error<=d.bridge_limit;
+-    if(trusted&&normal&&d.relative_error<=.30){
++    if(trusted&&normal&&d.relative_error<=lim.relative){
+       d.accept=true;d.reason="innovation_pass";d.state="trusted";
+-      if(ramp_start>=0. && t-ramp_start<2.){d.scale=1.+2.*(1.-(t-ramp_start)/2.);d.reason="ramp";}
++      if(ramp_start>=0. && t-ramp_start<lim.ramp){d.scale=1.+2.*(1.-(t-ramp_start)/lim.ramp);d.reason="ramp";}
+       seed(t,g,odom);return d;
+     }
+     trusted=false;
+     if(!bridge_ok){first=t;n=0;d.reason="bridge_reject";d.state="degraded";return d;}
+-    if(n<recovery_samples || t-first<recovery_window-1e-6){d.reason="recovery_window";d.state="candidate";return d;}
++    if(n<lim.samples || t-first<lim.duration){d.reason="recovery_window";d.state="candidate";return d;}
+     if(!normal){
+       // Large coherent innovations are not permanently hard-rejected. Only
+       // allow bounded soft recovery after independent endpoint consistency.
+@@ -109,12 +141,17 @@
+   Gate c;c.mode=Mode::Recovery;c.seed(0,V3::Zero(),V3::Zero());
+   for(int i=0;i<12;++i)d=c.evaluate(100+i*.1,V3(6,0,0),V3(3,0,0),V3(6,0,0),S);
+   if(!d.accept||d.scale<3.||c.last!=0.||c.trusted)return false;
+-  Gate slow;slow.mode=Mode::Recovery;slow.max_gap=1.5;slow.max_step=1.5;slow.recovery_samples=3;slow.recovery_window=2.;
++  Gate slow;slow.mode=Mode::Recovery;slow.profile=Profile::Msn1HzLegacy;
+   slow.seed(0,V3::Zero(),V3::Zero());
+   if(!slow.evaluate(1,V3::Zero(),V3::Zero(),V3::Zero(),S).accept) return false;
+   if(slow.evaluate(5,V3::Zero(),V3::Zero(),V3::Zero(),S).accept) return false;
+   if(slow.evaluate(6,V3::Zero(),V3::Zero(),V3::Zero(),S).accept) return false;
+   if(!slow.evaluate(7,V3::Zero(),V3::Zero(),V3::Zero(),S).accept) return false;
++  Gate one;one.mode=Mode::Recovery;one.profile=Profile::I2nav1HzLegacy;
++  one.seed(0,V3::Zero(),V3::Zero());
++  for(int i=0;i<8;++i) if(one.evaluate(10+i,V3(15,0,0),V3(6,0,0),V3(6,0,0),S).accept)return false;
++  for(int i=0;i<5;++i)d=one.evaluate(20+i,V3(6,0,0),V3(6,0,0),V3(6,0,0),S);
++  if(!d.accept||!one.trusted)return false;
+   // Left tangent covariance consistency under shifting the coordinate origin.
+   M6 P=M6::Identity(); V3 p(12,3,1),shift(100,-20,5);
+   M6 A=M6::Identity();A.bottomLeftCorner<3,3>()=skew(shift);

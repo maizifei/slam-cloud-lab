@@ -1,0 +1,119 @@
+{
+  "experiment_id": "V2-P1-04-A",
+  "dataset": "msn-de",
+  "protocol": {
+    "dataset": "msn-de",
+    "sequence": "06_1128_outdoor_campus",
+    "snapshot": "042ed37914c387ba1b189786db3a2f1afbf44b94",
+    "variant": "e2c_default",
+    "rate": 1,
+    "gnss_hz": 1,
+    "profile": "msn_1hz_legacy"
+  },
+  "limits": {
+    "min_gate_epoch_jaccard": 0.98,
+    "min_decision_agreement": 0.98,
+    "min_submitted_epoch_jaccard": 0.98,
+    "min_trajectory_overlap": 0.95,
+    "max_sigma_relative_p95": 0.05,
+    "max_global_delta_rms_m": 0.5,
+    "max_global_delta_p95_m": 1.0,
+    "max_global_delta_peak_m": 2.0
+  },
+  "promotion": false,
+  "gate": {
+    "legacy_epochs": 304,
+    "shared_epochs": 304,
+    "common": 304,
+    "epoch_jaccard": 1.0,
+    "decision_agreement": 0.9835526315789473,
+    "sigma_relative": {
+      "rms": 0.8385588351719373,
+      "p95": 4.3409469473883897e-07,
+      "peak": 9.631545165550376
+    }
+  },
+  "submitted": {
+    "legacy": 287,
+    "shared": 287,
+    "jaccard": 1.0
+  },
+  "association": {
+    "scope": "GNSS_fixed",
+    "legacy_observed": 6566,
+    "shared_observed": 6566,
+    "legacy_rejected": 0,
+    "shared_rejected": 0,
+    "epochs_jaccard": 1.0
+  },
+  "buffered_factors": {
+    "legacy": {
+      "LioAbsolute:buffered": 6279,
+      "GNSS_fixed:buffered": 287
+    },
+    "shared": {
+      "LioAbsolute:buffered": 6279,
+      "GNSS_fixed:buffered": 287
+    }
+  },
+  "trajectories": {
+    "lio_local.tum": {
+      "rms": 0.0,
+      "p95": 0.0,
+      "peak": 0.0,
+      "matched": 6284,
+      "overlap": 1.0,
+      "legacy_rows": 6284,
+      "shared_rows": 6284
+    },
+    "hf_local.tum": {
+      "rms": 0.040458919247107226,
+      "p95": 0.005744629520748552,
+      "peak": 0.5102638157519909,
+      "matched": 12561,
+      "overlap": 1.0,
+      "legacy_rows": 12561,
+      "shared_rows": 12561
+    },
+    "traj_online.txt": {
+      "rms": 0.042025343939091825,
+      "p95": 0.006498972955227589,
+      "peak": 0.5099216796090817,
+      "matched": 11641,
+      "overlap": 1.0,
+      "legacy_rows": 11641,
+      "shared_rows": 11641
+    }
+  },
+  "summaries": {
+    "legacy": {
+      "lio_received": 6284,
+      "lio_submitted": 6279,
+      "gnss_submitted": 287,
+      "global_samples": 11641,
+      "heading_locked": true
+    },
+    "shared": {
+      "lio_received": 6284,
+      "lio_submitted": 6279,
+      "gnss_submitted": 287,
+      "global_samples": 11641,
+      "heading_locked": true
+    }
+  },
+  "checks": {
+    "explicit_profile": true,
+    "all_other_parameters_equal": true,
+    "gate_epochs": true,
+    "decisions": true,
+    "sigma": true,
+    "submitted": true,
+    "association_observed": true,
+    "association": true,
+    "actual_buffered_factors": true,
+    "overlap": true,
+    "global_delta": true,
+    "exact_sensor_delivery": true
+  },
+  "compatibility_pass": true
+}
