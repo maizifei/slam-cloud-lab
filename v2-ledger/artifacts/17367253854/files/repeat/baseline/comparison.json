@@ -1,0 +1,250 @@
+{
+  "experiment_id": "V2-P1-05-A",
+  "dataset": "i2nav-robot",
+  "protocol": {
+    "dataset": "i2nav-robot",
+    "sequence": "building00",
+    "snapshot": "b2e3378c238f8ba184e7be587a6ad7fe7a1e216f",
+    "variant": "recovery",
+    "rate": 1,
+    "gnss_hz": 1,
+    "profile": "i2nav_1hz_legacy",
+    "legacy_repeats": 2
+  },
+  "limits": {
+    "min_gate_epoch_jaccard": 0.98,
+    "min_decision_agreement": 0.98,
+    "min_submitted_epoch_jaccard": 0.98,
+    "min_trajectory_overlap": 0.95,
+    "max_sigma_relative_p95": 0.05,
+    "max_global_delta_rms_m": 0.5,
+    "max_global_delta_p95_m": 1.0,
+    "max_global_delta_peak_m": 2.0
+  },
+  "phase": "baseline",
+  "promotion": false,
+  "legacy_pairs": [
+    {
+      "a": "r1",
+      "b": "r2",
+      "shared_candidate": false,
+      "binary_hashes": {
+        "a": {
+          "rtk_hf_estimator": "93c3ed53af7dd0a44d8ceb8b0861c32fbf1fb40713353d18cfc43c1fb929c626",
+          "super_lio_node": "e62212f890ad40ff5cf4f7fb11211a3c681f78095cd5d57eb69878f2ad1fba3e"
+        },
+        "b": {
+          "rtk_hf_estimator": "93c3ed53af7dd0a44d8ceb8b0861c32fbf1fb40713353d18cfc43c1fb929c626",
+          "super_lio_node": "e62212f890ad40ff5cf4f7fb11211a3c681f78095cd5d57eb69878f2ad1fba3e"
+        }
+      },
+      "quality": {
+        "epochs": [
+          1099,
+          1099
+        ],
+        "common_epochs": 1099,
+        "epoch_jaccard": 1.0,
+        "decision_agreement": 0.9818016378525932,
+        "sigma_relative": {
+          "rms": 0.08968164675576544,
+          "p95": 0.00231038679286943,
+          "peak": 2.572038848885581
+        },
+        "first_gate_utc": 1745721074.0,
+        "first_differences": {
+          "accepted": {
+            "different_epochs": 0,
+            "first_relative_s": null,
+            "a_first": null,
+            "b_first": null
+          },
+          "reason": {
+            "different_epochs": 20,
+            "first_relative_s": 288.0,
+            "a_first": "soft_recovery",
+            "b_first": "ramp"
+          },
+          "state": {
+            "different_epochs": 11,
+            "first_relative_s": 288.0,
+            "a_first": "candidate",
+            "b_first": "trusted"
+          },
+          "residual_m": {
+            "different_epochs": 1069,
+            "first_relative_s": 0.0,
+            "a_first": "0.13465447741598124",
+            "b_first": "0.13465744672076541"
+          },
+          "nis_proxy": {
+            "different_epochs": 1067,
+            "first_relative_s": 0.0,
+            "a_first": "0.12970534648709714",
+            "b_first": "0.14884784006353091"
+          },
+          "cov_age_s": {
+            "different_epochs": 796,
+            "first_relative_s": 0.0,
+            "a_first": "0.11027145385742188",
+            "b_first": "0.010270357131958008"
+          },
+          "lio_age_s": {
+            "different_epochs": 6,
+            "first_relative_s": 10.0,
+            "a_first": "0.10019445419311523",
+            "b_first": "0.0060460567474365234"
+          },
+          "sigma_scale": {
+            "different_epochs": 39,
+            "first_relative_s": 288.0,
+            "a_first": "3",
+            "b_first": "2.6000000000000001"
+          },
+          "sigma_x": {
+            "different_epochs": 213,
+            "first_relative_s": 62.0,
+            "a_first": "0.41571449413375511",
+            "b_first": "0.41571329815430746"
+          },
+          "sigma_y": {
+            "different_epochs": 214,
+            "first_relative_s": 62.0,
+            "a_first": "0.41571449413375511",
+            "b_first": "0.41571329815430746"
+          },
+          "sigma_z": {
+            "different_epochs": 99,
+            "first_relative_s": 288.0,
+            "a_first": "0.93273480058195912",
+            "b_first": "0.80837016050436461"
+          },
+          "bridge_error_m": {
+            "different_epochs": 56,
+            "first_relative_s": 10.0,
+            "a_first": "0.00042787017153300688",
+            "b_first": "0.14379200729866271"
+          }
+        }
+      },
+      "submitted": {
+        "epochs": [
+          880,
+          880
+        ],
+        "jaccard": 1.0
+      },
+      "association": {
+        "a_counts": {
+          "LioAbsolute:buffered": 12432,
+          "OEM7_position:buffered": 880
+        },
+        "b_counts": {
+          "LioAbsolute:buffered": 12432,
+          "OEM7_position:buffered": 880
+        },
+        "actual_factor_epoch_jaccard": 1.0,
+        "status_differing": 0,
+        "matched_buffered": 13312,
+        "state_time_differing_gt_1us": 0,
+        "first_status_difference": null,
+        "first_key_time_difference": null,
+        "association_dt_abs_difference_s": {
+          "rms": 0.0,
+          "p95": 0.0,
+          "peak": 0.0
+        },
+        "a_max_abs_dt_s": 0.010270357,
+        "b_max_abs_dt_s": 0.010270357,
+        "ordered_factor_status_sha256": [
+          "2c54c29d6ec741c3b772e47d3cbfc4def57d536b204c09d8f321797ee7232918",
+          "ada05c906eceb08f47f0e658e463f0d9b956602c560e553460c6eb3ecb2ae4d0"
+        ],
+        "ordered_factor_status_equal": false,
+        "a_raw_association_rejects": null,
+        "b_raw_association_rejects": null,
+        "a_rejects": 0,
+        "b_rejects": 0,
+        "factor_association_gate": true,
+        "key_time_scope": "Associated state timestamp logged by HF; not optimizer key ID or optimizer update order."
+      },
+      "trajectory": {
+        "lio_local.tum": {
+          "rms": 0.0,
+          "p95": 0.0,
+          "peak": 0.0,
+          "matched": 12436,
+          "overlap": 1.0,
+          "legacy_rows": 12436,
+          "shared_rows": 12436,
+          "matched_exact_time": 12436,
+          "first_over_10um_relative_s": null,
+          "first_over_1cm_relative_s": null,
+          "peak_before_first_gate_m": 0.0,
+          "rotation_delta_deg": {
+            "rms": 7.626859855734401e-07,
+            "p95": 1.7075472925031877e-06,
+            "peak": 3.4150945850063755e-06
+          },
+          "byte_identical": true
+        },
+        "hf_local.tum": {
+          "rms": 0.02373114128147939,
+          "p95": 0.03323354565602749,
+          "peak": 0.5417496390646965,
+          "matched": 24865,
+          "overlap": 1.0,
+          "legacy_rows": 24865,
+          "shared_rows": 24865,
+          "matched_exact_time": 24865,
+          "first_over_10um_relative_s": -45.84063458442688,
+          "first_over_1cm_relative_s": 0.1097269058227539,
+          "peak_before_first_gate_m": 0.005838422353272116,
+          "rotation_delta_deg": {
+            "rms": 0.025166088700572818,
+            "p95": 0.03771606428206341,
+            "peak": 0.6575686101023163
+          },
+          "byte_identical": false
+        },
+        "traj_online.txt": {
+          "rms": 0.024259201736512356,
+          "p95": 0.03619245723864805,
+          "peak": 0.5417976291064456,
+          "matched": 23791,
+          "overlap": 1.0,
+          "legacy_rows": 23791,
+          "shared_rows": 23791,
+          "matched_exact_time": 23791,
+          "first_over_10um_relative_s": -0.9902806282043457,
+          "first_over_1cm_relative_s": 0.1097269058227539,
+          "peak_before_first_gate_m": 0.001079339509600926,
+          "rotation_delta_deg": {
+            "rms": 0.025725863923243806,
+            "p95": 0.03822521841861566,
+            "peak": 0.6576261753659811
+          },
+          "byte_identical": false
+        }
+      },
+      "checks": {
+        "explicit_profile": true,
+        "effective_config_equal": true,
+        "binary_control": true,
+        "gate_epochs": true,
+        "decisions": true,
+        "sigma": true,
+        "submitted": true,
+        "association": true,
+        "overlap": true,
+        "global_delta": true,
+        "runtime_contract": true,
+        "runtime_gates": true
+      },
+      "pass": true
+    }
+  ],
+  "repeatability_pass": true,
+  "integrity_checks": {},
+  "candidate_compatibility_pass": null
+}

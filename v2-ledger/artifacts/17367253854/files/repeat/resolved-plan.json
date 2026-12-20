@@ -1,0 +1,12 @@
+{
+  "experiment_id": "V2-P1-05-A",
+  "purpose": "Same-binary closed-loop repeatability at fixed source and playback conditions. Diagnose actual factor association and first HF divergence; no algorithm tuning or promotion.",
+  "replays": [
+    {"dataset":"msn-de","sequence":"07_1128_outdoor_campus","snapshot":"042ed37914c387ba1b189786db3a2f1afbf44b94","variant":"e2c_default","rate":1,"gnss_hz":1,"profile":"msn_1hz_legacy","legacy_repeats":3},
+    {"dataset":"i2nav-robot","sequence":"building00","snapshot":"b2e3378c238f8ba184e7be587a6ad7fe7a1e216f","variant":"recovery","rate":1,"gnss_hz":1,"profile":"i2nav_1hz_legacy","legacy_repeats":2}
+  ],
+  "compatibility_limits":{"min_gate_epoch_jaccard":0.98,"min_decision_agreement":0.98,"min_submitted_epoch_jaccard":0.98,"min_trajectory_overlap":0.95,"max_sigma_relative_p95":0.05,"max_global_delta_rms_m":0.5,"max_global_delta_p95_m":1.0,"max_global_delta_peak_m":2.0},
+  "reference_scope":"Campus07 conditional ENU antenna, original RTK-only alignment and common epochs; i2Nav original independent transformed reference, diagnostics only.",
+  "comparison_policy":"All legacy pairs compared. Require identical configuration (excluding output_dir), binary hashes and input hashes. Same limits as V2-04, no relaxation. Association key time and factor order reported separately. If both i2Nav 1x repeats pass, run one shared 1x replay and compare against both; otherwise skip shared with explicit reason.",
+  "promotion":false
+}
