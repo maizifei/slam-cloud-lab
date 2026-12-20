@@ -1,0 +1,25 @@
+name: SLAM Cloud Lab v2 - P0 CI
+on:
+  push:
+    branches: [main, feature/slam-cloud-lab-v2]
+    paths:
+      - 'v2/**'
+      - '.github/workflows/v2-*.yml'
+  pull_request:
+    paths:
+      - 'v2/**'
+      - '.github/workflows/v2-*.yml'
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check planner and archive contracts
+        run: |
+          python3 -m unittest discover -s v2/tests -v
+          python3 v2/resolve.py --request v2/requests/V2-P0-PLAN-A.json --out /tmp/resolved-plan.json
+          python3 -m py_compile v2/*.py

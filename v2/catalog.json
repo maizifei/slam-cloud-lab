@@ -1,0 +1,223 @@
+{
+  "schema_version": 2,
+  "profiles": {
+    "lio_gnss_hf": {
+      "requires": [
+        "lidar",
+        "imu",
+        "gnss"
+      ],
+      "disabled": [
+        "map_pose"
+      ]
+    },
+    "lio_map_hf": {
+      "requires": [
+        "lidar",
+        "imu",
+        "prior_map",
+        "map_pose"
+      ],
+      "disabled": [
+        "gnss"
+      ]
+    },
+    "lio_map_gnss_hf": {
+      "requires": [
+        "lidar",
+        "imu",
+        "gnss",
+        "prior_map",
+        "map_pose",
+        "map_enu_verified"
+      ],
+      "disabled": []
+    }
+  },
+  "recipes": [
+    {
+      "id": "rtk-slam",
+      "snapshot": "042ed37914c387ba1b189786db3a2f1afbf44b94",
+      "workflow": ".github/workflows/benchmark-v1-rtk-slam.yml",
+      "workflow_sha256": "61cd28de1dbf590a87c06cbba9e46773711a43017d4731b971ab40107a2d168b",
+      "sequences": [
+        "construction_seq1",
+        "construction_seq2",
+        "stadtgarten_seq1"
+      ],
+      "variants": [
+        "C00",
+        "C10",
+        "C01",
+        "C11"
+      ],
+      "gnss_hz": 10,
+      "playback_rate": 1,
+      "reference": "official sparse control points, not continuous dense trajectory",
+      "source_lock": {
+        "provider": "huggingface",
+        "public_url": "https://huggingface.co/datasets/Willyzw/rtk-slam-dataset",
+        "revision": "8abf10110b6e41ae2c9d0a03906d1027b48b8cf8",
+        "eval_repo": "https://github.com/Willyzw/rtk-slam-eval",
+        "eval_revision": "f2921a58caf5a87c1f4f73b48c6f2a5e35f92924",
+        "secrets": [],
+        "files": [
+          {
+            "sequence": "construction_seq1",
+            "bytes": 13180936192,
+            "sha256": "adf7e5e8f8d73a0a3a0c09f80d846ca3a88446809ee391a818260d4bd3d03a7a"
+          },
+          {
+            "sequence": "construction_seq2",
+            "bytes": 10656112640,
+            "sha256": "9e808703a57d7be6afa6a37abb8f5d65c6566f71f4864cd4c24cb01f6ab82af5"
+          },
+          {
+            "sequence": "stadtgarten_seq1",
+            "bytes": 30263574528,
+            "sha256": "6f674fff7182e54d2aa12cac36b0be36d022f67e8624b3df4d1acf8018fa6e5b"
+          }
+        ],
+        "additional_sequence": {
+          "sequence": "stadtgarten_seq2",
+          "sha256": "d303eeaa773ae1606ddbefb38c509009d9ef9c81a7d4bc6b68869db4287d27e2",
+          "scope": "separate Run12-R2; not in locked RP1-R screen"
+        }
+      },
+      "capabilities": [
+        "lidar",
+        "imu",
+        "gnss"
+      ],
+      "qualified_profiles": [
+        "lio_gnss_hf"
+      ],
+      "expected_artifacts": [
+        "run13rp1-construction_seq1",
+        "run13rp1-construction_seq2",
+        "run13rp1-stadtgarten_seq1",
+        "rp1r-summary"
+      ]
+    },
+    {
+      "id": "msn-de",
+      "snapshot": "042ed37914c387ba1b189786db3a2f1afbf44b94",
+      "workflow": ".github/workflows/benchmark-v1-msn-de.yml",
+      "workflow_sha256": "1a3fd6885d0ba696445fb3eca717787aa2199e473d42f11842e3b43a961b3f1e",
+      "sequences": [
+        "06_1128_outdoor_campus",
+        "07_1128_outdoor_campus"
+      ],
+      "variants": [
+        "C00",
+        "C10",
+        "C01",
+        "C11"
+      ],
+      "gnss_hz": 1,
+      "playback_rate": 1,
+      "reference": "conditional ENU antenna GNSS/INS reference, not independent ground truth",
+      "source_lock": {
+        "provider": "kaggle",
+        "public_url": "https://www.kaggle.com/datasets/lizhipro2025/msn-de-campus",
+        "owner": "lizhipro2025",
+        "slugs": [
+          "msn-de-campus",
+          "msn-de-campus-2",
+          "msn-de-campus-3"
+        ],
+        "optional_secrets": [
+          "KAGGLE_USERNAME",
+          "KAGGLE_KEY"
+        ],
+        "parts": 34,
+        "part_bytes": 2097152000,
+        "last_part": "campus.z00",
+        "last_part_bytes": 315842275,
+        "sequence_counts": {
+          "06_1128_outdoor_campus": [
+            125822,
+            6291,
+            373
+          ],
+          "07_1128_outdoor_campus": [
+            118266,
+            5913,
+            346
+          ]
+        },
+        "open_sky": "msn-de-open-sky (Run13-B3, 49429779810)"
+      },
+      "capabilities": [
+        "lidar",
+        "imu",
+        "gnss"
+      ],
+      "qualified_profiles": [
+        "lio_gnss_hf"
+      ],
+      "expected_artifacts": [
+        "run13rp2-06_1128_outdoor_campus",
+        "run13rp2-07_1128_outdoor_campus",
+        "rp2-summary"
+      ]
+    },
+    {
+      "id": "i2nav-robot",
+      "snapshot": "b2e3378c238f8ba184e7be587a6ad7fe7a1e216f",
+      "workflow": ".github/workflows/benchmark-v1-i2nav.yml",
+      "workflow_sha256": "229be8b5f33f3e4cb45e22c9d22e2c44570f352b8b6aa181eda4e6ec2073eef2",
+      "sequences": [
+        "building00"
+      ],
+      "variants": [
+        "baseline",
+        "strict_cov",
+        "innovation",
+        "recovery"
+      ],
+      "gnss_hz": 1,
+      "playback_rate": 2,
+      "reference": "dense ADIS-derived reference transformed to internal MID360 IMU ENU; frozen initial 20 s alignment; not absolute geodetic accuracy",
+      "source_lock": {
+        "provider": "onedrive-rclone",
+        "public_url": "https://1drv.ms/f/c/7da41598f6f07e02/EgJ-8PaYFaQggH3CBQAAAAABlmP45s_NHaBuLd3xXk04AA?e=sMNBhd",
+        "upstream": "https://github.com/i2Nav-WHU/i2Nav-Robot",
+        "upstream_revision": "2ffdca6d56e6432d4daf27c070e570171548f32d",
+        "remote": "onedrive",
+        "drive_id": "7DA41598F6F07E02",
+        "root_folder_id": "7DA41598F6F07E02!1474",
+        "secrets": [
+          "ONEDRIVE_RCLONE_CONFIG"
+        ],
+        "sequence": "building00",
+        "conversion_fingerprint": "18ba620bc46de1260c96635e9b045c198d1d88c488bae38e8eeafc82acf49371",
+        "reduced_cache_key": "i2nav-ros1-v1-building00-3af3cc3ac04e672a1c23a774efbac7f23d63586caf69a518a3d19a27122c248f",
+        "normalized_cache_key": "i2nav-ros2-v1-building00-3af3cc3ac04e672a1c23a774efbac7f23d63586caf69a518a3d19a27122c248f-18ba620bc46de1260c96635e9b045c198d1d88c488bae38e8eeafc82acf49371",
+        "counts": {
+          "/livox/mid360/imu": 248858,
+          "/livox/mid360/points": 12442,
+          "/novatel/oem7/fix": 1244,
+          "/ublox/f9p/fix": 1244
+        },
+        "duration_seconds": 1244.295,
+        "source_manifest_hashfiles_sha256": "3af3cc3ac04e672a1c23a774efbac7f23d63586caf69a518a3d19a27122c248f"
+      },
+      "capabilities": [
+        "lidar",
+        "imu",
+        "gnss"
+      ],
+      "qualified_profiles": [
+        "lio_gnss_hf"
+      ],
+      "expected_artifacts": [
+        "access-07-e-baseline",
+        "access-07-e-strict_cov",
+        "access-07-e-innovation",
+        "access-07-e-recovery",
+        "access-07-e-comparison"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+name: SLAM Cloud Lab v2 - map recovery checkpoint
+on:
+  push:
+    branches: [main, feature/slam-cloud-lab-v2]
+    paths: ['.github/workflows/v2-map-checkpoint.yml', 'v2/map-checkpoint.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  checkpoint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Preserve exact legacy map and diagnostic ZIPs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p recovery
+          python3 - <<'PY'
+          import hashlib,json,os,pathlib,subprocess,zipfile
+          spec=json.load(open('v2/map-checkpoint.json'))
+          root=pathlib.Path('recovery')
+          for a in spec['artifacts']:
+              dest=root/f"artifact-{a['id']}.zip"
+              with dest.open('wb') as f:
+                  subprocess.run(['gh','api',f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/artifacts/{a['id']}/zip"],stdout=f,check=True)
+              assert 'sha256:'+hashlib.sha256(dest.read_bytes()).hexdigest()==a['digest'],a['id']
+              with zipfile.ZipFile(dest) as z:assert z.testzip() is None
+              print(a['id'],dest.stat().st_size,'verified')
+          (root/'manifest.json').write_text(json.dumps(spec,indent=2)+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v2-map-recovery
+          path: recovery/
+          if-no-files-found: error
+          retention-days: 90

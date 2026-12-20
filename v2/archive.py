@@ -14,7 +14,7 @@ JSON_NAMES={
  'repeatability.json','contract.json','contract_used.json','conversion.json','map_manifest.json',
  'map_enu_calibration.json','initial_hypothesis.json','sha256.json','provenance.json',
  'resolved-plan.json','execution-receipt.json','gate-migration.json','b1-diagnostics.json',
- 'run12-summary.json','run13rp1-summary.json','run13rp2-summary.json','paired_metrics.json',
+ 'run12-summary.json','run12_all.json','legacy-revisions.json','historical_d_audit.json','native_rate_audit.json','enu_origin.json','source_map_manifest.json','baseline_c_initial_hypothesis.json','baseline_c_map_enu_calibration.json','baseline_c_metrics.json','run13rp1-summary.json','run13rp2-summary.json','paired_metrics.json',
  'trajectory_stats.json','runtime.json','fusion_summary.json','adapter_summary.json',
  'association_input.json','association_audit.json','sensor_delivery_audit.json',
  'receipt_conversion.json','explicit_gate_audit.json','rp2_integrity.json','startup_gate.json',
@@ -23,12 +23,12 @@ JSON_NAMES={
  'disk-budget.json','build-receipt.json','qualification.json','evaluation.json','checkpoint_summary.json',
  'evaluation_summary.json','source-revisions.json','integrity.json'
 }
-TEXT_NAMES={'source-revisions.txt','equivalence.txt','self-test.txt','adapter-self-test.txt',
+TEXT_NAMES={'source-revisions.txt','binary-sha256.txt','cache-fingerprints.txt','dataset_manifest.txt','equivalence.txt','self-test.txt','adapter-self-test.txt',
  'gate-migration.patch','hf-diagnostic-instrumentation.patch','super-lio-gravity-experiment.patch',
  'converted_hashes.txt','dataset.sha256','experiment_stage.txt','e2d-header-sha256.txt',
  'replay_exit_codes.txt','map.sha256'}
 YAML_NAMES={'adapter_params.yaml','experiment.yaml','super_lio.yaml','hf_core.yaml',
- 'localization.yaml','mapping.yaml','sensor_qos.yaml','imu_qos.yaml','converted-metadata.yaml'}
+ 'localization.yaml','baseline_c_localization.yaml','mapping.yaml','sensor_qos.yaml','imu_qos.yaml','converted-metadata.yaml'}
 # Do not publish logs, credentials, signed download URLs or raw sensor or truth files.
 SENSITIVE=re.compile(rb'(?i)(?:access[_-]?token|refresh[_-]?token|client[_-]?secret|authorization|password|rclone_config|kaggle_key)\s*["\x27]?\s*[:=]\s*["\x27]?[^\s"\x27,}]+|https?://[^\s"\x27]+[?&](?:sig|token|x-amz-signature|access_token)=|-----BEGIN [A-Z ]*PRIVATE KEY-----')
 SAFE_PATH=re.compile(r'^[A-Za-z0-9_. /+-]+$')
@@ -116,10 +116,11 @@ def archive(repo,root,only_run=None):
         path=folder/'manifest.json'
         if path.exists():
             old=json.loads(path.read_text())
-            if old.get('archive_status') in ('compact_saved','no_allowed_members'):continue
+            if old.get('allowlist_revision')==2 and old.get('archive_status') in ('compact_saved','no_allowed_members'):continue
         meta=pick(a,'id name size_in_bytes digest created_at expires_at expired')
-        meta['run_id']=rid;meta['url']=f'https://github.com/{repo}/actions/runs/{rid}/artifacts/{aid}'
+        meta['allowlist_revision']=2;meta['run_id']=rid;meta['url']=f'https://github.com/{repo}/actions/runs/{rid}/artifacts/{aid}'
         if a['expired']:meta['archive_status']='expired'
+        elif rid not in current or (current[rid].get('head_repository') or {}).get('full_name') not in (repo, None) or current[rid].get('event')=='pull_request':meta['archive_status']='metadata_only_untrusted_run'
         elif RAW_ART.search(a['name']):meta['archive_status']='raw_data_not_archived'
         elif a['size_in_bytes']>MAX_ZIP:meta['archive_status']='archive_size_limit'
         elif not SPECIAL_NAMES.search(a['name']) and not a['name'].startswith(('rp','access-','run','benchmark-')):
