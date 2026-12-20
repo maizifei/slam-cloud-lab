@@ -1,13 +1,13 @@
 # slam-cloud-lab v2 任务计划
 
-更新时间 2026-12-20（北京时间）。此表为 v2 研发主线。每项完成时记录提交、Actions Run、证据和未决事项。保留所有 v1 冻结分支，禁止自动晋升算法。
+更新时间 2026-12-20（北京时间）。**P0 已完成并验收，下一阶段 P1 尚未开始。**此表为 v2 研发主线。每项完成时记录提交、Actions Run、证据和未决事项。保留所有 v1 冻结分支，禁止自动晋升算法。
 
 | ID | 优先级 | 任务 | 验收标准 | 状态 |
 |---|---|---|---|---|
-| V2-00 | P0 | 建立开发任务线 | v2 分支、计划表和明确的后续验收条件 | 已建立 |
+| V2-00 | P0 | 建立开发任务线 | v2 分支、计划表和明确的后续验收条件 | 已通过 |
 | V2-01 | P0 | 历史证据收口 | 临期 Run12、Run14、B1/B2 原始 ZIP 校验及备份；历史 Run/Attempt/Artifact 索引；小型指标与参数持久化 | 已通过（紧凑证据及原始关键备份） |
-| V2-02 | P0 | 每轮实验自动归档 | 成功、失败、取消、重复执行均有独立记录；缺失证据显式标记；可查询 SHA、指标及产物 | 自动归档已通过，等待真实回放收口 |
-| V2-03 | P0 | 统一请求与可执行计划 | A 的 6 序列 24 案例等价；重复、未知变体、错误频率、无合格案例、未验证 SHA 下载前拒绝；请求驱动工作流选择；发出实际执行回执 | 计划/CI 已通过，执行验收中 |
+| V2-02 | P0 | 每轮实验自动归档 | 成功、失败、取消、重复执行均有独立记录；缺失证据显式标记；可查询 SHA、指标及产物 | 已通过（真实回放自动归档） |
+| V2-03 | P0 | 统一请求与可执行计划 | A 的 6 序列 24 案例等价；重复、未知变体、错误频率、无合格案例、未验证 SHA 下载前拒绝；请求驱动工作流选择；发出实际执行回执 | 已通过（计划、CI、真实调度与回执） |
 | V2-04 | P1 | B2 兼容回放及共用 GNSS 模块 | 原基线与共享 Gate 的真实数据配对验证，检查因子关联、权重和轨迹；统一策略代码，兼容配置保留 | 待开始 |
 | V2-05 | P1 | Campus07 重复性 | 固定输入与配置的重复试验；定位关联和因子序列差异；i2Nav 单独 1× 验证 | 待开始 |
 | V2-06 | P1 | 数据来源和标准化分离 | 抽取 provider、包转换和独立参考；新增同格式序列无须改算法或 YAML；冷恢复/缓存校验通过 | 待开始 |
@@ -31,6 +31,15 @@
 - [Run14 恢复包](https://github.com/maizifei/slam-cloud-lab/actions/runs/50588004266/artifacts/17350846022)：原始四个 ZIP 的摘要与历史 Artifact 一致，保存 90 天。另有文件库中 12 份关键历史 ZIP 的私有备份，校验和见 historical-backup.json。
 - [PR #1](https://github.com/maizifei/slam-cloud-lab/pull/1) 已合并 main。v1 工作流逐字节保持原样，v2 保存独立配置和归档。
 - [main 计划预览](https://github.com/maizifei/slam-cloud-lab/actions/runs/50588234150) 已通过新版按 attempt 命名的计划和回执。
-- [P0 真实调度](https://github.com/maizifei/slam-cloud-lab/actions/runs/50588249667) 已启动，单独选择 i2Nav Building00 的四变体完整回放，实际 RTK-SLAM 和 MSN-DE 作业跳过。实验条件已写入请求 `V2-P0-EXEC-I2NAV.json`。等待完整回放、回执与归档，不自动晋升任何配置。
+- [P0 真实调度](https://github.com/maizifei/slam-cloud-lab/actions/runs/50588249667) 已通过。单独选择 i2Nav Building00 的四变体完整 2× 回放，实际 RTK-SLAM 和 MSN-DE 作业跳过。实验条件已写入请求 `V2-P0-EXEC-I2NAV.json`。baseline、strict_cov、innovation、recovery、统一比较、执行回执全部成功，未自动晋升任何配置。
 - [历史补录](https://github.com/maizifei/slam-cloud-lab/actions/runs/50588359513) 已通过，账本有 138 次执行记录、204 个产物，160 个 compact_saved。临期的三份早期 jazzy-build-evidence 已提取 51、27、19 份紧凑文件。无可归档成员、原始大包或未归类探测产物明确记录原因。
 - [恢复包续存验收](https://github.com/maizifei/slam-cloud-lab/actions/runs/50588484091/artifacts/17350761449) 已通过，强制从前一个恢复包重建，四个原始 ZIP 均校验通过。每周检查，在距离到期不足 21 天时续存。
+
+## P0 收口与下一步
+
+- [最终 CI（11 项检查）](https://github.com/maizifei/slam-cloud-lab/actions/runs/50588699583) 全部通过。
+- [真实执行回执](https://github.com/maizifei/slam-cloud-lab/blob/1b6a8efe1579ff057c7827f4248c922b448422cc/v2-ledger/artifacts/17350973259/files/execution-receipt.json)（证据位于 evidence/v2 分支）：计划和实际作业状态完全一致，计划 4 案例，4 个回放作业全成功；缺失预期产物 0，`dispatch_integrity_pass=true`，`promotion=false`。
+- [真实回放自动归档](https://github.com/maizifei/slam-cloud-lab/actions/runs/50589771427) 成功（workflow_run 自动触发），本轮 8 个产物均为 compact_saved，包括输入准备、四组融合证据、[对比结果](https://github.com/maizifei/slam-cloud-lab/blob/1b6a8efe1579ff057c7827f4248c922b448422cc/v2-ledger/artifacts/17351371353/files/comparison.json)、可执行计划和回执。
+- [收口账本快照](https://github.com/maizifei/slam-cloud-lab/blob/1b6a8efe1579ff057c7827f4248c922b448422cc/v2-ledger/INDEX.md)：146 次 Run/Attempt 记录、211 个产物记录，其中 166 个已保存紧凑证据；22 个无白名单成员、17 个未分类仅元数据、1 个超体积限制、5 个原始数据/恢复包不直接归档。索引不是完整数据仓库。
+- [持续更新实验索引](https://github.com/maizifei/slam-cloud-lab/blob/evidence/v2/v2-ledger/INDEX.md)。以 Run ID、Attempt、实验请求 ID 或分支/SHA 查找证据。原始大包仍需在 Actions 有效期内下载，或由已验证的私有备份/专门恢复包恢复。
+- P0 只验收三套固定执行器的计划能力、i2Nav 四变体的实际调度以及证据收口，不把其他两套执行器在 v2 下的真实回放或算法质量验收视为已完成。P1 从 V2-04 开始，首先限制改动范围并执行 B2 与共享 GNSS Gate 的配对兼容回归，再推进 V2-05/V2-06/V2-07；不改变已验证的 v1 默认基线。
