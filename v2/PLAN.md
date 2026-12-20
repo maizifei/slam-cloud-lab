@@ -50,3 +50,4 @@
 - 共享 C++ Gate 迁入 `v2/algorithm/gnss_quality.h`，从 B2 精确复制。三类冻结头、estimator 哈希均校验；重编译两个隔离 adapter，保留原有底层缓存。策略参数显式选择 native_10hz/msn_1hz_legacy/i2nav_1hz_legacy，不将两个 1 Hz 策略混同。
 - 接纳时间戳、原因/状态、实际 sigma、提交与因子关联、同时间全局轨迹差异、RTK/MSN exact callback 为门控；i2Nav 运行完整性沿用原门控，因子比较需实际日志。兼容性工程筛查阈值预先固定于请求（不是产品精度验收标准）。两组 LIO/局部 HF 轨迹差异独立报告。原版与共享版比较不能代替 V2-05 同版本重复性验证。
 - 没有自动晋升。保留历史 v1 workflow、源码和构建参数，P1 临时执行器以其冻结配方为基础；P1-06 再统一构建、获取和回放编排，不提前重构所有链路。
+- [V2-P1-04-A 自动调度](https://github.com/maizifei/slam-cloud-lab/actions/runs/50614475263) 已启动（提交 `e06cbfe36006e7549286c62b99583c897ea625bf`）。[冻结 B2 等价性与三种迁移契约](https://github.com/maizifei/slam-cloud-lab/actions/runs/50614475263/job/156178032809) 已通过；[P0 回归 CI](https://github.com/maizifei/slam-cloud-lab/actions/runs/50614475229) 通过。三数据集真实配对正在执行，不提前宣告 V2-04 通过。
