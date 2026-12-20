@@ -130,3 +130,5 @@ MSN-DE 仍有 5 次完整门控决策不同，sigma 相对差异最大 9.63（�
 - MSN 失败根因：前轮将完整算法 YAML 中的 frames 提取为数据标定字典后，两个冻结 decoder 内 summary 的 antenna_in_imu / base_in_imu 仍调用旧 base['frames']。实际 CustomMsg 路径抛 NameError；PC2 路径存在同类遗漏。A 的语法检查没有覆盖执行依赖；不是数据源损坏或估计器问题。
 - A-R 定向修复两个 decoder 的 summary 引用，并对两个实际冻结脚本执行 AST、未定义全局符号检查、summary 标定字段表达式运行及编译回归；旧变量或算法配置路径遗留时在预检失败。新锁定 A 实际获取 Campus07 的 5 个原始文件 SHA256，后续下载必须逐个一致。真实 A-R 只选择 Campus07，复用同一数据层工作流并显式指定独立 retry 请求，避免重跑已经通过的 RTK/i2Nav；不修改算法或门控。共享数据层代码哈希变化使新 contract_key 更新，旧 A 证据仍与原提交唯一关联，不将旧包伪装成新键下的包。
 - V2-06-B 待 A-R 真实全流程通过后进入统一执行器和缓存集成；A 不保存完整 normalized 数据包，只保留紧凑 hash/元数据。现有 i2Nav normalized 缓存已证明完整性校验，不能理解成三套数据都已完成新 bundle cache 冷/热恢复验收。
+
+- [A-R 已自动触发](https://github.com/maizifei/slam-cloud-lab/actions/runs/50634697375)，提交 `8364ddcbb723a9d669349ba081b144706e3b8cf0`；[真实冻结 decoder 契约预检](https://github.com/maizifei/slam-cloud-lab/actions/runs/50634697375/job/156241165377) 六项测试均通过，[P0 回归 CI](https://github.com/maizifei/slam-cloud-lab/actions/runs/50634697228) 通过。仅 Campus07 冷下载与转换正在执行。未晋升任何算法/配置。
