@@ -194,7 +194,7 @@ MSN-DE 仍有 5 次完整门控决策不同，sigma 相对差异最大 9.63（�
 
 ### V2-06-B2-R 最终验收（2026-12-21）
 
-- [Run 50703009408](https://github.com/maizifei/slam-cloud-lab/actions/runs/50703009408) 两作业全部成功；[紧凑证据](https://github.com/maizifei/slam-cloud-lab/tree/dca4b709dd0a3b7d265db7fc5a92585aad73ec81/v2-ledger/artifacts/17397659568/files/evidence/i2nav-b2)，实际执行回执 replay/evaluation/association=true、promotion=false。修复后六个历史 payload SHA 全通过；5.09 GB DB3 从原 Run 50497642432 artifact 17313891155 认证恢复，无 OneDrive provider 调用；local CAS publish/warm restore、只读传感器 view 与非特权 UID 隔离通过。14 项 full-run gate 全部 true。
+- [Run 50703009408](https://github.com/maizifei/slam-cloud-lab/actions/runs/50703009408) 两作业全部成功；[紧凑证据](https://github.com/maizifei/slam-cloud-lab/tree/dca4b709dd0a3b7d265db7fc5a92585aad73ec81/v2-ledger/artifacts/17397659568/files/evidence/i2nav-b2)，实际执行回执 replay/evaluation/association=true、promotion=false。修复后六个历史 payload SHA 全通过；5.09 GB DB3 从原 Run 50497642432 artifact 17313891155 认证恢复，无 OneDrive provider 调用；local CAS publish/warm restore、只读传感器 view 与非特权 UID 隔离通过。15 项 full-run gate 全部 true。
 
 | i2Nav Building00 full 1× | 实际结果 |
 |---|---:|
