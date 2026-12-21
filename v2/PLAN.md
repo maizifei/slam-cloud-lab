@@ -11,8 +11,8 @@
 | V2-04 | P1 | B2 兼容回放及共用 GNSS 模块 | 原基线与共享 Gate 的真实数据配对验证，检查因子关联、权重和轨迹；统一策略代码，兼容配置保留 | 通过（RTK/MSN 原速和 i2Nav 1×；2× 不具备资格） |
 | V2-05 | P1 | Campus07 重复性 | 固定输入与配置的重复试验；定位关联和因子序列差异；i2Nav 单独 1× 验证 | 通过（筛查门槛；非确定性保留已知风险） |
 | V2-06 | P1 | 数据来源和标准化分离 | 抽取 provider、包转换和独立参考；新增同格式序列无须改算法或 YAML；冷恢复/缓存校验通过 | 已通过（A/B1/B2-R 集成验收；跨 Run 存储仍有期限） |
-| V2-06-C | P1 | FusionPortableV2 数据源扩展与适配 | rclone 经 Actions 认证读取、完整下载、独立 bundle 与恢复、原速融合资格；按场景能力登记，不改变旧数据集或算法 | 进行中（C1 完整下载及校验通过；C2-A 真实格式调查） |
-| V2-07 | P1 | 地图链路修复 | 固定地图前端重复性及健康观测 HF 隔离检查；独立局部里程计和地图位姿接入；禁用 GNSS 的 B 合格 | 进行中（A1 工程前置失败；A1-R 同条件重试） |
+| V2-06-C | P1 | FusionPortableV2 数据源扩展与适配 | rclone 经 Actions 认证读取、完整下载、独立 bundle 与恢复、原速融合资格；按场景能力登记，不改变旧数据集或算法 | 进行中（C1/C2-A 通过；C2-B 消息语义和标定审查） |
+| V2-07 | P1 | 地图链路修复 | 固定地图前端重复性及健康观测 HF 隔离检查；独立局部里程计和地图位姿接入；禁用 GNSS 的 B 合格 | 进行中（A1-R 短窗重复性通过；A1-F 全序列重复性） |
 | V2-08 | P2 | 统一三种融合配置 | 单代码基座，A/B/C 明确观测语义、初始化与源可用性；C 地图-ENU 注册和切换测试；FPV2 仅进入经资格验证的配置 | 待开始 |
 | V2-09 | P2 | 能力驱动 benchmark | 场景级注册、按配置生成矩阵、留出场景、跨配置配对消融；含合格的 FPV2 场景；无合格案例显式拒绝 | 待开始 |
 
@@ -305,3 +305,34 @@ C2-A 只做实际数据内容调查：在独立 GitHub Actions 数据 job 中按
 - [V2-P1-06-C2-A 自动运行](https://github.com/maizifei/slam-cloud-lab/actions/runs/50712608416)（提交 `92fc44dd428423bb0375b724825d3505d8ca7fab`），实际格式调查结果待验收。
 
 - [V2-P1-07-A1-R 自动运行](https://github.com/maizifei/slam-cloud-lab/actions/runs/50712608443)（同一提交），真实短窗回放尚未验收。两个数据/地图任务独立并行，[P0 CI](https://github.com/maizifei/slam-cloud-lab/actions/runs/50712608380) 与 [evidence reconcile](https://github.com/maizifei/slam-cloud-lab/actions/runs/50712608401) 已触发。
+
+
+### V2-06-C2-A 真实数据调查验收与 C2-B（2026-12-21）
+
+[C2-A Run 50712608416](https://github.com/maizifei/slam-cloud-lab/actions/runs/50712608416) 成功，[compact qualification](https://github.com/maizifei/slam-cloud-lab/blob/evidence/v2/v2-ledger/artifacts/17400094586/files/qualification.json) 已 compact_saved，收到完全匹配 C1 SHA256 的 1,969,161,129 B 归档，内含唯一 ROS1 bag v2 `ugv_parking02.bag`（7,541,787,934 B，SHA256 `68d626e00824ddd7daa204c5ad64d159b37d39c743f97c996ae427d21518b424`），40 topics、约 80 s。参考 2424 行、8 数值列、首列单调；所有原始语义尚须实证。
+
+| 观测 | records | bag record Hz |
+|---|---:|---:|
+| /os_cloud_node/points | 800 | 9.999 |
+| /os_cloud_node/imu/data_raw | 7999 | 100.016 |
+| /stim300/imu/data_raw | 16000 | 200.000 |
+| /3dm_ins/imu/data_raw | 39264 | 490.826 |
+| /3dm_ins/gnss_left/fix | 160 | 2.000 |
+| /3dm_ins/gnss_right/fix | 160 | 2.000 |
+| /3dm_ins/nav/dual_antenna_status | 2425 | 30.303 |
+| /3dm_ins/nav/heading | 2425 | 30.303 |
+| /3dm_ins/nav/odom | 2425 | 30.303 |
+| /mini_hercules/encoder | 7264 | 90.798 |
+
+官方[论文 §3.3, §5, Table 4, §6.2](https://journals.sagepub.com/doi/full/10.1177/02783649241303525) 说明 ugv_parking02 为室外 UGV 场景、6-DoF INS 参考（同一双天线 RTK/IMU 系统），并非地下车库或独立激光跟踪真值；官方[下载说明](https://fusionportable.github.io/dataset/fusionportable_v2_data/) 明确 UGV 标定目录为 `20230426_calib`。参考须标注 conditional_INS，不得宣称独立 GNSS 融合精度；/nav/heading 是 INS filter 输出，不当作未经融合的双天线航向，dual_antenna_status 与 raw fix 需解析有效位和实际状态。地图产品论文有 Leica 扫描地图，但具体覆盖、独立注册及线上可用初值未验证。不能把 underground_parking 地图直接用于本序列。
+
+C2-B [固定请求](data/fpv2/c2b-request.json) 锁定 C2-A 实际 bag SHA、四个已验证文件、13 个关键 topic 类型/count/MD5，以及官方 UGV 标定目录 README/body_imu/ouster00/ouster00_imu/3dm_imu 五个 Drive 文件的 inventory size+MD5。在独立 data job 对 ROS1 chunk 实际消息按内嵌 message definition 解码（保留 MD5/definition digest、字段/枚举），验证真实消息数量；记录 header 时间倒序/重复、record-header ns 差、跨 IMU/LiDAR 最近邻时间差；点云布局与每帧最多64个确定性抽样点时间字段统计（单位和 scan-end 仍需确认）；IMU 向量和协方差；NavSatFix 状态与协方差、fix_info、INS dual/heading/status、左右 fix 时间及有限坐标的 ECEF 距离诊断（非标定杆臂或实测航向）；/tf_static 边及变换一致性，标定 YAML 结构；参考与 INS odom 的时间匹配和未注册坐标差只作诊断。所有资格在人工/后续证据确认前保持候选、不晋升、不登记 executable catalog。原始包、解包、GT 轨迹、Secrets 不上传；compact qualification/bag_audit/resolved-plan 归档。14 项本地契约/合成消息测试、Python 与 YAML/shell 语法通过，真实 payload 待运行。
+
+后续 C2-C 视本轮数据决定独立参考和 prior map track：官方 ugv_transition00/01 使用 laser tracker 的 3-DoF 参考，属于 GNSS-denied 候选，原始包分别约 14.78/11.46 GB，超过当前获取预算；不得直接扩大 runner 磁盘或冒充同序列独立真值，需独立 source lock/磁盘预算评估、覆盖与 GNSS 观测核验。其他场景按 capability-driven admission 处理。C3 provider/normalizer 和 C4 算法回放仅在各自数据语义确认后推进。
+
+
+### V2-07-A1-R 短窗验收与 A1-F 完整序列（2026-12-21）
+
+[A1-R Run 50712608443](https://github.com/maizifei/slam-cloud-lab/actions/runs/50712608443) 成功，[repeatability](https://github.com/maizifei/slam-cloud-lab/blob/evidence/v2/v2-ledger/artifacts/17400849431/files/evidence/v2-map-a1/repeatability.json) 和 [gate](https://github.com/maizifei/slam-cloud-lab/blob/evidence/v2/v2-ledger/artifacts/17400849431/files/evidence/v2-map-a1/gate.json) compact_saved。原生 ROS cache 命中、P0 map checkpoint 恢复、统一 data CLI 冷获取/归一化/verify/local CAS warm restore、非特权 UID reference隔离、2 次独立 DDS readiness barrier 与原速 90s replay 全通过。每次 852/852 历史 C 匹配，span 86.6963s，和 C/彼此位置 RMSE=0 m，最大步长 0.499963 m、最大 norm 24.9264 m；原始 artifact [17401995616](https://github.com/maizifei/slam-cloud-lab/actions/runs/50712608443/artifacts/17401995616) ZIP SHA/CRC 已独立复核，两份 localization_imu.tum 文件 SHA256 都为 `1a0cf6633b4ce44878d93976d2e52c45d82c0699045f6a86f30adf3fd97d0ef1`。两个独立日志均先出现 2 次初始 ICP fail，随后 converged succeed，说明显式 readiness 控制下启动可重复。该结论只针对短窗位置轨迹重复性，C 不是独立 GT；GNSS/HF 未运行，full map 和 B 未验收。
+
+A1-F [独立完整序列请求](map/a1-full-request.json)，保持算法 snapshot、地图、初始化、calibration、decoder、contract key 和原速、独立重启/隔离。额外锁定 A1-R 实际 relocation_node SHA256 `8f9157b451ff3a957815bac24f77d47d841577f25c25a20b86c9ab0ad9a23a6d`、sensor DB SHA256 `5bd2450fe5903c0cac525eaf44fe8e94539a30e3d2417c119eba394bdfc1f444`、C 历史轨迹 SHA256 `18f82b89fe7c73448c41aa10606a590bc0b7df3a37d397ec08e42cd7fa8bb4bc`；若缓存重建二进制不一致，显式拒绝本轮可比性。全序列原速约 599.5s，历史 C 5843 点、轨迹 span 595.802s。两次无截断完整 replay（只 IMU+LiDAR），每次历史覆盖及双向匹配 >=95%，位置 RMSE<=0.20m，首尾与 C 差<=0.5s，最大 pose norm<1000m、step<=2m、gap<=1s；双次之间双向匹配及 RMSE 同一门槛。实际输出 digest 与完整诊断持久化，不调算法、不使用 GT 作为在线观测，不运行 HF。4 项本地门槛测试确认短窗不可能冒充完整验收，Python/shell/YAML 通过。全程通过后才推进 A2 的健康 map observation / HF 隔离检查；A1-F 通过也不能自动宣告 B 合格。

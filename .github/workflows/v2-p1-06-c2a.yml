@@ -1,9 +1,9 @@
 name: SLAM Cloud Lab v2 - FPV2 format discovery
-run-name: V2-P1-06-C2-A checksum-locked FPV2 format discovery
+run-name: V2-P1-06-C2-B checksum-locked FPV2 sensor semantics
 on:
   push:
     branches: [main]
-    paths: ['v2/data/fpv2/c2a-request.json']
+    paths: ['v2/data/fpv2/c2b-request.json']
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,6 +25,7 @@ jobs:
           command -v rclone >/dev/null || packages+=(rclone)
           command -v 7z >/dev/null || packages+=(p7zip-full)
           /usr/bin/python3 -c 'import yaml' || packages+=(python3-yaml)
+          /usr/bin/python3 -c 'import lz4.frame' || packages+=(python3-lz4)
           if (("${#packages[@]}")); then
             test -f /etc/apt/sources.list.d/ubuntu.sources
             apt_options=(-o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=-)
@@ -33,16 +34,16 @@ jobs:
           fi
           command -v rclone
           command -v 7z
-      - name: Test locked discovery and bag metadata parsers
+      - name: Test locked source, ROS1 payload and semantic probes
         run: /usr/bin/python3 -m unittest discover -s v2/data/fpv2 -v
-      - name: Read-only locked downloads and raw format discovery
+      - name: Read-only locked source and sensor payload audit
         env:
           FPV2_RCLONE_CONFIG: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
-        run: /usr/bin/python3 v2/data/fpv2/inspect_source.py --request v2/data/fpv2/c2a-request.json --out evidence/fpv2-c2a
+        run: /usr/bin/python3 v2/data/fpv2/inspect_semantics.py --request v2/data/fpv2/c2b-request.json --out evidence/fpv2-c2b
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v2-p1-06-c2a-compact-attempt-${{ github.run_attempt }}
-          path: evidence/fpv2-c2a/
+          name: v2-p1-06-c2b-compact-attempt-${{ github.run_attempt }}
+          path: evidence/fpv2-c2b/
           if-no-files-found: warn
           retention-days: 90

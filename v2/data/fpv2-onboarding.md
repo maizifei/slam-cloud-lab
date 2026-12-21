@@ -17,7 +17,7 @@
 |---|---|---|---|
 | V2-P1-06-C0 | 授权准备 | 用户已完成 Actions Secret 配置；不复制或读取明文 | 用户确认完成 |
 | V2-P1-06-C1 | rclone Google Drive 获取资格 | 核对 Secret 名与 remote；只读认证枚举、下载小文件、实际完整下载一个合适的小型传感器包；源锁、大小/摘要、压缩包完整性；无算法构建 | 通过（C1-R3-R 同序列归档与参考完整校验） |
-| V2-P1-06-C2 | 场景、存储格式和语义调查 | 真实包 topic/type/count、时间轴、标定、GNSS/地图及独立参考资格；逐场景能力清单，选定 smoke 和 full sequence；必要时补齐参考文件 | C2-A 调查真实内容，C2-B 语义验证待证据 |
+| V2-P1-06-C2 | 场景、存储格式和语义调查 | 真实包 topic/type/count、时间轴、标定、GNSS/地图及独立参考资格；逐场景能力清单，选定 smoke 和 full sequence；必要时补齐参考文件 | C2-A 通过；C2-B 实际 payload/标定/语义审查，独立参考及 map 仍待资格 |
 | V2-P1-06-C3 | 通用获取插件与 FPV2 数据适配 | Google Drive provider 与 FPV2 normalizer 独立接入 v2/data；归一化、精确验证、冷/热恢复、隔离与注册契约；回归三套旧数据源 | 待执行 |
 | V2-P1-06-C4 | 统一 runner 原速回放资格 | 30–120 s 可解释 smoke，再完整合格序列 1×；冻结 LIO-only 和符合能力的 A；独立 evaluator、有效轨迹、计数/关联及指标、归档 | 待 C3 通过 |
 | V2-07 / 08 | 地图定位 B、三源融合 C 资格 | 经独立地图验证才接入 B；C 还需 GNSS、明确地图–ENU 注册、初始化和切换门控；不可用则明确跳过 | 条件任务 |
@@ -139,3 +139,27 @@ C2-A 只做实际数据内容调查：在独立 GitHub Actions 数据 job 中按
 - C2-A [固定请求](fpv2/c2a-request.json) 与 [调查程序](fpv2/inspect_source.py)；9 项本地契约/合成索引测试及 Python、workflow YAML/shell 语法通过。真实包结构尚待运行结果。自动 evidence workflow 已加入 FPV2 format discovery。
 
 - [V2-P1-06-C2-A 自动运行](https://github.com/maizifei/slam-cloud-lab/actions/runs/50712608416)（提交 `92fc44dd428423bb0375b724825d3505d8ca7fab`），实际格式调查结果待验收。
+
+
+### V2-06-C2-A 真实数据调查验收与 C2-B（2026-12-21）
+
+[C2-A Run 50712608416](https://github.com/maizifei/slam-cloud-lab/actions/runs/50712608416) 成功，[compact qualification](https://github.com/maizifei/slam-cloud-lab/blob/evidence/v2/v2-ledger/artifacts/17400094586/files/qualification.json) 已 compact_saved，收到完全匹配 C1 SHA256 的 1,969,161,129 B 归档，内含唯一 ROS1 bag v2 `ugv_parking02.bag`（7,541,787,934 B，SHA256 `68d626e00824ddd7daa204c5ad64d159b37d39c743f97c996ae427d21518b424`），40 topics、约 80 s。参考 2424 行、8 数值列、首列单调；所有原始语义尚须实证。
+
+| 观测 | records | bag record Hz |
+|---|---:|---:|
+| /os_cloud_node/points | 800 | 9.999 |
+| /os_cloud_node/imu/data_raw | 7999 | 100.016 |
+| /stim300/imu/data_raw | 16000 | 200.000 |
+| /3dm_ins/imu/data_raw | 39264 | 490.826 |
+| /3dm_ins/gnss_left/fix | 160 | 2.000 |
+| /3dm_ins/gnss_right/fix | 160 | 2.000 |
+| /3dm_ins/nav/dual_antenna_status | 2425 | 30.303 |
+| /3dm_ins/nav/heading | 2425 | 30.303 |
+| /3dm_ins/nav/odom | 2425 | 30.303 |
+| /mini_hercules/encoder | 7264 | 90.798 |
+
+官方[论文 §3.3, §5, Table 4, §6.2](https://journals.sagepub.com/doi/full/10.1177/02783649241303525) 说明 ugv_parking02 为室外 UGV 场景、6-DoF INS 参考（同一双天线 RTK/IMU 系统），并非地下车库或独立激光跟踪真值；官方[下载说明](https://fusionportable.github.io/dataset/fusionportable_v2_data/) 明确 UGV 标定目录为 `20230426_calib`。参考须标注 conditional_INS，不得宣称独立 GNSS 融合精度；/nav/heading 是 INS filter 输出，不当作未经融合的双天线航向，dual_antenna_status 与 raw fix 需解析有效位和实际状态。地图产品论文有 Leica 扫描地图，但具体覆盖、独立注册及线上可用初值未验证。不能把 underground_parking 地图直接用于本序列。
+
+C2-B [固定请求](fpv2/c2b-request.json) 锁定 C2-A 实际 bag SHA、四个已验证文件、13 个关键 topic 类型/count/MD5，以及官方 UGV 标定目录 README/body_imu/ouster00/ouster00_imu/3dm_imu 五个 Drive 文件的 inventory size+MD5。在独立 data job 对 ROS1 chunk 实际消息按内嵌 message definition 解码（保留 MD5/definition digest、字段/枚举），验证真实消息数量；记录 header 时间倒序/重复、record-header ns 差、跨 IMU/LiDAR 最近邻时间差；点云布局与每帧最多64个确定性抽样点时间字段统计（单位和 scan-end 仍需确认）；IMU 向量和协方差；NavSatFix 状态与协方差、fix_info、INS dual/heading/status、左右 fix 时间及有限坐标的 ECEF 距离诊断（非标定杆臂或实测航向）；/tf_static 边及变换一致性，标定 YAML 结构；参考与 INS odom 的时间匹配和未注册坐标差只作诊断。所有资格在人工/后续证据确认前保持候选、不晋升、不登记 executable catalog。原始包、解包、GT 轨迹、Secrets 不上传；compact qualification/bag_audit/resolved-plan 归档。14 项本地契约/合成消息测试、Python 与 YAML/shell 语法通过，真实 payload 待运行。
+
+后续 C2-C 视本轮数据决定独立参考和 prior map track：官方 ugv_transition00/01 使用 laser tracker 的 3-DoF 参考，属于 GNSS-denied 候选，原始包分别约 14.78/11.46 GB，超过当前获取预算；不得直接扩大 runner 磁盘或冒充同序列独立真值，需独立 source lock/磁盘预算评估、覆盖与 GNSS 观测核验。其他场景按 capability-driven admission 处理。C3 provider/normalizer 和 C4 算法回放仅在各自数据语义确认后推进。
