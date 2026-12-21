@@ -1,0 +1,369 @@
+{
+  "algorithm_replay_qualified": false,
+  "algorithm_run": false,
+  "calibration": {
+    "consumer_T_I_L_rotation_row_major": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "consumer_T_I_L_translation_m": [
+      -0.006253,
+      0.011775,
+      -0.007645
+    ],
+    "official_T_L_I_translation_m": [
+      0.006253,
+      -0.011775,
+      0.007645
+    ],
+    "official_timeshift_s": 0.0,
+    "scope": "static identity-rotation TF inverse; candidate only, not trajectory validated"
+  },
+  "candidate_readback_repeatability": true,
+  "contract": {
+    "consumer_config_subset": {
+      "blind_m": 2.0,
+      "filter_rate": 3,
+      "lidar_type": 7,
+      "max_range_m": 150.0
+    },
+    "consumer_frame_end": "last accepted point, not maximum",
+    "consumer_time_origin": "header.stamp plus t*1e-9",
+    "extrinsic_use": "p_I=R_I_L*p_L+t_I_L",
+    "imu_sync": "wait for last IMU >= declared lidar end",
+    "point_fields": {
+      "intensity": [
+        16,
+        7
+      ],
+      "range": [
+        32,
+        6
+      ],
+      "t": [
+        20,
+        6
+      ],
+      "x": [
+        0,
+        7
+      ],
+      "y": [
+        4,
+        7
+      ],
+      "z": [
+        8,
+        7
+      ]
+    },
+    "revision": "c13c5de2b7c714f1a7242fb9867d41a9ead53c74",
+    "source_sha256": {
+      "src/basic/include/basic/alias.h": "c903a56b36b1b1fd0eb6761491566394cb461d5c8a466a1e68bee9c7667e75c2",
+      "src/super_lio/config/NTU.yaml": "77aae0b62f0b141e7ad1a40bbb52a846692ba05832387e71d1518d5634c4a96b",
+      "src/super_lio/src/lio/super_lio.cpp": "ad3838460e6f9c4769b1af10726901a7be3d099a1ea2bfa47d8aaf96303edeb1",
+      "src/super_lio/src/ros/ROSWrapper.cpp": "afb0607a62823f9ba1cf44b2c34e22674d7ba39a3ee8823d288b4cdc23328da5"
+    }
+  },
+  "diagnostic_pass": true,
+  "experiment_id": "V2-P1-06-C3-B-A",
+  "frame_ids": {
+    "/3dm_ins/imu/data_raw": [
+      "3dm_imu"
+    ],
+    "/os_cloud_node/imu/data_raw": [
+      "ouster00_imu"
+    ],
+    "/os_cloud_node/points": [
+      "ouster00"
+    ],
+    "/stim300/imu/data_raw": [
+      "body_imu"
+    ]
+  },
+  "header_hypotheses_scope": "record and IMU bracketing diagnostics; no common-clock proof",
+  "header_origin_confirmed": false,
+  "imu": {
+    "/3dm_ins/imu/data_raw": {
+      "bracket_coverage": {
+        "header_is_scan_end": {
+          "bracketed_frames": 799,
+          "end_following_gap_ns": {
+            "max": 8743387.0,
+            "mean": 1626485.9874843555,
+            "median": 1012726.0,
+            "min": 4630.0,
+            "p95": 5991489.899999992
+          },
+          "start_preceding_gap_ns": {
+            "max": 8621377.0,
+            "mean": 1684222.9098873592,
+            "median": 1047811.0,
+            "min": 844.0,
+            "p95": 5937682.8
+          },
+          "unbracketed_frames": 1
+        },
+        "header_is_scan_start": {
+          "bracketed_frames": 799,
+          "end_following_gap_ns": {
+            "max": 10440715.0,
+            "mean": 1610029.846057572,
+            "median": 999849.0,
+            "min": 1747.0,
+            "p95": 6017401.8
+          },
+          "start_preceding_gap_ns": {
+            "max": 8646846.0,
+            "mean": 1609146.928660826,
+            "median": 985449.0,
+            "min": 2835.0,
+            "p95": 6123838.399999997
+          },
+          "unbracketed_frames": 1
+        }
+      },
+      "count": 39264,
+      "first_second_acc_norm_m_s2": {
+        "max": 9.96428390245667,
+        "mean": 9.795993723078666,
+        "median": 9.795623363192925,
+        "min": 9.690497298995137,
+        "p95": 9.870180451140996
+      },
+      "first_second_gyro_norm_rad_s": {
+        "max": 0.005084688878966777,
+        "mean": 0.0017248027832471897,
+        "median": 0.0016681217889001532,
+        "min": 0.00018432151568060717,
+        "p95": 0.003095378998710933
+      },
+      "gap_ns": {
+        "max": 15438403.0,
+        "mean": 2037381.9106792654,
+        "median": 1259825.0,
+        "min": 53315.0,
+        "p95": 7486523.600000001
+      }
+    },
+    "/os_cloud_node/imu/data_raw": {
+      "bracket_coverage": {
+        "header_is_scan_end": {
+          "bracketed_frames": 798,
+          "end_following_gap_ns": {
+            "max": 19837132.0,
+            "mean": 4611513.70802005,
+            "median": 3956464.0,
+            "min": 3306939.0,
+            "p95": 10543289.099999996
+          },
+          "start_preceding_gap_ns": {
+            "max": 18748130.0,
+            "mean": 10605843.368421054,
+            "median": 10916363.0,
+            "min": 66252.0,
+            "p95": 16032133.95
+          },
+          "unbracketed_frames": 2
+        },
+        "header_is_scan_start": {
+          "bracketed_frames": 798,
+          "end_following_gap_ns": {
+            "max": 22866819.0,
+            "mean": 4913873.06641604,
+            "median": 4755790.5,
+            "min": 13201.0,
+            "p95": 10533008.949999994
+          },
+          "start_preceding_gap_ns": {
+            "max": 17548357.0,
+            "mean": 10954401.52255639,
+            "median": 11016099.5,
+            "min": 4819856.0,
+            "p95": 15302598.15
+          },
+          "unbracketed_frames": 2
+        }
+      },
+      "count": 7999,
+      "first_second_acc_norm_m_s2": {
+        "max": 9.853692013045519,
+        "mean": 9.75398943102113,
+        "median": 9.758819125352039,
+        "min": 9.651375829834263,
+        "p95": 9.801506931778675
+      },
+      "first_second_gyro_norm_rad_s": {
+        "max": 0.01852094035015913,
+        "mean": 0.010799026370307606,
+        "median": 0.010792547499321148,
+        "min": 0.004058591096458375,
+        "p95": 0.01643506787666675
+      },
+      "gap_ns": {
+        "max": 25611696.0,
+        "mean": 10000037.406226557,
+        "median": 10018979.5,
+        "min": 8979.0,
+        "p95": 15696566.099999998
+      }
+    },
+    "/stim300/imu/data_raw": {
+      "bracket_coverage": {
+        "header_is_scan_end": {
+          "bracketed_frames": 799,
+          "end_following_gap_ns": {
+            "max": 5663645.0,
+            "mean": 2436611.12640801,
+            "median": 2466513.0,
+            "min": 981.0,
+            "p95": 4764657.999999999
+          },
+          "start_preceding_gap_ns": {
+            "max": 6271707.0,
+            "mean": 2519110.3942428036,
+            "median": 2413062.0,
+            "min": 9476.0,
+            "p95": 4844678.0
+          },
+          "unbracketed_frames": 1
+        },
+        "header_is_scan_start": {
+          "bracketed_frames": 799,
+          "end_following_gap_ns": {
+            "max": 6056671.0,
+            "mean": 2455529.2841051314,
+            "median": 2411501.0,
+            "min": 1762.0,
+            "p95": 4818733.099999999
+          },
+          "start_preceding_gap_ns": {
+            "max": 5461789.0,
+            "mean": 2575673.1026282855,
+            "median": 2536927.0,
+            "min": 21705.0,
+            "p95": 4821357.2
+          },
+          "unbracketed_frames": 1
+        }
+      },
+      "count": 16000,
+      "first_second_acc_norm_m_s2": {
+        "max": 9.798425989463023,
+        "mean": 9.76075849258354,
+        "median": 9.759520128586152,
+        "min": 9.72082983661441,
+        "p95": 9.78751528603904
+      },
+      "first_second_gyro_norm_rad_s": {
+        "max": 0.002644807040176194,
+        "mean": 0.0011308959382911202,
+        "median": 0.0011206754009223828,
+        "min": 0.00021014619246970546,
+        "p95": 0.0020237658137916823
+      },
+      "gap_ns": {
+        "max": 11555201.0,
+        "mean": 4999995.488718045,
+        "median": 4999781.0,
+        "min": 90137.0,
+        "p95": 5080682.1
+      }
+    }
+  },
+  "point_time": {
+    "accepted_points": 14039871,
+    "accepted_points_over_200ms": 0,
+    "frames": 800,
+    "frames_last_not_max": 800,
+    "frames_with_nonmonotonic_accepted_t": 800,
+    "header_as_scan_end_record_lag_ns": {
+      "max": 32179783.0,
+      "mean": 13597041.0625,
+      "median": 12819172.0,
+      "min": 10064801.0,
+      "p95": 19062483.749999996
+    },
+    "header_gap_ns": {
+      "max": 105921183.0,
+      "mean": 100001342.6195244,
+      "median": 100158074.0,
+      "min": 94430544.0,
+      "p95": 103700237.9
+    },
+    "header_plus_max_record_lag_ns": {
+      "max": -67672737.0,
+      "mean": -86304819.525,
+      "median": -87015586.5,
+      "min": -90385510.0,
+      "p95": -81079142.55
+    },
+    "last_to_max_ns": {
+      "max": 20621780.0,
+      "mean": 8947198.8875,
+      "median": 8885890.0,
+      "min": 8252500.0,
+      "p95": 9468640.0
+    },
+    "max_t_ns": {
+      "max": 101081610.0,
+      "mean": 99901860.5875,
+      "median": 99898570.0,
+      "min": 98671390.0,
+      "p95": 100545083.5
+    },
+    "min_t_ns": {
+      "max": 0.0,
+      "mean": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "p95": 0.0
+    },
+    "next_header_minus_header_plus_max_ns": {
+      "max": 5983343.0,
+      "mean": 99541.66833541928,
+      "median": 234794.0,
+      "min": -5236221.0,
+      "p95": 3590503.1
+    },
+    "points_after_consumer_end": 618330,
+    "raw_max_t_ns": {
+      "max": 101081610.0,
+      "mean": 99901860.5875,
+      "median": 99898570.0,
+      "min": 98671390.0,
+      "p95": 100545083.5
+    },
+    "raw_min_t_ns": {
+      "max": 0.0,
+      "mean": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "p95": 0.0
+    },
+    "raw_points": 104857600,
+    "record_minus_header_ns": {
+      "max": 32179783.0,
+      "mean": 13597041.0625,
+      "median": 12819172.0,
+      "min": 10064801.0,
+      "p95": 19062483.749999996
+    },
+    "valid_point_count": {
+      "max": 18544.0,
+      "mean": 17549.83875,
+      "median": 17516.5,
+      "min": 16667.0,
+      "p95": 18335.45
+    }
+  },
+  "promotion": false,
+  "unmodified_last_end_pass": false
+}
