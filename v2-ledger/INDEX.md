@@ -2,7 +2,7 @@
 
 可使用浏览器查找实验名、Run ID、分支、SHA、Artifact ID 或数据集。所有时间为 UTC。每次归档更新此页。
 
-执行次数：219；产物数：264；已提取紧凑证据：219。
+执行次数：222；产物数：264；已提取紧凑证据：219。
 
 工作流成功仅表示该工作流的检查通过，算法精度需看证据中的指标和资格记录。
 
@@ -10,6 +10,9 @@
 
 | Run / Attempt | 工作流 | 实验 ID | 状态 | 分支 | 提交 | 作业和产物 |
 |---|---|---|---|---|---|---|
+| [50710516964/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50710516964) | V2-P1-06-C1-R3 authenticated FPV2 full archive probe | — | failure | main | `4e9129bc91` | [记录](runs/50710516964/attempt-1.json) · 0 产物 · 0 文件 |
+| [50710516989/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50710516989) | SLAM Cloud Lab v2 - P0 CI | — | success | main | `4e9129bc91` | [记录](runs/50710516989/attempt-1.json) · 0 产物 · 0 文件 |
+| [50710192083/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50710192083) | SLAM Cloud Lab v2 - evidence ledger | — | success | main | `7328255a2a` | [记录](runs/50710192083/attempt-1.json) · 0 产物 · 0 文件 |
 | [50710156917/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50710156917) | SLAM Cloud Lab v2 - P0 CI | — | success | main | `7328255a2a` | [记录](runs/50710156917/attempt-1.json) · 0 产物 · 0 文件 |
 | [50710116733/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50710116733) | SLAM Cloud Lab v2 - P0 CI | — | success | main | `8cba7e6fbd` | [记录](runs/50710116733/attempt-1.json) · 0 产物 · 0 文件 |
 | [50710116796/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50710116796) | V2-P1-06-C1-R2 authenticated FPV2 full archive probe | — | failure | main | `8cba7e6fbd` | [记录](runs/50710116796/attempt-1.json) · 1 产物 · 2 文件 |
