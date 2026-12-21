@@ -11,8 +11,8 @@
 | V2-04 | P1 | B2 兼容回放及共用 GNSS 模块 | 原基线与共享 Gate 的真实数据配对验证，检查因子关联、权重和轨迹；统一策略代码，兼容配置保留 | 通过（RTK/MSN 原速和 i2Nav 1×；2× 不具备资格） |
 | V2-05 | P1 | Campus07 重复性 | 固定输入与配置的重复试验；定位关联和因子序列差异；i2Nav 单独 1× 验证 | 通过（筛查门槛；非确定性保留已知风险） |
 | V2-06 | P1 | 数据来源和标准化分离 | 抽取 provider、包转换和独立参考；新增同格式序列无须改算法或 YAML；冷恢复/缓存校验通过 | 已通过（A/B1/B2-R 集成验收；跨 Run 存储仍有期限） |
-| V2-06-C | P1 | FusionPortableV2 数据源扩展与适配 | rclone 经 Actions 认证读取、完整下载、独立 bundle 与恢复、原速融合资格；按场景能力登记，不改变旧数据集或算法 | 进行中（C1 认证与完整下载探测；适配待验证） |
-| V2-07 | P1 | 地图链路修复 | 固定地图前端重复性及健康观测 HF 隔离检查；独立局部里程计和地图位姿接入；禁用 GNSS 的 B 合格 | 待开始 |
+| V2-06-C | P1 | FusionPortableV2 数据源扩展与适配 | rclone 经 Actions 认证读取、完整下载、独立 bundle 与恢复、原速融合资格；按场景能力登记，不改变旧数据集或算法 | 进行中（C1 获取探测失败，待脱敏回执/配置核对；适配待验证） |
+| V2-07 | P1 | 地图链路修复 | 固定地图前端重复性及健康观测 HF 隔离检查；独立局部里程计和地图位姿接入；禁用 GNSS 的 B 合格 | 进行中（A1 启动重复性诊断） |
 | V2-08 | P2 | 统一三种融合配置 | 单代码基座，A/B/C 明确观测语义、初始化与源可用性；C 地图-ENU 注册和切换测试；FPV2 仅进入经资格验证的配置 | 待开始 |
 | V2-09 | P2 | 能力驱动 benchmark | 场景级注册、按配置生成矩阵、留出场景、跨配置配对消融；含合格的 FPV2 场景；无合格案例显式拒绝 | 待开始 |
 
@@ -220,3 +220,20 @@ MSN-DE 仍有 5 次完整门控决策不同，sigma 相对差异最大 9.63（�
 
 - 用户此前已确认 Secret 配置。历史对话曾约定 Secret 名 `RCLONE_CONFIG`、Google Drive remote `gdrive`，这是本轮待验证的接口约定而非已证实的实际授权。只在运行时读取该 Secret，parse 配置但不输出；严格限定已知发布目录，只有配置的 scoped root 指纹匹配用户给出的目标文件夹才允许直接读取根目录。无个人目录枚举、无写入云盘、无持久化凭据或原始数据。只有真实小参考文件和一个预算内完整传感器归档（size/可用 MD5/本地 SHA256/归档完整性）均通过才获得 C1；过配额/超时/错误配置显式失败。
 - [独立请求](data/fpv2/c1-request.json)，[获取探测](data/fpv2/probe.py)，自动触发不影响原三数据集的 contract key；原始包只在临时目录，不进入公开 Git/cache/artifact。C2/C3/C4 未启动，C1 不等于可执行 benchmark 资格。
+
+- [V2-P1-06-C1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50708105875) 自动触发（提交 `08d0dbc62f8df80e5371fb9a6e40ba290e46211d`）；预检和工具安装成功，但认证获取步骤在完整下载前失败，上传 326 B [脱敏回执](https://github.com/maizifei/slam-cloud-lab/actions/runs/50708105875/artifacts/17399048195)。当前未获得 FPV2 下载资格。只需核对配置的非敏感 Secret 名/remote 名，不提供凭据内容。C1 不阻塞 V2-07。
+
+## P1 · V2-07 地图链路修复
+
+### 先验事实（不是新实验）
+
+- [Run14-B](https://github.com/maizifei/slam-cloud-lab/actions/runs/49937830989) 使用 Construction Seq1 冻结 Super-LIO 先验地图，416818 点，6,669,278 B，独立 Seq2 查询没有参与建图；地图无在线 GNSS，4DoF map–ENU 校准来自 Seq1 固定 RTK，仅用于既有离线评价。地图产品从 P0 已恢复的 90 天 checkpoint 读取，不重新建图。
+- [Run14-C](https://github.com/maizifei/slam-cloud-lab/actions/runs/49950057641) 原速独立地图定位 5843/5878，16/16 checkpoints，固定变换 3D RMSE=0.111924 m；同起点初值来自 Seq1 map pose（假设，不是测得静止航向），不是无初值重定位 benchmark。
+- [Run14-D](https://github.com/maizifei/slam-cloud-lab/actions/runs/49955149814) 实时 map localization 原始输出与 HF 都严重发散：raw 412401.63 m、HF 412420.40 m RMSE。HF 收到的 pose 与实际 raw 输出一致；[D-R1](https://github.com/maizifei/slam-cloud-lab/actions/runs/49962045421) 单独前端仍发散（相比 C 144001.45 m RMS），健康 C pose+IMU tape 的 HF checkpoint RMSE 0.119666 m，但 HF-map 对 raw pose RMS 0.205285 m > 0.15 m 门槛，precision_pass=false。必须分别处理前端初始化/时序/重复性，及后端健康地图观测接入；不能称问题已解决，不调整已有严格阈值，不启动 C 或自动晋升。
+
+### V2-07-A1 · 固定地图前端短窗控制实验
+
+- [固定请求](map/a1-request.json)：原 Run14-D-R1 冻结源码、同一 Super-LIO relocation 二进制、Seq1 PCD 与 C localization YAML 原始 SHA、统一 data CLI 冷取 Seq2、核验当前 bundle 与 B1 历史 ROS2 metadata、local CAS 只读传感器 view。使用 [已锁定 P0 checkpoint](https://github.com/maizifei/slam-cloud-lab/actions/runs/50588484091/artifacts/17350761449) 恢复原始 B/C ZIP（如失败按原 ZIP 摘要回退）；实际地图 6,669,278 B，轨迹和配置独立锁定；本地用真实原始备份验证了两份 ZIP、map 和配置。
+- 两次同 runner 原速前 90 s 独立 replay（相同 binary、initial pose、map、bag、DDS domain，进程重启）；新增明确的 IMU/LiDAR 订阅 discovery barrier，同时 recorder ready 和 Map init success。保留旧 record_pose.py 与实际滤波器状态、日志。仅发布 IMU+LiDAR，不运行 HF，不发布 GNSS；原生 map_pose 仍不是独立 LIO。将 C 历史轨迹及官方 reference 置于 root-only store，非特权 replay UID 无法读且不能更改 sensor/map/配置。参考在两次回放后仅离线比较，不作为在线输入。
+- 短窗门槛预置：至少 700 历史 C 查询位姿，两个 arm 分别匹配和输出 >=95% 窗内历史数量（最近邻 <=70 ms）、与 C 及彼此 RMS <=0.20 m、map norm <1000 m、max step <=2 m；记录首个 0.2/0.5/1/5/10/100 m 偏差时刻。仅短窗工程筛查，非精度 GT、非全序列 B 资格、非精确内部 callback 验收。失败时保留两次实际结果，明确 gate=false，不扩大算力重复整段发散。通过才推进 full 原速重复性。D-R1 健康 pose tape HF 的独立 A2 诊断将保持精度 gate、分析因子时间关联与初始化，再发展独立局部 LIO/地图绝对观测 consumer；不得用 C 评价参考替代在线独立 map 匹配。
+- [执行与诊断脚本](map/a1.py)，[受控回放](map/replay_front.sh)。两个本地契约测试、实际备份 B/C 读取、workflow YAML 与 shell 语法均通过。Actions 真实回放待验证。
