@@ -1,0 +1,34 @@
+{
+  "experiment_id": "V2-P1-06-C3-B-B-R",
+  "source_run": 50728171098,
+  "source_artifact": 17407937836,
+  "candidate_request": "v2/data/fpv2/c3b-request.json",
+  "super_lio_revision": "c13c5de2b7c714f1a7242fb9867d41a9ead53c74",
+  "ntu_config_sha256": "77aae0b62f0b141e7ad1a40bbb52a846692ba05832387e71d1518d5634c4a96b",
+  "policies": [
+    "legacy_last_start",
+    "max_start",
+    "max_end"
+  ],
+  "imu_topic": "/os_cloud_node/imu/data_raw",
+  "lidar_topic": "/os_cloud_node/points",
+  "rate": 1.0,
+  "capacity": 2000000,
+  "min_received_scans": 760,
+  "min_poses": 720,
+  "min_span_s": 70,
+  "max_pose_gap_s": 1.0,
+  "max_step_m": 2.0,
+  "promotion": false,
+  "header_origin_confirmed": false,
+  "transport": "reliable_volatile_explicit_pub_sub_qos",
+  "exact_delivery_required": true,
+  "delivery_counts": {
+    "lidar": 800,
+    "imu": 7999
+  },
+  "prior_patch_sha256": "923f50b6a3d7c759948ef27570711a9ffeb2123a5b68a66cfaeb0825c3536d37",
+  "min_playback_elapsed_s": 78.0,
+  "max_playback_elapsed_s": 105.0,
+  "reliable_patch_sha256": "eae9d55f9407bc72c25048a9970e30d5e192539d82766775e3bf260c55c06bb2"
+}
