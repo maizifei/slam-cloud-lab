@@ -1,0 +1,227 @@
+{
+  "A_lio_gnss_hf": {
+    "candidates": [
+      {
+        "contract_key": "0fc02b6321014b06c1737cd80517fb7e62213193a134918037d72bffc59c4edd",
+        "dataset": "fpv2",
+        "executable": false,
+        "missing_capabilities": [
+          "clock_qualified",
+          "independent_reference",
+          "gnss_qualified",
+          "fusion_a_qualified"
+        ],
+        "preview_eligible": false,
+        "sequence": "ugv_parking02"
+      },
+      {
+        "contract_key": "d461bb0908f9ecd4c78941395f1402f66b52834cd23304d5c0df041842b37e92",
+        "dataset": "fpv2",
+        "executable": false,
+        "missing_capabilities": [
+          "clock_qualified",
+          "independent_reference",
+          "gnss_qualified",
+          "fusion_a_qualified"
+        ],
+        "preview_eligible": false,
+        "sequence": "ugv_transition01"
+      }
+    ],
+    "eligible_count": 0,
+    "execution_authorized": false,
+    "profile": "A_lio_gnss_hf",
+    "promotion": false,
+    "required": [
+      "normalized",
+      "lio_runtime",
+      "clock_qualified",
+      "independent_reference",
+      "gnss_qualified",
+      "fusion_a_qualified"
+    ]
+  },
+  "B_lio_map_hf": {
+    "candidates": [
+      {
+        "contract_key": "0fc02b6321014b06c1737cd80517fb7e62213193a134918037d72bffc59c4edd",
+        "dataset": "fpv2",
+        "executable": false,
+        "missing_capabilities": [
+          "clock_qualified",
+          "independent_reference",
+          "prior_map_qualified",
+          "fusion_b_qualified"
+        ],
+        "preview_eligible": false,
+        "sequence": "ugv_parking02"
+      },
+      {
+        "contract_key": "d461bb0908f9ecd4c78941395f1402f66b52834cd23304d5c0df041842b37e92",
+        "dataset": "fpv2",
+        "executable": false,
+        "missing_capabilities": [
+          "clock_qualified",
+          "independent_reference",
+          "prior_map_qualified",
+          "fusion_b_qualified"
+        ],
+        "preview_eligible": false,
+        "sequence": "ugv_transition01"
+      }
+    ],
+    "eligible_count": 0,
+    "execution_authorized": false,
+    "profile": "B_lio_map_hf",
+    "promotion": false,
+    "required": [
+      "normalized",
+      "lio_runtime",
+      "clock_qualified",
+      "independent_reference",
+      "prior_map_qualified",
+      "fusion_b_qualified"
+    ]
+  },
+  "C_lio_map_gnss_hf": {
+    "candidates": [
+      {
+        "contract_key": "0fc02b6321014b06c1737cd80517fb7e62213193a134918037d72bffc59c4edd",
+        "dataset": "fpv2",
+        "executable": false,
+        "missing_capabilities": [
+          "clock_qualified",
+          "independent_reference",
+          "gnss_qualified",
+          "prior_map_qualified",
+          "map_enu_qualified",
+          "fusion_c_qualified"
+        ],
+        "preview_eligible": false,
+        "sequence": "ugv_parking02"
+      },
+      {
+        "contract_key": "d461bb0908f9ecd4c78941395f1402f66b52834cd23304d5c0df041842b37e92",
+        "dataset": "fpv2",
+        "executable": false,
+        "missing_capabilities": [
+          "clock_qualified",
+          "independent_reference",
+          "gnss_qualified",
+          "prior_map_qualified",
+          "map_enu_qualified",
+          "fusion_c_qualified"
+        ],
+        "preview_eligible": false,
+        "sequence": "ugv_transition01"
+      }
+    ],
+    "eligible_count": 0,
+    "execution_authorized": false,
+    "profile": "C_lio_map_gnss_hf",
+    "promotion": false,
+    "required": [
+      "normalized",
+      "lio_runtime",
+      "clock_qualified",
+      "independent_reference",
+      "gnss_qualified",
+      "prior_map_qualified",
+      "map_enu_qualified",
+      "fusion_c_qualified"
+    ]
+  },
+  "conditional_position_diagnostic": {
+    "candidates": [
+      {
+        "contract_key": "0fc02b6321014b06c1737cd80517fb7e62213193a134918037d72bffc59c4edd",
+        "dataset": "fpv2",
+        "executable": false,
+        "missing_capabilities": [],
+        "preview_eligible": true,
+        "sequence": "ugv_parking02"
+      },
+      {
+        "contract_key": "d461bb0908f9ecd4c78941395f1402f66b52834cd23304d5c0df041842b37e92",
+        "dataset": "fpv2",
+        "executable": false,
+        "missing_capabilities": [],
+        "preview_eligible": true,
+        "sequence": "ugv_transition01"
+      }
+    ],
+    "eligible_count": 2,
+    "execution_authorized": false,
+    "profile": "conditional_position_diagnostic",
+    "promotion": false,
+    "required": [
+      "normalized",
+      "lio_runtime",
+      "conditional_reference"
+    ]
+  },
+  "lio_accuracy": {
+    "candidates": [
+      {
+        "contract_key": "0fc02b6321014b06c1737cd80517fb7e62213193a134918037d72bffc59c4edd",
+        "dataset": "fpv2",
+        "executable": false,
+        "missing_capabilities": [
+          "clock_qualified",
+          "independent_reference"
+        ],
+        "preview_eligible": false,
+        "sequence": "ugv_parking02"
+      },
+      {
+        "contract_key": "d461bb0908f9ecd4c78941395f1402f66b52834cd23304d5c0df041842b37e92",
+        "dataset": "fpv2",
+        "executable": false,
+        "missing_capabilities": [
+          "clock_qualified",
+          "independent_reference"
+        ],
+        "preview_eligible": false,
+        "sequence": "ugv_transition01"
+      }
+    ],
+    "eligible_count": 0,
+    "execution_authorized": false,
+    "profile": "lio_accuracy",
+    "promotion": false,
+    "required": [
+      "normalized",
+      "lio_runtime",
+      "clock_qualified",
+      "independent_reference"
+    ]
+  },
+  "lio_runtime": {
+    "candidates": [
+      {
+        "contract_key": "0fc02b6321014b06c1737cd80517fb7e62213193a134918037d72bffc59c4edd",
+        "dataset": "fpv2",
+        "executable": false,
+        "missing_capabilities": [],
+        "preview_eligible": true,
+        "sequence": "ugv_parking02"
+      },
+      {
+        "contract_key": "d461bb0908f9ecd4c78941395f1402f66b52834cd23304d5c0df041842b37e92",
+        "dataset": "fpv2",
+        "executable": false,
+        "missing_capabilities": [],
+        "preview_eligible": true,
+        "sequence": "ugv_transition01"
+      }
+    ],
+    "eligible_count": 2,
+    "execution_authorized": false,
+    "profile": "lio_runtime",
+    "promotion": false,
+    "required": [
+      "normalized",
+      "lio_runtime"
+    ]
+  }
+}
