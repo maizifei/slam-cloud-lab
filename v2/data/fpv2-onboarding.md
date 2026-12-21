@@ -1,7 +1,7 @@
 # FusionPortableV2 数据获取、接入与 benchmark 资格计划
 
 归属：P1 · **V2-06-C**；关联 V2-07 / V2-08 / V2-09。2026-12-20 纳入主计划。
-状态：**C1/C2-A/C2-B/C3-A/C3-B-A/C3-B-B-R/C3-C 已通过各自工程审查；C3-D1 坐标诊断、C3-D2 新序列完整获取与索引通过；C4-A payload 语义审查已启动；尚未注册可执行 benchmark。**
+状态：**C1/C2-A/C2-B/C3-A/C3-B-A/C3-B-B-R/C3-C 已通过各自工程审查；C3-D1 坐标诊断、C3-D2 新序列完整获取与索引通过；C4-A payload 语义审查通过；C4-B 规范化与候选 LIO 验证已排入计划；尚未注册可执行 benchmark。**
 
 ## 1. 已知来源和证据
 
@@ -200,3 +200,10 @@ C3-B-A [locked request](fpv2/c3b-request.json) 与 [consumer audit](fpv2/consume
 - [C4-A request](fpv2/c4a-request.json)：从已锁 D2 artifact 获取序列和源锁，原 provider 获取数据、标定候选及 release metadata，按原始 13 topic schema/MD5 与计数逐条读取，输出 bag_audit/gnss_audit/calibration/evaluation/qualification。标定归属、时钟、参考独立性仍须审查，不默认复用 parking02 的配置；不创建 executable entry，不启动 LIO/HF。通过后 C4-B 候选规范化及原速 LIO 对照；仅合格观测及独立参考进入 C4 后续融合 benchmark。
 
 - [C4-A 自动运行 50761433016](https://github.com/maizifei/slam-cloud-lab/actions/runs/50761433016) 已启动，提交 `61e195f857c91525a9b27423ac06dd04710ea2a6`，并行地图 D2。C3-D2 compact 已验证 [durable ledger](https://github.com/maizifei/slam-cloud-lab/blob/evidence/v2/v2-ledger/artifacts/17416832297/manifest.json)。
+
+
+### C4-A 验收与 C4-B（2026-12-21）
+
+- [C4-A compact](https://github.com/maizifei/slam-cloud-lab/actions/runs/50761433016/artifacts/17421615432) 13 topic schema 全部与 parking 一致，真实 TF 稳定且与 candidate YAML 相符，但 dataset_info.yaml 未确认 transition release assignment；left fixed 30/750，right fixed 0/750，INS/两天线邻近物理检验失败，参考四元数始终相同且位置参考独立性未证。明确仅开放候选 LIO 验证。
+- [C4-B request](fpv2/c4b-request.json) 用 source/sequence-specific 锁，原 provider、转换、bundle API；完整 ROS1→ROS2 semantic readback，25GiB normalized output / 8GiB reserve；原始 timestamp、点字段和 IMU payload 不改，private reference 不在消费视图。两种 Ouster time hypothesis 各短窗60s原速 reliable exact callback；不注册 benchmark。不提前决定时间原点，不接入 GNSS/HF。
+- 保留 parking 历史合同 key 0fc02b6321014b06c1737cd80517fb7e62213193a134918037d72bffc59c4edd：撤回 C4-A 对其 fingerprinted scanner 文件的可选 capture 修改，transition-specific dispatcher 复用原 wire decoder，新增序列锁独立。实际本地 key 核验通过。

@@ -8,6 +8,8 @@ import reference_audit as a
 import coordinate_discovery as c
 import inspect_semantics as sem
 from inspect_source import members, reference
+from inspect_semantics import bag_connections,schemas,Aggregate,need,chunks,record,u32,decode,readn,time_ns,nearest_deltas,pair_fixes
+import collections
 from probe import run
 HERE=Path(__file__).resolve().parent
 REQ=HERE/'c4a-request.json'
@@ -39,6 +41,30 @@ def ref_report(path,nav,stamps):
     ts=[t for t,_ in rows];q=np.asarray([v for _,v in rows]);a.require(bool(rows),'empty reference')
     nt=sorted(int(x[0]) for x in nav)
     return dict(format_candidate='timestamp xyz quaternion fields, orientation unqualified',rows=len(rows),monotonic=a.mono(ts),quaternion_norm=a.stats(np.linalg.norm(q,axis=1)),distinct_quaternion_rows=int(len(np.unique(q,axis=0))),nearest_raw_ins_header_ns=a.stats([abs(nt[a.nearest(nt,t)]-t) for t in ts]) if nt else None,reference_inside_sensor_header_range={k:sum(min(v)<=t<=max(v) for t in ts) for k,v in stamps.items()},reference_independence='unverified; laser tracker candidate only',scope='numeric timestamps only; no frame/clock registration, no precision score')
+def scan_capture(p,r,capture):
+    cons=bag_connections(p);locks={x['topic']:x for x in r['topics']};selected={};agg={k:Aggregate() for k in locks};schema_report={}
+    for cid,(topic,typ,md5,definition) in cons.items():
+        if topic not in locks:continue
+        lock=locks[topic];need((typ,md5)==(lock['type'],lock['md5']),'C2-A topic schema mismatch')
+        defs,const=schemas(typ,definition);selected[cid]=(topic,typ,defs)
+        schema_report[topic]=dict(type=typ,md5=md5,definition_sha256=hashlib.sha256(definition.encode()).hexdigest(),fields=[list(x) for x in defs[typ]],constants=const.get(typ,{}))
+    need(set(schema_report)==set(locks),'selected topic missing')
+    modes=collections.Counter()
+    for f,end,mode in chunks(p):
+        modes[mode]+=1
+        while (rec:=record(f,end)) is not None:
+            h,n=rec
+            if h[b'op']!=b'\x02':f.seek(n,1);continue
+            cid=u32(h[b'conn'])
+            if cid not in selected:f.seek(n,1);continue
+            topic,typ,defs=selected[cid];v=decode(typ,defs,readn(f,n));stamp=time_ns(h[b'time']);agg[topic].add(topic,stamp,v)
+            if capture is not None:capture(topic,stamp,v)
+    reports={k:dict(schema_report[k],**a.result()) for k,a in agg.items()}
+    need(all(reports[k]['count']==v['count'] for k,v in locks.items()),'decoded counts differ from C2-A index')
+    lidar=agg['/os_cloud_node/points'].stamps
+    cross=dict(lidar_nearest_imu_header_abs_ns={k:nearest_deltas(lidar,agg[k].stamps) for k in ('/os_cloud_node/imu/data_raw','/stim300/imu/data_raw','/3dm_ins/imu/data_raw')},left_right_fix_diagnostic=pair_fixes(agg['/3dm_ins/gnss_left/fix'].fixes,agg['/3dm_ins/gnss_right/fix'].fixes),scope='header nearest-neighbor statistics, not synchronization or independent heading proof')
+    return reports,dict(modes),agg['/3dm_ins/nav/odom'].odom,cross
+
 def work(r,out,tmp,secret):
     import gdrive
     prior=c.fetch_zip(r['prior_artifact'],tmp)
@@ -70,7 +96,7 @@ def work(r,out,tmp,secret):
         if topic in rows:rows[topic].append((t,v))
         for k,n in SENSORS.items():
             if topic==n:stamps[k].append(v['header']['stamp'])
-    topics,modes,nav,cross=sem.scan(bag,dict(topics=locks),capture)
+    topics,modes,nav,cross=scan_capture(bag,dict(topics=locks),capture)
     with zipfile.ZipFile(c.fetch_zip(a.read(HERE/'c3d-request.json')['semantic_artifact'],tmp)) as z:
         prev=json.loads(a.member(z,'bag_audit.json'))['topics']
     schema={k:topics[k]['definition_sha256']==prev[k]['definition_sha256'] for k in topics}
