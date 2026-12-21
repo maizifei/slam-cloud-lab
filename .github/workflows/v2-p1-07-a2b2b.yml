@@ -4,13 +4,13 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['v2/map/a2b2b-request.json']
+    paths: ['v2/map/a2b2b-request.json', '.github/workflows/v2-p1-07-a2b2b.yml']
 permissions:
   contents: read
   actions: read
 concurrency:
   group: v2-map-split
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.ref == 'refs/heads/main' && github.event_name == 'push' }}
 jobs:
   offline:
     runs-on: ubuntu-24.04
@@ -81,7 +81,7 @@ jobs:
           sudo chown -R "$(id -u):$(id -g)" "$ROOT/results"
           sha256sum -c "$OUT/matcher-sha256.txt"
           cmp "$ROOT/input/yaw.txt" "$ROOT/results/yaw-seed.txt"
-          /usr/bin/python3 v2/map/offline_yaw_diag.py evaluate --root "$ROOT" --out "$OUT"
+          sudo /usr/bin/python3 v2/map/offline_yaw_diag.py evaluate --root "$ROOT" --out "$OUT"
       - name: Collect derived result tables only
         if: always()
         run: |
