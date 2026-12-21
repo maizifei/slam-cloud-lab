@@ -21,7 +21,7 @@ JSON_NAMES={
  'quality_accuracy.json','gnss_quality_segments.json','gate_decisions.json','input_audit.json',
  'volume_manifest.json','archive_members.json','selection.json','source.json','manifest.json',
  'disk-budget.json','build-receipt.json','qualification.json','evaluation.json','checkpoint_summary.json','run13e1_all.json','run13e1r2_all.json','run13rp3a-summary.json','run13rp3b-summary.json','antenna_metrics.json','rate_comparison.json','gnss_audit.json','bag_audit.json','sidecar_audit.json','inventory.json','audit-full.json',
- 'evaluation_summary.json','source-revisions.json','integrity.json','reference-audit.json','prior-input-lock.json','retained-arm-lock.json','packet-source.json','dense-packet-source.json','prior-b1.json','prior-b1d.json','seed-search.json','yaw-search.json','capability-registry.json'
+ 'evaluation_summary.json','source-revisions.json','integrity.json','reference-audit.json','prior-input-lock.json','retained-arm-lock.json','packet-source.json','dense-packet-source.json','prior-b1.json','prior-b1d.json','seed-search.json','yaw-search.json','capability-registry.json','fault-injection.json','prior-b2b.json'
 }
 TEXT_NAMES={'isolation.txt','source-revisions.txt','plan-check.txt','binary-sha256.txt','cache-fingerprints.txt','dataset_manifest.txt','equivalence.txt','self-test.txt','adapter-self-test.txt',
  'gate-migration.patch','hf-diagnostic-instrumentation.patch','super-lio-gravity-experiment.patch',
