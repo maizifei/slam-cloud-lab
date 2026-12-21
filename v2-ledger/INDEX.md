@@ -2,7 +2,7 @@
 
 可使用浏览器查找实验名、Run ID、分支、SHA、Artifact ID 或数据集。所有时间为 UTC。每次归档更新此页。
 
-执行次数：258；产物数：282；已提取紧凑证据：237。
+执行次数：262；产物数：284；已提取紧凑证据：239。
 
 工作流成功仅表示该工作流的检查通过，算法精度需看证据中的指标和资格记录。
 
@@ -10,6 +10,10 @@
 
 | Run / Attempt | 工作流 | 实验 ID | 状态 | 分支 | 提交 | 作业和产物 |
 |---|---|---|---|---|---|---|
+| [50728220746/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50728220746) | SLAM Cloud Lab v2 - P0 CI | — | success | main | `930d71b372` | [记录](runs/50728220746/attempt-1.json) · 0 产物 · 0 文件 |
+| [50728171121/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50728171121) | SLAM Cloud Lab v2 - evidence ledger | — | success | main | `939905a979` | [记录](runs/50728171121/attempt-1.json) · 0 产物 · 0 文件 |
+| [50728171160/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50728171160) | SLAM Cloud Lab v2 - P0 CI | — | success | main | `939905a979` | [记录](runs/50728171160/attempt-1.json) · 0 产物 · 0 文件 |
+| [50727561211/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50727561211) | V2-P1-07-A1-F-R3 frozen map full-sequence repeatability | V2-P1-07-A1-F-R3 | failure | main | `85a10ea915` | [记录](runs/50727561211/attempt-1.json) · 3 产物 · 16 文件 |
 | [50727561272/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50727561272) | SLAM Cloud Lab v2 - P0 CI | — | success | main | `85a10ea915` | [记录](runs/50727561272/attempt-1.json) · 0 产物 · 0 文件 |
 | [50726150387/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50726150387) | SLAM Cloud Lab v2 - evidence ledger | — | success | main | `25a216c084` | [记录](runs/50726150387/attempt-1.json) · 0 产物 · 0 文件 |
 | [50722680310/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50722680310) | SLAM Cloud Lab v2 - evidence ledger | — | success | main | `25a216c084` | [记录](runs/50722680310/attempt-1.json) · 0 产物 · 0 文件 |
@@ -417,6 +421,7 @@
 | [17401798866](https://github.com/maizifei/slam-cloud-lab/actions/runs/50715715829/artifacts/17401798866) v2-p1-07-a1-f-raw-attempt-1 | 50715715829 | [ compact_saved ](artifacts/17401798866/manifest.json) | 14 | 2027-01-04T02:47:02Z | yes |
 | [17403899322](https://github.com/maizifei/slam-cloud-lab/actions/runs/50719378193/artifacts/17403899322) v2-p1-07-a1-f-r-raw-attempt-1 | 50719378193 | [ compact_saved ](artifacts/17403899322/manifest.json) | 5 | 2027-01-04T03:24:54Z | yes |
 | [17406446744](https://github.com/maizifei/slam-cloud-lab/actions/runs/50721681854/artifacts/17406446744) v2-p1-07-a1-f-r2-raw-attempt-1 | 50721681854 | [ compact_saved ](artifacts/17406446744/manifest.json) | 18 | 2027-01-04T04:10:18Z | yes |
+| [17408045633](https://github.com/maizifei/slam-cloud-lab/actions/runs/50727561211/artifacts/17408045633) v2-p1-07-a1-f-r3-raw-attempt-1 | 50727561211 | [ compact_saved ](artifacts/17408045633/manifest.json) | 5 | 2027-01-04T04:34:07Z | yes |
 | [16986503134](https://github.com/maizifei/slam-cloud-lab/actions/runs/49775216008/artifacts/16986503134) run14a-dataset-probe | 49775216008 | [ no_allowed_members ](artifacts/16986503134/manifest.json) | 0 | 2027-01-15T10:28:37Z | yes |
 | [16989675159](https://github.com/maizifei/slam-cloud-lab/actions/runs/49775216008/artifacts/16989675159) run14a-localization-build | 49775216008 | [ compact_saved ](artifacts/16989675159/manifest.json) | 6 | 2027-01-15T10:48:27Z | yes |
 | [17066024061](https://github.com/maizifei/slam-cloud-lab/actions/runs/49937830989/artifacts/17066024061) run14b-construction-seq1-map-lio-v1 | 49937830989 | [ compact_saved ](artifacts/17066024061/manifest.json) | 5 | 2027-01-16T00:44:47Z | yes |
@@ -555,5 +560,6 @@
 | [17406940500](https://github.com/maizifei/slam-cloud-lab/actions/runs/50721681854/artifacts/17406940500) v2-p1-07-a1-f-r2-compact-attempt-1 | 50721681854 | [ compact_saved ](artifacts/17406940500/manifest.json) | 18 | 2027-03-21T03:30:53Z | yes |
 | [17405565318](https://github.com/maizifei/slam-cloud-lab/actions/runs/50722080851/artifacts/17405565318) v2-p1-06-c3b-a-compact-attempt-1 | 50722080851 | [ compact_saved ](artifacts/17405565318/manifest.json) | 11 | 2027-03-21T03:34:24Z | yes |
 | [17407500041](https://github.com/maizifei/slam-cloud-lab/actions/runs/50727561211/artifacts/17407500041) v2-p1-07-a1-f-r3-plan-attempt-1 | 50727561211 | [ compact_saved ](artifacts/17407500041/manifest.json) | 1 | 2027-03-21T04:22:03Z | yes |
+| [17407542942](https://github.com/maizifei/slam-cloud-lab/actions/runs/50727561211/artifacts/17407542942) v2-p1-07-a1-f-r3-compact-attempt-1 | 50727561211 | [ compact_saved ](artifacts/17407542942/manifest.json) | 10 | 2027-03-21T04:22:03Z | yes |
 
 JSON 全量索引为 [index.json](index.json)。归档清单给出每个已保存文件的 SHA-256、大小和相对路径；在相应 Artifact 文件夹的 files 目录中查看。
