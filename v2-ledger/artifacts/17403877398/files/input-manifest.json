@@ -1,0 +1,48 @@
+{
+  "contract_key": "0fc02b6321014b06c1737cd80517fb7e62213193a134918037d72bffc59c4edd",
+  "dataset": "fpv2",
+  "files": {
+    "calibration.json": "300667662395703a9b01ab1fafa62dbef1de86660b6c60638da3b8aa5cc6f276",
+    "sensors/metadata.yaml": "99b1b90b074baea23dfde344874c0e0fec819374814898d143ccefeeb40f26fe",
+    "sensors/sensors_0.db3": "c6eb0394850f3536b1e3295d2f4f0739ac223049c055c973d910a3d3ee64e88a"
+  },
+  "observation": {
+    "gnss_available": false,
+    "lidar": "sensor_msgs/msg/PointCloud2",
+    "point_time": "original uint32 t retained; header origin unqualified",
+    "semantics": "preserve raw; no algorithm configuration"
+  },
+  "roles": {
+    "imu": "/os_cloud_node/imu/data_raw",
+    "imu_3dm": "/3dm_ins/imu/data_raw",
+    "imu_stim300": "/stim300/imu/data_raw",
+    "lidar": "/os_cloud_node/points"
+  },
+  "sequence": "ugv_parking02",
+  "topic_inventory": {
+    "/3dm_ins/imu/data_raw": {
+      "count": 39264,
+      "first_record_ns": 1686285959006162863,
+      "last_record_ns": 1686286038999862980,
+      "type": "sensor_msgs/msg/Imu"
+    },
+    "/os_cloud_node/imu/data_raw": {
+      "count": 7999,
+      "first_record_ns": 1686285959028354672,
+      "last_record_ns": 1686286038995230890,
+      "type": "sensor_msgs/msg/Imu"
+    },
+    "/os_cloud_node/points": {
+      "count": 800,
+      "first_record_ns": 1686285959023608502,
+      "last_record_ns": 1686286038933894013,
+      "type": "sensor_msgs/msg/PointCloud2"
+    },
+    "/stim300/imu/data_raw": {
+      "count": 16000,
+      "first_record_ns": 1686285959000135553,
+      "last_record_ns": 1686286038995158591,
+      "type": "sensor_msgs/msg/Imu"
+    }
+  }
+}
