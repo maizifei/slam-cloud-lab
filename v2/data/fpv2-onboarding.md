@@ -238,3 +238,8 @@ C3-B-A [locked request](fpv2/c3b-request.json) 与 [consumer audit](fpv2/consume
 - [C4-D1 request](fpv2/c4d1-request.json) 只恢复四个锁定 ZIP、精确验证两份全长轨迹和输入回执，再用原 provider 获取 346543B reference，独立 CPU-only evaluator，无大型数据获取、ROS构建、重复回放。固定20s prefix no-scale位置拟合对留出段，40/60s预定敏感性；尚非独立 ATE/RPE，未确认真实坐标单位/参考点/时钟/独立性，不注册 fusion benchmark，不晋升 time policy、GNSS 或 HF。旧工作流 shell typo 已修正。
 
 - [C4-D1 50811530798](https://github.com/maizifei/slam-cloud-lab/actions/runs/50811530798) 已自动启动（固定提交 `19d58cc7b81362c67ff839ff23daf8e08a7e431e`）；P0 CI contracts job 通过。实际参考评价待验收。
+
+
+### C4-D1 已验收 / C5-A 候选能力准入
+- [C4-D1 50811530798](https://github.com/maizifei/slam-cloud-lab/actions/runs/50811530798) 通过：真实参考 6245 rows（1种四元数），2954/3738共同有效10Hz grid，20s fit 后 held-out RMS max_start/max_end .651993/.543551m、5s位移 RMS .187643/.187058m；40s .683080/.647458m、60s .621375/.608975m。均为未注册参考的条件指标，非独立ATE/RPE，不确定 header origin。[快照](../reviews/20261221-c4-d1.json)。
+- [C5-A request](fpv2/c5a-request.json)：六个真实 prior compact SHA锁推导 [候选能力登记](fpv2/capability-registry-candidate.json)，停车与 transition LIO runtime 和 conditional reference preview 可用，独立 accuracy 与 A/B/C 均不可用，保留各自合同。通用 [capability_preview.py](capability_preview.py) 支持按profile输出 eligible cases 和缺失能力，仅preview、不自动执行/晋升；后续与 V2-09 对接。无下载原始传感器数据、ROS构建或算法回放。正式 catalog 不变。

@@ -1,0 +1,31 @@
+name: SLAM Cloud Lab v2 - FPV2 capability preview
+run-name: V2-P1-06-C5-A sequence-level evidence and capability preview
+on:
+  push:
+    branches: [main]
+    paths: ['v2/data/fpv2/c5a-request.json']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify capability preview fail-closed gates
+        run: python3 -m unittest discover -s v2/data -p test_capability_preview.py -v
+      - name: Verify locked compact evidence and construct candidate capability registry
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 v2/data/fpv2/capability_registry.py --out evidence/fpv2-c5a
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-p1-06-c5-a-capability-compact-attempt-${{ github.run_attempt }}
+          path: evidence/fpv2-c5a/
+          if-no-files-found: warn
+          retention-days: 90
