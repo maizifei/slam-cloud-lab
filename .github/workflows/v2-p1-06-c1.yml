@@ -1,9 +1,9 @@
 name: SLAM Cloud Lab v2 - FPV2 source qualification
-run-name: V2-P1-06-C1-R3 authenticated FPV2 full archive probe
+run-name: V2-P1-06-C1-R3-R authenticated FPV2 full archive probe
 on:
   push:
     branches: [main]
-    paths: ['v2/data/fpv2/c1-r3-request.json']
+    paths: ['v2/data/fpv2/c1-r3-retry.json']
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,16 +22,26 @@ jobs:
         run: python3 -m unittest discover -s v2/data/fpv2 -v
       - name: Install rclone and archive verifier
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends rclone p7zip-full
+          set -euo pipefail
+          packages=()
+          command -v rclone >/dev/null || packages+=(rclone)
+          command -v 7z >/dev/null || packages+=(p7zip-full)
+          if (("${#packages[@]}")); then
+            test -f /etc/apt/sources.list.d/ubuntu.sources
+            apt_options=(-o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=-)
+            sudo apt-get "${apt_options[@]}" -o Acquire::Retries=3 update
+            sudo apt-get "${apt_options[@]}" -o Acquire::Retries=3 install -y --no-install-recommends "${packages[@]}"
+          fi
+          command -v rclone
+          command -v 7z
       - name: Read-only scoped acquisition and full integrity check
         env:
           FPV2_RCLONE_CONFIG: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
-        run: python3 v2/data/fpv2/probe.py --request v2/data/fpv2/c1-r3-request.json --out evidence/fpv2-c1-r3
+        run: python3 v2/data/fpv2/probe.py --request v2/data/fpv2/c1-r3-retry.json --out evidence/fpv2-c1-r3-r
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v2-p1-06-c1-r3-compact-attempt-${{ github.run_attempt }}
-          path: evidence/fpv2-c1-r3/
+          name: v2-p1-06-c1-r3-r-compact-attempt-${{ github.run_attempt }}
+          path: evidence/fpv2-c1-r3-r/
           if-no-files-found: warn
           retention-days: 90

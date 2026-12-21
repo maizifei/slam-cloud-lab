@@ -27,6 +27,9 @@ class TestProbe(unittest.TestCase):
     def test_locked_pair(self):
         req=json.loads(Path(__file__).with_name('c1-r3-request.json').read_text())
         validate_req(req)
+        retry=json.loads(Path(__file__).with_name('c1-r3-retry.json').read_text())
+        validate_req(retry)
+        self.assertEqual(dict(req,experiment_id='V2-P1-06-C1-R3-R'),retry)
         locks=[req['reference_lock'],req['sensor_lock']]
         rows=[dict(Path=x['path'],IsDir=False,Size=x['bytes'],Hashes={'MD5':x['md5']}) for x in locks]
         rows.extend([dict(Path='groundtruth/map',IsDir=True,Size=-1),dict(Path='sensor_data_kitti360_format/other.7z',IsDir=False,Size=1)])
