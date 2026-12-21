@@ -229,3 +229,5 @@ C3-B-A [locked request](fpv2/c3b-request.json) 与 [consumer audit](fpv2/consume
 
 - [C4-C 50785734316](https://github.com/maizifei/slam-cloud-lab/actions/runs/50785734316) 全序列规范化通过，max_end 3749 lidar/37490 IMU exact、3739 pose/373.798s runtime pass；max_start 3747 lidar，仅缺末尾两条，37490 IMU exact、3738 pose/373.698s，runtime gate false；两臂 timing_error_frames=0、正常退出，不证明 header origin。原始 [审查快照](../reviews/20261221-c4-c.json)。未运行参考比较。
 - [C4-C-R](fpv2/c4c-retry-request.json) 复用通过的 max_end 真实原始证据，重试 max_start 单臂，原速与门槛不变，增加 bounded reliable ACK wait（10000ms）并在下载前验证选项存在。退出后对 max_end 独立审查私有位置参考，对 retry 通过则追加条件比较；不将参考识别为独立 ATE/RPE，不晋升 GNSS/HF 或 executable catalog。同一 provider、序列 DB 语义和原有三合同保持不变。
+
+- [C4-C-R 50799315428](https://github.com/maizifei/slam-cloud-lab/actions/runs/50799315428) 自动启动（提交 `d0449f27b5a85247584656158be242c85989ea05`）；[P0 CI 50799315154](https://github.com/maizifei/slam-cloud-lab/actions/runs/50799315154) 已通过。实际 ACK 和全长 runtime 待验收。
