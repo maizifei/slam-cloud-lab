@@ -77,3 +77,8 @@ Actions Secrets (runtime only)
 每个 C1–C4 和后续评测以独立 experiment ID、Run ID、Attempt、代码 SHA、provider/normalizer 版本、source lock、contract_key、runner/binary/config、有效观测配置及回放倍率关联。C1/C2 归档脱敏 inventory、source-receipt、qualification 与 calibration 语义；C3 归档 bundle manifest、conversion/verify、恢复及隔离回执；C4 归档可执行计划、实际执行回执、指标/诊断及门控判定。必要时先扩展现有紧凑证据白名单（不自动泄露大文件、私有路径或原始参考）；无产物、失败、到期/不可恢复均显式记录。用 [实验账本](https://github.com/maizifei/slam-cloud-lab/blob/evidence/v2/v2-ledger/INDEX.md) 与现有 query.py 按 experiment ID / sequence / Run 筛选；后续每次验收回填主计划及本表证据链接。原始包仅记录可恢复来源、摘要和可用期限，不声称 GitHub Actions 永久保存全部数据。
 
 本次变更只规划任务：不修改算法、运行器、workflow、数据注册表、现有请求和 Secrets，不启动重型下载/回放，不自动晋升任何配置。
+
+
+### C1 首次执行（2026-12-21）
+
+[Run 50708105875](https://github.com/maizifei/slam-cloud-lab/actions/runs/50708105875) 预检及 rclone 安装成功，真实探测在 Secret 读取阶段停止；[脱敏回执](https://github.com/maizifei/slam-cloud-lab/blob/evidence/v2/v2-ledger/artifacts/17399048195/files/source-receipt.json) 表明 `expected RCLONE_CONFIG Secret not present`。没有访问 Google Drive，未下载文件。需要实际 Secret 名称及 remote 名称（不提供值）后才能提交 C1-R。新 workflow 状态已纳入自动 evidence ledger。
