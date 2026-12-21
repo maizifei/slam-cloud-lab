@@ -16,7 +16,7 @@
 | 子任务 | 工作内容 | 验收与交付物 | 当前状态 |
 |---|---|---|---|
 | V2-P1-06-C0 | 授权准备 | 用户已完成 Actions Secret 配置；不复制或读取明文 | 用户确认完成 |
-| V2-P1-06-C1 | rclone Google Drive 获取资格 | 核对 Secret 名与 remote；只读认证枚举、下载小文件、实际完整下载一个合适的小型传感器包；源锁、大小/摘要、压缩包完整性；无算法构建 | C1-R 认证通过；C1-R2 目录结构探测中 |
+| V2-P1-06-C1 | rclone Google Drive 获取资格 | 核对 Secret 名与 remote；只读认证枚举、下载小文件、实际完整下载一个合适的小型传感器包；源锁、大小/摘要、压缩包完整性；无算法构建 | C1-R2 认证与限定目录枚举通过；C1-R3 完整下载待验收 |
 | V2-P1-06-C2 | 场景、存储格式和语义调查 | 真实包 topic/type/count、时间轴、标定、GNSS/地图及独立参考资格；逐场景能力清单，选定 smoke 和 full sequence；必要时补齐参考文件 | 待执行 |
 | V2-P1-06-C3 | 通用获取插件与 FPV2 数据适配 | Google Drive provider 与 FPV2 normalizer 独立接入 v2/data；归一化、精确验证、冷/热恢复、隔离与注册契约；回归三套旧数据源 | 待执行 |
 | V2-P1-06-C4 | 统一 runner 原速回放资格 | 30–120 s 可解释 smoke，再完整合格序列 1×；冻结 LIO-only 和符合能力的 A；独立 evaluator、有效轨迹、计数/关联及指标、归档 | 待 C3 通过 |
@@ -112,3 +112,5 @@ C1-R3 新增独立固定请求，基于真实清单选最小的完整 raw sensor
 先验证目录、同序列、锁定 size/MD5 和预算，再完整下载两文件、逐文件 size/MD5/SHA256、7z t 完整性验证，只持久化脱敏 inventory/source receipt；不保留原始包、不注册 executable catalog、不改变已有数据层或算法。C2 必须单独检查真实内容、时间语义及参考独立性，C3 才进行 provider/normalizer 集成。当前 C1 尚未通过。
 
 - [独立请求](fpv2/c1-r3-request.json)。
+
+- [C1-R3 自动调度 Run 50710516964](https://github.com/maizifei/slam-cloud-lab/actions/runs/50710516964)（提交 `4e9129bc91048425ba2055a9c823e069a16c29b6`）；[P0 CI Run 50710516989](https://github.com/maizifei/slam-cloud-lab/actions/runs/50710516989) 已自动触发；5 项本地测试及 Python/YAML 语法检查通过。完整下载和归档检查仍需实际运行回执，不视为数据资格通过。
