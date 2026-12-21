@@ -11,7 +11,7 @@
 | V2-04 | P1 | B2 兼容回放及共用 GNSS 模块 | 原基线与共享 Gate 的真实数据配对验证，检查因子关联、权重和轨迹；统一策略代码，兼容配置保留 | 通过（RTK/MSN 原速和 i2Nav 1×；2× 不具备资格） |
 | V2-05 | P1 | Campus07 重复性 | 固定输入与配置的重复试验；定位关联和因子序列差异；i2Nav 单独 1× 验证 | 通过（筛查门槛；非确定性保留已知风险） |
 | V2-06 | P1 | 数据来源和标准化分离 | 抽取 provider、包转换和独立参考；新增同格式序列无须改算法或 YAML；冷恢复/缓存校验通过 | 已通过（A/B1/B2-R 集成验收；跨 Run 存储仍有期限） |
-| V2-06-C | P1 | FusionPortableV2 数据源扩展与适配 | rclone 经 Actions 认证读取、完整下载、独立 bundle 与恢复、原速融合资格；按场景能力登记，不改变旧数据集或算法 | 进行中（C1-R 用户核对配置后重新认证/完整获取探测；适配待验证） |
+| V2-06-C | P1 | FusionPortableV2 数据源扩展与适配 | rclone 经 Actions 认证读取、完整下载、独立 bundle 与恢复、原速融合资格；按场景能力登记，不改变旧数据集或算法 | 进行中（C1-R 认证成功、目录结构不匹配；C1-R2 脱敏目录探测） |
 | V2-07 | P1 | 地图链路修复 | 固定地图前端重复性及健康观测 HF 隔离检查；独立局部里程计和地图位姿接入；禁用 GNSS 的 B 合格 | 进行中（A1 启动重复性诊断） |
 | V2-08 | P2 | 统一三种融合配置 | 单代码基座，A/B/C 明确观测语义、初始化与源可用性；C 地图-ENU 注册和切换测试；FPV2 仅进入经资格验证的配置 | 待开始 |
 | V2-09 | P2 | 能力驱动 benchmark | 场景级注册、按配置生成矩阵、留出场景、跨配置配对消融；含合格的 FPV2 场景；无合格案例显式拒绝 | 待开始 |
@@ -247,3 +247,7 @@ MSN-DE 仍有 5 次完整门控决策不同，sigma 相对差异最大 9.63（�
 用户确认 GitHub Actions Secret 名为 `GOOGLEDRIVE_RCLONE_CONFIG`，remote 为 `gdrive`。首次 C1 失败源于 workflow 引用了错误的 Secret 名称，不是 Google Drive 认证、配额或数据文件故障（实际未访问 Drive）。C1-R 使用独立 [固定请求](data/fpv2/c1-retry.json)，仅修正 workflow Secret 绑定与脱敏缺失诊断，保留原请求、数据集目录、scoped root 指纹、只读、预算、完整 archive 检验及全部验收门槛。不改变算法、现有数据源或远程文件，不自动晋升；Actions 运行时认证与下载结果仍需独立验收。
 
 - [V2-P1-06-C1-R 自动调度](https://github.com/maizifei/slam-cloud-lab/actions/runs/50709820887)（提交 `2657bf6e28eca9d76b13b2a2cc1bdc2d71395d27`）：[获取 job](https://github.com/maizifei/slam-cloud-lab/actions/runs/50709820887/job/156477538815) 的 3 项探测契约测试已通过，[P0 回归 CI](https://github.com/maizifei/slam-cloud-lab/actions/runs/50709820849) 已通过；真实认证与完整归档下载仍待回执，不能提前宣告 C1 通过。
+
+### V2-06-C1-R2 目录结构诊断
+
+[C1-R Run 50709820887](https://github.com/maizifei/slam-cloud-lab/actions/runs/50709820887) 的 [实际脱敏回执](https://github.com/maizifei/slam-cloud-lab/actions/runs/50709820887/artifacts/17400255801) 已核验 `auth_pass=true`、`inventory_pass=false`、`failure=release structure not verified`：正确 Secret 与 remote 已通过认证及限定目录的 listing，未开始文件下载。C1-R 首次仅在结构通过后写 inventory，缺少实际返回目录证据；C1-R2 在完整资格检查前持久化已授权目录内脱敏相对路径列表，只在 fingerprint 匹配时尝试已授权 scope root，识别唯一实际 traj/map 父目录（允许大小写与封装目录）；多个候选或缺少结构直接失败。不枚举个人 Drive 根，不猜路径，不放宽完整下载与 checksum/归档校验。独立 [C1-R2 请求](data/fpv2/c1-r2-request.json)，认证成功不等于 FPV2 数据接入通过。

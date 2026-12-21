@@ -1,7 +1,7 @@
 # FusionPortableV2 数据获取、接入与 benchmark 资格计划
 
 归属：P1 · **V2-06-C**；关联 V2-07 / V2-08 / V2-09。2026-12-20 纳入主计划。
-状态：**C1-R 已提交修正 Secret 名称的认证获取请求；认证/完整读取仍未验收；未注册可执行 benchmark。**
+状态：**C1-R 认证成功，目录结构待核对；C1-R2 探测中，完整读取仍未验收；未注册可执行 benchmark。**
 
 ## 1. 已知来源和证据
 
@@ -16,7 +16,7 @@
 | 子任务 | 工作内容 | 验收与交付物 | 当前状态 |
 |---|---|---|---|
 | V2-P1-06-C0 | 授权准备 | 用户已完成 Actions Secret 配置；不复制或读取明文 | 用户确认完成 |
-| V2-P1-06-C1 | rclone Google Drive 获取资格 | 核对 Secret 名与 remote；只读认证枚举、下载小文件、实际完整下载一个合适的小型传感器包；源锁、大小/摘要、压缩包完整性；无算法构建 | C1-R 配置标识已确认，重新执行 |
+| V2-P1-06-C1 | rclone Google Drive 获取资格 | 核对 Secret 名与 remote；只读认证枚举、下载小文件、实际完整下载一个合适的小型传感器包；源锁、大小/摘要、压缩包完整性；无算法构建 | C1-R 认证通过；C1-R2 目录结构探测中 |
 | V2-P1-06-C2 | 场景、存储格式和语义调查 | 真实包 topic/type/count、时间轴、标定、GNSS/地图及独立参考资格；逐场景能力清单，选定 smoke 和 full sequence；必要时补齐参考文件 | 待执行 |
 | V2-P1-06-C3 | 通用获取插件与 FPV2 数据适配 | Google Drive provider 与 FPV2 normalizer 独立接入 v2/data；归一化、精确验证、冷/热恢复、隔离与注册契约；回归三套旧数据源 | 待执行 |
 | V2-P1-06-C4 | 统一 runner 原速回放资格 | 30–120 s 可解释 smoke，再完整合格序列 1×；冻结 LIO-only 和符合能力的 A；独立 evaluator、有效轨迹、计数/关联及指标、归档 | 待 C3 通过 |
@@ -89,3 +89,8 @@ Actions Secrets (runtime only)
 用户确认 `GOOGLEDRIVE_RCLONE_CONFIG` / `gdrive`。纠正首次 C1 的错误 Secret 绑定，新增 [独立 C1-R 请求](fpv2/c1-retry.json)，原请求和失败证据不变。认证、枚举、完整下载和归档校验仍按原门槛执行；不修改 Secret 内容，不记录凭据，不注册可执行数据集。
 
 [Run 50709820887](https://github.com/maizifei/slam-cloud-lab/actions/runs/50709820887) 已自动启动；测试通过，实际获取待验收。
+
+
+### C1-R2 目录诊断
+
+[Run 50709820887](https://github.com/maizifei/slam-cloud-lab/actions/runs/50709820887) 的实际结果 `auth_pass=true`，但 release structure not verified；没有下载文件。[C1-R2](fpv2/c1-r2-request.json) 在结构门控前记录限定目录脱敏 inventory；仅在用户确认范围的 root fingerprint 匹配时尝试根范围，识别唯一 traj/map release 父目录及安全相对路径。数据语义、完整 archive 及 source lock 门槛保持不变。

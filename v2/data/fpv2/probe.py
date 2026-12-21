@@ -10,7 +10,7 @@ def digest(p,kind):
     with p.open('rb') as f:return hashlib.file_digest(f,kind).hexdigest()
 def validate_req(r):
     need(set(r)=={'experiment_id','provider','remote','dataset_directory','scoped_root_fingerprint','max_sensor_bytes','max_small_bytes'},'request schema')
-    need(r['experiment_id'] in ('V2-P1-06-C1','V2-P1-06-C1-R') and r['provider']=='gdrive-rclone' and r['remote']=='gdrive' and r['dataset_directory']=='FusionPortableV2_dataset_release','unexpected source')
+    need(r['experiment_id'] in ('V2-P1-06-C1','V2-P1-06-C1-R','V2-P1-06-C1-R2') and r['provider']=='gdrive-rclone' and r['remote']=='gdrive' and r['dataset_directory']=='FusionPortableV2_dataset_release','unexpected source')
     need(re.fullmatch('[0-9a-f]{64}',r['scoped_root_fingerprint']) and 0<r['max_sensor_bytes']<=9*1024**3 and 0<r['max_small_bytes']<=64*1024**2,'budget or scope')
 def parse_config(raw,remote):
     need(bool(raw.strip()),'expected GOOGLEDRIVE_RCLONE_CONFIG Secret not present')
@@ -47,13 +47,28 @@ def inventory(rows):
     return items
 def choose(items,r):
     # The authorized release has its own traj and map subdirectories.
-    need(any(x['path']=='traj' or x['path'].startswith('traj/') for x in items) and any(x['path']=='map' or x['path'].startswith('map/') for x in items),'release structure not verified')
+    need(any(x['path'].lower()=='traj' or x['path'].lower().startswith('traj/') for x in items) and any(x['path'].lower()=='map' or x['path'].lower().startswith('map/') for x in items),'release structure not verified')
     files=[x for x in items if not x['directory'] and x['bytes']>0]
-    ref=[x for x in files if x['path'].startswith('traj/') and x['bytes']<=r['max_small_bytes']]
-    sensors=[x for x in files if x['path'].split('/')[0] not in ('traj','map') and x['path'].lower().endswith(('.7z','.zip','.tar','.tar.gz','.tgz')) and x['bytes']<=r['max_sensor_bytes']]
+    ref=[x for x in files if x['path'].lower().startswith('traj/') and x['bytes']<=r['max_small_bytes']]
+    sensors=[x for x in files if x['path'].split('/')[0].lower() not in ('traj','map') and x['path'].lower().endswith(('.7z','.zip','.tar','.tar.gz','.tgz')) and x['bytes']<=r['max_sensor_bytes']]
     need(bool(ref),'no usable small reference file within budget')
     need(bool(sensors),'no full sensor archive within budget')
     return min(ref,key=lambda x:(x['bytes'],x['path'])),min(sensors,key=lambda x:(x['bytes'],x['path']))
+def release_view(items):
+    # Recognize one parent of actual traj/ and map/ trees inside the already
+    # authorized listing. This handles an extra release wrapper without searching Drive.
+    by_parent={}
+    for x in items:
+        parts=x['path'].split('/')
+        # Only path components that represent directories, not just filenames.
+        for i,part in enumerate(parts if x['directory'] else parts[:-1]):
+            if part.lower() in ('traj','map'):
+                by_parent.setdefault('/'.join(parts[:i]),set()).add(part.lower())
+    parents=[p for p,k in by_parent.items() if k=={'traj','map'}]
+    need(len(parents)==1,'release structure not verified or ambiguous')
+    parent=parents[0]
+    relative=[dict(x,path=x['path'][len(parent)+1:] if parent else x['path'],source_path=x['path']) for x in items if not parent or x['path'].startswith(parent+'/')]
+    return parent,relative
 def probe(r,out):
     audit=dict(experiment_id=r['experiment_id'],provider=r['provider'],auth_pass=False,inventory_pass=False,small_file_pass=False,full_archive_pass=False,promotion=False,selected=[])
     raw=os.environ.pop('FPV2_RCLONE_CONFIG','')
@@ -71,16 +86,32 @@ def probe(r,out):
                 if not (root_match and 'not_found' in str(e)):raise
                 prefix=r['remote']+':';rows=json.loads(call('lsjson',prefix,'--recursive','--hash','--max-depth','5'))
             audit['auth_pass']=True
-            items=inventory(rows);small,sensor=choose(items,r)
+            audit['scoped_root_fingerprint_matches']=root_match
+            listings=[]
+            # Persist the bounded listing even when its qualification fails. Never expose
+            # remote IDs, config, URLs or paths outside the authorized dataset folder.
+            def inspect(rows,kind):
+                items=inventory(rows)
+                listings.append(dict(scope=kind,items=items,entry_count=len(items)))
+                write(out/'inventory.json',dict(experiment_id=r['experiment_id'],logical_root=r['dataset_directory'],listings=listings))
+                return release_view(items)
+            scope='configured_root' if prefix.endswith(':') else 'named_release'
+            try:parent,items=inspect(rows,scope)
+            except ProbeFailure as e:
+                if not (root_match and scope=='named_release' and 'release structure' in str(e)):raise
+                # Only the exact user-authorized root may be inspected as an alternative.
+                prefix=r['remote']+':';rows=json.loads(call('lsjson',prefix,'--recursive','--hash','--max-depth','5'))
+                scope='configured_root';parent,items=inspect(rows,scope)
+            audit['listing_scope']=scope;audit['release_wrapper']=parent
+            small,sensor=choose(items,r)
             audit['inventory_pass']=True
-            write(out/'inventory.json',dict(experiment_id=r['experiment_id'],logical_root=r['dataset_directory'],items=items,scope='dataset directory only'))
             for kind,item,dst in [('small_reference',small,tmp/'reference'),('sensor_archive',sensor,tmp/('sensor'+''.join(P(sensor['path']).suffixes[-2:])))]:
                 need(shutil.disk_usage(tmp).free>=item['bytes']+1024**3,'insufficient scratch disk')
-                remote=prefix+('' if prefix.endswith(':') else '/')+item['path']
+                remote=prefix+('' if prefix.endswith(':') else '/')+item.get('source_path',item['path'])
                 t=time.monotonic();call('copyto',remote,dst,timeout=3000)
                 need(dst.stat().st_size==item['bytes'],'remote/local size mismatch')
                 md5=digest(dst,'md5');need(not item['md5'] or md5==item['md5'],'remote/local MD5 mismatch')
-                entry=dict(kind=kind,path=item['path'],bytes=dst.stat().st_size,sha256=digest(dst,'sha256'),md5=md5,remote_md5=item['md5'],elapsed_s=round(time.monotonic()-t,3))
+                entry=dict(kind=kind,path=item['path'],source_path=item.get('source_path',item['path']),bytes=dst.stat().st_size,sha256=digest(dst,'sha256'),md5=md5,remote_md5=item['md5'],elapsed_s=round(time.monotonic()-t,3))
                 audit['selected'].append(entry)
                 if kind=='small_reference':audit['small_file_pass']=True
                 else:
