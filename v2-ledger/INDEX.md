@@ -2,7 +2,7 @@
 
 可使用浏览器查找实验名、Run ID、分支、SHA、Artifact ID 或数据集。所有时间为 UTC。每次归档更新此页。
 
-执行次数：318；产物数：324；已提取紧凑证据：273。
+执行次数：319；产物数：325；已提取紧凑证据：274。
 
 工作流成功仅表示该工作流的检查通过，算法精度需看证据中的指标和资格记录。
 
@@ -10,6 +10,7 @@
 
 | Run / Attempt | 工作流 | 实验 ID | 状态 | 分支 | 提交 | 作业和产物 |
 |---|---|---|---|---|---|---|
+| [50805836255/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50805836255) | SLAM Cloud Lab v2 - evidence ledger | — | success | main | `a1fe6a4d55` | [记录](runs/50805836255/attempt-1.json) · 0 产物 · 0 文件 |
 | [50803029432/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50803029432) | SLAM Cloud Lab v2 - evidence ledger | — | success | main | `a1fe6a4d55` | [记录](runs/50803029432/attempt-1.json) · 0 产物 · 0 文件 |
 | [50799501815/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50799501815) | SLAM Cloud Lab v2 - P0 CI | — | success | main | `a1fe6a4d55` | [记录](runs/50799501815/attempt-1.json) · 0 产物 · 0 文件 |
 | [50799430560/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50799430560) | SLAM Cloud Lab v2 - P0 CI | — | success | main | `fd6932bc24` | [记录](runs/50799430560/attempt-1.json) · 0 产物 · 0 文件 |
@@ -657,5 +658,6 @@
 | [17438667785](https://github.com/maizifei/slam-cloud-lab/actions/runs/50799315232/artifacts/17438667785) v2-p1-07-a2-b1-d-compact-attempt-1 | 50799315232 | [ compact_saved ](artifacts/17438667785/manifest.json) | 28 | 2027-03-21T12:20:28Z | yes |
 | [17439329141](https://github.com/maizifei/slam-cloud-lab/actions/runs/50799315428/artifacts/17439329141) v2-p1-06-c4-c-r-compact-attempt-1 | 50799315428 | [ compact_saved ](artifacts/17439329141/manifest.json) | 21 | 2027-03-21T12:20:28Z | yes |
 | [17440590464](https://github.com/maizifei/slam-cloud-lab/actions/runs/50799315428/artifacts/17440590464) v2-p1-06-c4-c-r-diagnostic-logs-attempt-1 | 50799315428 | [ no_allowed_members ](artifacts/17440590464/manifest.json) | 0 | 2027-03-21T12:20:28Z | yes |
+| [17441654665](https://github.com/maizifei/slam-cloud-lab/actions/runs/50811530033/artifacts/17441654665) v2-p1-07-a2-b2-a-plan-attempt-1 | 50811530033 | [ compact_saved ](artifacts/17441654665/manifest.json) | 1 | 2027-03-21T13:30:12Z | yes |
 
 JSON 全量索引为 [index.json](index.json)。归档清单给出每个已保存文件的 SHA-256、大小和相对路径；在相应 Artifact 文件夹的 files 目录中查看。
