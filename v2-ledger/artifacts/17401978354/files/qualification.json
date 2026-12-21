@@ -1,0 +1,348 @@
+{
+  "acquisitions": [
+    {
+      "bytes": 264551,
+      "md5": "016c9a22b2599be80d03ecc57cda6420",
+      "path": "groundtruth/traj/ugv_parking02.txt",
+      "sha256": "10651a8c10b7188e68ff0362e25b795d38ba0cb20dc4c9570355e2fd50e8501a"
+    },
+    {
+      "bytes": 1969161129,
+      "md5": "194c3d0896f276be5689dc200c5268e8",
+      "path": "sensor_data/ugv_parking02.7z",
+      "sha256": "226ff132a22ccc804d91927b1b8d5ba9cb00eb11a6a53aff6a92b436232eff99"
+    },
+    {
+      "bytes": 6091,
+      "md5": "be1b9b0272db0f59b4e5be585edddeae",
+      "path": "calibration_files/dataset_cfg/dataset_info.yaml",
+      "sha256": "50b1429af8878843ab4cff5cfe07cbdfe9954904dbd3b8d1ce0ee8f5b0bb4e45"
+    },
+    {
+      "bytes": 1342,
+      "md5": "fd3043b3ea6e58163ee243466a82086f",
+      "path": "calibration_files/dataset_cfg/dataset_sensor_calibration.yaml",
+      "sha256": "bc36f2b425efee2b20603756e71efe477c43642e98e65ca55db25b97c4fdd3b3"
+    },
+    {
+      "bytes": 2494,
+      "md5": "1a44f1544542fe0105a634de8474150b",
+      "path": "calibration_files/20230426_calib/calib/README.md",
+      "sha256": "33685db61b4f153c3eb388e3eb80207cd95137ef8bfca4db217cc0b92b5a1d5d"
+    },
+    {
+      "bytes": 1578,
+      "md5": "1688fc8c84a4c1c34f724bc27ccefdf9",
+      "path": "calibration_files/20230426_calib/calib/body_imu.yaml",
+      "sha256": "f3d4572224c3a318d8fa390b02e1b4c0249640c38973290ced57198c5dc9ab11"
+    },
+    {
+      "bytes": 1996,
+      "md5": "0e9e848cc18c5c18a6614d267e536a1b",
+      "path": "calibration_files/20230426_calib/calib/ouster00.yaml",
+      "sha256": "5527dc0c3623eb427acefe24ad59ea846e140f771d51c965d3fac446eec78b99"
+    },
+    {
+      "bytes": 468,
+      "md5": "f7400b086feca5c735aa7dde07979708",
+      "path": "calibration_files/20230426_calib/calib/ouster00_imu.yaml",
+      "sha256": "1ace8d11c72a5f40a574ea9981545a05f0ba2b05c295551049985691d29a44bc"
+    },
+    {
+      "bytes": 1086,
+      "md5": "3959a35b02ae0c17d3ebd536ea97c373",
+      "path": "calibration_files/20230426_calib/calib/3dm_imu.yaml",
+      "sha256": "62a6250553ff5b1815ec97a79c58937099e0cea83f1f17b3e72f6a282203af3b"
+    }
+  ],
+  "actual_topics": {
+    "/3dm_ins/gnss_left/fix": 160,
+    "/3dm_ins/gnss_left/fix_info": 160,
+    "/3dm_ins/gnss_right/fix": 160,
+    "/3dm_ins/gnss_right/fix_info": 160,
+    "/3dm_ins/imu/data_raw": 39264,
+    "/3dm_ins/nav/dual_antenna_status": 2425,
+    "/3dm_ins/nav/heading": 2425,
+    "/3dm_ins/nav/odom": 2425,
+    "/3dm_ins/nav/status": 2425,
+    "/os_cloud_node/imu/data_raw": 7999,
+    "/os_cloud_node/points": 800,
+    "/stim300/imu/data_raw": 16000,
+    "/tf_static": 19200
+  },
+  "calibration_files": {
+    "calibration_files/20230426_calib/calib/3dm_imu.yaml": {
+      "accelerometer_noise_density": 0.0023777720518818246,
+      "accelerometer_random_walk": 1.0885363217411185e-05,
+      "dataset_name": "calib_20230425",
+      "gyroscope_noise_density": 5.6210762686976616e-05,
+      "gyroscope_random_walk": 6.615657812411791e-07,
+      "rostopic_gnss_left": "/3dm_ins/gnss_left/fix",
+      "rostopic_gnss_right": "/3dm_ins/gnss_right/fix",
+      "rostopic_imu": "/3dm_ins/imu/data_raw",
+      "rostopic_nav": "/3dm_ins/nav/odom",
+      "update_rate": 475.0
+    },
+    "calibration_files/20230426_calib/calib/body_imu.yaml": {
+      "accelerometer_noise_density": 0.0011382864409597423,
+      "accelerometer_random_walk": 3.687544426449973e-05,
+      "dataset_name": "calib_20230425",
+      "gyroscope_noise_density": 6.077974441156497e-05,
+      "gyroscope_random_walk": 3.454664222863921e-07,
+      "quaternion_sensor_3dm_imu": {
+        "cols": 4,
+        "data": [
+          0.002302,
+          -0.004546,
+          -0.999977,
+          0.004469
+        ],
+        "dt": "f",
+        "rows": 1
+      },
+      "quaternion_sensor_leica_marker": {
+        "cols": 4,
+        "data": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "dt": "f",
+        "rows": 1
+      },
+      "quaternion_sensor_mini_hercules_wheel": {
+        "cols": 4,
+        "data": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "dt": "f",
+        "rows": 1
+      },
+      "quaternion_sensor_optrack_marker": {
+        "cols": 4,
+        "data": [
+          0.4029,
+          -0.0003,
+          -0.0032,
+          0.9153
+        ],
+        "dt": "f",
+        "rows": 1
+      },
+      "quaternion_sensor_unitree_body_imu": {
+        "cols": 4,
+        "data": [],
+        "dt": "f",
+        "rows": 1
+      },
+      "rostopic": "/stim300/imu/data_raw",
+      "translation_sensor_3dm_imu": {
+        "cols": 3,
+        "data": [
+          -0.10223,
+          0.006379,
+          -0.073965
+        ],
+        "dt": "f",
+        "rows": 1
+      },
+      "translation_sensor_leica_marker": {
+        "cols": 3,
+        "data": [
+          -0.001,
+          -0.0,
+          0.1441
+        ],
+        "dt": "f",
+        "rows": 1
+      },
+      "translation_sensor_mini_hercules_wheel": {
+        "cols": 3,
+        "data": [
+          -1.138679,
+          0.00328,
+          -1.469194
+        ],
+        "dt": "f",
+        "rows": 1
+      },
+      "translation_sensor_optrack_marker": {
+        "cols": 3,
+        "data": [
+          -0.001,
+          -0.0,
+          0.1441
+        ],
+        "dt": "f",
+        "rows": 1
+      },
+      "translation_sensor_unitree_body_imu": {
+        "cols": 3,
+        "data": [],
+        "dt": "f",
+        "rows": 1
+      },
+      "update_rate": 200.0
+    },
+    "calibration_files/20230426_calib/calib/ouster00.yaml": {
+      "dataset_name": "calib_20230425",
+      "lidar_height_resolution": 128,
+      "lidar_name": "OS1-128",
+      "lidar_width_resolution": 1024,
+      "quaternion_sensor_body_imu": {
+        "cols": 4,
+        "data": [
+          0.999989,
+          0.000659,
+          -0.001855,
+          0.004155
+        ],
+        "dt": "f",
+        "rows": 1
+      },
+      "quaternion_sensor_event_cam00": {
+        "cols": 4,
+        "data": [
+          0.5066,
+          -0.4914,
+          0.5027,
+          -0.4992
+        ],
+        "dt": "f",
+        "rows": 1
+      },
+      "quaternion_sensor_frame_cam00": {
+        "cols": 4,
+        "data": [
+          0.5059,
+          -0.4952,
+          0.5025,
+          -0.4963
+        ],
+        "dt": "f",
+        "rows": 1
+      },
+      "quaternion_sensor_ouster00_imu": {
+        "cols": 4,
+        "data": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "dt": "f",
+        "rows": 1
+      },
+      "rostopic": "/os_cloud_node/points",
+      "timeshift_sensor_body_imu": 0.0,
+      "timeshift_sensor_event_cam00": 0.0,
+      "timeshift_sensor_frame_cam00": 0.0,
+      "timeshift_sensor_ouster00_imu": 0.0,
+      "translation_sensor_body_imu": {
+        "cols": 3,
+        "data": [
+          -0.03598,
+          0.017385,
+          -0.033028
+        ],
+        "dt": "f",
+        "rows": 1
+      },
+      "translation_sensor_event_cam00": {
+        "cols": 3,
+        "data": [
+          0.0252,
+          0.1316,
+          -0.0392
+        ],
+        "dt": "f",
+        "rows": 1
+      },
+      "translation_sensor_frame_cam00": {
+        "cols": 3,
+        "data": [
+          0.0488,
+          0.0872,
+          -0.0507
+        ],
+        "dt": "f",
+        "rows": 1
+      },
+      "translation_sensor_ouster00_imu": {
+        "cols": 3,
+        "data": [
+          0.006253,
+          -0.011775,
+          0.007645
+        ],
+        "dt": "f",
+        "rows": 1
+      },
+      "update_rate": 10.0
+    },
+    "calibration_files/20230426_calib/calib/ouster00_imu.yaml": {
+      "accelerometer_noise_density": 0.0074081308860820035,
+      "accelerometer_random_walk": 9.86560952465347e-05,
+      "dataset_name": "calib_20230425",
+      "gyroscope_noise_density": 0.00038574825517800296,
+      "gyroscope_random_walk": 4.896796768018044e-06,
+      "rostopic": "/os_cloud_node/imu/data_raw",
+      "timeshift_sensor_body_imu": 0.0,
+      "update_rate": 100.0
+    }
+  },
+  "capabilities": {
+    "gnss": "candidate_requires_quality_and_lever_arm",
+    "lio": "candidate_requires_review",
+    "map": "not_registered",
+    "reference": "conditional_ins_not_independent_for_gnss"
+  },
+  "executable_catalog": false,
+  "experiment_id": "V2-P1-06-C2-B",
+  "promotion": false,
+  "reference": {
+    "blank_comment_rows": 0,
+    "candidate_format": "time x y z qx qy qz qw (verify frame)",
+    "column_counts": {
+      "8": 2424
+    },
+    "comparison_scope": "diagnostic only; origin/pose frame unregistered; not a precision score",
+    "first_column_max": 1686286038.996094,
+    "first_column_min": 1686285959.003611,
+    "first_column_nondecreasing": true,
+    "first_column_semantics": "unknown",
+    "independence": "unknown",
+    "non_numeric_rows": 0,
+    "numeric_rows": 2424,
+    "pose_frame": "unknown",
+    "quaternion_norm": {
+      "max": 1.0000014310775098,
+      "mean": 1.0000000296384568,
+      "min": 0.9999999341070955,
+      "p50": 1.0000000054796703,
+      "p95": 1.0000001523822777
+    },
+    "raw_ins_timestamp_delta_ns": {
+      "max": 242,
+      "mean": 82.94100660066006,
+      "min": 0,
+      "p50": 73,
+      "p95": 193
+    },
+    "raw_ins_timestamp_matches": 2424,
+    "reference_independence": "conditional_INS_not_independent_GNSS_truth",
+    "unregistered_raw_coordinate_difference_m": {
+      "max": 150.9566992410443,
+      "mean": 134.33217887127924,
+      "min": 115.94509872394103,
+      "p50": 135.3330490783221,
+      "p95": 146.9804820290774
+    }
+  },
+  "semantic_audit_pass": true,
+  "source_run": 50712608416
+}
