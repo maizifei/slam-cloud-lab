@@ -209,3 +209,8 @@ C3-B-A [locked request](fpv2/c3b-request.json) 与 [consumer audit](fpv2/consume
 - 保留 parking 历史合同 key 0fc02b6321014b06c1737cd80517fb7e62213193a134918037d72bffc59c4edd：撤回 C4-A 对其 fingerprinted scanner 文件的可选 capture 修改，transition-specific dispatcher 复用原 wire decoder，新增序列锁独立。实际本地 key 核验通过。
 
 - [C4-B 自动运行 50768548729](https://github.com/maizifei/slam-cloud-lab/actions/runs/50768548729) 已启动，固定提交 `a3cd10463824ae38ce73545e45e783062bf5117d`；P0 CI 已通过。C4-A [durable manifest](https://github.com/maizifei/slam-cloud-lab/blob/evidence/v2/v2-ledger/artifacts/17421615432/manifest.json) 已确认 compact_saved。
+
+### C4-B 工程故障与 C4-B-R（2026-12-21）
+
+- [C4-B 50768548729](https://github.com/maizifei/slam-cloud-lab/actions/runs/50768548729) 冻结 C++ 构建通过；共享 `map_checkpoint` import 路径缺陷导致 prior ZIP 阶段 ModuleNotFoundError，未下载 transition 或启动实际回放。[durable qualification](https://github.com/maizifei/slam-cloud-lab/blob/evidence/v2/v2-ledger/artifacts/17423941257/files/normalization/qualification.json)。不改 rclone 配置、Secret、校验、数据角色或算法。
+- [C4-B-R](fpv2/c4b-retry-request.json) 显式 v2 helper import，独立 clean cwd/PYTHONPATH 测试、真实 C4-A artifact SHA/source/wire lock 预检先于编译和大数据获取；失败记录 phase/type。原始 C4-B 请求保留；继续同一 25GiB/8GiB 预算、全量 semantic readback、private reference、两臂60s 1×，只验收 LIO runtime，不确认 header 原点、独立精度、GNSS 或 HF。parking C3-A 历史合同 key 已复核不变。详见 [主计划](../PLAN.md)。

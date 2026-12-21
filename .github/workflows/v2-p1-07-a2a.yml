@@ -1,10 +1,10 @@
 name: SLAM Cloud Lab v2 - independent map observation
-run-name: V2-P1-07-A2-A local LIO and independent map observation
+run-name: V2-P1-07-A2-A-R local LIO and independent map observation
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['v2/map/a2-split-request.json']
+    paths: ['v2/map/a2-split-retry.json']
 permissions:
   contents: read
   actions: read
@@ -28,9 +28,21 @@ jobs:
       - name: Resolve fixed map and data inputs
         id: resolve
         run: python3 v2/map/split_diag.py plan
+      - name: Preflight exact upstream source patch before allocating the heavy replay job
+        run: |
+          set -eo pipefail
+          git init -q preflight-source
+          git -C preflight-source remote add origin https://github.com/Liansheng-Wang/Super-LIO.git
+          git -C preflight-source fetch --depth 1 origin c13c5de2b7c714f1a7242fb9867d41a9ead53c74
+          git -C preflight-source checkout --detach FETCH_HEAD
+          test "$(git -C preflight-source rev-parse HEAD)" = c13c5de2b7c714f1a7242fb9867d41a9ead53c74
+          python3 v2/map/patch_split.py preflight-source
+          sha256sum preflight-source/src/super_lio/src/ros/ROSWrapper.cpp preflight-source/src/super_lio/src/lio/super_lio.cpp > evidence/v2-map-split-a2a/preflight-source-sha256.txt
+          git -C preflight-source diff -- src/super_lio/src/ros/ROSWrapper.cpp src/super_lio/src/lio/super_lio.cpp > evidence/v2-map-split-a2a/map-startup-diag.patch
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: v2-p1-07-a2-a-plan-attempt-${{ github.run_attempt }}
+          name: v2-p1-07-a2-a-r-plan-attempt-${{ github.run_attempt }}
           path: evidence/v2-map-split-a2a/
           retention-days: 90
   localization:
@@ -241,7 +253,7 @@ jobs:
           set -eo pipefail
           source /opt/ros/jazzy/setup.bash
           source ws/install/setup.bash
-          python3 benchmark-control/v2/map/patch_split.py ws/src/super-lio
+          python3 benchmark-control/v2/map/patch_split.py ws/src/super-lio 2>&1 | tee evidence/v2-map-split-a2a/patch-preflight.log
           git -C ws/src/super-lio diff -- src/super_lio/src/ros/ROSWrapper.cpp src/super_lio/src/lio/super_lio.cpp src/super_lio/src/lio/super_lio_reloc.cpp > evidence/v2-map-split-a2a/map-startup-diag.patch
           colcon --log-base map-diag-log build --base-paths ws/src/super-lio/src --build-base map-diag-build --install-base map-diag-install --packages-select super_lio --executor sequential --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF 2>&1 | tee evidence/v2-map-split-a2a/diagnostic-build.log
           test -x map-diag-install/super_lio/lib/super_lio/super_lio_node
@@ -339,7 +351,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v2-p1-07-a2-a-compact-attempt-${{ github.run_attempt }}
+          name: v2-p1-07-a2-a-r-compact-attempt-${{ github.run_attempt }}
           path: |
             evidence/v2-map-split-a2a/*.json
             evidence/v2-map-split-a2a/*.txt
@@ -353,7 +365,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v2-p1-07-a2-a-raw-attempt-${{ github.run_attempt }}
+          name: v2-p1-07-a2-a-r-raw-attempt-${{ github.run_attempt }}
           path: |
             evidence/v2-map-split-a2a/
             split-private/*.txt

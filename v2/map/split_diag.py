@@ -6,9 +6,13 @@ import a1,full_r4 as base,full_r5 as r5,startup_diag as d
 from native import require,read,write,digest,check_input
 HERE=Path(__file__).resolve().parent
 OUT=Path('evidence/v2-map-split-a2a')
-REQ=HERE/'a2-split-request.json'
+REQ=HERE/'a2-split-retry.json'
+ORIGINAL=HERE/'a2-split-request.json'
 def resolve(r):
-    require(r==dict(experiment_id='V2-P1-07-A2-A',base_request='a1-full-r5-request.json',prior_run=50761433000,prior_artifact=17421482898,prior_artifact_sha256='6a0f73809a15790d604364a7bbcfe8db320289bd114aeb6567961ad4b67794bf',duration_s=60,rate=1.,sample_stride=10,promotion=False,gnss_replayed=False,hf_launched=False),'A2-A request changed')
+    expected=dict(experiment_id='V2-P1-07-A2-A',base_request='a1-full-r5-request.json',prior_run=50761433000,prior_artifact=17421482898,prior_artifact_sha256='6a0f73809a15790d604364a7bbcfe8db320289bd114aeb6567961ad4b67794bf',duration_s=60,rate=1.,sample_stride=10,promotion=False,gnss_replayed=False,hf_launched=False)
+    require(read(ORIGINAL)==expected,'original A2-A request changed')
+    expected.update(experiment_id='V2-P1-07-A2-A-R',retry_of='V2-P1-07-A2-A',failed_run=50768548731,failed_compact=17422978925,failed_compact_sha256='0e0108f74cb2130fd6d4391b4bea9806e092ca3b81b86c1c6941f2163bc69776')
+    require(r==expected,'A2-A-R request changed')
     p=r5.resolve(read(r5.REQ));p.update(r);return p
 def prepare(p):
     base.prepare(p)

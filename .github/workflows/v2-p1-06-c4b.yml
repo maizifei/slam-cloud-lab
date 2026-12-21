@@ -1,9 +1,9 @@
 name: SLAM Cloud Lab v2 - FPV2 LIO replay
-run-name: V2-P1-06-C4-B transition candidate normalization and LIO
+run-name: V2-P1-06-C4-B-R transition candidate normalization and LIO
 on:
   push:
     branches: [main]
-    paths: ['v2/data/fpv2/c4b-request.json']
+    paths: ['v2/data/fpv2/c4b-retry-request.json']
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,11 +32,17 @@ jobs:
           apt-get clean
           useradd --create-home --shell /bin/bash fpv2-check
           df -h .
+      - name: Verify import path and actual prior artifact before compiling or downloading source data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eo pipefail
+          python3 -m unittest discover -s v2/data/fpv2 -p test_transition_normalize.py -v
+          python3 v2/data/fpv2/transition_normalize.py --out evidence/fpv2-c4b/normalization --preflight
       - name: Build pinned source with frozen timing patch and explicit reliable sensor QoS
         run: |
           set -eo pipefail
           source /opt/ros/jazzy/setup.bash
-          python3 -m unittest discover -s v2/data/fpv2 -p test_transition_normalize.py -v
           git clone --branch ros2 --single-branch https://github.com/Liansheng-Wang/Super-LIO.git consumer-source
           git -C consumer-source checkout --detach c13c5de2b7c714f1a7242fb9867d41a9ead53c74
           test "$(git -C consumer-source rev-parse HEAD)" = c13c5de2b7c714f1a7242fb9867d41a9ead53c74
@@ -48,7 +54,7 @@ jobs:
           source msg_ws/install/setup.bash
           colcon --log-base fpv2-build-log build --base-paths consumer-source/src --build-base fpv2-build --install-base fpv2-install --packages-up-to super_lio --executor sequential --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF 2>&1 | tee evidence/fpv2-c4b/build/build.log
           test -x fpv2-install/super_lio/lib/super_lio/super_lio_node
-          sha256sum fpv2-install/super_lio/lib/super_lio/super_lio_node consumer-source/src/super_lio/src/ros/ROSWrapper.cpp v2/data/fpv2/c4b-request.json > evidence/fpv2-c4b/build/binary-sha256.txt
+          sha256sum fpv2-install/super_lio/lib/super_lio/super_lio_node consumer-source/src/super_lio/src/ros/ROSWrapper.cpp v2/data/fpv2/c4b-request.json v2/data/fpv2/c4b-retry-request.json > evidence/fpv2-c4b/build/binary-sha256.txt
           git -C consumer-source rev-parse HEAD > evidence/fpv2-c4b/build/source-revisions.txt
           rm -rf fpv2-build fpv2-build-log msg_ws/build msg_ws/log
           df -h .
@@ -71,7 +77,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v2-p1-06-c4-b-compact-attempt-${{ github.run_attempt }}
+          name: v2-p1-06-c4-b-r-compact-attempt-${{ github.run_attempt }}
           path: |
             evidence/fpv2-c4b/normalization/
             evidence/fpv2-c4b/replay/resolved-plan.json
@@ -88,7 +94,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v2-p1-06-c4-b-diagnostic-logs-attempt-${{ github.run_attempt }}
+          name: v2-p1-06-c4-b-r-diagnostic-logs-attempt-${{ github.run_attempt }}
           path: |
             evidence/fpv2-c4b/replay/*/*.log
             evidence/fpv2-c4b/replay/*/trajectory.tum
