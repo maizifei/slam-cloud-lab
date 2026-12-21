@@ -1,7 +1,7 @@
 # FusionPortableV2 数据获取、接入与 benchmark 资格计划
 
 归属：P1 · **V2-06-C**；关联 V2-07 / V2-08 / V2-09。2026-12-20 纳入主计划。
-状态：**C1-R 认证成功，目录结构待核对；C1-R2 探测中，完整读取仍未验收；未注册可执行 benchmark。**
+状态：**C1/C2-A/C2-B/C3-A/C3-B-A 与 C3-B-B-R 已通过对应工程门槛；C3-C 正在提交 GNSS 质量/条件参考审查；尚未注册可执行 benchmark。**
 
 ## 1. 已知来源和证据
 
@@ -17,8 +17,8 @@
 |---|---|---|---|
 | V2-P1-06-C0 | 授权准备 | 用户已完成 Actions Secret 配置；不复制或读取明文 | 用户确认完成 |
 | V2-P1-06-C1 | rclone Google Drive 获取资格 | 核对 Secret 名与 remote；只读认证枚举、下载小文件、实际完整下载一个合适的小型传感器包；源锁、大小/摘要、压缩包完整性；无算法构建 | 通过（C1-R3-R 同序列归档与参考完整校验） |
-| V2-P1-06-C2 | 场景、存储格式和语义调查 | 真实包 topic/type/count、时间轴、标定、GNSS/地图及独立参考资格；逐场景能力清单，选定 smoke 和 full sequence；必要时补齐参考文件 | C2-A 通过；C2-B 实际 payload/标定/语义审查，独立参考及 map 仍待资格 |
-| V2-P1-06-C3 | 通用获取插件与 FPV2 数据适配 | Google Drive provider 与 FPV2 normalizer 独立接入 v2/data；归一化、精确验证、冷/热恢复、隔离与注册契约；回归三套旧数据源 | 待执行 |
+| V2-P1-06-C2 | 场景、存储格式和语义调查 | 真实包 topic/type/count、时间轴、标定、GNSS/地图及独立参考资格；逐场景能力清单，选定 smoke 和 full sequence；必要时补齐参考文件 | C2-A/C2-B 通过真实 payload/标定/语义审查；独立参考及 map 仍待资格 |
+| V2-P1-06-C3 | 通用获取插件与 FPV2 数据适配 | Google Drive provider 与 FPV2 normalizer 独立接入 v2/data；归一化、精确验证、冷/热恢复、隔离与注册契约；回归三套旧数据源 | C3-A 归一化/隔离通过；C3-B-B-R 三臂原速精确接收及运行门槛通过；C3-C 条件参考/GNSS 审查已提交 |
 | V2-P1-06-C4 | 统一 runner 原速回放资格 | 30–120 s 可解释 smoke，再完整合格序列 1×；冻结 LIO-only 和符合能力的 A；独立 evaluator、有效轨迹、计数/关联及指标、归档 | 待 C3 通过 |
 | V2-07 / 08 | 地图定位 B、三源融合 C 资格 | 经独立地图验证才接入 B；C 还需 GNSS、明确地图–ENU 注册、初始化和切换门控；不可用则明确跳过 | 条件任务 |
 | V2-09 | 正式跨数据集 benchmark | 合格场景注册、按能力产生矩阵、相同输入配对、留出评测集、独立参考和重复性证据；不自动晋升 | 待执行 |
@@ -177,3 +177,9 @@ C3-A [锁定请求](fpv2/c3a-request.json) 使用 C2-B 真实 SHA 锁定全部 9
 C3-B-A [locked request](fpv2/c3b-request.json) 与 [consumer audit](fpv2/consumer_audit.py) 在同一 C3-A 契约内容重建的隔离 view 上运行，要求全量 4 路 semantic hashes 与成功历史一致，不使用 raw/GT/INS online。固定 Super-LIO 源版本 c13c5de2b7c714f1a7242fb9867d41a9ead53c74 对照，Ouster type=7，注册字段 x/y/z/intensity/t/range，t 为 ns；算法取 header + t，采用最后 accepted 点的 offset 作为 end_time 而非最大值。以原生 NTU 配置的 stride3、2m<range<150m 全 800 帧诊断此差异；记录原始点时间范围、accepted 非单调/晚于 end 的点数量、header 与 record 时间差、候选 start/end header 下 IMU 前后覆盖。不能根据 record 时间 alone 推断硬同步或 header 原点。静态 TF 及官方 YAML 同向 T_L_I，消费者 p_I=R_I_L*p_L+t_I_L，需使用逆变换；当前候选 t_I_L=(-0.006253,0.011775,-0.007645)m，R=I。C3-B-B 再据实际证据做最小前端适配与原速回放；不提前启用 GNSS 或 catalog，INS 仅为 conditional reference。
 
 - [V2-P1-06-C3-B-A 50722080851](https://github.com/maizifei/slam-cloud-lab/actions/runs/50722080851) 已自动触发（提交 `7d61490881bda74c28f11b74ea03b2123e94a4b2`），[P0 CI 50722080854](https://github.com/maizifei/slam-cloud-lab/actions/runs/50722080854) 通过，[ledger reconcile 50722080845](https://github.com/maizifei/slam-cloud-lab/actions/runs/50722080845) 已启动。3 项本地 consumer tests passed，Python/YAML/shell syntax checks passed；真实 800 帧验证仍待结果，未进入算法回放。与 A1-F-R2 并行。
+
+### 2026-12-21 · C3-B-B-R 与 C3-C
+
+- [C3-B-B-R](https://github.com/maizifei/slam-cloud-lab/actions/runs/50739378558) 三种 Ouster scan timing policy 的实际订阅回调完整一致：800 LiDAR/7999 IMU；轨迹 791/790/790，三臂 runtime pass。仅为 LIO 回放运输及运行资格；header origin、参考 frame、独立性及精度均未验收。
+- [C3-C 请求](fpv2/c3c-request.json) 复用精确锁定的三个 Actions ZIP；不再构建或重放；使用现有 rclone provider 获取原始锁定输入，独立审查左右天线原始 fix 与 headerless fix_info 记录关联、状态/协方差/时间覆盖及杆臂线索，禁止以 fused nav/heading 替代原始 GNSS。仅离线比较条件 INS 参考：共同 10Hz 插值，前 20s rigid no-scale fit，后段残差与 5s 位移模长差；秩不足拒绝，不据此宣布精度提升或晋升。
+- 详细结果与门控见 [主计划](../PLAN.md)；C4/A、B、C 正式 benchmark 仍需各自能力资格。

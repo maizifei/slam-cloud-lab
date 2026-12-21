@@ -1,0 +1,46 @@
+name: SLAM Cloud Lab v2 - FPV2 GNSS and reference audit
+run-name: V2-P1-06-C3-C locked offline reference and GNSS audit
+on:
+  push:
+    branches: [main]
+    paths: ['v2/data/fpv2/c3c-request.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: v2-fpv2-reference-audit
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install offline diagnostic dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/fpv2-c3c
+          sudo apt-get update -o Acquire::Retries=3
+          sudo apt-get install -y --no-install-recommends rclone p7zip-full python3-yaml python3-lz4 python3-numpy
+          { df -h .; dpkg-query -W rclone p7zip-full python3-yaml python3-lz4 python3-numpy; gh --version; } > evidence/fpv2-c3c/environment.txt
+      - name: Preflight
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 -m unittest discover -s v2/data/fpv2 -p test_reference_audit.py -v 2>&1 | tee evidence/fpv2-c3c/preflight.txt
+      - name: Verify prior artifacts, acquire and audit locked inputs without replay
+        env:
+          GDRIVE_RCLONE_CONFIG: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 v2/data/fpv2/reference_audit.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-p1-06-c3c-compact-attempt-${{ github.run_attempt }}
+          path: evidence/fpv2-c3c/
+          if-no-files-found: warn
+          retention-days: 90
