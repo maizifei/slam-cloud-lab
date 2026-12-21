@@ -301,3 +301,7 @@ C2-A 只做实际数据内容调查：在独立 GitHub Actions 数据 job 中按
 [原 A1 Run 50708789834](https://github.com/maizifei/slam-cloud-lab/actions/runs/50708789834) 的 plan、ROS2 环境、依赖、native cache 恢复、ROS build、自检、ROS cache 保存均成功；[回放 job](https://github.com/maizifei/slam-cloud-lab/actions/runs/50708789834/job/156474409430) 在 Freeze binary 步骤的 `git rev-parse HEAD` 因容器与 checkout 文件所有者不同而报 dubious ownership，发生在 P0 map checkpoint 恢复、数据获取和两次回放之前。没有真实轨迹或精度/重复性结果，不能归因于定位算法或调参。compact artifact 17399008888 仅含计划，保留原失败。
 
 新增 [A1-R 固定重试请求](map/a1-retry-request.json)，与原 A1 除 experiment_id 外完全一致。仅将容器中已知实际 algorithm checkout 和 dataset-work checkout 的 canonical path 加入 Git safe.directory，保留各自严格 SHA 核验（无 wildcard），不改算法版本、数据契约、map 原始 SHA256、config、初始化、原速/90s/两次独立回放、隔离或全部验收门槛。ROS cache 可尝试恢复，实际命中需回执确认。2 项地图契约测试及 workflow YAML/shell 检查通过。A1-R 只有真实双次重复性结果达标才推进全程检查/A2 后续诊断；不宣称 B 合格。
+
+- [V2-P1-06-C2-A 自动运行](https://github.com/maizifei/slam-cloud-lab/actions/runs/50712608416)（提交 `92fc44dd428423bb0375b724825d3505d8ca7fab`），实际格式调查结果待验收。
+
+- [V2-P1-07-A1-R 自动运行](https://github.com/maizifei/slam-cloud-lab/actions/runs/50712608443)（同一提交），真实短窗回放尚未验收。两个数据/地图任务独立并行，[P0 CI](https://github.com/maizifei/slam-cloud-lab/actions/runs/50712608380) 与 [evidence reconcile](https://github.com/maizifei/slam-cloud-lab/actions/runs/50712608401) 已触发。

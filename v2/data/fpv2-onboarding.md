@@ -137,3 +137,5 @@ C1-R3 新增独立固定请求，基于真实清单选最小的完整 raw sensor
 C2-A 只做实际数据内容调查：在独立 GitHub Actions 数据 job 中按 C1 SHA256 + inventory MD5/size 重新获取同一 raw/reference pair 及两个 release dataset_cfg YAML。限定 10 GiB 解包预算和最多 8 个 bag，路径/链接/重复结构先检查；只解包 bag 成员，ROS1 bag v2 索引或 ROS2 SQLite 读取 topic/type/count、记录时间首尾、平均频率、gap/重复时间戳、实际 bag SHA256；独立分析参考列结构与第一列数值范围、release YAML 的同序列标定线索。不解码传感器 header/point time，不将 bag record time 当作采样时钟，不推定 GNSS 质量、参考独立性、地图注册、坐标系或标定实际适用性。未知存储格式或预算不符显式失败并保留有限 inventory。C2-B 将依据真实 C2-A 证据逐项解码/核对传感器语义、标定版本与地图/参考来源及逐场景能力表，C2 完整验收后才做 C3 provider/normalizer，C4 才回放。仅记录 compact resolved-plan、qualification、archive_members，原始包/解包内容/参考/凭据不上传，无算法构建。
 
 - C2-A [固定请求](fpv2/c2a-request.json) 与 [调查程序](fpv2/inspect_source.py)；9 项本地契约/合成索引测试及 Python、workflow YAML/shell 语法通过。真实包结构尚待运行结果。自动 evidence workflow 已加入 FPV2 format discovery。
+
+- [V2-P1-06-C2-A 自动运行](https://github.com/maizifei/slam-cloud-lab/actions/runs/50712608416)（提交 `92fc44dd428423bb0375b724825d3505d8ca7fab`），实际格式调查结果待验收。
