@@ -1,0 +1,59 @@
+{
+  "calibration_path": "calibration.json",
+  "contract_key": "d461bb0908f9ecd4c78941395f1402f66b52834cd23304d5c0df041842b37e92",
+  "conversion_snapshot": "fpv2-ros1-lio-transition-candidate-v1",
+  "dataset": "fpv2",
+  "files": {
+    "calibration.json": "511c6f1f9f53825db3ad111d99ff736cdbc85851153b8a7de644e53e3de745d8",
+    "conversion.json": "e75467c8602538a3204834e03e1dbb2f2735d3ecd6ae569f8207ddb6c59519dc",
+    "reference/position_candidate.tum": "cb1ba33fc3df91309aed7826f6d7d7a1dc47f5616a94eec3b49d9f3a6c0b742e",
+    "sensors/metadata.yaml": "632b6ad43a98370e0cc76b949a6777532932c31dc6911d3482d93635efd0077b",
+    "sensors/sensors_0.db3": "dc7c07c1d0153055d4df31fc003447c28d7881e1b2d12632a76cb70513b08753",
+    "source-receipt.json": "260a3b97e2f3255e7a7f7d89df1c02e9c5bfee5fa5309ebaeb70b9e5561b7507"
+  },
+  "normalizer": "fpv2-ros1-lio-transition-candidate-v1",
+  "observation": {
+    "gnss_available": false,
+    "lidar": "sensor_msgs/msg/PointCloud2",
+    "point_time": "original uint32 t; header origin unqualified"
+  },
+  "provider": "gdrive-rclone",
+  "reference_evaluation_only": true,
+  "reference_path": "reference",
+  "reference_scope": "position_only_candidate_unregistered_clock_frame_independence",
+  "roles": {
+    "imu": "/os_cloud_node/imu/data_raw",
+    "imu_3dm": "/3dm_ins/imu/data_raw",
+    "imu_stim300": "/stim300/imu/data_raw",
+    "lidar": "/os_cloud_node/points"
+  },
+  "schema_version": 1,
+  "sensor_path": "sensors",
+  "sequence": "ugv_transition01",
+  "topic_inventory": {
+    "/3dm_ins/imu/data_raw": {
+      "count": 184225,
+      "first_record_ns": 1686615993002282305,
+      "last_record_ns": 1686616367934498933,
+      "type": "sensor_msgs/msg/Imu"
+    },
+    "/os_cloud_node/imu/data_raw": {
+      "count": 37490,
+      "first_record_ns": 1686615993000370303,
+      "last_record_ns": 1686616367929263194,
+      "type": "sensor_msgs/msg/Imu"
+    },
+    "/os_cloud_node/points": {
+      "count": 3749,
+      "first_record_ns": 1686615993088951599,
+      "last_record_ns": 1686616367888715946,
+      "type": "sensor_msgs/msg/PointCloud2"
+    },
+    "/stim300/imu/data_raw": {
+      "count": 75200,
+      "first_record_ns": 1686615993000014659,
+      "last_record_ns": 1686616368995097624,
+      "type": "sensor_msgs/msg/Imu"
+    }
+  }
+}

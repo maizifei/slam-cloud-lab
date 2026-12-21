@@ -2,7 +2,7 @@
 
 可使用浏览器查找实验名、Run ID、分支、SHA、Artifact ID 或数据集。所有时间为 UTC。每次归档更新此页。
 
-执行次数：306；产物数：314；已提取紧凑证据：265。
+执行次数：312；产物数：320；已提取紧凑证据：270。
 
 工作流成功仅表示该工作流的检查通过，算法精度需看证据中的指标和资格记录。
 
@@ -10,6 +10,12 @@
 
 | Run / Attempt | 工作流 | 实验 ID | 状态 | 分支 | 提交 | 作业和产物 |
 |---|---|---|---|---|---|---|
+| [50799315154/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50799315154) | SLAM Cloud Lab v2 - P0 CI | — | success | main | `d0449f27b5` | [记录](runs/50799315154/attempt-1.json) · 0 产物 · 0 文件 |
+| [50785927922/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50785927922) | SLAM Cloud Lab v2 - P0 CI | — | success | main | `571421c1dc` | [记录](runs/50785927922/attempt-1.json) · 0 产物 · 0 文件 |
+| [50785734316/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50785734316) | V2-P1-06-C4-C transition full LIO and position reference diagnostic | V2-P1-06-C4-C | failure | main | `a460b23f81` | [记录](runs/50785734316/attempt-1.json) · 2 产物 · 23 文件 |
+| [50785734692/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50785734692) | V2-P1-07-A2-B1 gravity seed, accumulation and NDT diagnostic | V2-P1-07-A2-B1 | success | main | `a460b23f81` | [记录](runs/50785734692/attempt-1.json) · 3 产物 · 55 文件 |
+| [50785734727/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50785734727) | SLAM Cloud Lab v2 - P0 CI | — | success | main | `a460b23f81` | [记录](runs/50785734727/attempt-1.json) · 0 产物 · 0 文件 |
+| [50776281360/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50776281360) | SLAM Cloud Lab v2 - evidence ledger | — | success | main | `62373a3df7` | [记录](runs/50776281360/attempt-1.json) · 0 产物 · 0 文件 |
 | [50771265907/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50771265907) | SLAM Cloud Lab v2 - P0 CI | — | success | main | `62373a3df7` | [记录](runs/50771265907/attempt-1.json) · 0 产物 · 0 文件 |
 | [50771119312/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50771119312) | SLAM Cloud Lab v2 - P0 CI | — | success | main | `1cfa6a773d` | [记录](runs/50771119312/attempt-1.json) · 0 产物 · 0 文件 |
 | [50771119416/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50771119416) | V2-P1-07-A2-A-R local LIO and independent map observation | V2-P1-07-A2-A-R | success | main | `1cfa6a773d` | [记录](runs/50771119416/attempt-1.json) · 3 产物 · 51 文件 |
@@ -333,11 +339,11 @@
 | [16731397772](https://github.com/maizifei/slam-cloud-lab/actions/runs/49222520166/artifacts/16731397772) run12-summary | 49222520166 | [ compact_saved ](artifacts/16731397772/manifest.json) | 1 | 2026-12-21T08:46:31Z | no |
 | [16734478087](https://github.com/maizifei/slam-cloud-lab/actions/runs/49248203303/artifacts/16734478087) run12-stadtgarten_seq2 | 49248203303 | [ compact_saved ](artifacts/16734478087/manifest.json) | 9 | 2026-12-21T09:20:09Z | no |
 | [16734762810](https://github.com/maizifei/slam-cloud-lab/actions/runs/49248203303/artifacts/16734762810) run12-summary | 49248203303 | [ compact_saved ](artifacts/16734762810/manifest.json) | 1 | 2026-12-21T09:20:46Z | no |
-| [16739776649](https://github.com/maizifei/slam-cloud-lab/actions/runs/49256953733/artifacts/16739776649) run12-stadtgarten_seq2 | 49256953733 | [ compact_saved ](artifacts/16739776649/manifest.json) | 18 | 2026-12-21T10:22:52Z | yes |
-| [16739551716](https://github.com/maizifei/slam-cloud-lab/actions/runs/49256953733/artifacts/16739551716) run12-summary | 49256953733 | [ compact_saved ](artifacts/16739551716/manifest.json) | 1 | 2026-12-21T10:23:11Z | yes |
-| [17360813613](https://github.com/maizifei/slam-cloud-lab/actions/runs/50614475263/artifacts/17360813613) run13c1-campus-inventory | 50614475263 | [ compact_saved ](artifacts/17360813613/manifest.json) | 3 | 2026-12-21T10:40:25Z | yes |
-| [17362516425](https://github.com/maizifei/slam-cloud-lab/actions/runs/50616158546/artifacts/17362516425) run13c1-campus-inventory | 50616158546 | [ compact_saved ](artifacts/17362516425/manifest.json) | 3 | 2026-12-21T11:09:09Z | yes |
-| [17364856699](https://github.com/maizifei/slam-cloud-lab/actions/runs/50622526352/artifacts/17364856699) run13c1-campus-inventory | 50622526352 | [ compact_saved ](artifacts/17364856699/manifest.json) | 3 | 2026-12-21T12:03:36Z | yes |
+| [16739776649](https://github.com/maizifei/slam-cloud-lab/actions/runs/49256953733/artifacts/16739776649) run12-stadtgarten_seq2 | 49256953733 | [ compact_saved ](artifacts/16739776649/manifest.json) | 18 | 2026-12-21T10:22:52Z | no |
+| [16739551716](https://github.com/maizifei/slam-cloud-lab/actions/runs/49256953733/artifacts/16739551716) run12-summary | 49256953733 | [ compact_saved ](artifacts/16739551716/manifest.json) | 1 | 2026-12-21T10:23:11Z | no |
+| [17360813613](https://github.com/maizifei/slam-cloud-lab/actions/runs/50614475263/artifacts/17360813613) run13c1-campus-inventory | 50614475263 | [ compact_saved ](artifacts/17360813613/manifest.json) | 3 | 2026-12-21T10:40:25Z | no |
+| [17362516425](https://github.com/maizifei/slam-cloud-lab/actions/runs/50616158546/artifacts/17362516425) run13c1-campus-inventory | 50616158546 | [ compact_saved ](artifacts/17362516425/manifest.json) | 3 | 2026-12-21T11:09:09Z | no |
+| [17364856699](https://github.com/maizifei/slam-cloud-lab/actions/runs/50622526352/artifacts/17364856699) run13c1-campus-inventory | 50622526352 | [ compact_saved ](artifacts/17364856699/manifest.json) | 3 | 2026-12-21T12:03:36Z | no |
 | [17313891155](https://github.com/maizifei/slam-cloud-lab/actions/runs/50497642432/artifacts/17313891155) i2nav-building00-full-d1-18ba620bc46de1260 | 50497642432 | [ raw_data_not_archived ](artifacts/17313891155/manifest.json) | 0 | 2026-12-22T14:16:18Z | yes |
 | [17074747579](https://github.com/maizifei/slam-cloud-lab/actions/runs/49955150084/artifacts/17074747579) run12-stadtgarten_seq2 | 49955150084 | [ compact_saved ](artifacts/17074747579/manifest.json) | 18 | 2026-12-24T02:47:57Z | yes |
 | [17074847670](https://github.com/maizifei/slam-cloud-lab/actions/runs/49955150084/artifacts/17074847670) run12-summary | 49955150084 | [ compact_saved ](artifacts/17074847670/manifest.json) | 1 | 2026-12-24T02:48:29Z | yes |
@@ -472,6 +478,7 @@
 | [17420844507](https://github.com/maizifei/slam-cloud-lab/actions/runs/50761433000/artifacts/17420844507) v2-p1-07-a1-d2-raw-attempt-1 | 50761433000 | [ compact_saved ](artifacts/17420844507/manifest.json) | 32 | 2027-01-04T08:57:59Z | yes |
 | [17424031376](https://github.com/maizifei/slam-cloud-lab/actions/runs/50768548731/artifacts/17424031376) v2-p1-07-a2-a-raw-attempt-1 | 50768548731 | [ compact_saved ](artifacts/17424031376/manifest.json) | 4 | 2027-01-04T09:21:26Z | yes |
 | [17426256563](https://github.com/maizifei/slam-cloud-lab/actions/runs/50771119416/artifacts/17426256563) v2-p1-07-a2-a-r-raw-attempt-1 | 50771119416 | [ compact_saved ](artifacts/17426256563/manifest.json) | 26 | 2027-01-04T09:52:23Z | yes |
+| [17431987671](https://github.com/maizifei/slam-cloud-lab/actions/runs/50785734692/artifacts/17431987671) v2-p1-07-a2-b1-raw-attempt-1 | 50785734692 | [ compact_saved ](artifacts/17431987671/manifest.json) | 28 | 2027-01-04T11:17:08Z | yes |
 | [16986503134](https://github.com/maizifei/slam-cloud-lab/actions/runs/49775216008/artifacts/16986503134) run14a-dataset-probe | 49775216008 | [ no_allowed_members ](artifacts/16986503134/manifest.json) | 0 | 2027-01-15T10:28:37Z | yes |
 | [16989675159](https://github.com/maizifei/slam-cloud-lab/actions/runs/49775216008/artifacts/16989675159) run14a-localization-build | 49775216008 | [ compact_saved ](artifacts/16989675159/manifest.json) | 6 | 2027-01-15T10:48:27Z | yes |
 | [17066024061](https://github.com/maizifei/slam-cloud-lab/actions/runs/49937830989/artifacts/17066024061) run14b-construction-seq1-map-lio-v1 | 49937830989 | [ compact_saved ](artifacts/17066024061/manifest.json) | 5 | 2027-01-16T00:44:47Z | yes |
@@ -635,5 +642,10 @@
 | [17425059335](https://github.com/maizifei/slam-cloud-lab/actions/runs/50771119416/artifacts/17425059335) v2-p1-07-a2-a-r-compact-attempt-1 | 50771119416 | [ compact_saved ](artifacts/17425059335/manifest.json) | 24 | 2027-03-21T09:33:58Z | yes |
 | [17425669821](https://github.com/maizifei/slam-cloud-lab/actions/runs/50771119701/artifacts/17425669821) v2-p1-06-c4-b-r-diagnostic-logs-attempt-1 | 50771119701 | [ no_allowed_members ](artifacts/17425669821/manifest.json) | 0 | 2027-03-21T09:33:58Z | yes |
 | [17427316052](https://github.com/maizifei/slam-cloud-lab/actions/runs/50771119701/artifacts/17427316052) v2-p1-06-c4-b-r-compact-attempt-1 | 50771119701 | [ compact_saved ](artifacts/17427316052/manifest.json) | 22 | 2027-03-21T09:33:58Z | yes |
+| [17430447955](https://github.com/maizifei/slam-cloud-lab/actions/runs/50785734692/artifacts/17430447955) v2-p1-07-a2-b1-plan-attempt-1 | 50785734692 | [ compact_saved ](artifacts/17430447955/manifest.json) | 1 | 2027-03-21T11:00:07Z | yes |
+| [17432238681](https://github.com/maizifei/slam-cloud-lab/actions/runs/50785734692/artifacts/17432238681) v2-p1-07-a2-b1-compact-attempt-1 | 50785734692 | [ compact_saved ](artifacts/17432238681/manifest.json) | 26 | 2027-03-21T11:00:07Z | yes |
+| [17435796569](https://github.com/maizifei/slam-cloud-lab/actions/runs/50785734316/artifacts/17435796569) v2-p1-06-c4-c-diagnostic-logs-attempt-1 | 50785734316 | [ no_allowed_members ](artifacts/17435796569/manifest.json) | 0 | 2027-03-21T11:00:07Z | yes |
+| [17436490055](https://github.com/maizifei/slam-cloud-lab/actions/runs/50785734316/artifacts/17436490055) v2-p1-06-c4-c-compact-attempt-1 | 50785734316 | [ compact_saved ](artifacts/17436490055/manifest.json) | 23 | 2027-03-21T11:00:07Z | yes |
+| [17436282437](https://github.com/maizifei/slam-cloud-lab/actions/runs/50799315232/artifacts/17436282437) v2-p1-07-a2-b1-d-plan-attempt-1 | 50799315232 | [ compact_saved ](artifacts/17436282437/manifest.json) | 1 | 2027-03-21T12:20:28Z | yes |
 
 JSON 全量索引为 [index.json](index.json)。归档清单给出每个已保存文件的 SHA-256、大小和相对路径；在相应 Artifact 文件夹的 files 目录中查看。
