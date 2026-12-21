@@ -214,3 +214,5 @@ C3-B-A [locked request](fpv2/c3b-request.json) 与 [consumer audit](fpv2/consume
 
 - [C4-B 50768548729](https://github.com/maizifei/slam-cloud-lab/actions/runs/50768548729) 冻结 C++ 构建通过；共享 `map_checkpoint` import 路径缺陷导致 prior ZIP 阶段 ModuleNotFoundError，未下载 transition 或启动实际回放。[durable qualification](https://github.com/maizifei/slam-cloud-lab/blob/evidence/v2/v2-ledger/artifacts/17423941257/files/normalization/qualification.json)。不改 rclone 配置、Secret、校验、数据角色或算法。
 - [C4-B-R](fpv2/c4b-retry-request.json) 显式 v2 helper import，独立 clean cwd/PYTHONPATH 测试、真实 C4-A artifact SHA/source/wire lock 预检先于编译和大数据获取；失败记录 phase/type。原始 C4-B 请求保留；继续同一 25GiB/8GiB 预算、全量 semantic readback、private reference、两臂60s 1×，只验收 LIO runtime，不确认 header 原点、独立精度、GNSS 或 HF。parking C3-A 历史合同 key 已复核不变。详见 [主计划](../PLAN.md)。
+
+- [C4-B-R 50771119701](https://github.com/maizifei/slam-cloud-lab/actions/runs/50771119701) 已自动调度，提交 `1cfa6a773d4ed2ded816c37855e0bb254d9a5ca1`；[P0 CI 50771119312](https://github.com/maizifei/slam-cloud-lab/actions/runs/50771119312) 已通过。实际数据归一化和回放未验收。
