@@ -170,7 +170,7 @@ def pair_fixes(left,right):
         if j in used or abs(ts[j]-l[0])>100000000:continue
         used.add(j);q=right[j];d.append(abs(q[0]-l[0]));sep.append(math.dist(ecef(l),ecef(q)));pairs[str(l[4])+','+str(q[4])]+=1
     return dict(pairs=len(d),header_abs_difference_ns=quant(d),status_pairs=dict(pairs),ecef_position_separation_m=quant(sep),scope='nearest header <=100 ms, finite fixes only; separation includes noise/latency, not a calibrated lever arm or heading measurement')
-def scan(p,r):
+def scan(p,r,capture=None):
     cons=bag_connections(p);locks={x['topic']:x for x in r['topics']};selected={};agg={k:Aggregate() for k in locks};schema_report={}
     for cid,(topic,typ,md5,definition) in cons.items():
         if topic not in locks:continue
@@ -186,7 +186,8 @@ def scan(p,r):
             if h[b'op']!=b'\x02':f.seek(n,1);continue
             cid=u32(h[b'conn'])
             if cid not in selected:f.seek(n,1);continue
-            topic,typ,defs=selected[cid];v=decode(typ,defs,readn(f,n));agg[topic].add(topic,time_ns(h[b'time']),v)
+            topic,typ,defs=selected[cid];v=decode(typ,defs,readn(f,n));stamp=time_ns(h[b'time']);agg[topic].add(topic,stamp,v)
+            if capture is not None:capture(topic,stamp,v)
     reports={k:dict(schema_report[k],**a.result()) for k,a in agg.items()}
     need(all(reports[k]['count']==v['count'] for k,v in locks.items()),'decoded counts differ from C2-A index')
     lidar=agg['/os_cloud_node/points'].stamps

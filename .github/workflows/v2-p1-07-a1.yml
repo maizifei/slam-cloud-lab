@@ -1,10 +1,10 @@
 name: SLAM Cloud Lab v2 - P1-07 map startup
-run-name: V2-P1-07-A1-F-R5 full reliable map repeatability
+run-name: V2-P1-07-A1-D2 controlled initial perturbation
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['v2/map/a1-full-r5-request.json']
+    paths: ['v2/map/a1-numeric-diag-request.json']
 permissions:
   contents: read
   actions: read
@@ -27,15 +27,15 @@ jobs:
           python3 -m unittest discover -s v2/data/integrity -v
       - name: Resolve fixed map and data inputs
         id: resolve
-        run: python3 v2/map/full_r5.py plan
+        run: python3 v2/map/numeric_diag.py plan
       - uses: actions/upload-artifact@v4
         with:
-          name: v2-p1-07-a1-f-r5-plan-attempt-${{ github.run_attempt }}
-          path: evidence/v2-map-full-r5/
+          name: v2-p1-07-a1-d2-plan-attempt-${{ github.run_attempt }}
+          path: evidence/v2-map-numeric-d2/
           retention-days: 90
   localization:
     needs: plan
-    name: Construction02 two full 1x reliable diagnostic arms
+    name: Construction02 five controlled 60s arms
     runs-on: ubuntu-24.04
     container: ros:jazzy-ros-base
     timeout-minutes: 330
@@ -229,30 +229,31 @@ jobs:
           set -eo pipefail
           source /opt/ros/jazzy/setup.bash
           source ws/install/setup.bash
-          python3 benchmark-control/v2/map/full_r5.py plan
+          python3 benchmark-control/v2/map/numeric_diag.py plan
           # Explicitly trust only this checked-out repository in the container.
           git config --global --add safe.directory "$(pwd -P)"
           test "$(git rev-parse HEAD)" = 78fd3702bfae619f37629aa3558969e0f99ea401
-          sha256sum "$(ros2 pkg prefix super_lio)/lib/super_lio/relocation_node" > evidence/v2-map-full-r5/binary-sha256.txt
-          test "$(cut -d ' ' -f1 evidence/v2-map-full-r5/binary-sha256.txt)" = 8f9157b451ff3a957815bac24f77d47d841577f25c25a20b86c9ab0ad9a23a6d
-          cp evidence/source-revisions.txt evidence/cache-fingerprints.txt evidence/v2-map-full-r5/
+          sha256sum "$(ros2 pkg prefix super_lio)/lib/super_lio/relocation_node" > evidence/v2-map-numeric-d2/binary-sha256.txt
+          test "$(cut -d ' ' -f1 evidence/v2-map-numeric-d2/binary-sha256.txt)" = 8f9157b451ff3a957815bac24f77d47d841577f25c25a20b86c9ab0ad9a23a6d
+          cp evidence/source-revisions.txt evidence/cache-fingerprints.txt evidence/v2-map-numeric-d2/
       - name: Compile isolated diagnostic binary from frozen gravity-patched source
         run: |
           set -eo pipefail
           source /opt/ros/jazzy/setup.bash
           source ws/install/setup.bash
-          python3 benchmark-control/v2/map/patch_startup_diag.py ws/src/super-lio
-          git -C ws/src/super-lio diff -- src/super_lio/src/ros/ROSWrapper.cpp src/super_lio/src/lio/super_lio.cpp src/super_lio/src/lio/super_lio_reloc.cpp > evidence/v2-map-full-r5/map-startup-diag.patch
-          colcon --log-base map-diag-log build --base-paths ws/src/super-lio/src --build-base map-diag-build --install-base map-diag-install --packages-select super_lio --executor sequential --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF 2>&1 | tee evidence/v2-map-full-r5/diagnostic-build.log
+          python3 benchmark-control/v2/map/patch_numeric_diag.py ws/src/super-lio
+          git -C ws/src/super-lio diff -- src/super_lio/src/ros/ROSWrapper.cpp src/super_lio/src/lio/super_lio.cpp src/super_lio/src/lio/super_lio_reloc.cpp > evidence/v2-map-numeric-d2/map-startup-diag.patch
+          colcon --log-base map-diag-log build --base-paths ws/src/super-lio/src --build-base map-diag-build --install-base map-diag-install --packages-select super_lio --executor sequential --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF 2>&1 | tee evidence/v2-map-numeric-d2/diagnostic-build.log
           test -x map-diag-install/super_lio/lib/super_lio/relocation_node
-          sha256sum map-diag-install/super_lio/lib/super_lio/relocation_node ws/src/super-lio/src/super_lio/src/ros/ROSWrapper.cpp ws/src/super-lio/src/super_lio/src/lio/super_lio.cpp ws/src/super-lio/src/super_lio/src/lio/super_lio_reloc.cpp > evidence/v2-map-full-r5/diagnostic-binary-sha256.txt
+          sha256sum map-diag-install/super_lio/lib/super_lio/relocation_node ws/src/super-lio/src/super_lio/src/ros/ROSWrapper.cpp ws/src/super-lio/src/super_lio/src/lio/super_lio.cpp ws/src/super-lio/src/super_lio/src/lio/super_lio_reloc.cpp > evidence/v2-map-numeric-d2/diagnostic-binary-sha256.txt
           python3 - <<'PYBUILD'
           import json
           from pathlib import Path
-          d=Path('evidence/v2-map-full-r5')
+          d=Path('evidence/v2-map-numeric-d2')
           files={line.split()[1]:line.split()[0] for line in (d/'diagnostic-binary-sha256.txt').read_text().splitlines()}
-          (d/'build-receipt.json').write_text(json.dumps({'frozen_binary_sha256':(d/'binary-sha256.txt').read_text().split()[0],'diagnostic_sha256':files,'scope':'opt-in transport and read-only startup/observation telemetry; same frozen algorithm source and gravity patch'},indent=2)+'\n')
+          (d/'build-receipt.json').write_text(json.dumps({'frozen_binary_sha256':(d/'binary-sha256.txt').read_text().split()[0],'diagnostic_sha256':files,'scope':'opt-in initial x perturbation and TBB serial cap, diagnostic telemetry; not a production algorithm'},indent=2)+'\n')
           PYBUILD
+          { lscpu; cat /proc/cpuinfo | head -40 || true; } > evidence/v2-map-numeric-d2/cpu-environment.txt
           rm -rf map-diag-build map-diag-log
           df -h .
       - name: Recover checksum-locked original B/C products from checkpoint
@@ -263,7 +264,7 @@ jobs:
           # GH CLI is not assumed present in the ROS container.
           apt-get install -y --no-install-recommends gh ros-jazzy-rosbag2-py ros-jazzy-ros2bag
           umask 077
-          python3 benchmark-control/v2/map/full_r5.py recover
+          python3 benchmark-control/v2/map/numeric_diag.py recover
       - uses: actions/checkout@v4
         with:
           ref: ${{ needs.plan.outputs.snapshot }}
@@ -288,12 +289,12 @@ jobs:
       - name: Prepare verified sensor-only view and read-only map
         run: |
           set -eo pipefail
-          python3 benchmark-control/v2/map/full_r5.py prepare
+          python3 benchmark-control/v2/map/numeric_diag.py prepare
           source /opt/ros/jazzy/setup.bash
           source ws/install/setup.bash
-          python3 benchmark-control/v2/map/full_r5.py expected
-          cp benchmark-control/v2/map/sensor_qos_diag.yaml evidence/v2-map-full-r5/sensor_qos.yaml
-      - name: Two full reliable diagnostics with exact receipts
+          python3 benchmark-control/v2/map/numeric_diag.py expected
+          cp benchmark-control/v2/map/sensor_qos_diag.yaml evidence/v2-map-numeric-d2/sensor_qos.yaml
+      - name: Controlled 60s diagnostics with exact receipts
         run: |
           set -eo pipefail
           useradd --create-home --shell /bin/bash map-bench
@@ -304,9 +305,9 @@ jobs:
           for db in runner-input/sensors/*.db3; do runuser -u map-bench -- test -r "$(realpath "$db")"; runuser -u map-bench -- test ! -w "$(realpath "$db")"; done
           runuser -u map-bench -- test ! -w "$(realpath ws/src/super-lio/src/super_lio/run14c-map/map.pcd)"
           runuser -u map-bench -- test ! -w "$(realpath map-input/localization.yaml)"
-          echo 'PASS: map and sensors read-only; historic C and reference inaccessible' > evidence/v2-map-full-r5/isolation.txt
-          for arm in reliable1 reliable2; do
-            out="$(realpath evidence/v2-map-full-r5)/$arm"
+          echo 'PASS: map and sensors read-only; historic C and reference inaccessible' > evidence/v2-map-numeric-d2/isolation.txt
+          for arm in baseline1 baseline2 plus_x minus_x serial; do
+            out="$(realpath evidence/v2-map-numeric-d2)/$arm"
             mkdir "$out"
             chown map-bench:map-bench "$out"
             set +e
@@ -315,38 +316,39 @@ jobs:
               source /opt/ros/jazzy/setup.bash
               source ws/install/setup.bash
               source map-diag-install/local_setup.bash
-              bash benchmark-control/v2/map/replay_full_r5.sh "$1" "$2"
+              bash benchmark-control/v2/map/replay_numeric_diag.sh "$1" "$2"
             ' _ "$out" "$arm"
             rc=$?
             set -e
             echo "$rc" > "$out/exit-code.txt"
           done
-      - name: Evaluate full repeatability, D1 startup identity and exact callback delivery
+      - name: Evaluate controlled perturbation and exact callback delivery
         run: |
           set -eo pipefail
-          sha256sum -c evidence/v2-map-full-r5/diagnostic-binary-sha256.txt
-          python3 benchmark-control/v2/map/full_r5.py evaluate
+          sha256sum -c evidence/v2-map-numeric-d2/diagnostic-binary-sha256.txt
+          python3 benchmark-control/v2/map/numeric_diag.py evaluate
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v2-p1-07-a1-f-r5-compact-attempt-${{ github.run_attempt }}
+          name: v2-p1-07-a1-d2-compact-attempt-${{ github.run_attempt }}
           path: |
-            evidence/v2-map-full-r5/*.json
-            evidence/v2-map-full-r5/*.txt
-            evidence/v2-map-full-r5/data-evidence/
-            evidence/v2-map-full-r5/*/qualification.json
-            evidence/v2-map-full-r5/*/sensor_delivery_audit.json
-            evidence/v2-map-full-r5/sensor_qos.yaml
+            evidence/v2-map-numeric-d2/*.json
+            evidence/v2-map-numeric-d2/*.txt
+            evidence/v2-map-numeric-d2/data-evidence/
+            evidence/v2-map-numeric-d2/*/qualification.json
+            evidence/v2-map-numeric-d2/*/sensor_delivery_audit.json
+            evidence/v2-map-numeric-d2/sensor_qos.yaml
             dataset-work/data-evidence/
           retention-days: 90
           if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v2-p1-07-a1-f-r5-raw-attempt-${{ github.run_attempt }}
-          path: evidence/v2-map-full-r5/
+          name: v2-p1-07-a1-d2-raw-attempt-${{ github.run_attempt }}
+          path: evidence/v2-map-numeric-d2/
           retention-days: 14
           if-no-files-found: warn
+
 
 
 

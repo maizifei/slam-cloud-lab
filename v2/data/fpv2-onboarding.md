@@ -1,7 +1,7 @@
 # FusionPortableV2 数据获取、接入与 benchmark 资格计划
 
 归属：P1 · **V2-06-C**；关联 V2-07 / V2-08 / V2-09。2026-12-20 纳入主计划。
-状态：**C1/C2-A/C2-B/C3-A/C3-B-A/C3-B-B-R/C3-C 已通过各自工程审查；C3-D1 坐标诊断通过、C3-D2 独立参考候选验证中；尚未注册可执行 benchmark。**
+状态：**C1/C2-A/C2-B/C3-A/C3-B-A/C3-B-B-R/C3-C 已通过各自工程审查；C3-D1 坐标诊断、C3-D2 新序列完整获取与索引通过；C4-A payload 语义审查待运行；尚未注册可执行 benchmark。**
 
 ## 1. 已知来源和证据
 
@@ -193,3 +193,8 @@ C3-B-A [locked request](fpv2/c3b-request.json) 与 [consumer audit](fpv2/consume
 - [C3-D 自动运行 50751505896](https://github.com/maizifei/slam-cloud-lab/actions/runs/50751505896)，提交 `240c3ce1c07754017ff949bcbadabd5811568e85`；两个并行 job：parking/D1 和 transition/D2。[P0 CI](https://github.com/maizifei/slam-cloud-lab/actions/runs/50751505389) 已通过。下一轮结果决定是否进入 C4 或继续做缺失的时间/地图/参考数据语义审查。
 
 - [C3-D1 parking job](https://github.com/maizifei/slam-cloud-lab/actions/runs/50751505896/job/156609277039) 在本轮推进中已成功，[compact 17416831345](https://github.com/maizifei/slam-cloud-lab/actions/runs/50751505896/artifacts/17416831345) SHA256 c902546b59df42bb785ad5d60969c75f812882907928efb90afd44500e5666cf verified。唯一物理候选 `x_lon_y_lat_z_alt`：两天线各160 header pairs，nav-to-antenna distance P95 1.808/2.250m，frame 3dm_nav_wgs84 child 3dm_nav；WGS84→ECEF→ENU 后 path 241.544m，前20s位置残差 RMS .06947m、留出 RMS .12366m/P95 .17573m/max .18293m、5s位移模长 RMS .15032m。此前 raw INS 13.307 数值残差不可解释为米，已纠正；新结果支持 reference 和 fused INS 同源/紧密关联的诊断，不构成独立 GT 证明，不能当 GNSS 杆臂估计；GPS YAML 仅 frame_id/gps_topic/hz/type/vel_topic，无杆臂。C3-D2 transition 正在获取/审查；不改变 executable catalog、算法、GNSS/HF 或 header origin。
+
+
+### 2026-12-21 · C3-D2 收口与 C4-A
+- [C3-D2 完整证据](https://github.com/maizifei/slam-cloud-lab/actions/runs/50751505896/artifacts/17416832297)：完整获取 ugv_transition01 11.46GB archive、32.65GB ROS1 bag、6245 行参考；LiDAR/IMU 3749/37490 records，约375s，已锁单一 bag SHA。Google Drive provider 与原 parking02 相同，新增序列不需要修改算法。
+- [C4-A request](fpv2/c4a-request.json)：从已锁 D2 artifact 获取序列和源锁，原 provider 获取数据、标定候选及 release metadata，按原始 13 topic schema/MD5 与计数逐条读取，输出 bag_audit/gnss_audit/calibration/evaluation/qualification。标定归属、时钟、参考独立性仍须审查，不默认复用 parking02 的配置；不创建 executable entry，不启动 LIO/HF。通过后 C4-B 候选规范化及原速 LIO 对照；仅合格观测及独立参考进入 C4 后续融合 benchmark。
