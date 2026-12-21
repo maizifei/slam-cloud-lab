@@ -1,0 +1,69 @@
+{
+  "independent_accuracy_evaluated": false,
+  "ins_coordinate_diagnostic": {
+    "hypotheses": {
+      "x_lon_y_lat_z_alt": {
+        "antennas": {
+          "left": {
+            "matched": 750,
+            "navigation_to_raw_antenna_distance_m": {
+              "count": 750,
+              "max": 287.4920964452912,
+              "mean": 26.23515955499237,
+              "min": 0.8571246789332349,
+              "p50": 3.232117187533276,
+              "p95": 182.11472557811484,
+              "rmse": 64.00549275819789
+            }
+          },
+          "right": {
+            "matched": 750,
+            "navigation_to_raw_antenna_distance_m": {
+              "count": 750,
+              "max": 477.15608011298986,
+              "mean": 23.9752928115755,
+              "min": 1.093526810267147,
+              "p50": 5.478323202230214,
+              "p95": 118.1283155638093,
+              "rmse": 52.049496007070076
+            }
+          }
+        },
+        "physical_proximity_gate_pass": false
+      }
+    },
+    "qualified_coordinate_contract": false,
+    "scope": "position fields tested against time-nearest GNSS geodetic locations; diagnostic proximity only, no proof of source independence, precise lever arm or clock",
+    "unique_physical_candidate": null
+  },
+  "reference": {
+    "distinct_quaternion_rows": 1,
+    "format_candidate": "timestamp xyz quaternion fields, orientation unqualified",
+    "monotonic": true,
+    "nearest_raw_ins_header_ns": {
+      "count": 6245,
+      "max": 10874289291.0,
+      "mean": 301711764.48278624,
+      "min": 772.0,
+      "p50": 8641731.0,
+      "p95": 16971076.199999996,
+      "rmse": 1476976352.1113558
+    },
+    "quaternion_norm": {
+      "count": 6245,
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "p50": 1.0,
+      "p95": 1.0,
+      "rmse": 1.0
+    },
+    "reference_independence": "unverified; laser tracker candidate only",
+    "reference_inside_sensor_header_range": {
+      "imu": 5941,
+      "lidar": 5940
+    },
+    "rows": 6245,
+    "scope": "numeric timestamps only; no frame/clock registration, no precision score"
+  }
+}

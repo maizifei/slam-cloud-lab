@@ -1,0 +1,2872 @@
+{
+  "chunk_compressions": {
+    "none": 12989
+  },
+  "cross_sensor": {
+    "left_right_fix_diagnostic": {
+      "ecef_position_separation_m": {
+        "max": 284.33258061873016,
+        "mean": 27.67847824967941,
+        "min": 0.9406777402160191,
+        "p50": 3.517016040829265,
+        "p95": 169.67242083860845
+      },
+      "header_abs_difference_ns": {
+        "max": 66248284,
+        "mean": 55181681.04133333,
+        "min": 39994513,
+        "p50": 56299380,
+        "p95": 62509330
+      },
+      "pairs": 750,
+      "scope": "nearest header <=100 ms, finite fixes only; separation includes noise/latency, not a calibrated lever arm or heading measurement",
+      "status_pairs": {
+        "0,0": 750
+      }
+    },
+    "lidar_nearest_imu_header_abs_ns": {
+      "/3dm_ins/imu/data_raw": {
+        "max": 5558385,
+        "mean": 810823.494798613,
+        "min": 457,
+        "p50": 494442,
+        "p95": 3026860
+      },
+      "/os_cloud_node/imu/data_raw": {
+        "max": 15911260,
+        "mean": 4120967.0322752735,
+        "min": 3180395,
+        "p50": 3841639,
+        "p95": 5986301
+      },
+      "/stim300/imu/data_raw": {
+        "max": 4655145,
+        "mean": 1212194.6823152842,
+        "min": 589,
+        "p50": 1177287,
+        "p95": 2370697
+      }
+    },
+    "scope": "header nearest-neighbor statistics, not synchronization or independent heading proof"
+  },
+  "experiment_id": "V2-P1-06-C4-A",
+  "prior_parking_wire_definition_equal": {
+    "/3dm_ins/gnss_left/fix": true,
+    "/3dm_ins/gnss_left/fix_info": true,
+    "/3dm_ins/gnss_right/fix": true,
+    "/3dm_ins/gnss_right/fix_info": true,
+    "/3dm_ins/imu/data_raw": true,
+    "/3dm_ins/nav/dual_antenna_status": true,
+    "/3dm_ins/nav/heading": true,
+    "/3dm_ins/nav/odom": true,
+    "/3dm_ins/nav/status": true,
+    "/os_cloud_node/imu/data_raw": true,
+    "/os_cloud_node/points": true,
+    "/stim300/imu/data_raw": true,
+    "/tf_static": true
+  },
+  "topics": {
+    "/3dm_ins/gnss_left/fix": {
+      "constants": {
+        "uint8 COVARIANCE_TYPE_APPROXIMATED": "1",
+        "uint8 COVARIANCE_TYPE_DIAGONAL_KNOWN": "2",
+        "uint8 COVARIANCE_TYPE_KNOWN": "3",
+        "uint8 COVARIANCE_TYPE_UNKNOWN": "0"
+      },
+      "count": 750,
+      "definition_sha256": "4e4ed80efb4b935a213384ec9bcd139eafeaeb17710b693a02c86f4ae71f9949",
+      "fields": [
+        [
+          "Header",
+          "header"
+        ],
+        [
+          "NavSatStatus",
+          "status"
+        ],
+        [
+          "float64",
+          "latitude"
+        ],
+        [
+          "float64",
+          "longitude"
+        ],
+        [
+          "float64",
+          "altitude"
+        ],
+        [
+          "float64[9]",
+          "position_covariance"
+        ],
+        [
+          "uint8",
+          "position_covariance_type"
+        ]
+      ],
+      "frames": {
+        "3dm_gnss00_wgs84": 750
+      },
+      "header_backwards": 0,
+      "header_duplicate_adjacent": 0,
+      "header_first_ns": 1686615993119685616,
+      "header_gap_ns": {
+        "max": 581253026,
+        "mean": 500001299.15220296,
+        "min": 416174783,
+        "p50": 498775766,
+        "p95": 553732546
+      },
+      "header_last_ns": 1686616367620658681,
+      "header_samples": 750,
+      "integer_histograms": {
+        "geodetic_finite_range": {
+          "1": 750
+        },
+        "position_covariance_type": {
+          "2": 750
+        },
+        "status.service": {
+          "1": 750
+        },
+        "status.status": {
+          "0": 750
+        }
+      },
+      "md5": "2d3a8cd499b9b4a0249fb98fd05cfa48",
+      "nonfinite": {},
+      "record_minus_header_ns": {
+        "max": 13956956,
+        "mean": 228389.93733333334,
+        "min": 78591,
+        "p50": 115936,
+        "p95": 624367
+      },
+      "scalar_stats": {
+        "geodetic_finite_range": {
+          "max": 1,
+          "mean": 1.0,
+          "min": 1,
+          "p50": 1,
+          "p95": 1
+        },
+        "position_covariance.0": {
+          "max": 3318.991943359375,
+          "mean": 221.66795706891517,
+          "min": 0.014999999664723873,
+          "p50": 1.9620000123977661,
+          "p95": 1887.5169677734375
+        },
+        "position_covariance.1": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "position_covariance.2": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "position_covariance.3": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "position_covariance.4": {
+          "max": 3318.991943359375,
+          "mean": 221.66795706891517,
+          "min": 0.014999999664723873,
+          "p50": 1.9620000123977661,
+          "p95": 1887.5169677734375
+        },
+        "position_covariance.5": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "position_covariance.6": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "position_covariance.7": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "position_covariance.8": {
+          "max": 1222.3909912109375,
+          "mean": 86.27920937146992,
+          "min": 0.02199999988079071,
+          "p50": 2.7070000171661377,
+          "p95": 707.4730224609375
+        },
+        "position_covariance_type": {
+          "max": 2,
+          "mean": 2.0,
+          "min": 2,
+          "p50": 2,
+          "p95": 2
+        },
+        "status.service": {
+          "max": 1,
+          "mean": 1.0,
+          "min": 1,
+          "p50": 1,
+          "p95": 1
+        },
+        "status.status": {
+          "max": 0,
+          "mean": 0.0,
+          "min": 0,
+          "p50": 0,
+          "p95": 0
+        }
+      },
+      "type": "sensor_msgs/NavSatFix",
+      "zero_header_count": 0
+    },
+    "/3dm_ins/gnss_left/fix_info": {
+      "constants": {
+        "uint8 FIX_2D": "1",
+        "uint8 FIX_3D": "0",
+        "uint8 FIX_INVALID": "4",
+        "uint8 FIX_NONE": "3",
+        "uint8 FIX_RTK_FIXED": "6",
+        "uint8 FIX_RTK_FLOAT": "5",
+        "uint8 FIX_TIME_ONLY": "2"
+      },
+      "count": 750,
+      "definition_sha256": "f6a7ffb401214b9e9efd84cf73728f6c6f5692358369d3c062b2fb269cac256c",
+      "fields": [
+        [
+          "uint8",
+          "fix_type"
+        ],
+        [
+          "uint8",
+          "num_sv"
+        ],
+        [
+          "bool",
+          "sbas_used"
+        ],
+        [
+          "bool",
+          "dngss_used"
+        ]
+      ],
+      "frames": {},
+      "header_backwards": 0,
+      "header_duplicate_adjacent": 0,
+      "header_first_ns": null,
+      "header_gap_ns": null,
+      "header_last_ns": null,
+      "header_samples": 0,
+      "integer_histograms": {
+        "dngss_used": {
+          "False": 750
+        },
+        "fix_type": {
+          "0": 108,
+          "1": 3,
+          "4": 129,
+          "5": 479,
+          "6": 31
+        },
+        "num_sv": {
+          "0": 122,
+          "10": 8,
+          "11": 11,
+          "12": 63,
+          "13": 53,
+          "14": 40,
+          "15": 42,
+          "16": 75,
+          "17": 60,
+          "18": 167,
+          "19": 83,
+          "3": 3,
+          "4": 2,
+          "5": 7,
+          "6": 1,
+          "7": 3,
+          "8": 3,
+          "9": 7
+        },
+        "sbas_used": {
+          "False": 122,
+          "True": 628
+        }
+      },
+      "md5": "cb3314532886b25255798400e78fc222",
+      "nonfinite": {},
+      "record_minus_header_ns": null,
+      "scalar_stats": {
+        "dngss_used": {
+          "max": false,
+          "mean": 0.0,
+          "min": false,
+          "p50": false,
+          "p95": false
+        },
+        "fix_type": {
+          "max": 6,
+          "mean": 4.133333333333334,
+          "min": 0,
+          "p50": 5,
+          "p95": 5
+        },
+        "num_sv": {
+          "max": 19,
+          "mean": 13.073333333333334,
+          "min": 0,
+          "p50": 16,
+          "p95": 19
+        },
+        "sbas_used": {
+          "max": true,
+          "mean": 0.8373333333333334,
+          "min": false,
+          "p50": true,
+          "p95": true
+        }
+      },
+      "type": "microstrain_inertial_msgs/GNSSFixInfo",
+      "zero_header_count": 0
+    },
+    "/3dm_ins/gnss_right/fix": {
+      "constants": {
+        "uint8 COVARIANCE_TYPE_APPROXIMATED": "1",
+        "uint8 COVARIANCE_TYPE_DIAGONAL_KNOWN": "2",
+        "uint8 COVARIANCE_TYPE_KNOWN": "3",
+        "uint8 COVARIANCE_TYPE_UNKNOWN": "0"
+      },
+      "count": 750,
+      "definition_sha256": "4e4ed80efb4b935a213384ec9bcd139eafeaeb17710b693a02c86f4ae71f9949",
+      "fields": [
+        [
+          "Header",
+          "header"
+        ],
+        [
+          "NavSatStatus",
+          "status"
+        ],
+        [
+          "float64",
+          "latitude"
+        ],
+        [
+          "float64",
+          "longitude"
+        ],
+        [
+          "float64",
+          "altitude"
+        ],
+        [
+          "float64[9]",
+          "position_covariance"
+        ],
+        [
+          "uint8",
+          "position_covariance_type"
+        ]
+      ],
+      "frames": {
+        "3dm_gnss01_wgs84": 750
+      },
+      "header_backwards": 0,
+      "header_duplicate_adjacent": 0,
+      "header_first_ns": 1686615993068429352,
+      "header_gap_ns": {
+        "max": 579998616,
+        "mean": 499986444.0,
+        "min": 418700892,
+        "p50": 498761787,
+        "p95": 561270750
+      },
+      "header_last_ns": 1686616367558275908,
+      "header_samples": 750,
+      "integer_histograms": {
+        "geodetic_finite_range": {
+          "1": 750
+        },
+        "position_covariance_type": {
+          "2": 750
+        },
+        "status.service": {
+          "1": 750
+        },
+        "status.status": {
+          "0": 750
+        }
+      },
+      "md5": "2d3a8cd499b9b4a0249fb98fd05cfa48",
+      "nonfinite": {},
+      "record_minus_header_ns": {
+        "max": 14289079,
+        "mean": 191211.76,
+        "min": 79393,
+        "p50": 112130,
+        "p95": 259245
+      },
+      "scalar_stats": {
+        "geodetic_finite_range": {
+          "max": 1,
+          "mean": 1.0,
+          "min": 1,
+          "p50": 1,
+          "p95": 1
+        },
+        "position_covariance.0": {
+          "max": 3897.761962890625,
+          "mean": 142.99285205636423,
+          "min": 0.17499999701976776,
+          "p50": 2.953000068664551,
+          "p95": 1212.64599609375
+        },
+        "position_covariance.1": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "position_covariance.2": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "position_covariance.3": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "position_covariance.4": {
+          "max": 3897.761962890625,
+          "mean": 142.99285205636423,
+          "min": 0.17499999701976776,
+          "p50": 2.953000068664551,
+          "p95": 1212.64599609375
+        },
+        "position_covariance.5": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "position_covariance.6": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "position_covariance.7": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "position_covariance.8": {
+          "max": 2050.174072265625,
+          "mean": 57.86094917955001,
+          "min": 0.1469999998807907,
+          "p50": 3.421999931335449,
+          "p95": 450.2090148925781
+        },
+        "position_covariance_type": {
+          "max": 2,
+          "mean": 2.0,
+          "min": 2,
+          "p50": 2,
+          "p95": 2
+        },
+        "status.service": {
+          "max": 1,
+          "mean": 1.0,
+          "min": 1,
+          "p50": 1,
+          "p95": 1
+        },
+        "status.status": {
+          "max": 0,
+          "mean": 0.0,
+          "min": 0,
+          "p50": 0,
+          "p95": 0
+        }
+      },
+      "type": "sensor_msgs/NavSatFix",
+      "zero_header_count": 0
+    },
+    "/3dm_ins/gnss_right/fix_info": {
+      "constants": {
+        "uint8 FIX_2D": "1",
+        "uint8 FIX_3D": "0",
+        "uint8 FIX_INVALID": "4",
+        "uint8 FIX_NONE": "3",
+        "uint8 FIX_RTK_FIXED": "6",
+        "uint8 FIX_RTK_FLOAT": "5",
+        "uint8 FIX_TIME_ONLY": "2"
+      },
+      "count": 750,
+      "definition_sha256": "f6a7ffb401214b9e9efd84cf73728f6c6f5692358369d3c062b2fb269cac256c",
+      "fields": [
+        [
+          "uint8",
+          "fix_type"
+        ],
+        [
+          "uint8",
+          "num_sv"
+        ],
+        [
+          "bool",
+          "sbas_used"
+        ],
+        [
+          "bool",
+          "dngss_used"
+        ]
+      ],
+      "frames": {},
+      "header_backwards": 0,
+      "header_duplicate_adjacent": 0,
+      "header_first_ns": null,
+      "header_gap_ns": null,
+      "header_last_ns": null,
+      "header_samples": 0,
+      "integer_histograms": {
+        "dngss_used": {
+          "False": 750
+        },
+        "fix_type": {
+          "0": 177,
+          "1": 4,
+          "4": 110,
+          "5": 459
+        },
+        "num_sv": {
+          "0": 102,
+          "10": 61,
+          "11": 14,
+          "12": 8,
+          "13": 29,
+          "14": 143,
+          "15": 117,
+          "3": 5,
+          "4": 7,
+          "5": 9,
+          "6": 2,
+          "7": 2,
+          "8": 78,
+          "9": 173
+        },
+        "sbas_used": {
+          "False": 102,
+          "True": 648
+        }
+      },
+      "md5": "cb3314532886b25255798400e78fc222",
+      "nonfinite": {},
+      "record_minus_header_ns": null,
+      "scalar_stats": {
+        "dngss_used": {
+          "max": false,
+          "mean": 0.0,
+          "min": false,
+          "p50": false,
+          "p95": false
+        },
+        "fix_type": {
+          "max": 5,
+          "mean": 3.652,
+          "min": 0,
+          "p50": 5,
+          "p95": 5
+        },
+        "num_sv": {
+          "max": 15,
+          "mean": 9.718666666666667,
+          "min": 0,
+          "p50": 9,
+          "p95": 15
+        },
+        "sbas_used": {
+          "max": true,
+          "mean": 0.864,
+          "min": false,
+          "p50": true,
+          "p95": true
+        }
+      },
+      "type": "microstrain_inertial_msgs/GNSSFixInfo",
+      "zero_header_count": 0
+    },
+    "/3dm_ins/imu/data_raw": {
+      "constants": {},
+      "count": 184225,
+      "definition_sha256": "462e9edb6e5da000f1fc4343ce3dca95b13db0d8abe4bdb31877ffaa59fc3034",
+      "fields": [
+        [
+          "Header",
+          "header"
+        ],
+        [
+          "geometry_msgs/Quaternion",
+          "orientation"
+        ],
+        [
+          "float64[9]",
+          "orientation_covariance"
+        ],
+        [
+          "geometry_msgs/Vector3",
+          "angular_velocity"
+        ],
+        [
+          "float64[9]",
+          "angular_velocity_covariance"
+        ],
+        [
+          "geometry_msgs/Vector3",
+          "linear_acceleration"
+        ],
+        [
+          "float64[9]",
+          "linear_acceleration_covariance"
+        ]
+      ],
+      "frames": {
+        "3dm_imu": 184225
+      },
+      "header_backwards": 0,
+      "header_duplicate_adjacent": 0,
+      "header_first_ns": 1686615993002188431,
+      "header_gap_ns": {
+        "max": 22957946,
+        "mean": 2035197.5351257166,
+        "min": 43275,
+        "p50": 1260095,
+        "p95": 7486870
+      },
+      "header_last_ns": 1686616367934419142,
+      "header_samples": 184225,
+      "integer_histograms": {},
+      "md5": "6a62c6daae103f4ff57a132d6f95cec2",
+      "nonfinite": {},
+      "record_minus_header_ns": {
+        "max": 22963557,
+        "mean": 197405.89758176144,
+        "min": 52479,
+        "p50": 101325,
+        "p95": 268072
+      },
+      "scalar_stats": {
+        "angular_velocity.x": {
+          "max": 0.2974769175052643,
+          "mean": -0.00037107732128104976,
+          "min": -0.33703285455703735,
+          "p50": -0.0005089263431727886,
+          "p95": 0.055205944925546646
+        },
+        "angular_velocity.y": {
+          "max": 0.37583065032958984,
+          "mean": -0.00025577039355792285,
+          "min": -0.35972151160240173,
+          "p50": -0.0001572065521031618,
+          "p95": 0.03627457842230797
+        },
+        "angular_velocity.z": {
+          "max": 0.6834456324577332,
+          "mean": 0.00030545448685833233,
+          "min": -0.5981070399284363,
+          "p50": 0.0013587152352556586,
+          "p95": 0.19797606766223907
+        },
+        "angular_velocity_covariance.0": {
+          "max": 0.01,
+          "mean": 0.01,
+          "min": 0.01,
+          "p50": 0.01,
+          "p95": 0.01
+        },
+        "angular_velocity_covariance.1": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "angular_velocity_covariance.2": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "angular_velocity_covariance.3": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "angular_velocity_covariance.4": {
+          "max": 0.01,
+          "mean": 0.01,
+          "min": 0.01,
+          "p50": 0.01,
+          "p95": 0.01
+        },
+        "angular_velocity_covariance.5": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "angular_velocity_covariance.6": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "angular_velocity_covariance.7": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "angular_velocity_covariance.8": {
+          "max": 0.01,
+          "mean": 0.01,
+          "min": 0.01,
+          "p50": 0.01,
+          "p95": 0.01
+        },
+        "angular_velocity_norm": {
+          "max": 0.6835233564334782,
+          "mean": 0.08867659734056467,
+          "min": 3.195374095770038e-05,
+          "p50": 0.05353265561480571,
+          "p95": 0.2950000449996396
+        },
+        "linear_acceleration.x": {
+          "max": 12.479058360683917,
+          "mean": 0.11380116058682506,
+          "min": -8.109499461123347,
+          "p50": 0.12602699280334637,
+          "p95": 1.2782340758018196
+        },
+        "linear_acceleration.y": {
+          "max": 6.809723853990435,
+          "mean": 0.09604535135342081,
+          "min": -11.52624091874361,
+          "p50": 0.13306664564916862,
+          "p95": 1.8084904145546257
+        },
+        "linear_acceleration.z": {
+          "max": 14.741190806996821,
+          "mean": 9.788016896663642,
+          "min": 4.776101472622156,
+          "p50": 9.788675951892136,
+          "p95": 10.514452232396602
+        },
+        "linear_acceleration_covariance.0": {
+          "max": 0.01,
+          "mean": 0.01,
+          "min": 0.01,
+          "p50": 0.01,
+          "p95": 0.01
+        },
+        "linear_acceleration_covariance.1": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "linear_acceleration_covariance.2": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "linear_acceleration_covariance.3": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "linear_acceleration_covariance.4": {
+          "max": 0.01,
+          "mean": 0.01,
+          "min": 0.01,
+          "p50": 0.01,
+          "p95": 0.01
+        },
+        "linear_acceleration_covariance.5": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "linear_acceleration_covariance.6": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "linear_acceleration_covariance.7": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "linear_acceleration_covariance.8": {
+          "max": 0.01,
+          "mean": 0.01,
+          "min": 0.01,
+          "p50": 0.01,
+          "p95": 0.01
+        },
+        "linear_acceleration_norm": {
+          "max": 18.886980166865648,
+          "mean": 9.880313310677233,
+          "min": 5.3608283551728615,
+          "p50": 9.830155875592226,
+          "p95": 10.693897242402878
+        },
+        "orientation.w": {
+          "max": 0.7069568107222675,
+          "mean": -0.4752980525960832,
+          "min": -0.9999990978019102,
+          "p50": -0.8958460375694557,
+          "p95": 0.4989022346265497
+        },
+        "orientation.x": {
+          "max": 0.03953139553350313,
+          "mean": 0.0051160187286106934,
+          "min": -0.06599884853544828,
+          "p50": 0.005494531199494895,
+          "p95": 0.01977950777435622
+        },
+        "orientation.y": {
+          "max": 0.0359898939762644,
+          "mean": -0.0063387896351700095,
+          "min": -0.07501878251313977,
+          "p50": -0.004207132827307984,
+          "p95": 0.005869610245418325
+        },
+        "orientation.z": {
+          "max": 0.7070416440604995,
+          "mean": -0.38478919864681754,
+          "min": -0.982406413177584,
+          "p50": -0.42346335866923357,
+          "p95": 0.43230844381169975
+        },
+        "orientation_covariance.0": {
+          "max": 0.01,
+          "mean": 0.01,
+          "min": 0.01,
+          "p50": 0.01,
+          "p95": 0.01
+        },
+        "orientation_covariance.1": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "orientation_covariance.2": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "orientation_covariance.3": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "orientation_covariance.4": {
+          "max": 0.01,
+          "mean": 0.01,
+          "min": 0.01,
+          "p50": 0.01,
+          "p95": 0.01
+        },
+        "orientation_covariance.5": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "orientation_covariance.6": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "orientation_covariance.7": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "orientation_covariance.8": {
+          "max": 0.01,
+          "mean": 0.01,
+          "min": 0.01,
+          "p50": 0.01,
+          "p95": 0.01
+        }
+      },
+      "type": "sensor_msgs/Imu",
+      "zero_header_count": 0
+    },
+    "/3dm_ins/nav/dual_antenna_status": {
+      "constants": {},
+      "count": 11361,
+      "definition_sha256": "c196a9bed7e1bb7554a8e8e7246c8664c996e2d4bb050e7fa44c454f3d0bb407",
+      "fields": [
+        [
+          "float32",
+          "gps_tow"
+        ],
+        [
+          "float32",
+          "heading"
+        ],
+        [
+          "float32",
+          "heading_uncertainty"
+        ],
+        [
+          "uint8",
+          "fix_type"
+        ],
+        [
+          "uint8",
+          "rcv_1_valid"
+        ],
+        [
+          "uint8",
+          "rcv_2_valid"
+        ],
+        [
+          "uint8",
+          "antenna_offsets_valid"
+        ]
+      ],
+      "frames": {},
+      "header_backwards": 0,
+      "header_duplicate_adjacent": 0,
+      "header_first_ns": null,
+      "header_gap_ns": null,
+      "header_last_ns": null,
+      "header_samples": 0,
+      "integer_histograms": {
+        "antenna_offsets_valid": {
+          "4": 11361
+        },
+        "fix_type": {
+          "0": 2549,
+          "1": 4610,
+          "2": 4202
+        },
+        "rcv_1_valid": {
+          "0": 1728,
+          "1": 9633
+        },
+        "rcv_2_valid": {
+          "0": 2003,
+          "2": 9358
+        }
+      },
+      "md5": "efecf4f9bdf572f04f6f06ccc9c1095a",
+      "nonfinite": {},
+      "record_minus_header_ns": null,
+      "scalar_stats": {
+        "antenna_offsets_valid": {
+          "max": 4,
+          "mean": 4.0,
+          "min": 4,
+          "p50": 4,
+          "p95": 4
+        },
+        "fix_type": {
+          "max": 2,
+          "mean": 1.1454977554792711,
+          "min": 0,
+          "p50": 1,
+          "p95": 2
+        },
+        "gps_tow": {
+          "max": 174785.0,
+          "mean": 174597.6167590881,
+          "min": 174410.0,
+          "p50": 174597.5,
+          "p95": 174766.5
+        },
+        "heading": {
+          "max": 3.1413064002990723,
+          "mean": -0.6130612633873822,
+          "min": -3.125828981399536,
+          "p50": 0.0,
+          "p95": 2.1513617038726807
+        },
+        "heading_uncertainty": {
+          "max": 0.07135216146707535,
+          "mean": 0.026392235157421257,
+          "min": 0.0,
+          "p50": 0.02747463993728161,
+          "p95": 0.061780814081430435
+        },
+        "rcv_1_valid": {
+          "max": 1,
+          "mean": 0.8479007129654079,
+          "min": 0,
+          "p50": 1,
+          "p95": 1
+        },
+        "rcv_2_valid": {
+          "max": 2,
+          "mean": 1.64739019452513,
+          "min": 0,
+          "p50": 2,
+          "p95": 2
+        }
+      },
+      "type": "microstrain_inertial_msgs/GNSSDualAntennaStatus",
+      "zero_header_count": 0
+    },
+    "/3dm_ins/nav/heading": {
+      "constants": {},
+      "count": 11361,
+      "definition_sha256": "a0c970d88dcd5a4d88ed23cf2cb19a5b916e922c5e5eb6fc59ddf0c0b81a706f",
+      "fields": [
+        [
+          "float32",
+          "heading_deg"
+        ],
+        [
+          "float32",
+          "heading_rad"
+        ],
+        [
+          "uint16",
+          "status_flags"
+        ]
+      ],
+      "frames": {},
+      "header_backwards": 0,
+      "header_duplicate_adjacent": 0,
+      "header_first_ns": null,
+      "header_gap_ns": null,
+      "header_last_ns": null,
+      "header_samples": 0,
+      "integer_histograms": {
+        "status_flags": {
+          "1": 11361
+        }
+      },
+      "md5": "b90b446055a9cca548055d2a70764344",
+      "nonfinite": {},
+      "record_minus_header_ns": null,
+      "scalar_stats": {
+        "heading_deg": {
+          "max": 179.99749755859375,
+          "mean": -0.17021010110584134,
+          "min": -179.96620178222656,
+          "p50": -25.820173263549805,
+          "p95": 164.2412567138672
+        },
+        "heading_rad": {
+          "max": 3.1415491104125977,
+          "mean": -0.0029707268029962896,
+          "min": -3.141002893447876,
+          "p50": -0.4506470263004303,
+          "p95": 2.8665506839752197
+        },
+        "status_flags": {
+          "max": 1,
+          "mean": 1.0,
+          "min": 1,
+          "p50": 1,
+          "p95": 1
+        }
+      },
+      "type": "microstrain_inertial_msgs/FilterHeading",
+      "zero_header_count": 0
+    },
+    "/3dm_ins/nav/odom": {
+      "constants": {},
+      "count": 11361,
+      "definition_sha256": "7957e73d6cb41926ad4d3fd41a33b9104401aa0e104d7c001eaf466df9a1e187",
+      "fields": [
+        [
+          "Header",
+          "header"
+        ],
+        [
+          "string",
+          "child_frame_id"
+        ],
+        [
+          "geometry_msgs/PoseWithCovariance",
+          "pose"
+        ],
+        [
+          "geometry_msgs/TwistWithCovariance",
+          "twist"
+        ]
+      ],
+      "frames": {
+        "3dm_nav_wgs84": 11361
+      },
+      "header_backwards": 0,
+      "header_duplicate_adjacent": 0,
+      "header_first_ns": 1686615993025977450,
+      "header_gap_ns": {
+        "max": 45005073,
+        "mean": 32999976.079137325,
+        "min": 21563211,
+        "p50": 32561041,
+        "p95": 34978078
+      },
+      "header_last_ns": 1686616367905705709,
+      "header_samples": 11361,
+      "integer_histograms": {},
+      "md5": "cd5e73d190d741a2f92e81eda573aca7",
+      "nonfinite": {},
+      "record_minus_header_ns": {
+        "max": 15124845,
+        "mean": 309845.9794032216,
+        "min": 116781,
+        "p50": 194112,
+        "p95": 551850
+      },
+      "scalar_stats": {
+        "pose_covariance.0": {
+          "max": 1745.4991286108416,
+          "mean": 79.65796726810548,
+          "min": 0.004761213625323946,
+          "p50": 0.977042928661831,
+          "p95": 595.2576923838351
+        },
+        "pose_covariance.1": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "pose_covariance.10": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "pose_covariance.11": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "pose_covariance.12": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "pose_covariance.13": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "pose_covariance.14": {
+          "max": 14.943337925506114,
+          "mean": 4.247609803202193,
+          "min": 0.0027754968685062137,
+          "p50": 1.4160553090760573,
+          "p95": 14.511728793630937
+        },
+        "pose_covariance.15": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "pose_covariance.16": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "pose_covariance.17": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "pose_covariance.18": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "pose_covariance.19": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "pose_covariance.2": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "pose_covariance.20": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "pose_covariance.21": {
+          "max": 8.433410787116832e-07,
+          "mean": 2.39783566452727e-07,
+          "min": 9.484063382558675e-08,
+          "p50": 1.8195549446115167e-07,
+          "p95": 6.752372365115832e-07
+        },
+        "pose_covariance.22": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "pose_covariance.23": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "pose_covariance.24": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "pose_covariance.25": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "pose_covariance.26": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "pose_covariance.27": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "pose_covariance.28": {
+          "max": 8.914327979632043e-07,
+          "mean": 2.734423299353455e-07,
+          "min": 9.448746739909065e-08,
+          "p50": 2.216403679357657e-07,
+          "p95": 7.422104019729582e-07
+        },
+        "pose_covariance.29": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "pose_covariance.3": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "pose_covariance.30": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "pose_covariance.31": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "pose_covariance.32": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "pose_covariance.33": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "pose_covariance.34": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "pose_covariance.35": {
+          "max": 0.00025851391205500285,
+          "mean": 0.0001319076473509489,
+          "min": 7.928905756343987e-05,
+          "p50": 0.00010450072875792596,
+          "p95": 0.00025282679253627385
+        },
+        "pose_covariance.4": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "pose_covariance.5": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "pose_covariance.6": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "pose_covariance.7": {
+          "max": 2346.461554197027,
+          "mean": 118.38013045882266,
+          "min": 0.00475124938593835,
+          "p50": 1.5392965725499295,
+          "p95": 919.9006807068363
+        },
+        "pose_covariance.8": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "pose_covariance.9": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "twist.covariance.0": {
+          "max": 0.1961872603711834,
+          "mean": 0.013449346128279437,
+          "min": 0.000212052211769901,
+          "p50": 0.0011740113660039242,
+          "p95": 0.10084144956726959
+        },
+        "twist.covariance.1": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "twist.covariance.10": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "twist.covariance.11": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "twist.covariance.12": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "twist.covariance.13": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "twist.covariance.14": {
+          "max": 0.003465487291351002,
+          "mean": 0.0011856431753295331,
+          "min": 8.877849844175865e-05,
+          "p50": 0.0011259403435204401,
+          "p95": 0.003255479648037754
+        },
+        "twist.covariance.15": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "twist.covariance.16": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "twist.covariance.17": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "twist.covariance.18": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "twist.covariance.19": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "twist.covariance.2": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "twist.covariance.20": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "twist.covariance.21": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "twist.covariance.22": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "twist.covariance.23": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "twist.covariance.24": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "twist.covariance.25": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "twist.covariance.26": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "twist.covariance.27": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "twist.covariance.28": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "twist.covariance.29": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "twist.covariance.3": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "twist.covariance.30": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "twist.covariance.31": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "twist.covariance.32": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "twist.covariance.33": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "twist.covariance.34": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "twist.covariance.35": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "twist.covariance.4": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "twist.covariance.5": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "twist.covariance.6": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "twist.covariance.7": {
+          "max": 0.22545554929834655,
+          "mean": 0.018157641601087442,
+          "min": 0.00022907833145721732,
+          "p50": 0.002448071934001206,
+          "p95": 0.12940554803799742
+        },
+        "twist.covariance.8": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "twist.covariance.9": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "twist.twist.angular.x": {
+          "max": 0.2506764829158783,
+          "mean": -0.00032197144831518554,
+          "min": -0.27555277943611145,
+          "p50": -0.00039142300374805927,
+          "p95": 0.055745165795087814
+        },
+        "twist.twist.angular.y": {
+          "max": 0.3259461522102356,
+          "mean": -0.00016406655472785985,
+          "min": -0.34177258610725403,
+          "p50": -0.00019606250862125307,
+          "p95": 0.037518661469221115
+        },
+        "twist.twist.angular.z": {
+          "max": 0.6794411540031433,
+          "mean": 0.00035032239753837936,
+          "min": -0.5973915457725525,
+          "p50": 0.0015390131156891584,
+          "p95": 0.19781462848186493
+        },
+        "twist.twist.linear.x": {
+          "max": 3.971043825149536,
+          "mean": 0.7791292029246005,
+          "min": -1.9878044128417969,
+          "p50": 0.761267900466919,
+          "p95": 3.390695333480835
+        },
+        "twist.twist.linear.y": {
+          "max": 1.9341851472854614,
+          "mean": -0.5712122103365332,
+          "min": -8.445574760437012,
+          "p50": 0.10302885621786118,
+          "p95": 1.24845290184021
+        },
+        "twist.twist.linear.z": {
+          "max": 0.3730464577674866,
+          "mean": 0.01078163594795083,
+          "min": -0.33965981006622314,
+          "p50": -0.007429308257997036,
+          "p95": 0.2449149340391159
+        }
+      },
+      "type": "nav_msgs/Odometry",
+      "zero_header_count": 0
+    },
+    "/3dm_ins/nav/status": {
+      "constants": {},
+      "count": 11361,
+      "definition_sha256": "01bbb938804e75de980427f3fd5834381eec41b8ceca8b139f9281d1366aa557",
+      "fields": [
+        [
+          "uint16",
+          "filter_state"
+        ],
+        [
+          "uint16",
+          "dynamics_mode"
+        ],
+        [
+          "uint16",
+          "status_flags"
+        ]
+      ],
+      "frames": {},
+      "header_backwards": 0,
+      "header_duplicate_adjacent": 0,
+      "header_first_ns": null,
+      "header_gap_ns": null,
+      "header_last_ns": null,
+      "header_samples": 0,
+      "integer_histograms": {
+        "dynamics_mode": {
+          "1": 11361
+        },
+        "filter_state": {
+          "4": 11361
+        },
+        "status_flags": {
+          "1": 8207,
+          "1025": 1517,
+          "1041": 30,
+          "1073": 15,
+          "1169": 16,
+          "1201": 60,
+          "129": 181,
+          "145": 30,
+          "146": 15,
+          "17": 697,
+          "177": 107,
+          "18": 380,
+          "49": 46,
+          "50": 60
+        }
+      },
+      "md5": "44b6cdd5e336c9a880e785b76ea6be97",
+      "nonfinite": {},
+      "record_minus_header_ns": null,
+      "scalar_stats": {
+        "dynamics_mode": {
+          "max": 1,
+          "mean": 1.0,
+          "min": 1,
+          "p50": 1,
+          "p95": 1
+        },
+        "filter_state": {
+          "max": 4,
+          "mean": 4.0,
+          "min": 4,
+          "p50": 4,
+          "p95": 4
+        },
+        "status_flags": {
+          "max": 1201,
+          "mean": 156.14752222515622,
+          "min": 1,
+          "p50": 1,
+          "p95": 1025
+        }
+      },
+      "type": "microstrain_inertial_msgs/FilterStatus",
+      "zero_header_count": 0
+    },
+    "/os_cloud_node/imu/data_raw": {
+      "constants": {},
+      "count": 37490,
+      "definition_sha256": "462e9edb6e5da000f1fc4343ce3dca95b13db0d8abe4bdb31877ffaa59fc3034",
+      "fields": [
+        [
+          "Header",
+          "header"
+        ],
+        [
+          "geometry_msgs/Quaternion",
+          "orientation"
+        ],
+        [
+          "float64[9]",
+          "orientation_covariance"
+        ],
+        [
+          "geometry_msgs/Vector3",
+          "angular_velocity"
+        ],
+        [
+          "float64[9]",
+          "angular_velocity_covariance"
+        ],
+        [
+          "geometry_msgs/Vector3",
+          "linear_acceleration"
+        ],
+        [
+          "float64[9]",
+          "linear_acceleration_covariance"
+        ]
+      ],
+      "frames": {
+        "ouster00_imu": 37490
+      },
+      "header_backwards": 0,
+      "header_duplicate_adjacent": 0,
+      "header_first_ns": 1686615993000290134,
+      "header_gap_ns": {
+        "max": 34683056,
+        "mean": 10001037.592760542,
+        "min": 3372,
+        "p50": 10018908,
+        "p95": 15631775
+      },
+      "header_last_ns": 1686616367929188449,
+      "header_samples": 37490,
+      "integer_histograms": {},
+      "md5": "6a62c6daae103f4ff57a132d6f95cec2",
+      "nonfinite": {},
+      "record_minus_header_ns": {
+        "max": 28201161,
+        "mean": 1020066.792131235,
+        "min": 37990,
+        "p50": 72471,
+        "p95": 8513058
+      },
+      "scalar_stats": {
+        "angular_velocity.x": {
+          "max": 0.35007252529091587,
+          "mean": 0.00864335005412136,
+          "min": -0.3030677320510173,
+          "p50": 0.008788431597261486,
+          "p95": 0.06498113059793341
+        },
+        "angular_velocity.y": {
+          "max": 0.35779569245214565,
+          "mean": 0.0012999337521447058,
+          "min": -0.3583283246701615,
+          "p50": 0.001331580545039619,
+          "p95": 0.0391484680241648
+        },
+        "angular_velocity.z": {
+          "max": 0.678307129643182,
+          "mean": 0.00018995179394163457,
+          "min": -0.5932191328151503,
+          "p50": 0.0021305288720633903,
+          "p95": 0.1964081303933438
+        },
+        "angular_velocity_covariance.0": {
+          "max": 0.0006,
+          "mean": 0.0006,
+          "min": 0.0006,
+          "p50": 0.0006,
+          "p95": 0.0006
+        },
+        "angular_velocity_covariance.1": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "angular_velocity_covariance.2": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "angular_velocity_covariance.3": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "angular_velocity_covariance.4": {
+          "max": 0.0006,
+          "mean": 0.0006,
+          "min": 0.0006,
+          "p50": 0.0006,
+          "p95": 0.0006
+        },
+        "angular_velocity_covariance.5": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "angular_velocity_covariance.6": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "angular_velocity_covariance.7": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "angular_velocity_covariance.8": {
+          "max": 0.0006,
+          "mean": 0.0006,
+          "min": 0.0006,
+          "p50": 0.0006,
+          "p95": 0.0006
+        },
+        "angular_velocity_norm": {
+          "max": 0.6784855390190712,
+          "mean": 0.0896478986558657,
+          "min": 0.00048010819325506324,
+          "p50": 0.05419418307718009,
+          "p95": 0.2916037961412345
+        },
+        "linear_acceleration.x": {
+          "max": 9.006986645507812,
+          "mean": 0.030686206153997836,
+          "min": -13.618219042968748,
+          "p50": 0.01915361328125,
+          "p95": 1.3575123413085937
+        },
+        "linear_acceleration.y": {
+          "max": 12.899958544921875,
+          "mean": -0.09262079923591603,
+          "min": -7.831433630371094,
+          "p50": -0.1388636962890625,
+          "p95": 1.915361328125
+        },
+        "linear_acceleration.z": {
+          "max": 13.87918702392578,
+          "mean": 9.740657397953257,
+          "min": 4.5322237426757805,
+          "p50": 9.74200655517578,
+          "p95": 10.457872851562499
+        },
+        "linear_acceleration_covariance.0": {
+          "max": 0.01,
+          "mean": 0.01,
+          "min": 0.01,
+          "p50": 0.01,
+          "p95": 0.01
+        },
+        "linear_acceleration_covariance.1": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "linear_acceleration_covariance.2": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "linear_acceleration_covariance.3": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "linear_acceleration_covariance.4": {
+          "max": 0.01,
+          "mean": 0.01,
+          "min": 0.01,
+          "p50": 0.01,
+          "p95": 0.01
+        },
+        "linear_acceleration_covariance.5": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "linear_acceleration_covariance.6": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "linear_acceleration_covariance.7": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "linear_acceleration_covariance.8": {
+          "max": 0.01,
+          "mean": 0.01,
+          "min": 0.01,
+          "p50": 0.01,
+          "p95": 0.01
+        },
+        "linear_acceleration_norm": {
+          "max": 19.020086199516975,
+          "mean": 9.856508897753427,
+          "min": 5.32310937477449,
+          "p50": 9.78871595969833,
+          "p95": 10.696916304640832
+        },
+        "orientation.w": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "orientation.x": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "orientation.y": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "orientation.z": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "orientation_covariance.0": {
+          "max": -1.0,
+          "mean": -1.0,
+          "min": -1.0,
+          "p50": -1.0,
+          "p95": -1.0
+        },
+        "orientation_covariance.1": {
+          "max": -1.0,
+          "mean": -1.0,
+          "min": -1.0,
+          "p50": -1.0,
+          "p95": -1.0
+        },
+        "orientation_covariance.2": {
+          "max": -1.0,
+          "mean": -1.0,
+          "min": -1.0,
+          "p50": -1.0,
+          "p95": -1.0
+        },
+        "orientation_covariance.3": {
+          "max": -1.0,
+          "mean": -1.0,
+          "min": -1.0,
+          "p50": -1.0,
+          "p95": -1.0
+        },
+        "orientation_covariance.4": {
+          "max": -1.0,
+          "mean": -1.0,
+          "min": -1.0,
+          "p50": -1.0,
+          "p95": -1.0
+        },
+        "orientation_covariance.5": {
+          "max": -1.0,
+          "mean": -1.0,
+          "min": -1.0,
+          "p50": -1.0,
+          "p95": -1.0
+        },
+        "orientation_covariance.6": {
+          "max": -1.0,
+          "mean": -1.0,
+          "min": -1.0,
+          "p50": -1.0,
+          "p95": -1.0
+        },
+        "orientation_covariance.7": {
+          "max": -1.0,
+          "mean": -1.0,
+          "min": -1.0,
+          "p50": -1.0,
+          "p95": -1.0
+        },
+        "orientation_covariance.8": {
+          "max": -1.0,
+          "mean": -1.0,
+          "min": -1.0,
+          "p50": -1.0,
+          "p95": -1.0
+        }
+      },
+      "type": "sensor_msgs/Imu",
+      "zero_header_count": 0
+    },
+    "/os_cloud_node/points": {
+      "constants": {},
+      "count": 3749,
+      "definition_sha256": "a4af0bb9b1cfefb988b772d6968cd94beacb0fbb7759a8f691008b12f11c1c12",
+      "fields": [
+        [
+          "Header",
+          "header"
+        ],
+        [
+          "uint32",
+          "height"
+        ],
+        [
+          "uint32",
+          "width"
+        ],
+        [
+          "PointField[]",
+          "fields"
+        ],
+        [
+          "bool",
+          "is_bigendian"
+        ],
+        [
+          "uint32",
+          "point_step"
+        ],
+        [
+          "uint32",
+          "row_step"
+        ],
+        [
+          "uint8[]",
+          "data"
+        ],
+        [
+          "bool",
+          "is_dense"
+        ]
+      ],
+      "frames": {
+        "ouster00": 3749
+      },
+      "header_backwards": 0,
+      "header_duplicate_adjacent": 0,
+      "header_first_ns": 1686615993077424810,
+      "header_gap_ns": {
+        "max": 117275658,
+        "mean": 99999972.27241196,
+        "min": 81447516,
+        "p50": 100268775,
+        "p95": 103527706
+      },
+      "header_last_ns": 1686616367877320887,
+      "header_samples": 3749,
+      "integer_histograms": {},
+      "md5": "1158d486dd51d683ce2f1be655c3c181",
+      "nonfinite": {},
+      "point_layouts": [
+        {
+          "frames": 3749,
+          "layout": {
+            "bigendian": false,
+            "fields": [
+              {
+                "count": 1,
+                "datatype": 7,
+                "name": "x",
+                "offset": 0
+              },
+              {
+                "count": 1,
+                "datatype": 7,
+                "name": "y",
+                "offset": 4
+              },
+              {
+                "count": 1,
+                "datatype": 7,
+                "name": "z",
+                "offset": 8
+              },
+              {
+                "count": 1,
+                "datatype": 7,
+                "name": "intensity",
+                "offset": 16
+              },
+              {
+                "count": 1,
+                "datatype": 6,
+                "name": "t",
+                "offset": 20
+              },
+              {
+                "count": 1,
+                "datatype": 4,
+                "name": "reflectivity",
+                "offset": 24
+              },
+              {
+                "count": 1,
+                "datatype": 2,
+                "name": "ring",
+                "offset": 26
+              },
+              {
+                "count": 1,
+                "datatype": 4,
+                "name": "ambient",
+                "offset": 28
+              },
+              {
+                "count": 1,
+                "datatype": 6,
+                "name": "range",
+                "offset": 32
+              }
+            ],
+            "height": 128,
+            "point_step": 48,
+            "row_step": 49152,
+            "width": 1024
+          }
+        }
+      ],
+      "record_minus_header_ns": {
+        "max": 32971121,
+        "mean": 12790958.152307281,
+        "min": 9579604,
+        "p50": 12199913,
+        "p95": 16675724
+      },
+      "sampled_point_time_fields": {
+        "t": {
+          "frames": 3749,
+          "last_minus_first": {
+            "max": 100434370,
+            "mean": 99901371.64043745,
+            "min": 99340360,
+            "p50": 99899660,
+            "p95": 100112290
+          },
+          "max_value": 100434370,
+          "min_value": 0,
+          "sampled_span": {
+            "max": 100434370,
+            "mean": 99901371.64043745,
+            "min": 99340360,
+            "p50": 99899660,
+            "p95": 100112290
+          },
+          "samples_per_frame_max": 64,
+          "unit": "unverified"
+        }
+      },
+      "scalar_stats": {},
+      "type": "sensor_msgs/PointCloud2",
+      "zero_header_count": 0
+    },
+    "/stim300/imu/data_raw": {
+      "constants": {},
+      "count": 75200,
+      "definition_sha256": "462e9edb6e5da000f1fc4343ce3dca95b13db0d8abe4bdb31877ffaa59fc3034",
+      "fields": [
+        [
+          "Header",
+          "header"
+        ],
+        [
+          "geometry_msgs/Quaternion",
+          "orientation"
+        ],
+        [
+          "float64[9]",
+          "orientation_covariance"
+        ],
+        [
+          "geometry_msgs/Vector3",
+          "angular_velocity"
+        ],
+        [
+          "float64[9]",
+          "angular_velocity_covariance"
+        ],
+        [
+          "geometry_msgs/Vector3",
+          "linear_acceleration"
+        ],
+        [
+          "float64[9]",
+          "linear_acceleration_covariance"
+        ]
+      ],
+      "frames": {
+        "body_imu": 75200
+      },
+      "header_backwards": 0,
+      "header_duplicate_adjacent": 0,
+      "header_first_ns": 1686615992999857875,
+      "header_gap_ns": {
+        "max": 12506930,
+        "mean": 4999999.914945678,
+        "min": 87395,
+        "p50": 5000198,
+        "p95": 5066590
+      },
+      "header_last_ns": 1686616368994851479,
+      "header_samples": 75200,
+      "integer_histograms": {},
+      "md5": "6a62c6daae103f4ff57a132d6f95cec2",
+      "nonfinite": {},
+      "record_minus_header_ns": {
+        "max": 7839136,
+        "mean": 223550.61376329788,
+        "min": 97565,
+        "p50": 209541,
+        "p95": 299559
+      },
+      "scalar_stats": {
+        "angular_velocity.x": {
+          "max": 0.3382917658928413,
+          "mean": -0.00027503090703419466,
+          "min": -0.3025766451460067,
+          "p50": -0.00012250541014364495,
+          "p95": 0.05558656353656989
+        },
+        "angular_velocity.y": {
+          "max": 0.3530275688364678,
+          "mean": -0.0002576605663159072,
+          "min": -0.3529838929945905,
+          "p50": -0.0003856257258434737,
+          "p95": 0.035387019300536886
+        },
+        "angular_velocity.z": {
+          "max": 0.6798751988930206,
+          "mean": 0.00035144648976138905,
+          "min": -0.5948841411286678,
+          "p50": 0.0011867045817393086,
+          "p95": 0.19700148268421347
+        },
+        "angular_velocity_covariance.0": {
+          "max": 0.0001,
+          "mean": 0.0001,
+          "min": 0.0001,
+          "p50": 0.0001,
+          "p95": 0.0001
+        },
+        "angular_velocity_covariance.1": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "angular_velocity_covariance.2": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "angular_velocity_covariance.3": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "angular_velocity_covariance.4": {
+          "max": 0.0001,
+          "mean": 0.0001,
+          "min": 0.0001,
+          "p50": 0.0001,
+          "p95": 0.0001
+        },
+        "angular_velocity_covariance.5": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "angular_velocity_covariance.6": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "angular_velocity_covariance.7": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "angular_velocity_covariance.8": {
+          "max": 0.0001,
+          "mean": 0.0001,
+          "min": 0.0001,
+          "p50": 0.0001,
+          "p95": 0.0001
+        },
+        "angular_velocity_norm": {
+          "max": 0.6800061091451843,
+          "mean": 0.08791664503551985,
+          "min": 4.7936899621426287e-05,
+          "p50": 0.052889815889512214,
+          "p95": 0.2934456165673919
+        },
+        "linear_acceleration.x": {
+          "max": 8.655151229667663,
+          "mean": 0.0011467523530949938,
+          "min": -12.88316172389984,
+          "p50": -0.011840075397491455,
+          "p95": 1.2587702275276182
+        },
+        "linear_acceleration.y": {
+          "max": 12.578256401538848,
+          "mean": -0.024841400783338446,
+          "min": -7.263184830093383,
+          "p50": -0.06950666694641112,
+          "p95": 1.9053169039726257
+        },
+        "linear_acceleration.z": {
+          "max": 13.603741604804991,
+          "mean": 9.75127365475865,
+          "min": 4.764292961406707,
+          "p50": 9.752368959236145,
+          "p95": 10.455011032390594
+        },
+        "linear_acceleration_covariance.0": {
+          "max": 4.0,
+          "mean": 4.0,
+          "min": 4.0,
+          "p50": 4.0,
+          "p95": 4.0
+        },
+        "linear_acceleration_covariance.1": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "linear_acceleration_covariance.2": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "linear_acceleration_covariance.3": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "linear_acceleration_covariance.4": {
+          "max": 4.0,
+          "mean": 4.0,
+          "min": 4.0,
+          "p50": 4.0,
+          "p95": 4.0
+        },
+        "linear_acceleration_covariance.5": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "linear_acceleration_covariance.6": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "linear_acceleration_covariance.7": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "linear_acceleration_covariance.8": {
+          "max": 4.0,
+          "mean": 4.0,
+          "min": 4.0,
+          "p50": 4.0,
+          "p95": 4.0
+        },
+        "linear_acceleration_norm": {
+          "max": 18.633082631548778,
+          "mean": 9.856335668263924,
+          "min": 5.369290797672525,
+          "p50": 9.784345845000036,
+          "p95": 10.667258867867202
+        },
+        "orientation.w": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "orientation.x": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "orientation.y": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "orientation.z": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "orientation_covariance.0": {
+          "max": -1.0,
+          "mean": -1.0,
+          "min": -1.0,
+          "p50": -1.0,
+          "p95": -1.0
+        },
+        "orientation_covariance.1": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "orientation_covariance.2": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "orientation_covariance.3": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "orientation_covariance.4": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "orientation_covariance.5": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "orientation_covariance.6": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "orientation_covariance.7": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "orientation_covariance.8": {
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        }
+      },
+      "type": "sensor_msgs/Imu",
+      "zero_header_count": 0
+    },
+    "/tf_static": {
+      "constants": {},
+      "count": 90240,
+      "definition_sha256": "87b31c3fdd11cbb411c87cb3a1690391fe1569773b111c0a0f68f813731247bc",
+      "fields": [
+        [
+          "geometry_msgs/TransformStamped[]",
+          "transforms"
+        ]
+      ],
+      "frames": {},
+      "header_backwards": 0,
+      "header_duplicate_adjacent": 0,
+      "header_first_ns": null,
+      "header_gap_ns": null,
+      "header_last_ns": null,
+      "header_samples": 0,
+      "integer_histograms": {},
+      "md5": "94810edda583a504dfda3829e70d7eec",
+      "nonfinite": {},
+      "record_minus_header_ns": null,
+      "scalar_stats": {},
+      "static_tf_edges": {
+        "body_imu -> leica_marker": {
+          "count": 90240,
+          "max_quaternion_sign_invariant_change": 0.0,
+          "max_translation_change": 0.0,
+          "quaternion": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "translation": [
+            -0.001,
+            -0.0,
+            0.1441
+          ]
+        },
+        "body_imu -> optrack_marker": {
+          "count": 90240,
+          "max_quaternion_sign_invariant_change": 0.0,
+          "max_translation_change": 0.0,
+          "quaternion": [
+            -0.0002999830769320588,
+            -0.0031998194872752943,
+            0.9152483677197115,
+            0.402877272319755
+          ],
+          "translation": [
+            -0.001,
+            -0.0,
+            0.1441
+          ]
+        },
+        "event_cam00 -> event_cam00_imu": {
+          "count": 90240,
+          "max_quaternion_sign_invariant_change": 0.0,
+          "max_translation_change": 0.0,
+          "quaternion": [
+            0.008408003789610078,
+            0.0003370001518908892,
+            0.0015130006819314996,
+            0.9999634506981283
+          ],
+          "translation": [
+            -0.001627,
+            0.000229,
+            -0.053838
+          ]
+        },
+        "event_cam00 -> event_cam01": {
+          "count": 90240,
+          "max_quaternion_sign_invariant_change": 0.0,
+          "max_translation_change": 0.0,
+          "quaternion": [
+            -0.01100582863765046,
+            -0.004320968111824741,
+            -0.013868304551477773,
+            0.9998339217587302
+          ],
+          "translation": [
+            0.2512396952931959,
+            -0.004354508878139435,
+            -0.0073785647719716045
+          ]
+        },
+        "event_cam01 -> event_cam01_imu": {
+          "count": 90240,
+          "max_quaternion_sign_invariant_change": 0.0,
+          "max_translation_change": 0.0,
+          "quaternion": [
+            0.0003310000403154763,
+            0.005094000620444217,
+            0.0013030001587041257,
+            0.999986121797317
+          ],
+          "translation": [
+            -0.001502,
+            -0.000666,
+            -0.043625
+          ]
+        },
+        "frame_cam00 -> 3dm_imu": {
+          "count": 90240,
+          "max_quaternion_sign_invariant_change": 0.0,
+          "max_translation_change": 0.0,
+          "quaternion": [
+            -0.494399516754061,
+            0.5082025311811864,
+            0.4932595155625141,
+            0.503978526766191
+          ],
+          "translation": [
+            0.064698,
+            0.054734,
+            -0.187184
+          ]
+        },
+        "frame_cam00 -> body_imu": {
+          "count": 90240,
+          "max_quaternion_sign_invariant_change": 0.0,
+          "max_translation_change": 0.0,
+          "quaternion": [
+            0.4943665238246194,
+            -0.5051695352713559,
+            0.4978155274791407,
+            0.5025785325259617
+          ],
+          "translation": [
+            0.069308,
+            -0.019229,
+            -0.084857
+          ]
+        },
+        "frame_cam00 -> frame_cam01": {
+          "count": 90240,
+          "max_quaternion_sign_invariant_change": 0.0,
+          "max_translation_change": 0.0,
+          "quaternion": [
+            -0.005851386624852494,
+            -0.0030744529866177303,
+            -0.009415622115883822,
+            0.9999338253472428
+          ],
+          "translation": [
+            0.15980000299215136,
+            -0.0023142946599957726,
+            0.0018943033742104048
+          ]
+        },
+        "ouster00 -> event_cam00": {
+          "count": 90240,
+          "max_quaternion_sign_invariant_change": 0.0,
+          "max_translation_change": 0.0,
+          "quaternion": [
+            -0.491393747054353,
+            0.5026936032645976,
+            -0.4991936478012474,
+            0.5065935536380446
+          ],
+          "translation": [
+            0.0252,
+            0.1316,
+            -0.0392
+          ]
+        },
+        "ouster00 -> frame_cam00": {
+          "count": 90240,
+          "max_quaternion_sign_invariant_change": 0.0,
+          "max_translation_change": 0.0,
+          "quaternion": [
+            -0.4952054992876045,
+            0.5025055803554549,
+            -0.49630551150330815,
+            0.5059056181130839
+          ],
+          "translation": [
+            0.0488,
+            0.0872,
+            -0.0507
+          ]
+        },
+        "ouster00 -> os_sensor": {
+          "count": 90240,
+          "max_quaternion_sign_invariant_change": 0.0,
+          "max_translation_change": 0.0,
+          "quaternion": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "translation": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "ouster00 -> ouster00_imu": {
+          "count": 90240,
+          "max_quaternion_sign_invariant_change": 0.0,
+          "max_translation_change": 0.0,
+          "quaternion": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "translation": [
+            0.006253,
+            -0.011775,
+            0.007645
+          ]
+        }
+      },
+      "type": "tf2_msgs/TFMessage",
+      "zero_header_count": 0
+    }
+  }
+}
