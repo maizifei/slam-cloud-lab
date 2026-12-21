@@ -1,0 +1,64 @@
+{
+  "qualification_pass": true,
+  "probe": "persistent rclpy matched publishers; no sensor messages published",
+  "elapsed_s": 2.75495121799986,
+  "domain": "69",
+  "discovery_range": "LOCALHOST",
+  "rmw": "rmw_fastrtps_cpp",
+  "matched_subscriptions": {
+    "/livox/imu": 1,
+    "/rtk/livox_lidar": 1
+  },
+  "sensor_subscriptions": {
+    "/livox/imu": [
+      {
+        "name": "super_lio",
+        "namespace": "/",
+        "type": "sensor_msgs/msg/Imu",
+        "reliability": "2",
+        "durability": "2"
+      }
+    ],
+    "/rtk/livox_lidar": [
+      {
+        "name": "super_lio",
+        "namespace": "/",
+        "type": "livox_ros_driver2/msg/CustomMsg",
+        "reliability": "2",
+        "durability": "2"
+      }
+    ]
+  },
+  "odom_publishers": [
+    {
+      "name": "super_lio",
+      "namespace": "/",
+      "type": "nav_msgs/msg/Odometry",
+      "reliability": "1",
+      "durability": "2"
+    }
+  ],
+  "odom_subscriptions": [
+    {
+      "name": "run14b_trajectory_recorder",
+      "namespace": "/",
+      "type": "nav_msgs/msg/Odometry",
+      "reliability": "1",
+      "durability": "2"
+    }
+  ],
+  "nodes": [
+    [
+      "super_lio",
+      "/"
+    ],
+    [
+      "run14b_trajectory_recorder",
+      "/"
+    ],
+    [
+      "slam_lab_graph_barrier",
+      "/"
+    ]
+  ]
+}
