@@ -183,3 +183,5 @@ C3-B-A [locked request](fpv2/c3b-request.json) 与 [consumer audit](fpv2/consume
 - [C3-B-B-R](https://github.com/maizifei/slam-cloud-lab/actions/runs/50739378558) 三种 Ouster scan timing policy 的实际订阅回调完整一致：800 LiDAR/7999 IMU；轨迹 791/790/790，三臂 runtime pass。仅为 LIO 回放运输及运行资格；header origin、参考 frame、独立性及精度均未验收。
 - [C3-C 请求](fpv2/c3c-request.json) 复用精确锁定的三个 Actions ZIP；不再构建或重放；使用现有 rclone provider 获取原始锁定输入，独立审查左右天线原始 fix 与 headerless fix_info 记录关联、状态/协方差/时间覆盖及杆臂线索，禁止以 fused nav/heading 替代原始 GNSS。仅离线比较条件 INS 参考：共同 10Hz 插值，前 20s rigid no-scale fit，后段残差与 5s 位移模长差；秩不足拒绝，不据此宣布精度提升或晋升。
 - 详细结果与门控见 [主计划](../PLAN.md)；C4/A、B、C 正式 benchmark 仍需各自能力资格。
+
+- [C3-C 自动运行 50748150175](https://github.com/maizifei/slam-cloud-lab/actions/runs/50748150175)，提交 `b3d49539bb8c2da68932916dc7222c727218ee81`。与原地图链路 A1-D1 并行，互不阻塞。
