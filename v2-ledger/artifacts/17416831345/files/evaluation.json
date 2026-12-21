@@ -1,0 +1,123 @@
+{
+  "calibration_key_shapes": [
+    {
+      "children": [
+        "frame_id",
+        "gps_topic",
+        "hz",
+        "type",
+        "vel_topic"
+      ],
+      "file": "dataset_sensor_calibration.yaml",
+      "key": "gps",
+      "number_count": null,
+      "shape": "dict"
+    },
+    {
+      "children": null,
+      "file": "dataset_sensor_calibration.yaml",
+      "key": "gps/gps_topic",
+      "number_count": null,
+      "shape": "str"
+    },
+    {
+      "children": null,
+      "file": "3dm_imu.yaml",
+      "key": "rostopic_gnss_left",
+      "number_count": null,
+      "shape": "str"
+    },
+    {
+      "children": null,
+      "file": "3dm_imu.yaml",
+      "key": "rostopic_gnss_right",
+      "number_count": null,
+      "shape": "str"
+    }
+  ],
+  "conditional_reference_comparison": {
+    "common_valid": 800,
+    "grid_count": 800,
+    "prefix_s": 20.0,
+    "scope": "conditional INS reference, unregistered body/lever arm; same numeric timestamps, prefix-only rigid position fit, not independent accuracy or SE3 RPE",
+    "shared_span_s": 79.992482835,
+    "tracks": {
+      "metric_nav_hypothesis": {
+        "available": true,
+        "fit_samples": 200,
+        "held_out_5s_displacement_magnitude_abs_difference_m": {
+          "count": 550,
+          "max": 0.20931727525123733,
+          "mean": 0.14256643745159941,
+          "min": 3.489998175254527e-05,
+          "p50": 0.15101645392873042,
+          "p95": 0.2036535089225054,
+          "rmse": 0.15032416296739723
+        },
+        "held_out_position_residual_m": {
+          "count": 600,
+          "max": 0.18292744332292155,
+          "mean": 0.1139894539885267,
+          "min": 0.03166952327151503,
+          "p50": 0.12294906335803593,
+          "p95": 0.17573114158311384,
+          "rmse": 0.12365731285233125
+        },
+        "held_out_samples": 600,
+        "prefix_fit_position_residual_m": {
+          "count": 200,
+          "max": 0.1538660897317504,
+          "mean": 0.0599109639230077,
+          "min": 0.023046816319456282,
+          "p50": 0.033901832849184826,
+          "p95": 0.12341251262268829,
+          "rmse": 0.06946762140842204
+        },
+        "scale": 1.0,
+        "secondary_singular_ratio": 0.05662981322580618
+      }
+    }
+  },
+  "hypotheses": {
+    "x_lon_y_lat_z_alt": {
+      "antennas": {
+        "left": {
+          "matched": 160,
+          "navigation_to_raw_antenna_distance_m": {
+            "count": 160,
+            "max": 1.9250404585139096,
+            "mean": 1.546052377333479,
+            "min": 1.2578825049729805,
+            "p50": 1.5426777596324088,
+            "p95": 1.808314089014527,
+            "rmse": 1.55418326991722
+          }
+        },
+        "right": {
+          "matched": 160,
+          "navigation_to_raw_antenna_distance_m": {
+            "count": 160,
+            "max": 2.5411647430265587,
+            "mean": 1.7261266895139102,
+            "min": 0.9996036339148275,
+            "p50": 1.7135048943523472,
+            "p95": 2.2503279031351013,
+            "rmse": 1.7658147339115307
+          }
+        }
+      },
+      "physical_proximity_gate_pass": true
+    }
+  },
+  "metric_nav_path_length_m": 241.5442741514924,
+  "nav_child_frames": {
+    "3dm_nav": 2425
+  },
+  "nav_header_frames": {
+    "3dm_nav_wgs84": 2425
+  },
+  "qualified_coordinate_contract": false,
+  "scope": "position fields tested against time-nearest GNSS geodetic locations; diagnostic proximity only, no proof of source independence, precise lever arm or clock",
+  "scope_note": "raw numeric coordinates never interpreted as metres; only uniquely supported LLH/ECEF hypothesis transformed into local metric ENU",
+  "unique_physical_candidate": "x_lon_y_lat_z_alt"
+}
