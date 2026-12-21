@@ -1,0 +1,93 @@
+name: SLAM Cloud Lab v2 - FPV2 LIO replay
+run-name: V2-P1-06-C3-B-B FPV2 Ouster timing controlled LIO replay
+on:
+  push:
+    branches: [main]
+    paths: ['v2/data/fpv2/c3bb-request.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: v2-fpv2-consumer
+  cancel-in-progress: false
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base
+    timeout-minutes: 180
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install ROS wire, provider and upstream build dependencies
+        run: |
+          set -eo pipefail
+          mkdir -p evidence/fpv2-c3bb/build
+          apt-get update -o Acquire::Retries=3
+          apt-get install -y --no-install-recommends git rclone p7zip-full python3-yaml python3-lz4 python3-numpy python3-colcon-common-extensions build-essential cmake libeigen3-dev libboost-all-dev libtbb-dev libpcl-dev libgoogle-glog-dev libgflags-dev libyaml-cpp-dev ros-jazzy-pcl-conversions ros-jazzy-tf2-eigen ros-jazzy-visualization-msgs ros-jazzy-rosidl-default-generators ros-jazzy-rosbag2-py ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-ros2bag
+          apt-get clean
+          useradd --create-home --shell /bin/bash fpv2-check
+          df -h .
+      - name: Build pinned source with only experiment timing policy patch
+        run: |
+          set -eo pipefail
+          source /opt/ros/jazzy/setup.bash
+          python3 -m unittest discover -s v2/data/fpv2 -p test_replay_candidate.py -v
+          git clone --branch ros2 --single-branch https://github.com/Liansheng-Wang/Super-LIO.git consumer-source
+          git -C consumer-source checkout --detach c13c5de2b7c714f1a7242fb9867d41a9ead53c74
+          test "$(git -C consumer-source rev-parse HEAD)" = c13c5de2b7c714f1a7242fb9867d41a9ead53c74
+          python3 v2/data/fpv2/patch_ouster.py consumer-source/src/super_lio/src/ros/ROSWrapper.cpp
+          git -C consumer-source diff -- src/super_lio/src/ros/ROSWrapper.cpp > evidence/fpv2-c3bb/build/ouster-time-policy.patch
+          export CMAKE_BUILD_PARALLEL_LEVEL=2 MAKEFLAGS=-j2
+          bash v2/data/setup_rtk.sh
+          source msg_ws/install/setup.bash
+          colcon --log-base fpv2-build-log build --base-paths consumer-source/src --build-base fpv2-build --install-base fpv2-install --packages-up-to super_lio --executor sequential --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF 2>&1 | tee evidence/fpv2-c3bb/build/build.log
+          test -x fpv2-install/super_lio/lib/super_lio/super_lio_node
+          sha256sum fpv2-install/super_lio/lib/super_lio/super_lio_node consumer-source/src/super_lio/src/ros/ROSWrapper.cpp v2/data/fpv2/c3bb-request.json > evidence/fpv2-c3bb/build/binary-sha256.txt
+          git -C consumer-source rev-parse HEAD > evidence/fpv2-c3bb/build/source-revisions.txt
+          rm -rf fpv2-build fpv2-build-log msg_ws/build msg_ws/log
+          df -h .
+      - name: Rebuild verified candidate view using existing provider
+        env:
+          GDRIVE_RCLONE_CONFIG: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+        run: |
+          set -eo pipefail
+          source /opt/ros/jazzy/setup.bash
+          python3 v2/data/fpv2/normalize_candidate.py --out evidence/fpv2-c3bb/normalization
+      - name: Compare three independent original-speed LIO arms without reference access
+        run: |
+          set -eo pipefail
+          mkdir -p evidence/fpv2-c3bb/replay
+          chown fpv2-check:fpv2-check evidence/fpv2-c3bb/replay
+          runuser -u fpv2-check -- test ! -x "$(realpath candidate-work/store)"
+          runuser -u fpv2-check -- test ! -w "$(realpath candidate-work/view/sensors)"
+          runuser -u fpv2-check -- env -i HOME=/home/fpv2-check USER=fpv2-check LOGNAME=fpv2-check PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin PYTHONUNBUFFERED=1 bash v2/data/fpv2/replay_candidate.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-p1-06-c3bb-compact-attempt-${{ github.run_attempt }}
+          path: |
+            evidence/fpv2-c3bb/normalization/
+            evidence/fpv2-c3bb/replay/resolved-plan.json
+            evidence/fpv2-c3bb/replay/qualification.json
+            evidence/fpv2-c3bb/replay/*/runtime.json
+            evidence/fpv2-c3bb/replay/*/super_lio.yaml
+            evidence/fpv2-c3bb/replay/*/startup_gate.json
+            evidence/fpv2-c3bb/build/*sha256.txt
+            evidence/fpv2-c3bb/build/source-revisions.txt
+          if-no-files-found: warn
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-p1-06-c3bb-diagnostic-logs-attempt-${{ github.run_attempt }}
+          path: |
+            evidence/fpv2-c3bb/replay/*/*.log
+            evidence/fpv2-c3bb/replay/*/trajectory.tum
+            evidence/fpv2-c3bb/build/build.log
+            evidence/fpv2-c3bb/build/ouster-time-policy.patch
+          if-no-files-found: warn
+          retention-days: 90
