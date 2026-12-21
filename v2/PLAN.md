@@ -11,7 +11,7 @@
 | V2-04 | P1 | B2 兼容回放及共用 GNSS 模块 | 原基线与共享 Gate 的真实数据配对验证，检查因子关联、权重和轨迹；统一策略代码，兼容配置保留 | 通过（RTK/MSN 原速和 i2Nav 1×；2× 不具备资格） |
 | V2-05 | P1 | Campus07 重复性 | 固定输入与配置的重复试验；定位关联和因子序列差异；i2Nav 单独 1× 验证 | 通过（筛查门槛；非确定性保留已知风险） |
 | V2-06 | P1 | 数据来源和标准化分离 | 抽取 provider、包转换和独立参考；新增同格式序列无须改算法或 YAML；冷恢复/缓存校验通过 | 已通过（A/B1/B2-R 集成验收；跨 Run 存储仍有期限） |
-| V2-06-C | P1 | FusionPortableV2 数据源扩展与适配 | rclone 经 Actions 认证读取、完整下载、独立 bundle 与恢复、原速融合资格；按场景能力登记，不改变旧数据集或算法 | 进行中（C1/C2-A 通过；C2-B 消息语义和标定审查） |
+| V2-06-C | P1 | FusionPortableV2 数据源扩展与适配 | rclone 经 Actions 认证读取、完整下载、独立 bundle 与恢复、原速融合资格；按场景能力登记，不改变旧数据集或算法 | 进行中（C1/C2-A/C2-B 通过；C3-A 候选规范化，尚未获得融合资格） |
 | V2-07 | P1 | 地图链路修复 | 固定地图前端重复性及健康观测 HF 隔离检查；独立局部里程计和地图位姿接入；禁用 GNSS 的 B 合格 | 进行中（A1-R 短窗重复性通过；A1-F 全序列重复性） |
 | V2-08 | P2 | 统一三种融合配置 | 单代码基座，A/B/C 明确观测语义、初始化与源可用性；C 地图-ENU 注册和切换测试；FPV2 仅进入经资格验证的配置 | 待开始 |
 | V2-09 | P2 | 能力驱动 benchmark | 场景级注册、按配置生成矩阵、留出场景、跨配置配对消融；含合格的 FPV2 场景；无合格案例显式拒绝 | 待开始 |
@@ -340,3 +340,11 @@ A1-F [独立完整序列请求](map/a1-full-request.json)，保持算法 snapsho
 - [V2-P1-06-C2-B 自动运行 50715715882](https://github.com/maizifei/slam-cloud-lab/actions/runs/50715715882)（提交 `b9bb3244ebd95582f58990ba11dbb68715f0e5da`）；[P0 CI](https://github.com/maizifei/slam-cloud-lab/actions/runs/50715715821) 通过，真实 payload 调查仍待验收。
 
 - [V2-P1-07-A1-F 自动运行 50715715829](https://github.com/maizifei/slam-cloud-lab/actions/runs/50715715829)（同一提交）；与 C2-B 独立并行，完整双次轨迹和门控待验收。
+
+### V2-06-C2-B 验收与 C3-A 规划（2026-12-21）
+- [C2-B 50715715882](https://github.com/maizifei/slam-cloud-lab/actions/runs/50715715882) 通过；[永久 qualification](https://github.com/maizifei/slam-cloud-lab/blob/v2-ledger/artifacts/17401978354/files/qualification.json) 与 [bag audit](https://github.com/maizifei/slam-cloud-lab/blob/v2-ledger/artifacts/17401978354/files/bag_audit.json)。13 streams counts 一致；Ouster 800 organized clouds，点时间 uint32 t，Ouster IMU 7999、STIM 16000、3DM 39264。左 fix_info 99 fixed / 61 float，右 160 float；NavSatFix.status 不能区分 fixed/float。双接收机时间差约 78.7 ms；INS 参考时间匹配 2424/2424（最大约 242 ns），仍为条件性参考，非独立真值。不得把 INS 状态/航向当独立 GNSS 观测。
+- C3-A：先保持原始 LiDAR/IMU stamp、数据字段、消息记录时间的候选规范化，标定与 reference 隔离；不接 GNSS、不进入正式 catalog、不启动算法。C3-B 验证 Ouster 时间/帧语义、前端适配与版本化 registry，后续 GNSS 质量同步与参考坐标语义单独审查。
+
+### V2-07-A1-F 未到回放与 A1-F-R 输入门控（2026-12-21）
+- [A1-F 50715715829](https://github.com/maizifei/slam-cloud-lab/actions/runs/50715715829) 在输入准备阶段失败：旧 DB3 SHA 5bd2450fe590... 与新 7c9474a24076... 不同；原始源、decoder、算法二进制、地图、标定和 metadata 已通过锁定，消息计数一致，不足以认定逻辑等价。旧 A1-R 没有消息级 digest，不能补称已证明等价。
+- A1-F-R：同一 checksum-locked raw source 两次独立 normalization；严格比较 metadata、topic schema、record ns 与依 ID 顺序的 serialized CDR 全局/分 topic 摘要；新容器 SHA 锁定 replay 前后。保留两次完整原速回放和原来 historical C 的双向误差/覆盖、连续性门控；不改算法，不放宽精度门控。仅在完整通过后进入 A2 map+HF，B/C 未晋级。
