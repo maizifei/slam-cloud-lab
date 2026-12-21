@@ -223,3 +223,9 @@ C3-B-A [locked request](fpv2/c3b-request.json) 与 [consumer audit](fpv2/consume
 - [C4-C request](fpv2/c4c-request.json)：复用冻结 key d461bb0908f9ecd4c78941395f1402f66b52834cd23304d5c0df041842b37e92，C4-B-R实际 compact/raw 校验，重建一次、2个全长原速时间假设，精确回调及逐帧时间语义、持久化 full trajectories。仅 evaluator 读取 position-only reference，与 full LIO 做同 numeric timestamp、固定20s no-scale prefix fit 和留出条件比较；坐标单位、frame、lever arm、时钟及独立真值资格尚未确认。不选时间原点、不启用 GNSS/HF、不注册 executable catalog。跨 run 大型数据缓存未增加。parking C3-A key 保持不变。
 
 - [C4-C 50785734316](https://github.com/maizifei/slam-cloud-lab/actions/runs/50785734316) 自动启动，提交 `a460b23f81a4ce71fd5df356233627885e1dcc05`；[P0 CI 50785734727](https://github.com/maizifei/slam-cloud-lab/actions/runs/50785734727) 通过。等待完整 runtime 和条件位置参考证据；新 reference-audit 紧凑日志需验证 durable ledger 成功归档，必要时补录。
+
+
+### C4-C 结果与 C4-C-R（2026-12-21）
+
+- [C4-C 50785734316](https://github.com/maizifei/slam-cloud-lab/actions/runs/50785734316) 全序列规范化通过，max_end 3749 lidar/37490 IMU exact、3739 pose/373.798s runtime pass；max_start 3747 lidar，仅缺末尾两条，37490 IMU exact、3738 pose/373.698s，runtime gate false；两臂 timing_error_frames=0、正常退出，不证明 header origin。原始 [审查快照](../reviews/20261221-c4-c.json)。未运行参考比较。
+- [C4-C-R](fpv2/c4c-retry-request.json) 复用通过的 max_end 真实原始证据，重试 max_start 单臂，原速与门槛不变，增加 bounded reliable ACK wait（10000ms）并在下载前验证选项存在。退出后对 max_end 独立审查私有位置参考，对 retry 通过则追加条件比较；不将参考识别为独立 ATE/RPE，不晋升 GNSS/HF 或 executable catalog。同一 provider、序列 DB 语义和原有三合同保持不变。

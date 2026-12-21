@@ -1,0 +1,125 @@
+name: SLAM Cloud Lab v2 - FPV2 full LIO replay retry
+run-name: V2-P1-06-C4-C-R retry max_start only and retained reference diagnostic
+on:
+  push:
+    branches: [main]
+    paths: ['v2/data/fpv2/c4c-retry-request.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: v2-fpv2-consumer
+  cancel-in-progress: false
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base
+    timeout-minutes: 240
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install ROS wire, provider and upstream build dependencies
+        run: |
+          set -eo pipefail
+          mkdir -p evidence/fpv2-c4b/build
+          apt-get update -o Acquire::Retries=3
+          apt-get install -y --no-install-recommends git gh rclone p7zip-full python3-yaml python3-lz4 python3-numpy python3-colcon-common-extensions build-essential cmake libeigen3-dev libboost-all-dev libtbb-dev libpcl-dev libgoogle-glog-dev libgflags-dev libyaml-cpp-dev ros-jazzy-pcl-conversions ros-jazzy-tf2-eigen ros-jazzy-visualization-msgs ros-jazzy-rosidl-default-generators ros-jazzy-rosbag2-py ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-ros2bag
+          apt-get clean
+          useradd --create-home --shell /bin/bash fpv2-check
+          df -h .
+      - name: Verify import path and actual prior artifact before compiling or downloading source data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eo pipefail
+          python3 -m unittest discover -s v2/data/fpv2 -p test_transition_normalize.py -v
+          python3 -m unittest discover -s v2/data/fpv2 -p test_transition_full.py -v
+          python3 v2/data/fpv2/transition_normalize.py --out evidence/fpv2-c4b/normalization --preflight
+          python3 v2/data/fpv2/transition_full_retry.py preflight
+          source /opt/ros/jazzy/setup.bash
+          ros2 bag play --help | grep -- --wait-for-all-acked
+      - name: Build pinned source with frozen timing patch and explicit reliable sensor QoS
+        run: |
+          set -eo pipefail
+          source /opt/ros/jazzy/setup.bash
+          git clone --branch ros2 --single-branch https://github.com/Liansheng-Wang/Super-LIO.git consumer-source
+          git -C consumer-source checkout --detach c13c5de2b7c714f1a7242fb9867d41a9ead53c74
+          test "$(git -C consumer-source rev-parse HEAD)" = c13c5de2b7c714f1a7242fb9867d41a9ead53c74
+          python3 v2/data/fpv2/patch_ouster_reliable.py consumer-source/src/super_lio/src/ros/ROSWrapper.cpp
+          echo "eae9d55f9407bc72c25048a9970e30d5e192539d82766775e3bf260c55c06bb2  consumer-source/src/super_lio/src/ros/ROSWrapper.cpp" | sha256sum -c -
+          git -C consumer-source diff -- src/super_lio/src/ros/ROSWrapper.cpp > evidence/fpv2-c4b/build/ouster-time-policy.patch
+          export CMAKE_BUILD_PARALLEL_LEVEL=2 MAKEFLAGS=-j2
+          bash v2/data/setup_rtk.sh
+          source msg_ws/install/setup.bash
+          colcon --log-base fpv2-build-log build --base-paths consumer-source/src --build-base fpv2-build --install-base fpv2-install --packages-up-to super_lio --executor sequential --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF 2>&1 | tee evidence/fpv2-c4b/build/build.log
+          test -x fpv2-install/super_lio/lib/super_lio/super_lio_node
+          sha256sum fpv2-install/super_lio/lib/super_lio/super_lio_node consumer-source/src/super_lio/src/ros/ROSWrapper.cpp v2/data/fpv2/c4b-request.json v2/data/fpv2/c4b-retry-request.json > evidence/fpv2-c4b/build/binary-sha256.txt
+          git -C consumer-source rev-parse HEAD > evidence/fpv2-c4b/build/source-revisions.txt
+          rm -rf fpv2-build fpv2-build-log msg_ws/build msg_ws/log
+          df -h .
+      - name: Rebuild verified candidate view using existing provider
+        env:
+          GDRIVE_RCLONE_CONFIG: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eo pipefail
+          source /opt/ros/jazzy/setup.bash
+          python3 v2/data/fpv2/transition_normalize.py --out evidence/fpv2-c4b/normalization
+      - name: Retry only max_start with bounded publisher ACK wait
+        run: |
+          set -eo pipefail
+          mkdir -p evidence/fpv2-c4b/replay
+          chmod 0444 evidence/fpv2-c4b/replay/{prior-input-lock,retained-arm-lock}.json
+          chown fpv2-check:fpv2-check evidence/fpv2-c4b/replay
+          runuser -u fpv2-check -- test ! -x "$(realpath transition-work/store)"
+          runuser -u fpv2-check -- test ! -x "$(realpath transition-prior)"
+          runuser -u fpv2-check -- test ! -x "$(realpath transition-c4c-prior)"
+          runuser -u fpv2-check -- test ! -w "$(realpath transition-work/view/sensors)"
+          runuser -u fpv2-check -- env -i HOME=/home/fpv2-check USER=fpv2-check LOGNAME=fpv2-check PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin PYTHONUNBUFFERED=1 bash v2/data/fpv2/replay_transition_full_retry.sh
+          python3 v2/data/fpv2/transition_full_retry.py evaluate
+      - name: Evaluate retained max_end and successful retry against private reference
+        if: always()
+        run: |
+          set -eo pipefail
+          python3 v2/data/fpv2/test -f transition-c4c-prior/prior.json
+          python3 v2/data/fpv2/transition_full_retry.py reference
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-p1-06-c4-c-r-compact-attempt-${{ github.run_attempt }}
+          path: |
+            evidence/fpv2-c4b/normalization/
+            evidence/fpv2-c4b/replay/resolved-plan.json
+            evidence/fpv2-c4b/replay/qualification.json
+            evidence/fpv2-c4b/replay/reference-audit.json
+            evidence/fpv2-c4b/replay/prior-input-lock.json
+            evidence/fpv2-c4b/replay/retained-arm-lock.json
+            evidence/fpv2-c4b/replay/sensor_qos.yaml
+            evidence/fpv2-c4b/replay/*/sensor_delivery_audit.json
+            evidence/fpv2-c4b/replay/*/runtime.json
+            evidence/fpv2-c4b/replay/*/super_lio.yaml
+            evidence/fpv2-c4b/replay/*/startup_gate.json
+            evidence/fpv2-c4b/build/*sha256.txt
+            evidence/fpv2-c4b/build/source-revisions.txt
+          if-no-files-found: warn
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-p1-06-c4-c-r-diagnostic-logs-attempt-${{ github.run_attempt }}
+          path: |
+            evidence/fpv2-c4b/replay/*/*.log
+            evidence/fpv2-c4b/replay/*/trajectory.tum
+            evidence/fpv2-c4b/replay/*/*.stamps
+            evidence/fpv2-c4b/replay/expected_*.stamps
+            evidence/fpv2-c4b/replay/*/playback_elapsed_ns.txt
+            evidence/fpv2-c4b/build/build.log
+            evidence/fpv2-c4b/build/ouster-time-policy.patch
+          if-no-files-found: warn
+          retention-days: 90
+
