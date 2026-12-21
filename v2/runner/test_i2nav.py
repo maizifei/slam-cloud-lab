@@ -6,7 +6,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from types import SimpleNamespace
-from i2nav import HERE,resolve,split,check_identity,PROJECTION
+from i2nav import HERE,resolve,split,check_identity,PROJECTION,validate_payload_lock
 from normalizers import unbound_globals
 from common import read,write
 
@@ -22,6 +22,33 @@ class I2NavTests(unittest.TestCase):
         check_identity(p,m)
         m['files']['sensors/bag.db3']='bad'
         with self.assertRaises(ValueError):check_identity(p,m)
+    def test_retry_and_sha_schema(self):
+        p=resolve(read(HERE/'i2nav-request.json'))
+        retry=resolve(read(HERE/'i2nav-retry.json'))
+        self.assertEqual(retry['experiment_id'],'V2-P1-06-B2-R')
+        self.assertEqual({k:v for k,v in p.items() if k!='experiment_id'},
+                         {k:v for k,v in retry.items() if k!='experiment_id'})
+        path='reference/truth_mid360_enu_flu.tum'
+        for malformed in (p['historical_payload'][path][:-4],'g'*64,'A'*64,None):
+            bad=dict(p['historical_payload']);bad[path]=malformed
+            with self.assertRaisesRegex(ValueError,'invalid historical SHA256: '+path):
+                validate_payload_lock(bad)
+        for bad in ({k:v for k,v in p['historical_payload'].items() if k!=path},
+                    dict(p['historical_payload'],extra='a'*64)):
+            with self.assertRaisesRegex(ValueError,'paths mismatch'):validate_payload_lock(bad)
+        m={'contract_key':p['contract_key'],'files':dict(p['historical_payload'])}
+        m['files'][path]='0'*64
+        with self.assertRaisesRegex(ValueError,'changed=.*truth_mid360'):check_identity(p,m)
+    def test_independent_a_manifest(self):
+        fixture=os.environ.get('I2NAV_HISTORY_MANIFEST')
+        if not fixture:self.skipTest('archived A manifest not selected')
+        a=read(Path(fixture));p=resolve(read(HERE/'i2nav-retry.json'))
+        self.assertEqual((a['dataset'],a['sequence'],a['conversion_snapshot']),
+                         ('i2nav-robot','building00',p['decoder_revision']))
+        # Historical contract key differs as data code evolves; compare six exact payload hashes.
+        self.assertEqual({k:v for k,v in a['files'].items() if k!='source-receipt.json'},
+                         p['historical_payload'])
+        check_identity(p,dict(a,contract_key=p['contract_key']))
     def test_split_uses_real_frozen_script(self):
         if not os.environ.get('I2NAV_FROZEN_SCRIPT'):self.skipTest('frozen i2Nav fixture not selected')
         f=Path(os.environ['I2NAV_FROZEN_SCRIPT']);s=f.read_text()

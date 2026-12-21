@@ -28,3 +28,7 @@ revision, experiment settings, build cache, or fusion variant.
 
 [i2nav-request.json](i2nav-request.json) selects one original-speed full recovery legacy replay. The frozen executable transport is still adapter-specific (not a new algorithm), but it consumes the same sensor-only manifest and local CAS functions as B1. The exact frozen script is split at shutdown; evaluator reads the reference only after replay. A recovery registry holds the historical normalized artifact identity and six payload hashes. The old artifact can expire; fallback is an exact existing normalized cache key, never a hidden raw download. If both fail, rebuild using the existing independent data workflow. No new full data cache or artifact is published. Three datasets' unlimited-retention cross-run storage is not guaranteed.
 
+
+### B2 retry
+
+`i2nav-retry.json` is the immutable B2-R request. Push of the retry file selects it; manual dispatch can select either request explicitly. Historical payload locks require six exact paths and lowercase 64-character SHA256 values. The retry plan compares them with the independently archived A manifest, not a synthetic manifest derived from the registry. Recovered bytes must still match every lock. No replay or evaluation gate is relaxed.

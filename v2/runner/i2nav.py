@@ -9,17 +9,27 @@ import hashlib
 import json
 import math
 import os
+import re
 from pathlib import Path
 import sys
 from native import case,read,write,require,digest,verify,publish,restore,check_input
 HERE=Path(__file__).resolve().parent
 FROZEN='b2e3378c238f8ba184e7be587a6ad7fe7a1e216f'
 SCRIPT_SHA='48b4902e602f6e612a9d37e5d967d904c06187b421926eb71a2822d9669548fc'
-EXPERIMENT='V2-P1-06-B2'
+EXPERIMENTS={'V2-P1-06-B2','V2-P1-06-B2-R'}
+PAYLOAD_KEYS={'calibration.json','conversion.json','reference/truth_adis_ned_unix.tum',
+              'reference/truth_mid360_enu_flu.tum','sensors/bag.db3','sensors/metadata.yaml'}
+
+def validate_payload_lock(payload):
+    require(isinstance(payload,dict) and set(payload)==PAYLOAD_KEYS,'historical payload paths mismatch')
+    for path,sha in payload.items():
+        require(isinstance(sha,str) and re.fullmatch(r'[0-9a-f]{64}',sha) is not None,
+                'invalid historical SHA256: '+path)
+    return payload
 
 def resolve(req):
     require(set(req)=={'experiment_id','fusion_profile','rate','case','recovery'},'unexpected request keys')
-    require(req['experiment_id']==EXPERIMENT and req['fusion_profile']=='lio-gnss-hf-i2nav-legacy-recovery' and req['rate']==1 and req['recovery']=='existing-normalized-only','unqualified profile/rate/recovery')
+    require(req['experiment_id'] in EXPERIMENTS and req['fusion_profile']=='lio-gnss-hf-i2nav-legacy-recovery' and req['rate']==1 and req['recovery']=='existing-normalized-only','unqualified profile/rate/recovery')
     c=req['case']
     require(c=={'dataset':'i2nav-robot','sequence':'building00','transport':'i2nav-1hz'},'unqualified case')
     s=case(c['dataset'],c['sequence']); tab=read(HERE/'recovery_catalog.json')
@@ -27,7 +37,7 @@ def resolve(req):
     entry=tab['entries'][c['dataset']+'/'+c['sequence']]
     require(entry['format']=='legacy-i2nav-normalized-v1' and entry['artifact']['name']==s['source']['normalized_artifact'],'recovery mapping mismatch')
     require(s['snapshot']==FROZEN,'decoder snapshot changed')
-    return dict(**req,contract_key=s['contract_key'],decoder_revision=s['snapshot'],algorithm_revision=FROZEN,variant='recovery',gravity='baseline',cache_key=s['source']['normalized_cache_key'],artifact=entry['artifact'],historical_payload=entry['historic_bundle_payload'],promotion=False)
+    return dict(**req,contract_key=s['contract_key'],decoder_revision=s['snapshot'],algorithm_revision=FROZEN,variant='recovery',gravity='baseline',cache_key=s['source']['normalized_cache_key'],artifact=entry['artifact'],historical_payload=validate_payload_lock(entry['historic_bundle_payload']),promotion=False)
 
 PROJECTION="""root=pathlib.Path(os.environ['I2NAV_CONSUMER_VIEW'])
 manifest=json.loads((root/'input-manifest.json').read_text())
@@ -76,7 +86,11 @@ summary=json.loads((out/'adapter_summary.json').read_text())
 
 def check_identity(plan,m):
     require(m['contract_key']==plan['contract_key'],'bundle contract mismatch')
-    require({k:v for k,v in m['files'].items() if k!='source-receipt.json'}==plan['historical_payload'],'historical normalized content mismatch')
+    expected=validate_payload_lock(plan['historical_payload'])
+    actual={k:v for k,v in m['files'].items() if k!='source-receipt.json'}
+    missing=sorted(expected.keys()-actual.keys());extra=sorted(actual.keys()-expected.keys())
+    changed=sorted(k for k in expected.keys() & actual.keys() if expected[k]!=actual[k])
+    require(not (missing or extra or changed),f'historical normalized content mismatch: missing={missing} extra={extra} changed={changed}')
 
 def recover(plan,bundle,store,view,out,mode):
     require(mode in ('artifact','cache'),'recovery source must be existing normalized')
@@ -89,7 +103,7 @@ def recover(plan,bundle,store,view,out,mode):
     c=read(store/spec['contract_key']/'conversion.json'); inv=public['topic_inventory']
     require(c['start_ns']==min(v['first_record_ns'] for v in inv.values()) and c['end_ns']==max(v['last_record_ns'] for v in inv.values())+1,'timing projection mismatch')
     require(c['counts']=={k:v['count'] for k,v in inv.items()},'conversion counts mismatch')
-    write(out/'cache-receipt.json',dict(experiment_id=EXPERIMENT,contract_key=spec['contract_key'],scope='cross-run-existing-normalized-then-local-cas',source=mode,source_run=plan['artifact']['run_id'] if mode=='artifact' else None,source_artifact=plan['artifact'] if mode=='artifact' else None,legacy_cache_key=plan['cache_key'],manifest_sha256=manifest_sha,local_publish=True,warm_restore=True,verified_payload=True,historical_payload_equal=True,provider_called_on_restore=False,reference_excluded=True))
+    write(out/'cache-receipt.json',dict(experiment_id=plan['experiment_id'],contract_key=spec['contract_key'],scope='cross-run-existing-normalized-then-local-cas',source=mode,source_run=plan['artifact']['run_id'] if mode=='artifact' else None,source_artifact=plan['artifact'] if mode=='artifact' else None,legacy_cache_key=plan['cache_key'],manifest_sha256=manifest_sha,local_publish=True,warm_restore=True,verified_payload=True,historical_payload_equal=True,provider_called_on_restore=False,reference_excluded=True))
     write(out/'input-manifest.json',public)
 
 def validate(plan,store,view,out):
@@ -110,7 +124,7 @@ def validate(plan,store,view,out):
     a=dict(counts=counts,association_rejects=bad,max_abs_buffered_dt_s=max_dt,association_pass=bad==0 and max_dt<=.0250001 and counts.get('LioAbsolute:buffered')==summary['lio_submitted'] and counts.get('OEM7_position:buffered')==summary['gnss_submitted'])
     write(out/'association_audit.json',a)
     require(a['association_pass'],'factor association audit failed')
-    write(out/'execution-receipt.json',dict(experiment_id=EXPERIMENT,dataset='i2nav-robot',sequence='building00',contract_key=s['contract_key'],replay_pass=True,evaluation_pass=True,association_pass=True,heading_locked=summary['heading_locked'],monitor_received=runtime['monitor_received'],exact_callbacks=None,callback_scope='legacy monitor counts and full-run gates, not B1 four exact internal callback traces',lio_received=summary['lio_received'],lio_submitted=summary['lio_submitted'],gnss_submitted=summary['gnss_submitted'],reference_scope=m['reference_scope'],promotion=False))
+    write(out/'execution-receipt.json',dict(experiment_id=plan['experiment_id'],dataset='i2nav-robot',sequence='building00',contract_key=s['contract_key'],replay_pass=True,evaluation_pass=True,association_pass=True,heading_locked=summary['heading_locked'],monitor_received=runtime['monitor_received'],exact_callbacks=None,callback_scope='legacy monitor counts and full-run gates, not B1 four exact internal callback traces',lio_received=summary['lio_received'],lio_submitted=summary['lio_submitted'],gnss_submitted=summary['gnss_submitted'],reference_scope=m['reference_scope'],promotion=False))
     write(out/'evaluation.json',dict(dataset='i2nav-robot',sequence='building00',scope=m['reference_scope'],metrics=accuracy,reference_sha256=m['files']['reference/truth_mid360_enu_flu.tum']))
 
 def main():

@@ -1,6 +1,6 @@
 # slam-cloud-lab v2 任务计划
 
-更新时间 2026-12-20（北京时间）。**P0 已完成并验收，P1 已启动，按 V2-04 → V2-05 → V2-06 → V2-07 顺序推进。**此表为 v2 研发主线。每项完成时记录提交、Actions Run、证据和未决事项。保留所有 v1 冻结分支，禁止自动晋升算法。
+更新时间 2026-12-21（北京时间）。**P0 已完成并验收，P1 已启动，按 V2-04 → V2-05 → V2-06 → V2-07 顺序推进。**此表为 v2 研发主线。每项完成时记录提交、Actions Run、证据和未决事项。保留所有 v1 冻结分支，禁止自动晋升算法。
 
 | ID | 优先级 | 任务 | 验收标准 | 状态 |
 |---|---|---|---|---|
@@ -10,7 +10,7 @@
 | V2-03 | P0 | 统一请求与可执行计划 | A 的 6 序列 24 案例等价；重复、未知变体、错误频率、无合格案例、未验证 SHA 下载前拒绝；请求驱动工作流选择；发出实际执行回执 | 已通过（计划、CI、真实调度与回执） |
 | V2-04 | P1 | B2 兼容回放及共用 GNSS 模块 | 原基线与共享 Gate 的真实数据配对验证，检查因子关联、权重和轨迹；统一策略代码，兼容配置保留 | 通过（RTK/MSN 原速和 i2Nav 1×；2× 不具备资格） |
 | V2-05 | P1 | Campus07 重复性 | 固定输入与配置的重复试验；定位关联和因子序列差异；i2Nav 单独 1× 验证 | 通过（筛查门槛；非确定性保留已知风险） |
-| V2-06 | P1 | 数据来源和标准化分离 | 抽取 provider、包转换和独立参考；新增同格式序列无须改算法或 YAML；冷恢复/缓存校验通过 | 进行中（A/B1 通过；B2 i2Nav 及跨 Run 恢复验证） |
+| V2-06 | P1 | 数据来源和标准化分离 | 抽取 provider、包转换和独立参考；新增同格式序列无须改算法或 YAML；冷恢复/缓存校验通过 | 进行中（A/B1 通过；B2 历史哈希录入失败，B2-R 定向重试） |
 | V2-06-C | P1 | FusionPortableV2 数据源扩展与适配 | rclone 经 Actions 认证读取、完整下载、独立 bundle 与恢复、原速融合资格；按场景能力登记，不改变旧数据集或算法 | 已纳入计划（Secret 配置由用户确认；Actions 读取/下载和适配待验证） |
 | V2-07 | P1 | 地图链路修复 | 固定地图前端重复性及健康观测 HF 隔离检查；独立局部里程计和地图位姿接入；禁用 GNSS 的 B 合格 | 待开始 |
 | V2-08 | P2 | 统一三种融合配置 | 单代码基座，A/B/C 明确观测语义、初始化与源可用性；C 地图-ENU 注册和切换测试；FPV2 仅进入经资格验证的配置 | 待开始 |
@@ -181,3 +181,10 @@ MSN-DE 仍有 5 次完整门控决策不同，sigma 相对差异最大 9.63（�
 - [子任务、验收门槛与数据能力计划](data/fpv2-onboarding.md)：C1 认证获取/完整文件验证 → C2 数据及参考语义调查 → C3 独立 provider/normalizer 与 bundle/CAS → C4 原速真实回放资格；C0 为用户确认的前置配置。严格区分数据源可用、数据适配通过、回放资格及算法精度。当前仅记录计划，不发出运行请求。
 - 作为 V2-06 数据层扩展的独立支线，优先收口已启动的 B2，不打断三套旧基线或阻塞不依赖 FPV2 的 V2-07。后续 C1/C2 可与原地图链路验证独立并行，受 runner 与下载预算约束；V2-07 先用已锁定旧地图链路，FPV2 仅在独立先验地图、时空语义和参考资格成立时接入。
 - V2-08/V2-09 按实际序列能力选择 FPV2 的 LIO-only / A（LIO+GNSS+HF）/ B（LIO+地图定位+HF）/ C（LIO+地图定位+GNSS+HF），C 额外要求可信地图-ENU 注册；数据参考不作为融合输入。没有合格案例时显式拒绝，不向 executable catalog 提前登记，不自动晋升算法。
+
+
+### V2-06-B2 结果分析与 B2-R
+
+- [B2 Run 50643953601](https://github.com/maizifei/slam-cloud-lab/actions/runs/50643953601)：plan 成功；fusion 在恢复阶段失败，未启动 replay/evaluator。原始 normalized artifact 身份核验、完整下载、恢复校验、当前标准化及 verify 均通过；[数据包和比较](https://github.com/maizifei/slam-cloud-lab/tree/cab2ad4b4862c0ffc8cd1ce91e86fb3295a0afb0/v2-ledger/artifacts/17373970544/files/dataset-work/data-evidence)。实际 DB3 5,088,364,168 B；12442 LiDAR、248858 IMU、OEM7/F9P 各 1244；内容与 [A 轮独立归档](https://github.com/maizifei/slam-cloud-lab/blob/f64de264576b9b47c178f6bcac9ca250117e10f0/v2-ledger/artifacts/17368313580/files/data-evidence/bundle-manifest.json) 六项 SHA256 全部一致。不是新 OneDrive 下载，也未通过实际 isolated replay、local CAS/recovery、因子、精度门槛。
+- 根因：`recovery_catalog.json` 中 `reference/truth_mid360_enu_flu.tum` 的历史 SHA256 漏写末段中的 `d4e7`，长度 60 而非 64；其余五项与 A/B2 实际归档完全匹配。此为锁录入错误，不能放宽/绕过 hash 验收。三份本轮产物均已 compact_saved，账本 `cab2ad4b4862c0ffc8cd1ce91e86fb3295a0afb0`。
+- B2-R 仅据 A 的固定归档修正 1 项哈希；plan 前置检查六个锁路径和 64 位小写十六进制，CI 从固定历史账本提交稀疏 checkout 实际 A manifest 对照，并测试短哈希、非法值、缺失/额外路径及错误内容。历史校验失败输出具体文件名。新增不可变 `runner/i2nav-retry.json`，新 ID `V2-P1-06-B2-R`；原请求留存，回执沿用实际请求 ID。保持原始恢复 artifact、原始 rate=1、冻结算法/参数、隔离、门槛与 fallback 完全不变。按既有计划先收口 B2，再进入 V2-07 与 FPV2 C1/C2；不重跑已通过的 RTK/MSN。不提前宣称 B2 或 P1 通过。
