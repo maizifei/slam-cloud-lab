@@ -11,8 +11,8 @@
 | V2-04 | P1 | B2 兼容回放及共用 GNSS 模块 | 原基线与共享 Gate 的真实数据配对验证，检查因子关联、权重和轨迹；统一策略代码，兼容配置保留 | 通过（RTK/MSN 原速和 i2Nav 1×；2× 不具备资格） |
 | V2-05 | P1 | Campus07 重复性 | 固定输入与配置的重复试验；定位关联和因子序列差异；i2Nav 单独 1× 验证 | 通过（筛查门槛；非确定性保留已知风险） |
 | V2-06 | P1 | 数据来源和标准化分离 | 抽取 provider、包转换和独立参考；新增同格式序列无须改算法或 YAML；冷恢复/缓存校验通过 | 已通过（A/B1/B2-R 集成验收；跨 Run 存储仍有期限） |
-| V2-06-C | P1 | FusionPortableV2 数据源扩展与适配 | rclone 经 Actions 认证读取、完整下载、独立 bundle 与恢复、原速融合资格；按场景能力登记，不改变旧数据集或算法 | 进行中（C1/C2-A/C2-B/C3-A 通过；C3-B 消费者时间/帧验证，尚未获得融合资格） |
-| V2-07 | P1 | 地图链路修复 | 固定地图前端重复性及健康观测 HF 隔离检查；独立局部里程计和地图位姿接入；禁用 GNSS 的 B 合格 | 进行中（A1-R 短窗通过；A1-F/R 输入门控失败，A1-F-R2 字段语义核验） |
+| V2-06-C | P1 | FusionPortableV2 数据源扩展与适配 | rclone 经 Actions 认证读取、完整下载、独立 bundle 与恢复、原速融合资格；按场景能力登记，不改变旧数据集或算法 | 进行中（C1/C2-A/C2-B/C3-A/C3-B-A 通过；C3-B-B 原速 LIO 对照，尚未获得融合资格） |
+| V2-07 | P1 | 地图链路修复 | 固定地图前端重复性及健康观测 HF 隔离检查；独立局部里程计和地图位姿接入；禁用 GNSS 的 B 合格 | 进行中（A1-R 短窗通过；R2 字段语义通过但通信门控失败；R3 固定语义锁与 DDS match） |
 | V2-08 | P2 | 统一三种融合配置 | 单代码基座，A/B/C 明确观测语义、初始化与源可用性；C 地图-ENU 注册和切换测试；FPV2 仅进入经资格验证的配置 | 待开始 |
 | V2-09 | P2 | 能力驱动 benchmark | 场景级注册、按配置生成矩阵、留出场景、跨配置配对消融；含合格的 FPV2 场景；无合格案例显式拒绝 | 待开始 |
 
@@ -364,3 +364,9 @@ A1-F [独立完整序列请求](map/a1-full-request.json)，保持算法 snapsho
 - C3-B-A 固定 C3-A 摘要与源锁，独立复验候选 bundle；消费者使用只读 view，在 pinned Super-LIO 源上核对字段、time origin、end 定义、extrinsic use 和 IMU synchronization，以 NTU 原生 Ouster 参数子集（stride3，2~150m）统计每帧最后/最大 accepted t、晚点数、非单调计数、候选 header 起/末两种解释与三路 IMU bracket、初段 IMU norm。静态 TF T_L_I 与标定一致，consumer 实际用 p_I=R_I_L*p_L+t_I_L，应使用逆变换；本例 R=I，t_I_L=(-0.006253,0.011775,-0.007645)m。绝不凭 record-header 诊断给 header origin 定论。不运行 estimator 或晋升；C3-B-B 待证据决定最小时间修正及原速回放，C3-C 仍是 GNSS 观测独立资格。
 
 - [V2-P1-06-C3-B-A 50722080851](https://github.com/maizifei/slam-cloud-lab/actions/runs/50722080851) 已自动触发（提交 `7d61490881bda74c28f11b74ea03b2123e94a4b2`），[P0 CI 50722080854](https://github.com/maizifei/slam-cloud-lab/actions/runs/50722080854) 通过，[ledger reconcile 50722080845](https://github.com/maizifei/slam-cloud-lab/actions/runs/50722080845) 已启动。3 项本地 consumer tests passed，Python/YAML/shell syntax checks passed；真实 800 帧验证仍待结果，未进入算法回放。与 A1-F-R2 并行。
+
+### 2026-12-21 · A1-F-R2 / C3-B-A 实验验收
+- [A1-F-R2 50721681854](https://github.com/maizifei/slam-cloud-lab/actions/runs/50721681854): [bag audit](https://github.com/maizifei/slam-cloud-lab/blob/evidence/v2/v2-ledger/artifacts/17406940500/files/evidence/v2-map-full-r2/data-evidence/bag_audit.json) 127079 messages，三 topic 全字段、header/record time、顺序、schema、metadata 完全一致；CDR 和 DB3 文件 SHA 仍不同。验证 R2 两次独立归一化的测量语义等价，不追溯宣告早期 A1-R 等价，也不证明所有差异是 padding。
+- [原始日志 17406446744](https://github.com/maizifei/slam-cloud-lab/actions/runs/50721681854/artifacts/17406446744) checksum verified a8c632e787d4fc44e9f4e3077456459b967fb07ecd8720e5104667be61b5a8f2；两次定位节点与 416818 点 map init 成功，recorder.ready 存在，但短生命周期 ros2 topic info --no-daemon 对 /livox/imu 和 /rtk/livox_lidar 均输出 Unknown topic；未进入 bag play，两次 runtime_exit=1，无轨迹，非精度失败。A2 不晋级。
+- R3 [语义锁](map/rtk-semantic-lock.json) 来自 R2 的实际双独立摘要；每次新的单次归一化仍对全量字段与 metadata 逐摘要匹配，冻结当前 DB3 SHA replay 前后；不再重复双归一化。改为 [persistent rclpy graph barrier](runner/graph_barrier.py) 持续等待可靠 publisher 与实际 super_lio 对应 subscriber 的匹配并记录 endpoint 和 odom recorder graph，探针不发布任何 sensor 消息，保留真实 DDS 验收。冻结原 binary/map/config、2 次完整 1x 和原有精度门槛。
+- [C3-B-A 50722080851](https://github.com/maizifei/slam-cloud-lab/actions/runs/50722080851) [bag audit](https://github.com/maizifei/slam-cloud-lab/blob/evidence/v2/v2-ledger/artifacts/17405565318/files/consumer/bag_audit.json) 全部 800 帧存在非单调 accepted t、last != max；14,039,871 accepted points 中 618,330 (4.40%) 晚于原 consumer end，last→max 平均 8.947ms、最大 20.622ms。header 间隔 100.001ms、raw/accepted max t 均约 99.902ms；record-header +13.597ms，record-(header+max) -86.305ms，未证明共同 clock 或 header origin。Ouster/ STIM/3DM bracket 覆盖分别 798/799/799 of 800（两种 framing 假设均同）。C3-B-B 先使用 Ouster IMU，最小 max-offset 修复与显式 start/end 假设，不修改标准 catalog 或 GNSS/HF。
