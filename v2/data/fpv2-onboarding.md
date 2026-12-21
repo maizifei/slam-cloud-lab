@@ -87,3 +87,5 @@ Actions Secrets (runtime only)
 ### C1-R 配置修正（2026-12-21）
 
 用户确认 `GOOGLEDRIVE_RCLONE_CONFIG` / `gdrive`。纠正首次 C1 的错误 Secret 绑定，新增 [独立 C1-R 请求](fpv2/c1-retry.json)，原请求和失败证据不变。认证、枚举、完整下载和归档校验仍按原门槛执行；不修改 Secret 内容，不记录凭据，不注册可执行数据集。
+
+[Run 50709820887](https://github.com/maizifei/slam-cloud-lab/actions/runs/50709820887) 已自动启动；测试通过，实际获取待验收。

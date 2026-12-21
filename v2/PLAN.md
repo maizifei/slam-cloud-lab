@@ -245,3 +245,5 @@ MSN-DE 仍有 5 次完整门控决策不同，sigma 相对差异最大 9.63（�
 ### V2-06-C1-R（2026-12-21）
 
 用户确认 GitHub Actions Secret 名为 `GOOGLEDRIVE_RCLONE_CONFIG`，remote 为 `gdrive`。首次 C1 失败源于 workflow 引用了错误的 Secret 名称，不是 Google Drive 认证、配额或数据文件故障（实际未访问 Drive）。C1-R 使用独立 [固定请求](data/fpv2/c1-retry.json)，仅修正 workflow Secret 绑定与脱敏缺失诊断，保留原请求、数据集目录、scoped root 指纹、只读、预算、完整 archive 检验及全部验收门槛。不改变算法、现有数据源或远程文件，不自动晋升；Actions 运行时认证与下载结果仍需独立验收。
+
+- [V2-P1-06-C1-R 自动调度](https://github.com/maizifei/slam-cloud-lab/actions/runs/50709820887)（提交 `2657bf6e28eca9d76b13b2a2cc1bdc2d71395d27`）：[获取 job](https://github.com/maizifei/slam-cloud-lab/actions/runs/50709820887/job/156477538815) 的 3 项探测契约测试已通过，[P0 回归 CI](https://github.com/maizifei/slam-cloud-lab/actions/runs/50709820849) 已通过；真实认证与完整归档下载仍待回执，不能提前宣告 C1 通过。
