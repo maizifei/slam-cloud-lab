@@ -253,3 +253,19 @@ MSN-DE 仍有 5 次完整门控决策不同，sigma 相对差异最大 9.63（�
 [C1-R Run 50709820887](https://github.com/maizifei/slam-cloud-lab/actions/runs/50709820887) 的 [实际脱敏回执](https://github.com/maizifei/slam-cloud-lab/actions/runs/50709820887/artifacts/17400255801) 已核验 `auth_pass=true`、`inventory_pass=false`、`failure=release structure not verified`：正确 Secret 与 remote 已通过认证及限定目录的 listing，未开始文件下载。C1-R 首次仅在结构通过后写 inventory，缺少实际返回目录证据；C1-R2 在完整资格检查前持久化已授权目录内脱敏相对路径列表，只在 fingerprint 匹配时尝试已授权 scope root，识别唯一实际 traj/map 父目录（允许大小写与封装目录）；多个候选或缺少结构直接失败。不枚举个人 Drive 根，不猜路径，不放宽完整下载与 checksum/归档校验。独立 [C1-R2 请求](data/fpv2/c1-r2-request.json)，认证成功不等于 FPV2 数据接入通过。
 
 - [C1-R2 自动触发](https://github.com/maizifei/slam-cloud-lab/actions/runs/50710116796)（提交 `8cba7e6fbdf09153f6c2187b88511b3fc265059e`），4 项本地数据获取预检通过，Actions 已进入队列；[P0 CI](https://github.com/maizifei/slam-cloud-lab/actions/runs/50710116733) 已触发。实际目录发现与完整下载待验收。
+
+
+### V2-06-C1-R3 真实目录与固定同序列下载（2026-12-21）
+
+[C1-R2 Run 50710116796](https://github.com/maizifei/slam-cloud-lab/actions/runs/50710116796) 认证成功（auth_pass=true，scoped_root_fingerprint_matches=true，listing_scope=named_release）。[已持久化 inventory](https://github.com/maizifei/slam-cloud-lab/blob/evidence/v2/v2-ledger/artifacts/17400430816/files/inventory.json) 共 481 项；[回执](https://github.com/maizifei/slam-cloud-lab/blob/evidence/v2/v2-ledger/artifacts/17400430816/files/source-receipt.json) 的失败为 no full sensor archive within budget：旧逻辑错误地将 groundtruth 作为完整发布目录，原始传感器归档实际在其同级 sensor_data/，参考在 groundtruth/traj/，地图在 groundtruth/map/。不是认证失败、归档过大或下载失败；此前未开始完整下载。
+
+C1-R3 新增独立固定请求，基于真实清单选最小的完整 raw sensor archive 与同序列参考，排除 KITTI360 格式、地图与不匹配参考。
+
+| 角色 | 相对路径 | bytes | remote MD5 |
+|---|---|---:|---|
+| raw sensor | `sensor_data/ugv_parking02.7z` | 1969161129 | `194c3d0896f276be5689dc200c5268e8` |
+| reference | `groundtruth/traj/ugv_parking02.txt` | 264551 | `016c9a22b2599be80d03ecc57cda6420` |
+
+先验证目录、同序列、锁定 size/MD5 和预算，再完整下载两文件、逐文件 size/MD5/SHA256、7z t 完整性验证，只持久化脱敏 inventory/source receipt；不保留原始包、不注册 executable catalog、不改变已有数据层或算法。C2 必须单独检查真实内容、时间语义及参考独立性，C3 才进行 provider/normalizer 集成。当前 C1 尚未通过。
+
+- [C1-R3 固定请求](data/fpv2/c1-r3-request.json)；保持 Secret=`GOOGLEDRIVE_RCLONE_CONFIG`、remote=`gdrive`。5 项本地预检通过后提交自动触发。

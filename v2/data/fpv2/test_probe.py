@@ -1,6 +1,6 @@
 import base64,unittest,json
 from pathlib import Path
-from probe import parse_config,choose,inventory,release_view,ProbeFailure,validate_req
+from probe import parse_config,choose,choose_locked,inventory,release_view,ProbeFailure,validate_req
 class TestProbe(unittest.TestCase):
     def test_config(self):
         raw='[gdrive]\ntype = drive\nroot_folder_id = test\n'
@@ -24,6 +24,20 @@ class TestProbe(unittest.TestCase):
         small,archive=choose(items,req);self.assertEqual(small['source_path'],'release/Traj/a.txt');self.assertEqual(archive['source_path'],'release/sequence.7z')
         with self.assertRaises(ProbeFailure):release_view(rows+[dict(rows[0],path='another/traj/a.txt'),dict(rows[1],path='another/map/p.7z')])
         with self.assertRaises(ProbeFailure):release_view(rows[:1])
+    def test_locked_pair(self):
+        req=json.loads(Path(__file__).with_name('c1-r3-request.json').read_text())
+        validate_req(req)
+        locks=[req['reference_lock'],req['sensor_lock']]
+        rows=[dict(Path=x['path'],IsDir=False,Size=x['bytes'],Hashes={'MD5':x['md5']}) for x in locks]
+        rows.extend([dict(Path='groundtruth/map',IsDir=True,Size=-1),dict(Path='sensor_data_kitti360_format/other.7z',IsDir=False,Size=1)])
+        items=inventory(rows)
+        self.assertEqual([x['path'] for x in choose_locked(items,req)],[x['path'] for x in locks])
+        for alteration in ({'bytes':1},{'md5':None},{'md5':'0'*32}):
+            with self.assertRaises(ProbeFailure):choose_locked([dict(items[0],**alteration)]+items[1:],req)
+        with self.assertRaises(ProbeFailure):choose_locked(items[1:],req)
+        with self.assertRaises(ProbeFailure):choose_locked(items[:2],req)
+        with self.assertRaisesRegex(ProbeFailure,'sequence lock mismatch'):validate_req(dict(req,reference_lock=dict(req['reference_lock'],path='groundtruth/traj/wrong.txt')))
+        with self.assertRaises(ProbeFailure):validate_req(dict(req,max_sensor_bytes=1))
     def test_selection(self):
         r=json.loads(Path(__file__).with_name('c1-request.json').read_text());validate_req(r)
         paths=[('traj/a.txt',500),('traj/b.txt',50),('map/map.7z',1),('s2.7z',150),('s1.7z',100),('s3.7z',r['max_sensor_bytes']+1)]

@@ -9,9 +9,19 @@ def write(p,x):
 def digest(p,kind):
     with p.open('rb') as f:return hashlib.file_digest(f,kind).hexdigest()
 def validate_req(r):
-    need(set(r)=={'experiment_id','provider','remote','dataset_directory','scoped_root_fingerprint','max_sensor_bytes','max_small_bytes'},'request schema')
-    need(r['experiment_id'] in ('V2-P1-06-C1','V2-P1-06-C1-R','V2-P1-06-C1-R2') and r['provider']=='gdrive-rclone' and r['remote']=='gdrive' and r['dataset_directory']=='FusionPortableV2_dataset_release','unexpected source')
+    base={'experiment_id','provider','remote','dataset_directory','scoped_root_fingerprint','max_sensor_bytes','max_small_bytes'}
+    locked=r.get('experiment_id')=='V2-P1-06-C1-R3'
+    need(set(r)==(base|{'layout','sensor_lock','reference_lock'} if locked else base),'request schema')
+    need(r['experiment_id'] in ('V2-P1-06-C1','V2-P1-06-C1-R','V2-P1-06-C1-R2','V2-P1-06-C1-R3') and r['provider']=='gdrive-rclone' and r['remote']=='gdrive' and r['dataset_directory']=='FusionPortableV2_dataset_release','unexpected source')
     need(re.fullmatch('[0-9a-f]{64}',r['scoped_root_fingerprint']) and 0<r['max_sensor_bytes']<=9*1024**3 and 0<r['max_small_bytes']<=64*1024**2,'budget or scope')
+    if locked:
+        need(r['layout']=='fpv2_release_groundtruth_sensor_v1','unexpected locked layout')
+        for key,prefix,suffix,budget in [('sensor_lock','sensor_data/','.7z','max_sensor_bytes'),('reference_lock','groundtruth/traj/','.txt','max_small_bytes')]:
+            lock=r[key]
+            need(isinstance(lock,dict) and set(lock)=={'path','bytes','md5'},'lock schema')
+            m=re.fullmatch(re.escape(prefix)+r'([A-Za-z0-9_-]+)'+re.escape(suffix),safe_path(lock['path']))
+            need(bool(m) and type(lock['bytes']) is int and 0<lock['bytes']<=r[budget] and isinstance(lock['md5'],str) and re.fullmatch('[0-9a-f]{32}',lock['md5']),'invalid lock')
+        need(P(r['sensor_lock']['path']).stem==P(r['reference_lock']['path']).stem,'sequence lock mismatch')
 def parse_config(raw,remote):
     need(bool(raw.strip()),'expected GOOGLEDRIVE_RCLONE_CONFIG Secret not present')
     candidates=[raw]
@@ -54,6 +64,19 @@ def choose(items,r):
     need(bool(ref),'no usable small reference file within budget')
     need(bool(sensors),'no full sensor archive within budget')
     return min(ref,key=lambda x:(x['bytes'],x['path'])),min(sensors,key=lambda x:(x['bytes'],x['path']))
+def choose_locked(items,r):
+    # FPV2 release inventory at the authorized root: raw sensor archives and
+    # ground truth are sibling trees. The immutable request pins a matched pair.
+    for prefix in ('sensor_data','groundtruth/traj','groundtruth/map'):
+        need(any((x['directory'] and x['path']==prefix) or x['path'].startswith(prefix+'/') for x in items),'locked release structure not verified')
+    chosen=[]
+    for lock in (r['reference_lock'],r['sensor_lock']):
+        matched=[x for x in items if x['path']==lock['path'] and not x['directory']]
+        need(len(matched)==1,'locked file absent or ambiguous')
+        item=matched[0]
+        need(item['bytes']==lock['bytes'] and item['md5']==lock['md5'],'locked inventory size or MD5 mismatch')
+        chosen.append(item)
+    return tuple(chosen)
 def release_view(items):
     # Recognize one parent of actual traj/ and map/ trees inside the already
     # authorized listing. This handles an extra release wrapper without searching Drive.
@@ -94,7 +117,7 @@ def probe(r,out):
                 items=inventory(rows)
                 listings.append(dict(scope=kind,items=items,entry_count=len(items)))
                 write(out/'inventory.json',dict(experiment_id=r['experiment_id'],logical_root=r['dataset_directory'],listings=listings))
-                return release_view(items)
+                return ('',items) if r.get('layout')=='fpv2_release_groundtruth_sensor_v1' else release_view(items)
             scope='configured_root' if prefix.endswith(':') else 'named_release'
             try:parent,items=inspect(rows,scope)
             except ProbeFailure as e:
@@ -103,7 +126,7 @@ def probe(r,out):
                 prefix=r['remote']+':';rows=json.loads(call('lsjson',prefix,'--recursive','--hash','--max-depth','5'))
                 scope='configured_root';parent,items=inspect(rows,scope)
             audit['listing_scope']=scope;audit['release_wrapper']=parent
-            small,sensor=choose(items,r)
+            small,sensor=choose_locked(items,r) if r.get('layout')=='fpv2_release_groundtruth_sensor_v1' else choose(items,r)
             audit['inventory_pass']=True
             for kind,item,dst in [('small_reference',small,tmp/'reference'),('sensor_archive',sensor,tmp/('sensor'+''.join(P(sensor['path']).suffixes[-2:])))]:
                 need(shutil.disk_usage(tmp).free>=item['bytes']+1024**3,'insufficient scratch disk')

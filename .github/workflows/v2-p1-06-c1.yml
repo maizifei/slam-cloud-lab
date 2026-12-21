@@ -1,9 +1,9 @@
 name: SLAM Cloud Lab v2 - FPV2 source qualification
-run-name: V2-P1-06-C1-R2 authenticated FPV2 full archive probe
+run-name: V2-P1-06-C1-R3 authenticated FPV2 full archive probe
 on:
   push:
     branches: [main]
-    paths: ['v2/data/fpv2/c1-r2-request.json']
+    paths: ['v2/data/fpv2/c1-r3-request.json']
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,11 +27,11 @@ jobs:
       - name: Read-only scoped acquisition and full integrity check
         env:
           FPV2_RCLONE_CONFIG: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
-        run: python3 v2/data/fpv2/probe.py --request v2/data/fpv2/c1-r2-request.json --out evidence/fpv2-c1-r2
+        run: python3 v2/data/fpv2/probe.py --request v2/data/fpv2/c1-r3-request.json --out evidence/fpv2-c1-r3
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v2-p1-06-c1-r2-compact-attempt-${{ github.run_attempt }}
-          path: evidence/fpv2-c1-r2/
+          name: v2-p1-06-c1-r3-compact-attempt-${{ github.run_attempt }}
+          path: evidence/fpv2-c1-r3/
           if-no-files-found: warn
           retention-days: 90
