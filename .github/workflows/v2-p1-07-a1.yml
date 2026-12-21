@@ -1,10 +1,12 @@
 name: SLAM Cloud Lab v2 - P1-07 map startup
-run-name: V2-P1-07-A1 frozen map startup repeatability
+run-name: V2-P1-07-A1-R frozen map startup repeatability
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['v2/map/a1-request.json']
+    paths: ['v2/map/a1-retry-request.json']
+env:
+  V2_MAP_RETRY: '1'
 permissions:
   contents: read
   actions: read
@@ -28,7 +30,7 @@ jobs:
         run: python3 v2/map/a1.py plan
       - uses: actions/upload-artifact@v4
         with:
-          name: v2-p1-07-a1-plan-attempt-${{ github.run_attempt }}
+          name: v2-p1-07-a1-r-plan-attempt-${{ github.run_attempt }}
           path: evidence/v2-map-a1/
           retention-days: 90
   localization:
@@ -228,6 +230,8 @@ jobs:
           source /opt/ros/jazzy/setup.bash
           source ws/install/setup.bash
           python3 benchmark-control/v2/map/a1.py plan
+          # Explicitly trust only this checked-out repository in the container.
+          git config --global --add safe.directory "$(pwd -P)"
           test "$(git rev-parse HEAD)" = 78fd3702bfae619f37629aa3558969e0f99ea401
           sha256sum "$(ros2 pkg prefix super_lio)/lib/super_lio/relocation_node" > evidence/v2-map-a1/binary-sha256.txt
           cp evidence/source-revisions.txt evidence/cache-fingerprints.txt evidence/v2-map-a1/
@@ -249,6 +253,8 @@ jobs:
         working-directory: dataset-work
         run: |
           set -eo pipefail
+          # The independently checked-out decoder has its own owner and pin.
+          git config --global --add safe.directory "$(pwd -P)"
           test "$(git rev-parse HEAD)" = "${{ needs.plan.outputs.snapshot }}"
           rm -rf config adapter
           bash ../benchmark-control/v2/data/setup_rtk.sh
@@ -292,7 +298,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v2-p1-07-a1-compact-attempt-${{ github.run_attempt }}
+          name: v2-p1-07-a1-r-compact-attempt-${{ github.run_attempt }}
           path: |
             evidence/v2-map-a1/*.json
             evidence/v2-map-a1/*.txt
@@ -303,7 +309,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v2-p1-07-a1-raw-attempt-${{ github.run_attempt }}
+          name: v2-p1-07-a1-r-raw-attempt-${{ github.run_attempt }}
           path: evidence/v2-map-a1/
           retention-days: 14
           if-no-files-found: warn

@@ -11,8 +11,8 @@
 | V2-04 | P1 | B2 兼容回放及共用 GNSS 模块 | 原基线与共享 Gate 的真实数据配对验证，检查因子关联、权重和轨迹；统一策略代码，兼容配置保留 | 通过（RTK/MSN 原速和 i2Nav 1×；2× 不具备资格） |
 | V2-05 | P1 | Campus07 重复性 | 固定输入与配置的重复试验；定位关联和因子序列差异；i2Nav 单独 1× 验证 | 通过（筛查门槛；非确定性保留已知风险） |
 | V2-06 | P1 | 数据来源和标准化分离 | 抽取 provider、包转换和独立参考；新增同格式序列无须改算法或 YAML；冷恢复/缓存校验通过 | 已通过（A/B1/B2-R 集成验收；跨 Run 存储仍有期限） |
-| V2-06-C | P1 | FusionPortableV2 数据源扩展与适配 | rclone 经 Actions 认证读取、完整下载、独立 bundle 与恢复、原速融合资格；按场景能力登记，不改变旧数据集或算法 | 进行中（C1-R2 认证与 481 项目录枚举成功；C1-R3-R 固定同序列完整下载待验收） |
-| V2-07 | P1 | 地图链路修复 | 固定地图前端重复性及健康观测 HF 隔离检查；独立局部里程计和地图位姿接入；禁用 GNSS 的 B 合格 | 进行中（A1 启动重复性诊断） |
+| V2-06-C | P1 | FusionPortableV2 数据源扩展与适配 | rclone 经 Actions 认证读取、完整下载、独立 bundle 与恢复、原速融合资格；按场景能力登记，不改变旧数据集或算法 | 进行中（C1 完整下载及校验通过；C2-A 真实格式调查） |
+| V2-07 | P1 | 地图链路修复 | 固定地图前端重复性及健康观测 HF 隔离检查；独立局部里程计和地图位姿接入；禁用 GNSS 的 B 合格 | 进行中（A1 工程前置失败；A1-R 同条件重试） |
 | V2-08 | P2 | 统一三种融合配置 | 单代码基座，A/B/C 明确观测语义、初始化与源可用性；C 地图-ENU 注册和切换测试；FPV2 仅进入经资格验证的配置 | 待开始 |
 | V2-09 | P2 | 能力驱动 benchmark | 场景级注册、按配置生成矩阵、留出场景、跨配置配对消融；含合格的 FPV2 场景；无合格案例显式拒绝 | 待开始 |
 
@@ -278,3 +278,26 @@ C1-R3 新增独立固定请求，基于真实清单选最小的完整 raw sensor
 [C1-R3 Run 50710516964](https://github.com/maizifei/slam-cloud-lab/actions/runs/50710516964) 的 5 项 probe 契约预检以及 [P0 CI](https://github.com/maizifei/slam-cloud-lab/actions/runs/50710516989) 通过，获取 job 在 apt-get update 因 runner 预置的 packages.microsoft.com Ubuntu noble InRelease 返回 HTTP 403，退出码 100。未执行认证或下载。C1-R3-R 只修正工具安装：优先复用 runner 已安装的 rclone/7z，确实缺失时仅使用 runner 自带 Ubuntu 官方签名源安装所需包；不关闭签名校验，不修改 Secrets 或数据锁、校验/时间/容量门槛。独立重试请求 `v2/data/fpv2/c1-r3-retry.json` 保留原同序列 pair。
 
 - [C1-R3-R Run 50710722847](https://github.com/maizifei/slam-cloud-lab/actions/runs/50710722847) 已自动启动（提交 `979c03bf0f00f038b0eb9ed85bd1f60116b43100`）；5 项本地预检通过，[P0 CI Run 50710722804](https://github.com/maizifei/slam-cloud-lab/actions/runs/50710722804) 通过。尚待实际完整下载回执。
+
+
+### V2-06-C1 资格验收及 V2-06-C2-A 数据内容调查（2026-12-21）
+
+[C1-R3-R Run 50710722847](https://github.com/maizifei/slam-cloud-lab/actions/runs/50710722847) 成功完成；[已持久化的真实回执](https://github.com/maizifei/slam-cloud-lab/blob/evidence/v2/v2-ledger/artifacts/17400386537/files/source-receipt.json) 中 auth_pass、inventory_pass、small_file_pass、full_archive_pass 全为 true，promotion=false。C1-R2 的 481 项限定目录清单仍为目录证据。逐文件 SHA256、MD5、大小已锁定：
+
+| 文件 | bytes | 真实 SHA256 | 下载+摘要耗时 |
+|---|---:|---|---:|
+| groundtruth/traj/ugv_parking02.txt | 264551 | `10651a8c10b7188e68ff0362e25b795d38ba0cb20dc4c9570355e2fd50e8501a` | 2.555 s |
+| sensor_data/ugv_parking02.7z | 1969161129 | `226ff132a22ccc804d91927b1b8d5ba9cb00eb11a6a53aff6a92b436232eff99` | 21.063 s |
+
+传感器包 7z t passed；无需用户重新配置 Secret。单次耗时不保证其他序列/后续每轮下载速度。C1 数据获取资格已通过；未注册 executable catalog 或建立算法 benchmark。
+
+C2-A 只做实际数据内容调查：在独立 GitHub Actions 数据 job 中按 C1 SHA256 + inventory MD5/size 重新获取同一 raw/reference pair 及两个 release dataset_cfg YAML。限定 10 GiB 解包预算和最多 8 个 bag，路径/链接/重复结构先检查；只解包 bag 成员，ROS1 bag v2 索引或 ROS2 SQLite 读取 topic/type/count、记录时间首尾、平均频率、gap/重复时间戳、实际 bag SHA256；独立分析参考列结构与第一列数值范围、release YAML 的同序列标定线索。不解码传感器 header/point time，不将 bag record time 当作采样时钟，不推定 GNSS 质量、参考独立性、地图注册、坐标系或标定实际适用性。未知存储格式或预算不符显式失败并保留有限 inventory。C2-B 将依据真实 C2-A 证据逐项解码/核对传感器语义、标定版本与地图/参考来源及逐场景能力表，C2 完整验收后才做 C3 provider/normalizer，C4 才回放。仅记录 compact resolved-plan、qualification、archive_members，原始包/解包内容/参考/凭据不上传，无算法构建。
+
+- C2-A [固定请求](data/fpv2/c2a-request.json) 与 [调查程序](data/fpv2/inspect_source.py)；9 项本地契约/合成索引测试及 Python、workflow YAML/shell 语法通过。真实包结构尚待运行结果。自动 evidence workflow 已加入 FPV2 format discovery。
+
+
+### V2-07-A1-R 工程前置失败修正（2026-12-21）
+
+[原 A1 Run 50708789834](https://github.com/maizifei/slam-cloud-lab/actions/runs/50708789834) 的 plan、ROS2 环境、依赖、native cache 恢复、ROS build、自检、ROS cache 保存均成功；[回放 job](https://github.com/maizifei/slam-cloud-lab/actions/runs/50708789834/job/156474409430) 在 Freeze binary 步骤的 `git rev-parse HEAD` 因容器与 checkout 文件所有者不同而报 dubious ownership，发生在 P0 map checkpoint 恢复、数据获取和两次回放之前。没有真实轨迹或精度/重复性结果，不能归因于定位算法或调参。compact artifact 17399008888 仅含计划，保留原失败。
+
+新增 [A1-R 固定重试请求](map/a1-retry-request.json)，与原 A1 除 experiment_id 外完全一致。仅将容器中已知实际 algorithm checkout 和 dataset-work checkout 的 canonical path 加入 Git safe.directory，保留各自严格 SHA 核验（无 wildcard），不改算法版本、数据契约、map 原始 SHA256、config、初始化、原速/90s/两次独立回放、隔离或全部验收门槛。ROS cache 可尝试恢复，实际命中需回执确认。2 项地图契约测试及 workflow YAML/shell 检查通过。A1-R 只有真实双次重复性结果达标才推进全程检查/A2 后续诊断；不宣称 B 合格。

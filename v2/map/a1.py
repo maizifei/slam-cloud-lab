@@ -7,6 +7,7 @@ HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parent/'runner'))
 from native import case,read,write,require,digest,verify,publish,restore,check_input,HISTORY
 REQUEST=HERE/'a1-request.json'
+RETRY_REQUEST=HERE/'a1-retry-request.json'
 DATA=('rtk-slam','construction_seq2')
 OUT=Path('evidence/v2-map-a1')
 MAP_PATH=Path('ws/src/super-lio/src/super_lio/run14c-map/map.pcd')
@@ -18,6 +19,8 @@ def resolve(r):
         localization_config_sha256='036f842a2eeea9c1481c924b6af996434243cbd3b1b202f7e39343666877ba95',
         algorithm_snapshot='78fd3702bfae619f37629aa3558969e0f99ea401',rate=1,duration_s=90,repeats=2,profile='standalone_map_startup_diagnostic',promotion=False,
         recovery_artifact_id=17350761449,recovery_artifact_digest='sha256:f9fcec077bc183be8758b74357047c4abb57b268da6e02ffb7f9c8d739e025cb')
+    require(r.get('experiment_id') in ('V2-P1-07-A1','V2-P1-07-A1-R'),'unsupported experiment ID')
+    expected['experiment_id']=r['experiment_id']
     require(r==expected,'unsupported map probe request')
     s=case(*DATA)
     return dict(r,decoder_snapshot=s['snapshot'],contract_key=s['contract_key'],gnss_replayed=False,hf_launched=False,full_qualification=False)
@@ -128,7 +131,7 @@ def evaluate(plan):
     print(json.dumps(result,indent=2))
     require(result['qualification_pass'],'short startup repeatability screen failed; see diagnostics')
 def main():
-    p=argparse.ArgumentParser();p.add_argument('action',choices=['plan','recover','prepare','evaluate']);a=p.parse_args();plan=resolve(read(REQUEST))
+    p=argparse.ArgumentParser();p.add_argument('action',choices=['plan','recover','prepare','evaluate']);a=p.parse_args();plan=resolve(read(RETRY_REQUEST if os.environ.get('V2_MAP_RETRY')=='1' else REQUEST))
     if a.action=='plan':
         write(OUT/'resolved-plan.json',plan)
         if 'GITHUB_OUTPUT' in os.environ:

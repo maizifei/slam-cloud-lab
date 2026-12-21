@@ -16,8 +16,8 @@
 | 子任务 | 工作内容 | 验收与交付物 | 当前状态 |
 |---|---|---|---|
 | V2-P1-06-C0 | 授权准备 | 用户已完成 Actions Secret 配置；不复制或读取明文 | 用户确认完成 |
-| V2-P1-06-C1 | rclone Google Drive 获取资格 | 核对 Secret 名与 remote；只读认证枚举、下载小文件、实际完整下载一个合适的小型传感器包；源锁、大小/摘要、压缩包完整性；无算法构建 | C1-R2 认证与限定目录枚举通过；C1-R3-R 完整下载待验收 |
-| V2-P1-06-C2 | 场景、存储格式和语义调查 | 真实包 topic/type/count、时间轴、标定、GNSS/地图及独立参考资格；逐场景能力清单，选定 smoke 和 full sequence；必要时补齐参考文件 | 待执行 |
+| V2-P1-06-C1 | rclone Google Drive 获取资格 | 核对 Secret 名与 remote；只读认证枚举、下载小文件、实际完整下载一个合适的小型传感器包；源锁、大小/摘要、压缩包完整性；无算法构建 | 通过（C1-R3-R 同序列归档与参考完整校验） |
+| V2-P1-06-C2 | 场景、存储格式和语义调查 | 真实包 topic/type/count、时间轴、标定、GNSS/地图及独立参考资格；逐场景能力清单，选定 smoke 和 full sequence；必要时补齐参考文件 | C2-A 调查真实内容，C2-B 语义验证待证据 |
 | V2-P1-06-C3 | 通用获取插件与 FPV2 数据适配 | Google Drive provider 与 FPV2 normalizer 独立接入 v2/data；归一化、精确验证、冷/热恢复、隔离与注册契约；回归三套旧数据源 | 待执行 |
 | V2-P1-06-C4 | 统一 runner 原速回放资格 | 30–120 s 可解释 smoke，再完整合格序列 1×；冻结 LIO-only 和符合能力的 A；独立 evaluator、有效轨迹、计数/关联及指标、归档 | 待 C3 通过 |
 | V2-07 / 08 | 地图定位 B、三源融合 C 资格 | 经独立地图验证才接入 B；C 还需 GNSS、明确地图–ENU 注册、初始化和切换门控；不可用则明确跳过 | 条件任务 |
@@ -121,3 +121,19 @@ C1-R3 新增独立固定请求，基于真实清单选最小的完整 raw sensor
 [C1-R3 Run 50710516964](https://github.com/maizifei/slam-cloud-lab/actions/runs/50710516964) 的 5 项 probe 契约预检以及 [P0 CI](https://github.com/maizifei/slam-cloud-lab/actions/runs/50710516989) 通过，获取 job 在 apt-get update 因 runner 预置的 packages.microsoft.com Ubuntu noble InRelease 返回 HTTP 403，退出码 100。未执行认证或下载。C1-R3-R 只修正工具安装：优先复用 runner 已安装的 rclone/7z，确实缺失时仅使用 runner 自带 Ubuntu 官方签名源安装所需包；不关闭签名校验，不修改 Secrets 或数据锁、校验/时间/容量门槛。独立重试请求 `v2/data/fpv2/c1-r3-retry.json` 保留原同序列 pair。
 
 - [C1-R3-R Run 50710722847](https://github.com/maizifei/slam-cloud-lab/actions/runs/50710722847) 已自动启动（提交 `979c03bf0f00f038b0eb9ed85bd1f60116b43100`）；5 项本地预检通过，[P0 CI Run 50710722804](https://github.com/maizifei/slam-cloud-lab/actions/runs/50710722804) 通过。尚待实际完整下载回执。
+
+
+### V2-06-C1 资格验收及 V2-06-C2-A 数据内容调查（2026-12-21）
+
+[C1-R3-R Run 50710722847](https://github.com/maizifei/slam-cloud-lab/actions/runs/50710722847) 成功完成；[已持久化的真实回执](https://github.com/maizifei/slam-cloud-lab/blob/evidence/v2/v2-ledger/artifacts/17400386537/files/source-receipt.json) 中 auth_pass、inventory_pass、small_file_pass、full_archive_pass 全为 true，promotion=false。C1-R2 的 481 项限定目录清单仍为目录证据。逐文件 SHA256、MD5、大小已锁定：
+
+| 文件 | bytes | 真实 SHA256 | 下载+摘要耗时 |
+|---|---:|---|---:|
+| groundtruth/traj/ugv_parking02.txt | 264551 | `10651a8c10b7188e68ff0362e25b795d38ba0cb20dc4c9570355e2fd50e8501a` | 2.555 s |
+| sensor_data/ugv_parking02.7z | 1969161129 | `226ff132a22ccc804d91927b1b8d5ba9cb00eb11a6a53aff6a92b436232eff99` | 21.063 s |
+
+传感器包 7z t passed；无需用户重新配置 Secret。单次耗时不保证其他序列/后续每轮下载速度。C1 数据获取资格已通过；未注册 executable catalog 或建立算法 benchmark。
+
+C2-A 只做实际数据内容调查：在独立 GitHub Actions 数据 job 中按 C1 SHA256 + inventory MD5/size 重新获取同一 raw/reference pair 及两个 release dataset_cfg YAML。限定 10 GiB 解包预算和最多 8 个 bag，路径/链接/重复结构先检查；只解包 bag 成员，ROS1 bag v2 索引或 ROS2 SQLite 读取 topic/type/count、记录时间首尾、平均频率、gap/重复时间戳、实际 bag SHA256；独立分析参考列结构与第一列数值范围、release YAML 的同序列标定线索。不解码传感器 header/point time，不将 bag record time 当作采样时钟，不推定 GNSS 质量、参考独立性、地图注册、坐标系或标定实际适用性。未知存储格式或预算不符显式失败并保留有限 inventory。C2-B 将依据真实 C2-A 证据逐项解码/核对传感器语义、标定版本与地图/参考来源及逐场景能力表，C2 完整验收后才做 C3 provider/normalizer，C4 才回放。仅记录 compact resolved-plan、qualification、archive_members，原始包/解包内容/参考/凭据不上传，无算法构建。
+
+- C2-A [固定请求](fpv2/c2a-request.json) 与 [调查程序](fpv2/inspect_source.py)；9 项本地契约/合成索引测试及 Python、workflow YAML/shell 语法通过。真实包结构尚待运行结果。自动 evidence workflow 已加入 FPV2 format discovery。

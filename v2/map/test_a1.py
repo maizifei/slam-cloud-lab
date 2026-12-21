@@ -1,8 +1,9 @@
 import copy,unittest
-from a1 import resolve,read,REQUEST,compare,stats,short_gate
+from a1 import resolve,read,REQUEST,RETRY_REQUEST,compare,stats,short_gate
 class ProbeTests(unittest.TestCase):
  def test_plan(self):
     r=read(REQUEST);p=resolve(r)
+    retry=read(RETRY_REQUEST);self.assertEqual(dict(r,experiment_id='V2-P1-07-A1-R'),retry);resolve(retry)
     self.assertFalse(p['hf_launched']);self.assertFalse(p['gnss_replayed'])
     for q in [dict(r,rate=2),dict(r,map_sequence='construction_seq2'),dict(r,duration_s=600)]:
       with self.assertRaises(ValueError):resolve(q)

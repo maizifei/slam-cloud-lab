@@ -1,0 +1,48 @@
+name: SLAM Cloud Lab v2 - FPV2 format discovery
+run-name: V2-P1-06-C2-A checksum-locked FPV2 format discovery
+on:
+  push:
+    branches: [main]
+    paths: ['v2/data/fpv2/c2a-request.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: v2-fpv2-discovery
+  cancel-in-progress: false
+jobs:
+  acquire:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install rclone and archive verifier
+        run: |
+          set -euo pipefail
+          packages=()
+          command -v rclone >/dev/null || packages+=(rclone)
+          command -v 7z >/dev/null || packages+=(p7zip-full)
+          /usr/bin/python3 -c 'import yaml' || packages+=(python3-yaml)
+          if (("${#packages[@]}")); then
+            test -f /etc/apt/sources.list.d/ubuntu.sources
+            apt_options=(-o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=-)
+            sudo apt-get "${apt_options[@]}" -o Acquire::Retries=3 update
+            sudo apt-get "${apt_options[@]}" -o Acquire::Retries=3 install -y --no-install-recommends "${packages[@]}"
+          fi
+          command -v rclone
+          command -v 7z
+      - name: Test locked discovery and bag metadata parsers
+        run: /usr/bin/python3 -m unittest discover -s v2/data/fpv2 -v
+      - name: Read-only locked downloads and raw format discovery
+        env:
+          FPV2_RCLONE_CONFIG: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+        run: /usr/bin/python3 v2/data/fpv2/inspect_source.py --request v2/data/fpv2/c2a-request.json --out evidence/fpv2-c2a
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-p1-06-c2a-compact-attempt-${{ github.run_attempt }}
+          path: evidence/fpv2-c2a/
+          if-no-files-found: warn
+          retention-days: 90
