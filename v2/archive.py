@@ -26,7 +26,7 @@ JSON_NAMES={
 TEXT_NAMES={'isolation.txt','source-revisions.txt','plan-check.txt','binary-sha256.txt','cache-fingerprints.txt','dataset_manifest.txt','equivalence.txt','self-test.txt','adapter-self-test.txt',
  'gate-migration.patch','hf-diagnostic-instrumentation.patch','super-lio-gravity-experiment.patch',
  'converted_hashes.txt','dataset.sha256','experiment_stage.txt','e2d-header-sha256.txt',
- 'replay_exit_codes.txt','map.sha256','matcher-sha256.txt','geometry-selftest.txt','cpu-environment.txt'}
+ 'replay_exit_codes.txt','map.sha256','matcher-sha256.txt','geometry-selftest.txt','cpu-environment.txt','acl-selftest.txt'}
 YAML_NAMES={'adapter_params.yaml','experiment.yaml','super_lio.yaml','hf_core.yaml',
  'localization.yaml','baseline_c_localization.yaml','mapping.yaml','sensor_qos.yaml','imu_qos.yaml','converted-metadata.yaml'}
 # Do not publish logs, credentials, signed download URLs or raw sensor or truth files.
