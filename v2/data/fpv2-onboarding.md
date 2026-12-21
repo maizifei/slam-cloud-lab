@@ -119,3 +119,5 @@ C1-R3 新增独立固定请求，基于真实清单选最小的完整 raw sensor
 ### C1-R3-R runner 工具安装重试
 
 [C1-R3 Run 50710516964](https://github.com/maizifei/slam-cloud-lab/actions/runs/50710516964) 的 5 项 probe 契约预检以及 [P0 CI](https://github.com/maizifei/slam-cloud-lab/actions/runs/50710516989) 通过，获取 job 在 apt-get update 因 runner 预置的 packages.microsoft.com Ubuntu noble InRelease 返回 HTTP 403，退出码 100。未执行认证或下载。C1-R3-R 只修正工具安装：优先复用 runner 已安装的 rclone/7z，确实缺失时仅使用 runner 自带 Ubuntu 官方签名源安装所需包；不关闭签名校验，不修改 Secrets 或数据锁、校验/时间/容量门槛。独立重试请求 `v2/data/fpv2/c1-r3-retry.json` 保留原同序列 pair。
+
+- [C1-R3-R Run 50710722847](https://github.com/maizifei/slam-cloud-lab/actions/runs/50710722847) 已自动启动（提交 `979c03bf0f00f038b0eb9ed85bd1f60116b43100`）；5 项本地预检通过，[P0 CI Run 50710722804](https://github.com/maizifei/slam-cloud-lab/actions/runs/50710722804) 通过。尚待实际完整下载回执。
