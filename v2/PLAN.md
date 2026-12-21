@@ -498,3 +498,5 @@ A1-F [独立完整序列请求](map/a1-full-request.json)，保持算法 snapsho
 - 下一阶段条件：B2-B 通过才推进 A2-B2-C 错初值、地图错配/遮挡退化、丢包后恢复和独立观测质量/时间/坐标语义；再推进 A2-C 在线 map pose adapter + HF B（禁用 GNSS），最后 V2-08 A/B/C、V2-09 能力驱动 benchmark。若 B2-B 不通过，在同包内核查 ICP 更新和可观测性，不重新下载/回放，更不降低门槛。V2-06-C 已阶段性关闭（FPV2 candidate runtime 与 conditional-only，非 fusion qualification）。
 
 - A2-B2-B 自动触发原运行 50825104573；预检 ACL 发现严格 holdout 读权限也限制普通 runner evaluator，改为仅独立 evaluator 提权（搜索和 matcher 不提权），保持历史/holdout隔离不变。第二次 push 自动取代原运行，避免已知的评估读取失败；P0 CI 已通过。待新运行真实验收。
+
+- 自动调度已核实：[修订后的 A2-B2-B 50825316570](https://github.com/maizifei/slam-cloud-lab/actions/runs/50825316570) in_progress，固定试验提交 `591404d9a8883e428eedeb967eb8439c4bad2044`；被替代运行 50825104573 cancelled；[P0 CI 50825316563](https://github.com/maizifei/slam-cloud-lab/actions/runs/50825316563) success。后续核查真实三臂 qualification 与 ledger，无需手动触发。
