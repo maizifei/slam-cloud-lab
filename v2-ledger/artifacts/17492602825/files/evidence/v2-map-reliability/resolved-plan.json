@@ -1,0 +1,124 @@
+{
+  "arms": {
+    "clean": {
+      "fault": "none",
+      "indices": []
+    },
+    "drop": {
+      "fault": "missing",
+      "indices": [
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ]
+    },
+    "gross_mismatch": {
+      "fault": "translation",
+      "indices": [
+        20,
+        21,
+        22,
+        23,
+        24
+      ],
+      "offset_m": [
+        100,
+        100,
+        0
+      ]
+    },
+    "planar": {
+      "fault": "plane_mask",
+      "indices": [
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "plane_tolerance_m": 0.06,
+      "ransac_trials": 192,
+      "rng_seed": 20261222
+    },
+    "sparse": {
+      "fault": "sparse",
+      "indices": [
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "max_points": 80
+    },
+    "stale_far": {
+      "fault": "stale_scan",
+      "indices": [
+        25,
+        26,
+        27,
+        28,
+        29
+      ],
+      "source_index": 0
+    },
+    "stale_near": {
+      "fault": "stale_scan",
+      "indices": [
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "source_index": 0
+    }
+  },
+  "clean_reference_sha256": "003356d1803941315ad394f394373f3a0c0075215ce829fac344a7963d3a7e59",
+  "clean_regression": {
+    "accepts": 59,
+    "max_deg": 0.01,
+    "max_m": 0.001
+  },
+  "experiment_id": "V2-P1-07-A2-B2-C1",
+  "frozen_seed_sha256": "8954d210c14e6e8b841c102b650a3013e68253adc4e2bb07d3552510b0c2cd2c",
+  "gate": {
+    "correction_max_deg": 15.0,
+    "correction_max_m": 2.0,
+    "overlap_min": 0.45,
+    "plane_count_min": 100,
+    "plane_ratio_min": 0.001,
+    "rmse_max_m": 0.3
+  },
+  "gnss_replayed": false,
+  "hf_launched": false,
+  "independent_accuracy": false,
+  "input_lock_sha256": "9082c633c18ed16fee700c8c004822fcc23751f5a54a672d46ccc0404adde7d2",
+  "map_sha256": "cdbc1b851cc36b2cf051e3cb6bcfe4f6f606a9b43731b68f61ce1ccfd4a187c5",
+  "prior_compact": {
+    "digest": "sha256:4bc16144fea597ece7f9c22d63bdb2890aa939c06b08929dc1129b62e9403e56",
+    "id": 17449014357
+  },
+  "prior_raw": {
+    "digest": "sha256:69f59e3bbddf5b1e289f4dd509d4aea7517a0324f28f39422df3044641f0dc36",
+    "id": 17451765082
+  },
+  "prior_run": 50830879195,
+  "promotion": false,
+  "recovery": {
+    "max_packets_after_fault": 3,
+    "max_post_recovery_delta_to_clean_deg": 2.0,
+    "max_post_recovery_delta_to_clean_m": 0.2,
+    "nonfault_accept_fraction_min": 0.95
+  },
+  "replay_reused": true,
+  "seed_sha256": "8954d210c14e6e8b841c102b650a3013e68253adc4e2bb07d3552510b0c2cd2c",
+  "source_packet_manifest": "ea04a294680f259577f415b43f40320a59fb49c4cd3d0edbd4f5991a774fb5bf"
+}
