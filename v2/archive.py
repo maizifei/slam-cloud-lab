@@ -159,16 +159,35 @@ def archive(repo,root,only_run=None):
             rec=json.loads((root/'runs'/str(a['run_id'])/f"attempt-{item['attempt']}.json").read_text())
             if rec.get('run_started_at') and rec['run_started_at']<=a['created_at']:attempts.append((rec['run_started_at'],item['attempt']))
         if attempts:row['attempt']=max(attempts)[1]
-        row['experiment_id']=None
-        for n in ('resolved-plan.json','execution-receipt.json'):
-            found=list((p.parent/'files').rglob(n)) if (p.parent/'files').is_dir() else []
-            if len(found)==1:
-                row['experiment_id']=json.loads(found[0].read_text()).get('experiment_id')
+        row['experiment_id']=artifact_experiment_id(p.parent/'files',by_id.get(a['run_id'],[]))
         av.append(row)
     summary={'schema_version':2,'runs':index,'artifacts':av}
     dump(root/'index.json',summary);render_index(root,summary)
     print(f'ledger: {len(index)} attempts, {len(av)} artifacts, {new} downloaded this pass')
     print('archive status:',dict(__import__('collections').Counter(a['archive_status'] for a in av)))
+# A run may contain upstream normalization and current replay plans.
+EXPERIMENT_ID=re.compile(r'^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$')
+RUN_ID_PREFIX=re.compile(r'^(V2-P[0-9]+-[0-9]{2}(?:-[A-Z0-9]+)+)(?=\s|$)')
+def artifact_experiment_id(files,runs):
+    run_ids={m.group(1) for r in runs if (m:=RUN_ID_PREFIX.match(r.get('name') or ''))}
+    declared=set()
+    if files.is_dir():
+        for name in ('resolved-plan.json','execution-receipt.json','qualification.json','repeatability.json'):
+            for path in files.rglob(name):
+                try:
+                    d=json.loads(path.read_text())
+                    if not isinstance(d,dict):continue
+                    vals=[d.get('experiment_id')]
+                    if isinstance(d.get('request'),dict):vals.append(d['request'].get('experiment_id'))
+                    declared.update(x for x in vals if isinstance(x,str) and EXPERIMENT_ID.fullmatch(x))
+                except (OSError,ValueError):continue
+    if len(run_ids)==1:
+        run_id=next(iter(run_ids))
+        sub={x for x in declared if re.fullmatch(re.escape(run_id)+r'[0-9]+',x)}
+        return next(iter(sub)) if len(sub)==1 else run_id
+    if len(declared)==1:return next(iter(declared))
+    return None
+
 def render_index(root,index):
     def cell(v):
         return html.escape(str(v if v is not None else 'unknown')).replace('|','\\|').replace('\n',' ').replace('\r',' ')

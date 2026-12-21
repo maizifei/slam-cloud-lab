@@ -189,3 +189,5 @@ C3-B-A [locked request](fpv2/c3b-request.json) 与 [consumer audit](fpv2/consume
 ### 2026-12-21 · C3-C 实验结果与 C3-D
 - [C3-C](https://github.com/maizifei/slam-cloud-lab/actions/runs/50748150175) [compact 17414199576](https://github.com/maizifei/slam-cloud-lab/actions/runs/50748150175/artifacts/17414199576) 两天线各160相互唯一关联，fixed 99/0、float 61/160、左固定最大间隔12.497s；无已证实杆臂、独立 heading 或独立参考。三时间策略公共留出条件位置 RMS 5.244/10.754/2.542m，5s 位移模长 RMS .883/1.162/1.492m，排序不同。2424 参考时间戳与原始 INS nearest ≤119ns，但 raw INS 未确认坐标单位的数值残差不是米制精度。
 - [C3-D 固定请求](fpv2/c3d-request.json)：D1 对锁定 parking02 原始数据做 GNSS 邻近物理验证 LLH/ECEF 候选及 ENU 诊断；D2 对更适合独立参考的 ugv_transition01 候选做明确预算下的完整获取、源锁及 bag 索引审查。前次 runner 约 89GiB free，不更换机器；实际不满足存储保留量和解包预算则停止。两个 job 独立，均不运行估计器、不自动注册、不使用 reference 做算法输入。C4 仍按实际数据/时间、标定及参考资格推进。
+
+- [C3-D 自动运行 50751505896](https://github.com/maizifei/slam-cloud-lab/actions/runs/50751505896)，提交 `240c3ce1c07754017ff949bcbadabd5811568e85`；两个并行 job：parking/D1 和 transition/D2。[P0 CI](https://github.com/maizifei/slam-cloud-lab/actions/runs/50751505389) 已通过。下一轮结果决定是否进入 C4 或继续做缺失的时间/地图/参考数据语义审查。
