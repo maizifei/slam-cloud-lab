@@ -1,0 +1,139 @@
+{
+  "calibration": {
+    "consumer_T_I_L_rotation_row_major": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "consumer_T_I_L_translation_m": [
+      -0.006253,
+      0.011775,
+      -0.007645
+    ],
+    "official_T_L_I_translation_m": [
+      0.006253,
+      -0.011775,
+      0.007645
+    ],
+    "official_timeshift_s": 0.0,
+    "scope": "static identity-rotation TF inverse; candidate only, not trajectory validated"
+  },
+  "configs": {
+    "max_end": "00fa77fc866b982c31b11ae9151943919e60069464ce4c2c6c1fa3fa9a15a0dd",
+    "max_start": "e4f2509fa4eea1a1bb757c047fe8e2d11a4d29bc20146d537d50505ccefbd618"
+  },
+  "end_record_ns": "1686616053000014659",
+  "expected_delivery": {
+    "imu": {
+      "count": 6000,
+      "sha256": "2a009bdc95cc6d05fc083ad44ce74c9f48f13fb67ba46ef7671f9d0483464b88"
+    },
+    "lidar": {
+      "count": 600,
+      "sha256": "eebdbcddadd88cb9eca908ae98a7b0fbb7ad915671314c6b0842ffa3ee4887e9"
+    }
+  },
+  "input_manifest": {
+    "contract_key": "d461bb0908f9ecd4c78941395f1402f66b52834cd23304d5c0df041842b37e92",
+    "dataset": "fpv2",
+    "files": {
+      "calibration.json": "511c6f1f9f53825db3ad111d99ff736cdbc85851153b8a7de644e53e3de745d8",
+      "sensors/metadata.yaml": "632b6ad43a98370e0cc76b949a6777532932c31dc6911d3482d93635efd0077b",
+      "sensors/sensors_0.db3": "ae7358fed1a8a11a5fd63e87da1a72107dfac0358e6259cc170d916d7afc63b1"
+    },
+    "observation": {
+      "gnss_available": false,
+      "lidar": "sensor_msgs/msg/PointCloud2",
+      "point_time": "original uint32 t; header origin unqualified"
+    },
+    "roles": {
+      "imu": "/os_cloud_node/imu/data_raw",
+      "imu_3dm": "/3dm_ins/imu/data_raw",
+      "imu_stim300": "/stim300/imu/data_raw",
+      "lidar": "/os_cloud_node/points"
+    },
+    "sequence": "ugv_transition01",
+    "topic_inventory": {
+      "/3dm_ins/imu/data_raw": {
+        "count": 184225,
+        "first_record_ns": 1686615993002282305,
+        "last_record_ns": 1686616367934498933,
+        "type": "sensor_msgs/msg/Imu"
+      },
+      "/os_cloud_node/imu/data_raw": {
+        "count": 37490,
+        "first_record_ns": 1686615993000370303,
+        "last_record_ns": 1686616367929263194,
+        "type": "sensor_msgs/msg/Imu"
+      },
+      "/os_cloud_node/points": {
+        "count": 3749,
+        "first_record_ns": 1686615993088951599,
+        "last_record_ns": 1686616367888715946,
+        "type": "sensor_msgs/msg/PointCloud2"
+      },
+      "/stim300/imu/data_raw": {
+        "count": 75200,
+        "first_record_ns": 1686615993000014659,
+        "last_record_ns": 1686616368995097624,
+        "type": "sensor_msgs/msg/Imu"
+      }
+    }
+  },
+  "qos_sha256": "88f1dce460c0102712eb0cf0f94c41158f4bc2356e8b2db88af79eaf89771af2",
+  "request": {
+    "counts": {
+      "/3dm_ins/imu/data_raw": 184225,
+      "/os_cloud_node/imu/data_raw": 37490,
+      "/os_cloud_node/points": 3749,
+      "/stim300/imu/data_raw": 75200
+    },
+    "duration_s": 60,
+    "executable_catalog": false,
+    "experiment_id": "V2-P1-06-C4-B-R",
+    "failed_compact": 17423941257,
+    "failed_compact_sha256": "03b16a1a4fe751b8d920e98c7f6698e9118192c4d91597a7ff44cc2ff83c8268",
+    "failed_run": 50768548729,
+    "max_normalized_bytes": 26843545600,
+    "min_reserve_bytes": 8589934592,
+    "ntu_config_sha256": "77aae0b62f0b141e7ad1a40bbb52a846692ba05832387e71d1518d5634c4a96b",
+    "policies": [
+      "max_start",
+      "max_end"
+    ],
+    "prior_artifact": {
+      "digest": "sha256:2a4abd0046e69f92c5de1dd04b19630521e09b04fe661df415fc02fba3f02542",
+      "id": 17421615432
+    },
+    "prior_run": 50761433016,
+    "promotion": false,
+    "rate": 1.0,
+    "raw_bag": {
+      "bytes": 32645006567,
+      "path": "ugv_transition01.bag",
+      "sha256": "3d3dcb6cbffdd2266cd03e99026209eb3334fa052a36969b79c113a71639de28"
+    },
+    "retry_of": "V2-P1-06-C4-B",
+    "roles": {
+      "imu": "/os_cloud_node/imu/data_raw",
+      "imu_3dm": "/3dm_ins/imu/data_raw",
+      "imu_stim300": "/stim300/imu/data_raw",
+      "lidar": "/os_cloud_node/points"
+    },
+    "sequence": "ugv_transition01",
+    "source": {
+      "dataset_directory": "FusionPortableV2_dataset_release",
+      "provider": "gdrive-rclone",
+      "remote": "gdrive"
+    },
+    "super_lio_revision": "c13c5de2b7c714f1a7242fb9867d41a9ead53c74"
+  },
+  "scope": "first 60s; no GNSS, HF, reference input or precision",
+  "start_record_ns": "1686615993000014659"
+}
