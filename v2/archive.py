@@ -12,7 +12,7 @@ MAX_COMPACT=24*1024**2
 JSON_NAMES={
  'summary.json','metrics.json','comparison.json','accuracy.json','gates.json','gate.json',
  'runner-source.json','input-manifest.json','cache-receipt.json','expected_receipt_manifest.json','bundle-manifest.json','source-receipt.json','calibration.json','repeatability.json','contract.json','contract_used.json','conversion.json','map_manifest.json',
- 'map_enu_calibration.json','initial_hypothesis.json','sha256.json','provenance.json',
+ 'map_enu_calibration.json','initial_hypothesis.json','sha256.json','provenance.json','d1_provenance.json','diagnostic_build_comparison.json',
  'resolved-plan.json','plan-attempt.json','execution-receipt.json','gate-migration.json','b1-diagnostics.json',
  'run12-summary.json','run12_all.json','legacy-revisions.json','historical_d_audit.json','native_rate_audit.json','enu_origin.json','source_map_manifest.json','baseline_c_initial_hypothesis.json','baseline_c_map_enu_calibration.json','baseline_c_metrics.json','run13rp1-summary.json','run13rp2-summary.json','paired_metrics.json',
  'trajectory_stats.json','runtime.json','fusion_summary.json','adapter_summary.json',

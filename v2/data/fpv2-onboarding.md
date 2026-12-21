@@ -1,7 +1,7 @@
 # FusionPortableV2 数据获取、接入与 benchmark 资格计划
 
 归属：P1 · **V2-06-C**；关联 V2-07 / V2-08 / V2-09。2026-12-20 纳入主计划。
-状态：**C1/C2-A/C2-B/C3-A/C3-B-A 与 C3-B-B-R 已通过对应工程门槛；C3-C 正在提交 GNSS 质量/条件参考审查；尚未注册可执行 benchmark。**
+状态：**C1/C2-A/C2-B/C3-A/C3-B-A/C3-B-B-R/C3-C 已通过各自工程审查；C3-D 坐标语义及独立参考候选验证中；尚未注册可执行 benchmark。**
 
 ## 1. 已知来源和证据
 
@@ -18,7 +18,7 @@
 | V2-P1-06-C0 | 授权准备 | 用户已完成 Actions Secret 配置；不复制或读取明文 | 用户确认完成 |
 | V2-P1-06-C1 | rclone Google Drive 获取资格 | 核对 Secret 名与 remote；只读认证枚举、下载小文件、实际完整下载一个合适的小型传感器包；源锁、大小/摘要、压缩包完整性；无算法构建 | 通过（C1-R3-R 同序列归档与参考完整校验） |
 | V2-P1-06-C2 | 场景、存储格式和语义调查 | 真实包 topic/type/count、时间轴、标定、GNSS/地图及独立参考资格；逐场景能力清单，选定 smoke 和 full sequence；必要时补齐参考文件 | C2-A/C2-B 通过真实 payload/标定/语义审查；独立参考及 map 仍待资格 |
-| V2-P1-06-C3 | 通用获取插件与 FPV2 数据适配 | Google Drive provider 与 FPV2 normalizer 独立接入 v2/data；归一化、精确验证、冷/热恢复、隔离与注册契约；回归三套旧数据源 | C3-A 归一化/隔离通过；C3-B-B-R 三臂原速精确接收及运行门槛通过；C3-C 条件参考/GNSS 审查已提交 |
+| V2-P1-06-C3 | 通用获取插件与 FPV2 数据适配 | Google Drive provider 与 FPV2 normalizer 独立接入 v2/data；归一化、精确验证、冷/热恢复、隔离与注册契约；回归三套旧数据源 | C3-A 归一化/隔离通过；C3-B-B-R 三臂原速精确接收及运行门槛通过；C3-C 条件参考/GNSS 审查完成但无融合资格；C3-D 两个独立 job 已提交 |
 | V2-P1-06-C4 | 统一 runner 原速回放资格 | 30–120 s 可解释 smoke，再完整合格序列 1×；冻结 LIO-only 和符合能力的 A；独立 evaluator、有效轨迹、计数/关联及指标、归档 | 待 C3 通过 |
 | V2-07 / 08 | 地图定位 B、三源融合 C 资格 | 经独立地图验证才接入 B；C 还需 GNSS、明确地图–ENU 注册、初始化和切换门控；不可用则明确跳过 | 条件任务 |
 | V2-09 | 正式跨数据集 benchmark | 合格场景注册、按能力产生矩阵、相同输入配对、留出评测集、独立参考和重复性证据；不自动晋升 | 待执行 |
@@ -185,3 +185,7 @@ C3-B-A [locked request](fpv2/c3b-request.json) 与 [consumer audit](fpv2/consume
 - 详细结果与门控见 [主计划](../PLAN.md)；C4/A、B、C 正式 benchmark 仍需各自能力资格。
 
 - [C3-C 自动运行 50748150175](https://github.com/maizifei/slam-cloud-lab/actions/runs/50748150175)，提交 `b3d49539bb8c2da68932916dc7222c727218ee81`。与原地图链路 A1-D1 并行，互不阻塞。
+
+### 2026-12-21 · C3-C 实验结果与 C3-D
+- [C3-C](https://github.com/maizifei/slam-cloud-lab/actions/runs/50748150175) [compact 17414199576](https://github.com/maizifei/slam-cloud-lab/actions/runs/50748150175/artifacts/17414199576) 两天线各160相互唯一关联，fixed 99/0、float 61/160、左固定最大间隔12.497s；无已证实杆臂、独立 heading 或独立参考。三时间策略公共留出条件位置 RMS 5.244/10.754/2.542m，5s 位移模长 RMS .883/1.162/1.492m，排序不同。2424 参考时间戳与原始 INS nearest ≤119ns，但 raw INS 未确认坐标单位的数值残差不是米制精度。
+- [C3-D 固定请求](fpv2/c3d-request.json)：D1 对锁定 parking02 原始数据做 GNSS 邻近物理验证 LLH/ECEF 候选及 ENU 诊断；D2 对更适合独立参考的 ugv_transition01 候选做明确预算下的完整获取、源锁及 bag 索引审查。前次 runner 约 89GiB free，不更换机器；实际不满足存储保留量和解包预算则停止。两个 job 独立，均不运行估计器、不自动注册、不使用 reference 做算法输入。C4 仍按实际数据/时间、标定及参考资格推进。
