@@ -11,8 +11,8 @@
 | V2-04 | P1 | B2 兼容回放及共用 GNSS 模块 | 原基线与共享 Gate 的真实数据配对验证，检查因子关联、权重和轨迹；统一策略代码，兼容配置保留 | 通过（RTK/MSN 原速和 i2Nav 1×；2× 不具备资格） |
 | V2-05 | P1 | Campus07 重复性 | 固定输入与配置的重复试验；定位关联和因子序列差异；i2Nav 单独 1× 验证 | 通过（筛查门槛；非确定性保留已知风险） |
 | V2-06 | P1 | 数据来源和标准化分离 | 抽取 provider、包转换和独立参考；新增同格式序列无须改算法或 YAML；冷恢复/缓存校验通过 | 已通过（A/B1/B2-R 集成验收；跨 Run 存储仍有期限） |
-| V2-06-C | P1 | FusionPortableV2 数据源扩展与适配 | rclone 经 Actions 认证读取、完整下载、独立 bundle 与恢复、原速融合资格；按场景能力登记，不改变旧数据集或算法 | 进行中（C1/C2-A/C2-B 通过；C3-A 候选规范化，尚未获得融合资格） |
-| V2-07 | P1 | 地图链路修复 | 固定地图前端重复性及健康观测 HF 隔离检查；独立局部里程计和地图位姿接入；禁用 GNSS 的 B 合格 | 进行中（A1-R 短窗通过；A1-F 输入门控失败，A1-F-R 独立逻辑核验） |
+| V2-06-C | P1 | FusionPortableV2 数据源扩展与适配 | rclone 经 Actions 认证读取、完整下载、独立 bundle 与恢复、原速融合资格；按场景能力登记，不改变旧数据集或算法 | 进行中（C1/C2-A/C2-B/C3-A 通过；C3-B 消费者时间/帧验证，尚未获得融合资格） |
+| V2-07 | P1 | 地图链路修复 | 固定地图前端重复性及健康观测 HF 隔离检查；独立局部里程计和地图位姿接入；禁用 GNSS 的 B 合格 | 进行中（A1-R 短窗通过；A1-F/R 输入门控失败，A1-F-R2 字段语义核验） |
 | V2-08 | P2 | 统一三种融合配置 | 单代码基座，A/B/C 明确观测语义、初始化与源可用性；C 地图-ENU 注册和切换测试；FPV2 仅进入经资格验证的配置 | 待开始 |
 | V2-09 | P2 | 能力驱动 benchmark | 场景级注册、按配置生成矩阵、留出场景、跨配置配对消融；含合格的 FPV2 场景；无合格案例显式拒绝 | 待开始 |
 
@@ -353,3 +353,8 @@ A1-F [独立完整序列请求](map/a1-full-request.json)，保持算法 snapsho
 - C3-A 固定请求和候选 provider/normalizer 已实现；候选 sensor view 仅 800 点云 + 7999 Ouster IMU + 16000 STIM IMU + 39264 3DM IMU，原始 record/header/time field、全部点云字节与 IMU 协方差按 topic ordered semantic digest 与 ROS2 落盘后反序列化核对。ROS1 Header.seq 无 ROS2 对应字段。raw/reference 隔离，runner-local publish/restore，并验证非特权用户权限；无持久化大包、无算法回放、无融合资格。正式 catalog/旧 key 不改。 
 
 - [V2-P1-06-C3-A 自动运行 50719845532](https://github.com/maizifei/slam-cloud-lab/actions/runs/50719845532)（提交 `79dd2dedd5cd4adbd7888323bf533fe11d979031`）；[P0 CI 50719845550](https://github.com/maizifei/slam-cloud-lab/actions/runs/50719845550) 通过，[ledger reconcile 50719845572](https://github.com/maizifei/slam-cloud-lab/actions/runs/50719845572) 已启动。真实候选转换、反序列化和隔离验收待结果。本地候选 2 tests passed / 1 ROS2 test deferred to Jazzy，地图 4 tests 和 logical SQLite 1 test passed，workflow shell/YAML 解析通过。
+
+### 2026-12-21 · C3-A 验收与 A1-F-R2 语义核验
+- [C3-A 50719845532](https://github.com/maizifei/slam-cloud-lab/actions/runs/50719845532) 全部通过；[qualification](https://github.com/maizifei/slam-cloud-lab/blob/evidence/v2/v2-ledger/artifacts/17403877398/files/qualification.json) 和 [conversion](https://github.com/maizifei/slam-cloud-lab/blob/evidence/v2/v2-ledger/artifacts/17403877398/files/conversion.json)。800+7999+16000+39264=64063 消息，ROS1→ROS2 逐 topic 完整字段 readback 摘要相等，cold publish/warm restore 与 reference isolation PASS。尚未算法运行或晋升；保留 original header/record/t，未确认 scan header origin。
+- [A1-F-R 50719378193](https://github.com/maizifei/slam-cloud-lab/actions/runs/50719378193) 两次归一化均通过，但 [bag audit](https://github.com/maizifei/slam-cloud-lab/blob/evidence/v2/v2-ledger/artifacts/17403684973/files/dataset-work/data-evidence/bag_audit.json) 显示 127079 消息计数、类型、首末记录时间、metadata 完全一致，三个 topic 的原始 CDR hash 均不同，未进入回放；可能是 CDR padding，未证实。
+- A1-F-R2 增加 ROS Jazzy 实际反序列化全部 Imu/NavSatFix/CustomMsg 字段、时间戳、全量点与保留字段、顺序、topic schema、metadata 的固定格式有序摘要；仍记录原始 CDR 和 DB SHA 差异。只有字段语义严格一致才允许回放，当前 DB 容器 SHA 仍锁定 replay 前后，历史 C 与双回放精度门槛不变。不能补称历史 A1-R 数据逻辑等价。地图算法/参数冻结，若字段 digest 仍不一致则停在数据层调查。
