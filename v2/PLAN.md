@@ -351,3 +351,5 @@ A1-F [独立完整序列请求](map/a1-full-request.json)，保持算法 snapsho
 
 - [V2-P1-07-A1-F-R 50719378193](https://github.com/maizifei/slam-cloud-lab/actions/runs/50719378193) 已自动触发（提交 `e8b547825ca4acbf051b5cd5c8cee271f0e1eb5b`）；[P0 CI 50719378187](https://github.com/maizifei/slam-cloud-lab/actions/runs/50719378187) 通过。地图完整回放结果待验收。地图与 FPV2 分开运行。
 - C3-A 固定请求和候选 provider/normalizer 已实现；候选 sensor view 仅 800 点云 + 7999 Ouster IMU + 16000 STIM IMU + 39264 3DM IMU，原始 record/header/time field、全部点云字节与 IMU 协方差按 topic ordered semantic digest 与 ROS2 落盘后反序列化核对。ROS1 Header.seq 无 ROS2 对应字段。raw/reference 隔离，runner-local publish/restore，并验证非特权用户权限；无持久化大包、无算法回放、无融合资格。正式 catalog/旧 key 不改。 
+
+- [V2-P1-06-C3-A 自动运行 50719845532](https://github.com/maizifei/slam-cloud-lab/actions/runs/50719845532)（提交 `79dd2dedd5cd4adbd7888323bf533fe11d979031`）；[P0 CI 50719845550](https://github.com/maizifei/slam-cloud-lab/actions/runs/50719845550) 通过，[ledger reconcile 50719845572](https://github.com/maizifei/slam-cloud-lab/actions/runs/50719845572) 已启动。真实候选转换、反序列化和隔离验收待结果。本地候选 2 tests passed / 1 ROS2 test deferred to Jazzy，地图 4 tests 和 logical SQLite 1 test passed，workflow shell/YAML 解析通过。
