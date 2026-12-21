@@ -10,8 +10,8 @@
 | V2-03 | P0 | 统一请求与可执行计划 | A 的 6 序列 24 案例等价；重复、未知变体、错误频率、无合格案例、未验证 SHA 下载前拒绝；请求驱动工作流选择；发出实际执行回执 | 已通过（计划、CI、真实调度与回执） |
 | V2-04 | P1 | B2 兼容回放及共用 GNSS 模块 | 原基线与共享 Gate 的真实数据配对验证，检查因子关联、权重和轨迹；统一策略代码，兼容配置保留 | 通过（RTK/MSN 原速和 i2Nav 1×；2× 不具备资格） |
 | V2-05 | P1 | Campus07 重复性 | 固定输入与配置的重复试验；定位关联和因子序列差异；i2Nav 单独 1× 验证 | 通过（筛查门槛；非确定性保留已知风险） |
-| V2-06 | P1 | 数据来源和标准化分离 | 抽取 provider、包转换和独立参考；新增同格式序列无须改算法或 YAML；冷恢复/缓存校验通过 | 进行中（A/B1 通过；B2 历史哈希录入失败，B2-R 定向重试） |
-| V2-06-C | P1 | FusionPortableV2 数据源扩展与适配 | rclone 经 Actions 认证读取、完整下载、独立 bundle 与恢复、原速融合资格；按场景能力登记，不改变旧数据集或算法 | 已纳入计划（Secret 配置由用户确认；Actions 读取/下载和适配待验证） |
+| V2-06 | P1 | 数据来源和标准化分离 | 抽取 provider、包转换和独立参考；新增同格式序列无须改算法或 YAML；冷恢复/缓存校验通过 | 已通过（A/B1/B2-R 集成验收；跨 Run 存储仍有期限） |
+| V2-06-C | P1 | FusionPortableV2 数据源扩展与适配 | rclone 经 Actions 认证读取、完整下载、独立 bundle 与恢复、原速融合资格；按场景能力登记，不改变旧数据集或算法 | 进行中（C1 认证与完整下载探测；适配待验证） |
 | V2-07 | P1 | 地图链路修复 | 固定地图前端重复性及健康观测 HF 隔离检查；独立局部里程计和地图位姿接入；禁用 GNSS 的 B 合格 | 待开始 |
 | V2-08 | P2 | 统一三种融合配置 | 单代码基座，A/B/C 明确观测语义、初始化与源可用性；C 地图-ENU 注册和切换测试；FPV2 仅进入经资格验证的配置 | 待开始 |
 | V2-09 | P2 | 能力驱动 benchmark | 场景级注册、按配置生成矩阵、留出场景、跨配置配对消融；含合格的 FPV2 场景；无合格案例显式拒绝 | 待开始 |
@@ -190,3 +190,33 @@ MSN-DE 仍有 5 次完整门控决策不同，sigma 相对差异最大 9.63（�
 - B2-R 仅据 A 的固定归档修正 1 项哈希；plan 前置检查六个锁路径和 64 位小写十六进制，CI 从固定历史账本提交稀疏 checkout 实际 A manifest 对照，并测试短哈希、非法值、缺失/额外路径及错误内容。历史校验失败输出具体文件名。新增不可变 `runner/i2nav-retry.json`，新 ID `V2-P1-06-B2-R`；原请求留存，回执沿用实际请求 ID。保持原始恢复 artifact、原始 rate=1、冻结算法/参数、隔离、门槛与 fallback 完全不变。按既有计划先收口 B2，再进入 V2-07 与 FPV2 C1/C2；不重跑已通过的 RTK/MSN。不提前宣称 B2 或 P1 通过。
 
 - [V2-P1-06-B2-R 自动调度](https://github.com/maizifei/slam-cloud-lab/actions/runs/50703009408)（提交 `5cdd60e08ac9d3ca4a04b458244922876711519c`）：[预检及历史 A manifest 交叉校验](https://github.com/maizifei/slam-cloud-lab/actions/runs/50703009408/job/156456001519) 已通过，[P0 回归 CI](https://github.com/maizifei/slam-cloud-lab/actions/runs/50703009399) 已通过；[实际 Building00 full 1× job](https://github.com/maizifei/slam-cloud-lab/actions/runs/50703009408/job/156456085577) 已开始，尚无融合结果。原 B2 的 reference 锁错误已修复，不代表本轮回放自动通过。原跨 Run normalized artifact 的记录到期时间为 2026-12-22 14:16 UTC；优先完成此次恢复，如后续两级恢复均缺失须由独立数据层重建。
+
+
+### V2-06-B2-R 最终验收（2026-12-21）
+
+- [Run 50703009408](https://github.com/maizifei/slam-cloud-lab/actions/runs/50703009408) 两作业全部成功；[紧凑证据](https://github.com/maizifei/slam-cloud-lab/tree/dca4b709dd0a3b7d265db7fc5a92585aad73ec81/v2-ledger/artifacts/17397659568/files/evidence/i2nav-b2)，实际执行回执 replay/evaluation/association=true、promotion=false。修复后六个历史 payload SHA 全通过；5.09 GB DB3 从原 Run 50497642432 artifact 17313891155 认证恢复，无 OneDrive provider 调用；local CAS publish/warm restore、只读传感器 view 与非特权 UID 隔离通过。14 项 full-run gate 全部 true。
+
+| i2Nav Building00 full 1× | 实际结果 |
+|---|---:|
+| IMU / OEM7 monitor | 248858 / 1244 |
+| LIO received / submitted / bag frames | 12436 / 12432 / 12442 |
+| OEM7 factor buffered | 880 |
+| LIO factor buffered | 12432 |
+| 关联拒绝 / 最大偏移 | 0 / 10.270 ms |
+| 全局输出样本 / 最大 gap | 23791 / 50.787 ms |
+| 原始时长 / 回放墙钟 | 1244.295 / 1247.905 s |
+| 初次 global 输出 | 54.766 s |
+
+| 同时间共同参考（11739 样本、1173.804 s） | LIO 初始20s yaw+平移 | HF 初始20s仅平移 |
+|---|---:|---:|
+| 3D RMSE (m) | 8.11143 | 2.20852 |
+| 水平 RMSE (m) | 7.65234 | 0.97415 |
+| 垂直 RMSE (m) | 2.69015 | 1.98207 |
+| 末端误差 (m) | 18.80189 | 0.28140 |
+
+全程 yaw 对齐诊断 LIO 3.79342 m / HF 1.97979 m，仅作事后诊断。真值为 ADIS-derived reference 转 MID360 IMU ENU；HF 只用初始20s平移评价，非绝对地理精度，无新算法候选。exact_callbacks=null，legacy monitor 与实际 factor audit 不等于 B1 四路内部精确回调。通过 V2-06-B2 的工程集成门槛，不宣称更强重复性或算法晋升。V2-06 原三数据源 A/B 阶段收口；i2Nav 跨 Run artifact 可用性到 2026-12-22 14:16 UTC，已有 normalized cache 仅 fallback、未证实长期留存；RTK/MSN 不新增全量跨 Run 存储。若源和 cache 都不可用则独立 data workflow 重建。
+
+### V2-06-C1 FPV2 认证探测
+
+- 用户此前已确认 Secret 配置。历史对话曾约定 Secret 名 `RCLONE_CONFIG`、Google Drive remote `gdrive`，这是本轮待验证的接口约定而非已证实的实际授权。只在运行时读取该 Secret，parse 配置但不输出；严格限定已知发布目录，只有配置的 scoped root 指纹匹配用户给出的目标文件夹才允许直接读取根目录。无个人目录枚举、无写入云盘、无持久化凭据或原始数据。只有真实小参考文件和一个预算内完整传感器归档（size/可用 MD5/本地 SHA256/归档完整性）均通过才获得 C1；过配额/超时/错误配置显式失败。
+- [独立请求](data/fpv2/c1-request.json)，[获取探测](data/fpv2/probe.py)，自动触发不影响原三数据集的 contract key；原始包只在临时目录，不进入公开 Git/cache/artifact。C2/C3/C4 未启动，C1 不等于可执行 benchmark 资格。

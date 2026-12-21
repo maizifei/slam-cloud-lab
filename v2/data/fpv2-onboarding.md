@@ -1,11 +1,11 @@
 # FusionPortableV2 数据获取、接入与 benchmark 资格计划
 
 归属：P1 · **V2-06-C**；关联 V2-07 / V2-08 / V2-09。2026-12-20 纳入主计划。
-状态：**已规划，凭据配置由用户确认；未执行新认证路径，未注册可执行 benchmark。**
+状态：**C1 已进入执行准备/调度；凭据配置由用户确认，Actions 真实认证与完整读仍待结果；未注册可执行 benchmark。**
 
 ## 1. 已知来源和证据
 
-- 用户已通过 Google Drive + rclone 方式将访问配置加入本仓库 Actions Secrets。具体 Secret 名、rclone remote、授权范围与目标根目录在 C1 调度前与现有配置逐项核对；仓库文档不保存凭据内容、OAuth token 或私有共享链接。数据发布目录已知为 FusionPortableV2_dataset_release，历史枚举传感器压缩包以及 traj、map；实际目录、文件数及每个 sequence 归属以新认证清单为准。
+- 用户已通过 Google Drive + rclone 方式将访问配置加入本仓库 Actions Secrets。历史对话提出的 Secret 名 RCLONE_CONFIG、rclone remote gdrive 作为 C1 待验证接口；授权范围与目标根目录由运行时检查逐项核对；仓库文档不保存凭据内容、OAuth token 或私有共享链接。数据发布目录已知为 FusionPortableV2_dataset_release，历史枚举传感器压缩包以及 traj、map；实际目录、文件数及每个 sequence 归属以新认证清单为准。
 - [历史 FPV2-A-R1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50457712093)：直接小文件探测成功，不代表传感器包完整下载。
 - [历史 FPV2-B](https://github.com/maizifei/slam-cloud-lab/actions/runs/50458468006)、[FPV2-B-R1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50459567502)：大文件下载/分段读取失败（旧访问路径有配额限制）。不能将列目录或部分字节当作完成。
 - [历史 FPV2-B-R2](https://github.com/maizifei/slam-cloud-lab/actions/runs/50465329270)：参考与公开标定元数据探测成功，[原始元数据产物](https://github.com/maizifei/slam-cloud-lab/actions/runs/50465329270/artifacts/17300318717)；[账本 manifest](https://github.com/maizifei/slam-cloud-lab/blob/evidence/v2/v2-ledger/artifacts/17300318717/manifest.json) 记录摘要及到期，原始内容未抽取（no_allowed_members），下一次按权限与校验和恢复并提取必要的非敏感元数据。
@@ -16,7 +16,7 @@
 | 子任务 | 工作内容 | 验收与交付物 | 当前状态 |
 |---|---|---|---|
 | V2-P1-06-C0 | 授权准备 | 用户已完成 Actions Secret 配置；不复制或读取明文 | 用户确认完成 |
-| V2-P1-06-C1 | rclone Google Drive 获取资格 | 核对 Secret 名与 remote；只读认证枚举、下载小文件、实际完整下载一个合适的小型传感器包；源锁、大小/摘要、压缩包完整性；无算法构建 | 待执行 |
+| V2-P1-06-C1 | rclone Google Drive 获取资格 | 核对 Secret 名与 remote；只读认证枚举、下载小文件、实际完整下载一个合适的小型传感器包；源锁、大小/摘要、压缩包完整性；无算法构建 | 已提交 C1 请求，待结果 |
 | V2-P1-06-C2 | 场景、存储格式和语义调查 | 真实包 topic/type/count、时间轴、标定、GNSS/地图及独立参考资格；逐场景能力清单，选定 smoke 和 full sequence；必要时补齐参考文件 | 待执行 |
 | V2-P1-06-C3 | 通用获取插件与 FPV2 数据适配 | Google Drive provider 与 FPV2 normalizer 独立接入 v2/data；归一化、精确验证、冷/热恢复、隔离与注册契约；回归三套旧数据源 | 待执行 |
 | V2-P1-06-C4 | 统一 runner 原速回放资格 | 30–120 s 可解释 smoke，再完整合格序列 1×；冻结 LIO-only 和符合能力的 A；独立 evaluator、有效轨迹、计数/关联及指标、归档 | 待 C3 通过 |
