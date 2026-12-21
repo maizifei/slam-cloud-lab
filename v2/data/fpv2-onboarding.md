@@ -236,3 +236,5 @@ C3-B-A [locked request](fpv2/c3b-request.json) 与 [consumer audit](fpv2/consume
 ### C4-C-R 运行资格收口与 C4-D1（2026-12-21）
 - [C4-C-R 50799315428](https://github.com/maizifei/slam-cloud-lab/actions/runs/50799315428) 实际全量归一化和 max_start 精确3749/37490回调、3739 poses/373.798s 通过，max_end 采用 C4-C 合格产物，双臂 qualification_pass=true；共同 numeric stamps 3738 residual RMS .174m，非独立精度。工作流失败仅因参考 step shell typo（未进入 Python evaluator）。[审查快照](../reviews/20261221-c4-c-r.json) 与 [ledger](https://github.com/maizifei/slam-cloud-lab/blob/evidence/v2/v2-ledger/artifacts/17439329141/manifest.json) 已持久化。
 - [C4-D1 request](fpv2/c4d1-request.json) 只恢复四个锁定 ZIP、精确验证两份全长轨迹和输入回执，再用原 provider 获取 346543B reference，独立 CPU-only evaluator，无大型数据获取、ROS构建、重复回放。固定20s prefix no-scale位置拟合对留出段，40/60s预定敏感性；尚非独立 ATE/RPE，未确认真实坐标单位/参考点/时钟/独立性，不注册 fusion benchmark，不晋升 time policy、GNSS 或 HF。旧工作流 shell typo 已修正。
+
+- [C4-D1 50811530798](https://github.com/maizifei/slam-cloud-lab/actions/runs/50811530798) 已自动启动（固定提交 `19d58cc7b81362c67ff839ff23daf8e08a7e431e`）；P0 CI contracts job 通过。实际参考评价待验收。
