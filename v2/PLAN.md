@@ -11,7 +11,7 @@
 | V2-04 | P1 | B2 兼容回放及共用 GNSS 模块 | 原基线与共享 Gate 的真实数据配对验证，检查因子关联、权重和轨迹；统一策略代码，兼容配置保留 | 通过（RTK/MSN 原速和 i2Nav 1×；2× 不具备资格） |
 | V2-05 | P1 | Campus07 重复性 | 固定输入与配置的重复试验；定位关联和因子序列差异；i2Nav 单独 1× 验证 | 通过（筛查门槛；非确定性保留已知风险） |
 | V2-06 | P1 | 数据来源和标准化分离 | 抽取 provider、包转换和独立参考；新增同格式序列无须改算法或 YAML；冷恢复/缓存校验通过 | 已通过（A/B1/B2-R 集成验收；跨 Run 存储仍有期限） |
-| V2-06-C | P1 | FusionPortableV2 数据源扩展与适配 | rclone 经 Actions 认证读取、完整下载、独立 bundle 与恢复、原速融合资格；按场景能力登记，不改变旧数据集或算法 | 进行中（C1/C2-A/C2-B/C3-A/C3-B-A 通过；C3-B-B-R 三臂准确投递与运行资格通过；C3-C 数据质量与条件参考审查通过，GNSS/独立 reference 未获资格；C3-D 语义与候选审查） |
+| V2-06-C | P1 | FusionPortableV2 数据源扩展与适配 | rclone 经 Actions 认证读取、完整下载、独立 bundle 与恢复、原速融合资格；按场景能力登记，不改变旧数据集或算法 | 进行中（C1/C2-A/C2-B/C3-A/C3-B-A 通过；C3-B-B-R 三臂准确投递与运行资格通过；C3-C 数据质量与条件参考审查通过，GNSS/独立 reference 未获资格；C3-D1 坐标诊断通过，C3-D2 候选审查） |
 | V2-07 | P1 | 地图链路修复 | 固定地图前端重复性及健康观测 HF 隔离检查；独立局部里程计和地图位姿接入；禁用 GNSS 的 B 合格 | 进行中（A1-R 短窗通过；R2 字段语义通过但通信门控失败；R4 全长重复完全一致但发散；A1-D1 90s 三臂通过，A1-F-R5 全长可靠投递验证） |
 | V2-08 | P2 | 统一三种融合配置 | 单代码基座，A/B/C 明确观测语义、初始化与源可用性；C 地图-ENU 注册和切换测试；FPV2 仅进入经资格验证的配置 | 待开始 |
 | V2-09 | P2 | 能力驱动 benchmark | 场景级注册、按配置生成矩阵、留出场景、跨配置配对消融；含合格的 FPV2 场景；无合格案例显式拒绝 | 待开始 |
@@ -407,3 +407,7 @@ A1-F [独立完整序列请求](map/a1-full-request.json)，保持算法 snapsho
 
 - [C3-D 自动运行 50751505896](https://github.com/maizifei/slam-cloud-lab/actions/runs/50751505896) 已启动（提交 `240c3ce1c07754017ff949bcbadabd5811568e85`）；[P0 CI 50751505389](https://github.com/maizifei/slam-cloud-lab/actions/runs/50751505389) 与 [ledger 50751505948](https://github.com/maizifei/slam-cloud-lab/actions/runs/50751505948) 通过。两 job 独立 fail-fast=false；地图 R5 正在真实归一化。
 - P0 ledger 小型检索修复：审查时 280 次运行、295 个 artifacts、248 compact_saved；A1-D1 与 C3-C 紧凑证据均已保存，但 C3-C/C3-B-B-R 的 experiment ID 列为空（嵌套 request、多 resolved-plan）。现在优先核对显式 V2 run-name，识别已归档 qualification/repeatability/嵌套 request、唯一子 task ID；generic 无法唯一判定仍保留 unknown。3 项单测通过，实际 C3-C/C3-B-B-R 产物解析正确。自动 ledger 重建待 Actions 结果；不改已有原始实验事实和 artifact 期限。
+
+- [C3-D1 parking job](https://github.com/maizifei/slam-cloud-lab/actions/runs/50751505896/job/156609277039) 在本轮推进中已成功，[compact 17416831345](https://github.com/maizifei/slam-cloud-lab/actions/runs/50751505896/artifacts/17416831345) SHA256 c902546b59df42bb785ad5d60969c75f812882907928efb90afd44500e5666cf verified。唯一物理候选 `x_lon_y_lat_z_alt`：两天线各160 header pairs，nav-to-antenna distance P95 1.808/2.250m，frame 3dm_nav_wgs84 child 3dm_nav；WGS84→ECEF→ENU 后 path 241.544m，前20s位置残差 RMS .06947m、留出 RMS .12366m/P95 .17573m/max .18293m、5s位移模长 RMS .15032m。此前 raw INS 13.307 数值残差不可解释为米，已纠正；新结果支持 reference 和 fused INS 同源/紧密关联的诊断，不构成独立 GT 证明，不能当 GNSS 杆臂估计；GPS YAML 仅 frame_id/gps_topic/hz/type/vel_topic，无杆臂。C3-D2 transition 正在获取/审查；不改变 executable catalog、算法、GNSS/HF 或 header origin。
+
+- 检索修复 [P0 CI 50751900499](https://github.com/maizifei/slam-cloud-lab/actions/runs/50751900499) 和 [ledger 50751900512](https://github.com/maizifei/slam-cloud-lab/actions/runs/50751900512) 均成功，实际账本已显示 C3-C 的正确 experiment_id；检查时 285 runs / 297 artifacts / 250 compact_saved。D1 raw 仍有 14 天期限，其他紧凑件按 Actions TTL 和 durable ledger 记录。

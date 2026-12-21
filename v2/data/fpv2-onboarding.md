@@ -1,7 +1,7 @@
 # FusionPortableV2 数据获取、接入与 benchmark 资格计划
 
 归属：P1 · **V2-06-C**；关联 V2-07 / V2-08 / V2-09。2026-12-20 纳入主计划。
-状态：**C1/C2-A/C2-B/C3-A/C3-B-A/C3-B-B-R/C3-C 已通过各自工程审查；C3-D 坐标语义及独立参考候选验证中；尚未注册可执行 benchmark。**
+状态：**C1/C2-A/C2-B/C3-A/C3-B-A/C3-B-B-R/C3-C 已通过各自工程审查；C3-D1 坐标诊断通过、C3-D2 独立参考候选验证中；尚未注册可执行 benchmark。**
 
 ## 1. 已知来源和证据
 
@@ -191,3 +191,5 @@ C3-B-A [locked request](fpv2/c3b-request.json) 与 [consumer audit](fpv2/consume
 - [C3-D 固定请求](fpv2/c3d-request.json)：D1 对锁定 parking02 原始数据做 GNSS 邻近物理验证 LLH/ECEF 候选及 ENU 诊断；D2 对更适合独立参考的 ugv_transition01 候选做明确预算下的完整获取、源锁及 bag 索引审查。前次 runner 约 89GiB free，不更换机器；实际不满足存储保留量和解包预算则停止。两个 job 独立，均不运行估计器、不自动注册、不使用 reference 做算法输入。C4 仍按实际数据/时间、标定及参考资格推进。
 
 - [C3-D 自动运行 50751505896](https://github.com/maizifei/slam-cloud-lab/actions/runs/50751505896)，提交 `240c3ce1c07754017ff949bcbadabd5811568e85`；两个并行 job：parking/D1 和 transition/D2。[P0 CI](https://github.com/maizifei/slam-cloud-lab/actions/runs/50751505389) 已通过。下一轮结果决定是否进入 C4 或继续做缺失的时间/地图/参考数据语义审查。
+
+- [C3-D1 parking job](https://github.com/maizifei/slam-cloud-lab/actions/runs/50751505896/job/156609277039) 在本轮推进中已成功，[compact 17416831345](https://github.com/maizifei/slam-cloud-lab/actions/runs/50751505896/artifacts/17416831345) SHA256 c902546b59df42bb785ad5d60969c75f812882907928efb90afd44500e5666cf verified。唯一物理候选 `x_lon_y_lat_z_alt`：两天线各160 header pairs，nav-to-antenna distance P95 1.808/2.250m，frame 3dm_nav_wgs84 child 3dm_nav；WGS84→ECEF→ENU 后 path 241.544m，前20s位置残差 RMS .06947m、留出 RMS .12366m/P95 .17573m/max .18293m、5s位移模长 RMS .15032m。此前 raw INS 13.307 数值残差不可解释为米，已纠正；新结果支持 reference 和 fused INS 同源/紧密关联的诊断，不构成独立 GT 证明，不能当 GNSS 杆臂估计；GPS YAML 仅 frame_id/gps_topic/hz/type/vel_topic，无杆臂。C3-D2 transition 正在获取/审查；不改变 executable catalog、算法、GNSS/HF 或 header origin。
