@@ -216,3 +216,8 @@ C3-B-A [locked request](fpv2/c3b-request.json) 与 [consumer audit](fpv2/consume
 - [C4-B-R](fpv2/c4b-retry-request.json) 显式 v2 helper import，独立 clean cwd/PYTHONPATH 测试、真实 C4-A artifact SHA/source/wire lock 预检先于编译和大数据获取；失败记录 phase/type。原始 C4-B 请求保留；继续同一 25GiB/8GiB 预算、全量 semantic readback、private reference、两臂60s 1×，只验收 LIO runtime，不确认 header 原点、独立精度、GNSS 或 HF。parking C3-A 历史合同 key 已复核不变。详见 [主计划](../PLAN.md)。
 
 - [C4-B-R 50771119701](https://github.com/maizifei/slam-cloud-lab/actions/runs/50771119701) 已自动调度，提交 `1cfa6a773d4ed2ded816c37855e0bb254d9a5ca1`；[P0 CI 50771119312](https://github.com/maizifei/slam-cloud-lab/actions/runs/50771119312) 已通过。实际数据归一化和回放未验收。
+
+### C4-B-R 验收与 C4-C 全序列（2026-12-21）
+
+- [C4-B-R 50771119701](https://github.com/maizifei/slam-cloud-lab/actions/runs/50771119701) 整包转换、4路源/读回语义哈希、独立只读 view、local CAS冷/热、两臂 600 LiDAR/6000 IMU exact delivery+590 pose/58.896s 均通过。完整源 3749 lidar/37490 Ouster IMU/75200 STIM300/184225 3DM；两个假设相互位置 RMS .114586m、最大 .204147m，非独立精度。 [durable manifest](https://github.com/maizifei/slam-cloud-lab/blob/evidence/v2/v2-ledger/artifacts/17427316052/manifest.json) 已确认 compact_saved。
+- [C4-C request](fpv2/c4c-request.json)：复用冻结 key d461bb0908f9ecd4c78941395f1402f66b52834cd23304d5c0df041842b37e92，C4-B-R实际 compact/raw 校验，重建一次、2个全长原速时间假设，精确回调及逐帧时间语义、持久化 full trajectories。仅 evaluator 读取 position-only reference，与 full LIO 做同 numeric timestamp、固定20s no-scale prefix fit 和留出条件比较；坐标单位、frame、lever arm、时钟及独立真值资格尚未确认。不选时间原点、不启用 GNSS/HF、不注册 executable catalog。跨 run 大型数据缓存未增加。parking C3-A key 保持不变。
