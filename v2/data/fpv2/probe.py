@@ -10,10 +10,10 @@ def digest(p,kind):
     with p.open('rb') as f:return hashlib.file_digest(f,kind).hexdigest()
 def validate_req(r):
     need(set(r)=={'experiment_id','provider','remote','dataset_directory','scoped_root_fingerprint','max_sensor_bytes','max_small_bytes'},'request schema')
-    need(r['experiment_id']=='V2-P1-06-C1' and r['provider']=='gdrive-rclone' and r['remote']=='gdrive' and r['dataset_directory']=='FusionPortableV2_dataset_release','unexpected source')
+    need(r['experiment_id'] in ('V2-P1-06-C1','V2-P1-06-C1-R') and r['provider']=='gdrive-rclone' and r['remote']=='gdrive' and r['dataset_directory']=='FusionPortableV2_dataset_release','unexpected source')
     need(re.fullmatch('[0-9a-f]{64}',r['scoped_root_fingerprint']) and 0<r['max_sensor_bytes']<=9*1024**3 and 0<r['max_small_bytes']<=64*1024**2,'budget or scope')
 def parse_config(raw,remote):
-    need(bool(raw.strip()),'expected RCLONE_CONFIG Secret not present')
+    need(bool(raw.strip()),'expected GOOGLEDRIVE_RCLONE_CONFIG Secret not present')
     candidates=[raw]
     try:candidates.append(base64.b64decode(raw,validate=True).decode())
     except (ValueError,UnicodeError):pass

@@ -8,6 +8,14 @@ class TestProbe(unittest.TestCase):
         self.assertEqual(parse_config(base64.b64encode(raw.encode()).decode(),'gdrive')[1],'test')
         for bad in ('','[other]\ntype = drive\n','[gdrive]\ntype = onedrive\n'):
             with self.assertRaises(ProbeFailure):parse_config(bad,'gdrive')
+    def test_retry_request_and_missing_secret(self):
+        original=json.loads(Path(__file__).with_name('c1-request.json').read_text())
+        retry=json.loads(Path(__file__).with_name('c1-retry.json').read_text())
+        self.assertEqual(retry['experiment_id'],'V2-P1-06-C1-R')
+        self.assertEqual({k:v for k,v in original.items() if k!='experiment_id'},{k:v for k,v in retry.items() if k!='experiment_id'})
+        validate_req(original);validate_req(retry)
+        with self.assertRaisesRegex(ProbeFailure,'expected GOOGLEDRIVE_RCLONE_CONFIG Secret not present'):parse_config('','gdrive')
+        with self.assertRaises(ProbeFailure):validate_req(dict(retry,remote='other'))
     def test_selection(self):
         r=json.loads(Path(__file__).with_name('c1-request.json').read_text());validate_req(r)
         paths=[('traj/a.txt',500),('traj/b.txt',50),('map/map.7z',1),('s2.7z',150),('s1.7z',100),('s3.7z',r['max_sensor_bytes']+1)]
