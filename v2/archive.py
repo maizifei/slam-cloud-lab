@@ -21,7 +21,7 @@ JSON_NAMES={
  'quality_accuracy.json','gnss_quality_segments.json','gate_decisions.json','input_audit.json',
  'volume_manifest.json','archive_members.json','selection.json','source.json','manifest.json',
  'disk-budget.json','build-receipt.json','qualification.json','evaluation.json','checkpoint_summary.json','run13e1_all.json','run13e1r2_all.json','run13rp3a-summary.json','run13rp3b-summary.json','antenna_metrics.json','rate_comparison.json','gnss_audit.json','bag_audit.json','sidecar_audit.json','inventory.json','audit-full.json',
- 'evaluation_summary.json','source-revisions.json','integrity.json','reference-audit.json','prior-input-lock.json','retained-arm-lock.json','packet-source.json','dense-packet-source.json','prior-b1.json'
+ 'evaluation_summary.json','source-revisions.json','integrity.json','reference-audit.json','prior-input-lock.json','retained-arm-lock.json','packet-source.json','dense-packet-source.json','prior-b1.json','prior-b1d.json','seed-search.json'
 }
 TEXT_NAMES={'isolation.txt','source-revisions.txt','plan-check.txt','binary-sha256.txt','cache-fingerprints.txt','dataset_manifest.txt','equivalence.txt','self-test.txt','adapter-self-test.txt',
  'gate-migration.patch','hf-diagnostic-instrumentation.patch','super-lio-gravity-experiment.patch',
@@ -33,7 +33,7 @@ YAML_NAMES={'adapter_params.yaml','experiment.yaml','super_lio.yaml','hf_core.ya
 SENSITIVE=re.compile(rb'(?i)(?:access[_-]?token|refresh[_-]?token|client[_-]?secret|authorization|password|rclone_config|kaggle_key)\s*["\x27]?\s*[:=]\s*["\x27]?[^\s"\x27,}]+|https?://[^\s"\x27]+[?&](?:sig|token|x-amz-signature|access_token)=|-----BEGIN [A-Z ]*PRIVATE KEY-----')
 SAFE_PATH=re.compile(r'^[A-Za-z0-9_. /+-]+$')
 SPECIAL_NAMES=re.compile(r'(?:summary|comparison|diagnostic|equivalence|overlay|run14|run12|run13rp[123]|b1-campus|v2-|access-07-[de]|compact-dataset|catalog|inventory|jazzy-build-evidence|dataset-source-)',re.I)
-RAW_ART=re.compile(r'^i2nav-building00-(?:full|125s)|(?:reduced|raw)[-_]bag|^v2-map-recovery',re.I)
+RAW_ART=re.compile(r'^i2nav-building00-(?:full|125s)|(?:reduced|raw)[-_]bag|^v2-map-recovery|^v2-p1-07-a2-b2-a-dense-packets',re.I)
 
 def dump(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)

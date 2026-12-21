@@ -1,0 +1,37 @@
+name: SLAM Cloud Lab v2 - FPV2 reference-only audit
+run-name: V2-P1-06-C4-D1 retained full LIO pose reference diagnostic
+on:
+  push:
+    branches: [main]
+    paths: ['v2/data/fpv2/c4d1-request.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install only reference evaluator dependencies
+        run: |
+          set -eo pipefail
+          sudo apt-get update -o Acquire::Retries=3
+          sudo apt-get install -y --no-install-recommends rclone python3-numpy
+      - name: Validate both retained trajectories and acquire only the locked small reference
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GDRIVE_RCLONE_CONFIG: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+        run: |
+          set -eo pipefail
+          /usr/bin/python3 v2/data/fpv2/transition_reference_only.py --out evidence/fpv2-c4d1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-p1-06-c4-d1-reference-compact-attempt-${{ github.run_attempt }}
+          path: evidence/fpv2-c4d1/
+          if-no-files-found: warn
+          retention-days: 90

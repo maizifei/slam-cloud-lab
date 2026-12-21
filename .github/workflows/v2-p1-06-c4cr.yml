@@ -86,7 +86,7 @@ jobs:
         if: always()
         run: |
           set -eo pipefail
-          python3 v2/data/fpv2/test -f transition-c4c-prior/prior.json
+          test -f transition-c4c-prior/prior.json
           python3 v2/data/fpv2/transition_full_retry.py reference
       - uses: actions/upload-artifact@v4
         if: always()
