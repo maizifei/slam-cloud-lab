@@ -251,3 +251,5 @@ MSN-DE 仍有 5 次完整门控决策不同，sigma 相对差异最大 9.63（�
 ### V2-06-C1-R2 目录结构诊断
 
 [C1-R Run 50709820887](https://github.com/maizifei/slam-cloud-lab/actions/runs/50709820887) 的 [实际脱敏回执](https://github.com/maizifei/slam-cloud-lab/actions/runs/50709820887/artifacts/17400255801) 已核验 `auth_pass=true`、`inventory_pass=false`、`failure=release structure not verified`：正确 Secret 与 remote 已通过认证及限定目录的 listing，未开始文件下载。C1-R 首次仅在结构通过后写 inventory，缺少实际返回目录证据；C1-R2 在完整资格检查前持久化已授权目录内脱敏相对路径列表，只在 fingerprint 匹配时尝试已授权 scope root，识别唯一实际 traj/map 父目录（允许大小写与封装目录）；多个候选或缺少结构直接失败。不枚举个人 Drive 根，不猜路径，不放宽完整下载与 checksum/归档校验。独立 [C1-R2 请求](data/fpv2/c1-r2-request.json)，认证成功不等于 FPV2 数据接入通过。
+
+- [C1-R2 自动触发](https://github.com/maizifei/slam-cloud-lab/actions/runs/50710116796)（提交 `8cba7e6fbdf09153f6c2187b88511b3fc265059e`），4 项本地数据获取预检通过，Actions 已进入队列；[P0 CI](https://github.com/maizifei/slam-cloud-lab/actions/runs/50710116733) 已触发。实际目录发现与完整下载待验收。

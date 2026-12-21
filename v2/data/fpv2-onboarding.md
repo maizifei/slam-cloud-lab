@@ -94,3 +94,5 @@ Actions Secrets (runtime only)
 ### C1-R2 目录诊断
 
 [Run 50709820887](https://github.com/maizifei/slam-cloud-lab/actions/runs/50709820887) 的实际结果 `auth_pass=true`，但 release structure not verified；没有下载文件。[C1-R2](fpv2/c1-r2-request.json) 在结构门控前记录限定目录脱敏 inventory；仅在用户确认范围的 root fingerprint 匹配时尝试根范围，识别唯一 traj/map release 父目录及安全相对路径。数据语义、完整 archive 及 source lock 门槛保持不变。
+
+[C1-R2 Run 50710116796](https://github.com/maizifei/slam-cloud-lab/actions/runs/50710116796) 已自动排队，本地 4 项测试通过。
