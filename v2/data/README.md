@@ -78,3 +78,14 @@ The user reports configuring Google Drive rclone credentials in Actions Secrets.
 Authenticated acquisition, full archive integrity, per-sequence sensor/reference semantics,
 normalization and runtime qualification remain separate gates. The plan is not an
 executable registry entry. No existing provider, sequence, or algorithm changes are implied.
+
+### Candidate plugin path (C3-A)
+`plugins/gdrive.py` is a source-only, explicit path + size/MD5/SHA-locked
+provider, independent of ROS and algorithms. `fpv2/normalize_candidate.py`
+registers its candidate normalizer only in the qualification process, reusing
+existing bundle checks and runner-local publish/restore; no executable catalog
+entry or legacy contract key changes. Its selective fingerprint records explicit
+decoder/provider dependencies. The candidate view contains raw LiDAR and three
+raw IMU streams only. GNSS, prior-map and reference-frame qualification remain
+separate gates; ROS1 Header.seq is not carried to ROS2. No raw files or reference
+are published as evidence.

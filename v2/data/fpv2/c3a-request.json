@@ -1,0 +1,107 @@
+{
+  "experiment_id": "V2-P1-06-C3-A",
+  "source_run": 50715715882,
+  "source_artifact": 17401978354,
+  "source": {
+    "provider": "gdrive-rclone",
+    "remote": "gdrive",
+    "dataset_directory": "FusionPortableV2_dataset_release"
+  },
+  "files": [
+    {
+      "bytes": 264551,
+      "md5": "016c9a22b2599be80d03ecc57cda6420",
+      "path": "groundtruth/traj/ugv_parking02.txt",
+      "sha256": "10651a8c10b7188e68ff0362e25b795d38ba0cb20dc4c9570355e2fd50e8501a"
+    },
+    {
+      "bytes": 1969161129,
+      "md5": "194c3d0896f276be5689dc200c5268e8",
+      "path": "sensor_data/ugv_parking02.7z",
+      "sha256": "226ff132a22ccc804d91927b1b8d5ba9cb00eb11a6a53aff6a92b436232eff99"
+    },
+    {
+      "bytes": 6091,
+      "md5": "be1b9b0272db0f59b4e5be585edddeae",
+      "path": "calibration_files/dataset_cfg/dataset_info.yaml",
+      "sha256": "50b1429af8878843ab4cff5cfe07cbdfe9954904dbd3b8d1ce0ee8f5b0bb4e45"
+    },
+    {
+      "bytes": 1342,
+      "md5": "fd3043b3ea6e58163ee243466a82086f",
+      "path": "calibration_files/dataset_cfg/dataset_sensor_calibration.yaml",
+      "sha256": "bc36f2b425efee2b20603756e71efe477c43642e98e65ca55db25b97c4fdd3b3"
+    },
+    {
+      "bytes": 2494,
+      "md5": "1a44f1544542fe0105a634de8474150b",
+      "path": "calibration_files/20230426_calib/calib/README.md",
+      "sha256": "33685db61b4f153c3eb388e3eb80207cd95137ef8bfca4db217cc0b92b5a1d5d"
+    },
+    {
+      "bytes": 1578,
+      "md5": "1688fc8c84a4c1c34f724bc27ccefdf9",
+      "path": "calibration_files/20230426_calib/calib/body_imu.yaml",
+      "sha256": "f3d4572224c3a318d8fa390b02e1b4c0249640c38973290ced57198c5dc9ab11"
+    },
+    {
+      "bytes": 1996,
+      "md5": "0e9e848cc18c5c18a6614d267e536a1b",
+      "path": "calibration_files/20230426_calib/calib/ouster00.yaml",
+      "sha256": "5527dc0c3623eb427acefe24ad59ea846e140f771d51c965d3fac446eec78b99"
+    },
+    {
+      "bytes": 468,
+      "md5": "f7400b086feca5c735aa7dde07979708",
+      "path": "calibration_files/20230426_calib/calib/ouster00_imu.yaml",
+      "sha256": "1ace8d11c72a5f40a574ea9981545a05f0ba2b05c295551049985691d29a44bc"
+    },
+    {
+      "bytes": 1086,
+      "md5": "3959a35b02ae0c17d3ebd536ea97c373",
+      "path": "calibration_files/20230426_calib/calib/3dm_imu.yaml",
+      "sha256": "62a6250553ff5b1815ec97a79c58937099e0cea83f1f17b3e72f6a282203af3b"
+    }
+  ],
+  "bag": {
+    "path": "ugv_parking02.bag",
+    "bytes": 7541787934,
+    "sha256": "68d626e00824ddd7daa204c5ad64d159b37d39c743f97c996ae427d21518b424"
+  },
+  "roles": {
+    "lidar": "/os_cloud_node/points",
+    "imu": "/os_cloud_node/imu/data_raw",
+    "imu_stim300": "/stim300/imu/data_raw",
+    "imu_3dm": "/3dm_ins/imu/data_raw"
+  },
+  "topics": [
+    {
+      "topic": "/3dm_ins/imu/data_raw",
+      "type": "sensor_msgs/Imu",
+      "count": 39264,
+      "md5": "6a62c6daae103f4ff57a132d6f95cec2"
+    },
+    {
+      "topic": "/os_cloud_node/imu/data_raw",
+      "type": "sensor_msgs/Imu",
+      "count": 7999,
+      "md5": "6a62c6daae103f4ff57a132d6f95cec2"
+    },
+    {
+      "topic": "/os_cloud_node/points",
+      "type": "sensor_msgs/PointCloud2",
+      "count": 800,
+      "md5": "1158d486dd51d683ce2f1be655c3c181"
+    },
+    {
+      "topic": "/stim300/imu/data_raw",
+      "type": "sensor_msgs/Imu",
+      "count": 16000,
+      "md5": "6a62c6daae103f4ff57a132d6f95cec2"
+    }
+  ],
+  "reference_scope": "conditional_INS_6dof_unregistered_frame_not_independent_GNSS_truth",
+  "executable_catalog": false,
+  "promotion": false
+}
+

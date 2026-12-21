@@ -1,0 +1,53 @@
+name: SLAM Cloud Lab v2 - FPV2 candidate normalization
+run-name: V2-P1-06-C3-A FPV2 locked LiDAR IMU candidate
+on:
+  push:
+    branches: [main]
+    paths: ['v2/data/fpv2/c3a-request.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: v2-fpv2-candidate
+  cancel-in-progress: false
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base
+    timeout-minutes: 150
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install independent provider and ROS serialization runtime
+        run: |
+          set -eo pipefail
+          mkdir -p evidence/fpv2-c3a
+          apt-get update -o Acquire::Retries=3
+          apt-get install -y --no-install-recommends rclone p7zip-full python3-yaml python3-lz4 ros-jazzy-rosbag2-py ros-jazzy-rosbag2-storage-default-plugins
+          apt-get clean
+          useradd --create-home --shell /bin/bash fpv2-check
+          { df -h .; dpkg-query -W rclone p7zip-full ros-jazzy-rosbag2-py ros-jazzy-rosbag2-storage-default-plugins; } > evidence/fpv2-c3a/environment.txt
+      - name: Candidate contract and ROS2 roundtrip preflight
+        run: |
+          set -eo pipefail
+          source /opt/ros/jazzy/setup.bash
+          python3 -m unittest discover -s v2/data/fpv2 -p test_candidate.py -v 2>&1 | tee evidence/fpv2-c3a/preflight.txt
+          python3 v2/data/fpv2/normalize_candidate.py --plan-only
+      - name: Acquire, normalize, deserialize and verify read-only sensor view
+        env:
+          GDRIVE_RCLONE_CONFIG: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+        run: |
+          set -eo pipefail
+          source /opt/ros/jazzy/setup.bash
+          python3 v2/data/fpv2/normalize_candidate.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-p1-06-c3a-compact-attempt-${{ github.run_attempt }}
+          path: evidence/fpv2-c3a/
+          if-no-files-found: warn
+          retention-days: 90
