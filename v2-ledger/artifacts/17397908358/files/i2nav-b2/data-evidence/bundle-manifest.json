@@ -1,0 +1,63 @@
+{
+  "calibration_path": "calibration.json",
+  "contract_key": "e25c76a41cf96d725991cebe96c0d504ddfec05466dd08f5bd81d2d3e6ecb9f2",
+  "conversion_snapshot": "b2e3378c238f8ba184e7be587a6ad7fe7a1e216f",
+  "dataset": "i2nav-robot",
+  "files": {
+    "calibration.json": "453858d8f26cfae51025494a28933f9fef088ad9805e6c9a70b097f016f1e075",
+    "conversion.json": "9d3f8df565225c376cfeaf59f7c810bbecea5c79e9b49a63217c87419a20eebf",
+    "reference/truth_adis_ned_unix.tum": "e09856b2910d28e7adf73e5dd118e050d7958c20285a6dcdd641544d71c7719c",
+    "reference/truth_mid360_enu_flu.tum": "cc8bffb9b1d7232c5572faa5d96d977c6a915c52ce9d608e1e4138e7d4e7b576",
+    "sensors/bag.db3": "33fc54751d42ba74d010a1d24cce0988d555282f16d6b7b96f46f945b191c386",
+    "sensors/metadata.yaml": "be46d6266faccc86ff240f1ccce6e26a448d84ce5ee5f08cd09278b3bd551ebd",
+    "source-receipt.json": "647906223facf3931d7814534ccf28aba06d5f8f69de070ed561066b8ee956d3"
+  },
+  "normalizer": "i2nav-robot",
+  "observation": {
+    "gnss_hz": 1,
+    "gnss_quality": "preserve original status/covariance; estimator strategy separate",
+    "imu_frame": "mid360_imu_flu",
+    "lidar": "livox_ros_driver2/msg/CustomMsg",
+    "native_contract_hash": "4d3624528aa70214feabe2fd65d86f8fa017aa0fa8ed6393e7c863463e34f302",
+    "semantics": "scan_start; offset_time ns; scan_end=start+max(offset_time)"
+  },
+  "provider": "onedrive-rclone",
+  "reference_evaluation_only": true,
+  "reference_path": "reference",
+  "reference_scope": "dense ADIS-derived reference transformed to internal MID360 IMU ENU; frozen initial 20 s alignment; not absolute geodetic accuracy",
+  "roles": {
+    "gnss": "/novatel/oem7/fix",
+    "gnss_secondary": "/ublox/f9p/fix",
+    "imu": "/livox/mid360/imu",
+    "lidar": "/livox/mid360/points"
+  },
+  "schema_version": 1,
+  "sensor_path": "sensors",
+  "sequence": "building00",
+  "topic_inventory": {
+    "/livox/mid360/imu": {
+      "count": 248858,
+      "first_record_ns": 1745721018243785143,
+      "last_record_ns": 1745722262538740396,
+      "type": "sensor_msgs/msg/Imu"
+    },
+    "/livox/mid360/points": {
+      "count": 12442,
+      "first_record_ns": 1745721018300256252,
+      "last_record_ns": 1745722262400242805,
+      "type": "livox_ros_driver2/msg/CustomMsg"
+    },
+    "/novatel/oem7/fix": {
+      "count": 1244,
+      "first_record_ns": 1745721019000000000,
+      "last_record_ns": 1745722262000000000,
+      "type": "sensor_msgs/msg/NavSatFix"
+    },
+    "/ublox/f9p/fix": {
+      "count": 1244,
+      "first_record_ns": 1745721019000254242,
+      "last_record_ns": 1745722262000017659,
+      "type": "sensor_msgs/msg/NavSatFix"
+    }
+  }
+}
