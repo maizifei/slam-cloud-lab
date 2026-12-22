@@ -1,10 +1,10 @@
 name: SLAM Cloud Lab v2 - diagnostic map ROS bridge
-run-name: V2-P1-07-A2-C0-A diagnostic ROS map observation bridge
+run-name: V2-P1-07-A2-C0-A-R diagnostic ROS map observation bridge
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['v2/map/a2c0a-request.json']
+    paths: ['v2/map/a2c0a-request.json', '.github/workflows/v2-p1-07-a2c0a.yml']
 permissions:
   contents: read
   actions: read
@@ -36,7 +36,11 @@ jobs:
         run: |
           mkdir -p "$OUT"
           source /opt/ros/jazzy/setup.bash
-          { cat /etc/os-release; git rev-parse HEAD; printenv ROS_DISTRO; dpkg-query -W ros-jazzy-rclpy ros-jazzy-nav-msgs ros-jazzy-rosgraph-msgs; } > "$OUT/cpu-environment.txt"
+          # Checkout marks the directory safe in its temporary HOME only.
+          # Trust this exact checkout for this command, never a wildcard/global override.
+          actual=$(git -c safe.directory="$GITHUB_WORKSPACE" -C "$GITHUB_WORKSPACE" rev-parse HEAD)
+          test "$actual" = "$GITHUB_SHA"
+          { cat /etc/os-release; printf 'checkout_sha=%s\n' "$actual"; printf 'uid=%s workspace_owner=%s\n' "$(id -u)" "$(stat -c %u "$GITHUB_WORKSPACE")"; printenv ROS_DISTRO; dpkg-query -W ros-jazzy-rclpy ros-jazzy-nav-msgs ros-jazzy-rosgraph-msgs; } > "$OUT/cpu-environment.txt"
           python3 -m unittest discover -s v2/map -p test_c0a.py -v 2>&1 | tee "$OUT/self-test.txt"
       - name: Verify frozen C2 and LIO ZIPs and prepare isolated input
         env:

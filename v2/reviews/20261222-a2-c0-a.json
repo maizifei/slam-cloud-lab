@@ -1,0 +1,41 @@
+{
+  "experiment_id": "V2-P1-07-A2-C0-A",
+  "run_id": 50941717831,
+  "job_id": 157259177459,
+  "revision": "9161a72c8d07f68e28268b649d3cec301a1b66b1",
+  "conclusion": "failure",
+  "failed_step": "Record environment and run pure gate tests",
+  "failure": "Git dubious ownership (exit 128); checkout safe.directory configured in action temporary HOME",
+  "completed": [
+    "container",
+    "dependencies",
+    "checkout"
+  ],
+  "not_run": [
+    "pure gate tests",
+    "source ZIP preparation",
+    "ROS DDS"
+  ],
+  "artifact": {
+    "id": 17497872037,
+    "sha256": "a71b9dd7b23fc3e03e39a6a3494ebda6791a730b407708091fdd764197cc1d03",
+    "members": [
+      "cpu-environment.txt"
+    ],
+    "ledger_status": "compact_saved"
+  },
+  "qualification": null,
+  "promotion": false,
+  "next": {
+    "retry": "V2-P1-07-A2-C0-A-R",
+    "change": "workflow-only exact per-command safe.directory and SHA check",
+    "local_unit_tests": 7,
+    "source_preflight": {
+      "records": 413,
+      "startup_withheld": 35,
+      "matcher_rejected": 35,
+      "diagnostic_poses": 343,
+      "hf_eligible": 0
+    }
+  }
+}
