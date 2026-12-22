@@ -2,7 +2,7 @@
 
 可使用浏览器查找实验名、Run ID、分支、SHA、Artifact ID 或数据集。所有时间为 UTC。每次归档更新此页。
 
-执行次数：388；产物数：357；已提取紧凑证据：305。
+执行次数：389；产物数：357；已提取紧凑证据：305。
 
 工作流成功仅表示该工作流的检查通过，算法精度需看证据中的指标和资格记录。
 
@@ -10,6 +10,7 @@
 
 | Run / Attempt | 工作流 | 实验 ID | 状态 | 分支 | 提交 | 作业和产物 |
 |---|---|---|---|---|---|---|
+| [50977615121/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50977615121) | SLAM Cloud Lab v2 - evidence ledger | — | success | main | `e09ed38812` | [记录](runs/50977615121/attempt-1.json) · 0 产物 · 0 文件 |
 | [50977550914/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50977550914) | SLAM Cloud Lab v2 - evidence ledger | — | success | main | `e09ed38812` | [记录](runs/50977550914/attempt-1.json) · 0 产物 · 0 文件 |
 | [50976718487/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50976718487) | V2-P1-07-A2-C0-B3-B1-R same-runner batch stream diagnosis | V2-P1-07-A2-C0-B3-B1-R | success | main | `e09ed38812` | [记录](runs/50976718487/attempt-1.json) · 2 产物 · 22 文件 |
 | [50976718496/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50976718496) | V2-P1-07-A2-C0-B3-B2-S local-first late map registration | V2-P1-07-A2-C0-B3-B2-S | success | main | `e09ed38812` | [记录](runs/50976718496/attempt-1.json) · 2 产物 · 14 文件 |
