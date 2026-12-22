@@ -1,0 +1,38 @@
+{
+  "local_delivery_ns": 50000000,
+  "max_age_ns": 250000000,
+  "max_association_s": 0.025,
+  "min_postapproval_packets": 10,
+  "min_geometric_accept_fraction": 0.8,
+  "min_timely_accept_fraction": 0.95,
+  "max_inflight": 1,
+  "baseline_equivalence_m_rms": 0.1,
+  "baseline_equivalence_deg_rms": 1.0,
+  "max_imu_step_m": 0.5,
+  "max_imu_step_deg": 10.0,
+  "gnss_enabled": false,
+  "promotion": false,
+  "experiment_id": "V2-P1-07-A2-C0-B3-C2",
+  "arms": [
+    "clean",
+    "map_off"
+  ],
+  "source_run": 51009202693,
+  "source": {
+    "id": 17528452348,
+    "sha256": "1ce9a14b18d3ef8ee5f0b609d05d2d65e703c256ec15de7bf513aa0175aa0720"
+  },
+  "source_manifest_sha256": "379bea3290d1c382e8ed19bfc7fcd4a4dbdb2fdcd9a8a79b5fbb6b3c00ae34b5",
+  "map": {
+    "id": 17066024061,
+    "sha256": "e8dbe944ab1a3ca17dcf23514bc700f431a5baf60e271c9e6f02e4f0a406579f"
+  },
+  "map_sha256": "cdbc1b851cc36b2cf051e3cb6bcfe4f6f606a9b43731b68f61ce1ccfd4a187c5",
+  "prior": {
+    "id": 17443938149,
+    "sha256": "74d8d7ff1698d5ed448c1a4fc072d032788a802a99500f34f700b871c5d31f40"
+  },
+  "prior_seed_sha256": "c6308cbb51b0e989bae2299e8c959643c2ec9409b0499b9c8c27f8c316c563fa",
+  "startup_packet_manifest_sha256": "285ae08690c904b61906fa8004504cd160b19d46710667e3e9c378d7e8b26044",
+  "runtime_gate": "real source IMU first eligible tick after 50 ms; same 25 ms association, 250 ms map age"
+}
