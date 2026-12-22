@@ -2,7 +2,7 @@
 
 可使用浏览器查找实验名、Run ID、分支、SHA、Artifact ID 或数据集。所有时间为 UTC。每次归档更新此页。
 
-执行次数：378；产物数：349；已提取紧凑证据：297。
+执行次数：379；产物数：349；已提取紧凑证据：297。
 
 工作流成功仅表示该工作流的检查通过，算法精度需看证据中的指标和资格记录。
 
@@ -10,6 +10,7 @@
 
 | Run / Attempt | 工作流 | 实验 ID | 状态 | 分支 | 提交 | 作业和产物 |
 |---|---|---|---|---|---|---|
+| [50960292129/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50960292129) | SLAM Cloud Lab v2 - evidence ledger | — | success | main | `c1126de69f` | [记录](runs/50960292129/attempt-1.json) · 0 产物 · 0 文件 |
 | [50959364375/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50959364375) | SLAM Cloud Lab v2 - evidence ledger | — | success | main | `c1126de69f` | [记录](runs/50959364375/attempt-1.json) · 0 产物 · 0 文件 |
 | [50959364385/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50959364385) | SLAM Cloud Lab v2 - P0 CI | — | success | main | `c1126de69f` | [记录](runs/50959364385/attempt-1.json) · 0 产物 · 0 文件 |
 | [50959364416/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50959364416) | V2-P1-07-A2-C0-B3-A ROS sensor to native HF | V2-P1-07-A2-C0-B3-A | success | main | `c1126de69f` | [记录](runs/50959364416/attempt-1.json) · 2 产物 · 14 文件 |
