@@ -1,5 +1,5 @@
 name: SLAM Cloud Lab v2 - Map HF full query source
-run-name: V2-P1-07-A2-C0-B3-C1-R full query source qualification
+run-name: V2-P1-07-A2-C0-B3-C1-R2 full query source qualification
 on:
   workflow_dispatch:
   push:
@@ -35,7 +35,11 @@ jobs:
           /usr/bin/python3 -m unittest discover -s v2/data/integrity -v 2>&1 | tee evidence/v2-map-split-a2a/plan-integrity-tests.log
       - name: Resolve fixed map and data inputs
         id: resolve
-        run: /usr/bin/python3 v2/map/seed_diag.py plan
+        run: /usr/bin/python3 v2/map/c0b3c1_inputs.py plan
+      - name: Verify direct prefix artifact and frozen semantics before heavy job
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: /usr/bin/python3 v2/map/c0b3c1_inputs.py recover
       - name: Preflight exact upstream source patch before allocating the heavy replay job
         run: |
           set -eo pipefail
@@ -249,7 +253,7 @@ jobs:
           set -eo pipefail
           source /opt/ros/jazzy/setup.bash
           source ws/install/setup.bash
-          python3 benchmark-control/v2/map/seed_diag.py plan
+          python3 benchmark-control/v2/map/c0b3c1_inputs.py plan
           # Explicitly trust only this checked-out repository in the container.
           git config --global --add safe.directory "$(pwd -P)"
           test "$(git rev-parse HEAD)" = 78fd3702bfae619f37629aa3558969e0f99ea401
@@ -269,7 +273,7 @@ jobs:
           { lscpu; cat /proc/cpuinfo | head -40 || true; } > evidence/v2-map-split-a2a/cpu-environment.txt
           rm -rf map-diag-build map-diag-log
           df -h .
-      - name: Recover checksum-locked original B/C products from checkpoint
+      - name: Recover only direct short source artifact (no historic map)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -277,7 +281,8 @@ jobs:
           # GH CLI is not assumed present in the ROS container.
           apt-get install -y --no-install-recommends gh python3-scipy ros-jazzy-rosbag2-py ros-jazzy-ros2bag
           umask 077
-          python3 benchmark-control/v2/map/seed_diag.py recover
+          python3 benchmark-control/v2/map/c0b3c1_inputs.py recover
+          python3 benchmark-control/v2/map/c0b3c1_inputs.py check-build
       - uses: actions/checkout@v4
         with:
           ref: ${{ needs.plan.outputs.snapshot }}
@@ -299,14 +304,13 @@ jobs:
           python3 ../benchmark-control/v2/data/cli.py normalize --dataset rtk-slam --sequence construction_seq2
           python3 ../benchmark-control/v2/data/cli.py verify --dataset rtk-slam --sequence construction_seq2
           python3 ../benchmark-control/v2/data/integrity/bag_semantic.py snapshot --bag bundle/sensors --out data-evidence/current-logical.json
-      - name: Prepare verified sensor-only view and read-only map
+      - name: Prepare isolated verified sensor-only view (no map restored)
         run: |
           set -eo pipefail
-          python3 benchmark-control/v2/map/seed_diag.py prepare
+          python3 benchmark-control/v2/map/c0b3c1_inputs.py prepare
           source /opt/ros/jazzy/setup.bash
           source ws/install/setup.bash
           python3 benchmark-control/v2/map/c0b3c1_source.py prepare
-          cp benchmark-control/v2/map/sensor_qos_diag.yaml evidence/v2-map-split-a2a/sensor_qos.yaml
 
       - name: Full 1x sensor-only replay and dense packet capture
         run: |
@@ -315,7 +319,7 @@ jobs:
           test "$(id -u map-bench)" != "$(stat -c %u .)"
           test "$(id -u map-bench)" != 0
           # Explicit access check, not just chmod. Earlier UID collision was diagnosed.
-          for d in runner-store map-reference d1-private a2b1-prior b1d-private b2a-private full-source; do
+          for d in runner-store prefix-private full-source; do
             chown root:root "$d"; chmod 0700 "$d"
             ! runuser -u map-bench -- test -x "$(realpath "$d")" || exit 2
           done
@@ -323,8 +327,9 @@ jobs:
           find benchmark-control/v2/map -maxdepth 1 -name '*reference*json' -exec chown root:root {} + -exec chmod 0400 {} +
           runuser -u map-bench -- test ! -r "$(realpath benchmark-control/v2/map/c0b3c-reference-result.json)"
           runuser -u map-bench -- test ! -w "$(realpath runner-input/sensors)"
-          map="$(realpath ws/src/super-lio/src/super_lio/run14c-map/map.pcd)"
-          chown root:root "$map"; chmod 0400 "$map"
+          map="$(pwd -P)/ws/src/super-lio/src/super_lio/run14c-map/map.pcd"
+          test ! -e "$map"
+          test ! -e map-reference
           runuser -u map-bench -- test ! -r "$map"
           mkdir split-private
           chown map-bench:map-bench split-private

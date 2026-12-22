@@ -82,6 +82,10 @@ def qualify(r):
         v,bad=parse(OUT/f'expected_{k}.stamps');require(not bad,'expected stamps invalid')
         deliveries[k]=receipt(v,*parse(CAP/f'{k}.stamps'))
     require(all(v['exact_ordered_match'] for v in deliveries.values()),'full sensor transport mismatch')
+    for k in ('imu','lidar'):
+        prior,bad=parse(Path('prefix-private')/f'{k}.stamps');now,err=parse(CAP/f'{k}.stamps')
+        require(not bad and not err and now[:len(prior)]==prior,'historical exact sensor callback prefix mismatch: '+k)
+    require(sha(OUT/'mapping.yaml')==r['prefix']['mapping_config_sha256'] and sha(OUT/'sensor_qos.yaml')==r['prefix']['sensor_qos_sha256'],'configuration changed after replay')
     graph=read(CAP/'qualification.json')
     require(graph.get('qualification_pass') and all(any(x['name']=='super_lio' and x['reliability']=='1' for x in graph['sensor_subscriptions'][t]) for t in ('/livox/imu','/rtk/livox_lidar')),'reliable graph barrier')
     local=track(CAP/'local.txt');dense=track(CAP/'dense/packets.txt',True);ds=track(CAP/'packets.txt',True)
@@ -99,7 +103,7 @@ def qualify(r):
     timing=timing[len(timing)-len(pts):]
     require(all(abs(a-t/1e9)<=2e-6 for t,(a,b) in zip(pts,timing)),'state timestamp association')
     dt=max(abs(a-b) for a,b in timing);require(dt<=.02,'scan-end offset')
-    previous=track(Path('b2a-private/local.txt'));common=sorted(set(previous)&set(local))
+    previous=track(Path('prefix-private/local.txt'));common=sorted(set(previous)&set(local))
     require(len(common)>=.95*len(previous),'short source time-prefix coverage')
     rms=math.sqrt(sum(math.dist(local[t][:3],previous[t][:3])**2 for t in common)/len(common))
     require(rms<=r['max_prefix_position_rms_m'],'local prefix changed')

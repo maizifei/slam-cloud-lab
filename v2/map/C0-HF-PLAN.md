@@ -135,3 +135,8 @@ See [B3-A qualification](c0b3a-result.json) and [B3-B1 plan](C0-B3B-PLAN.md). Se
 ## C1-R dependency retry
 
 [Initial C1 51002599548](https://github.com/maizifei/slam-cloud-lab/actions/runs/51002599548) failed before any replay: 3 Python test import errors, NumPy absent. [Result](c0b3c1-first-attempt-result.json), [plan](C0-B3C1-PLAN.md). C1-R declares NumPy/SciPy/PyYAML on plan runner and preserves tests/logs; same data, source logic, gate values. Local reconstructed snapshot maps 41/41 pass; exact CI replay remains pending. No algorithm/accuracy/promotion claims. Proceed C2 only after complete source qualification.
+
+
+## C1-R failed obsolete historical recovery; C1-R2 direct source
+
+[Actual C1-R 51003710587](https://github.com/maizifei/slam-cloud-lab/actions/runs/51003710587), [failure receipt](c0b3c1-r-result.json). Plan 42 tests pass, cached underlays and diagnostic compilation pass; older A2-B1 chain rejected changed generic data contract key. Exact old/current artifact fields independently checked: same semantic lock, decoder, algorithm, map and duration/stride, distinct pinned contract keys. C1-R2 uses direct actual B2-A source 17443499748: [real local direct-prefix receipt](c0b3c1-r2-local-prefix-preflight.json), [binary/source identity](c0b3c1-r2-build-preflight.json). Current normalized data must independently pass exact raw source, calibration, full normalized semantics, exact ordered sensor delivery and historical callback prefix; no historic map or localization reference restore. See [plan](C0-B3C1-PLAN.md). No full replay or accuracy claim yet; C2 after C1 true gate.
