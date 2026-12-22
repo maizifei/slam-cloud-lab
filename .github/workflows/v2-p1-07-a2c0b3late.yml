@@ -1,0 +1,168 @@
+name: SLAM Cloud Lab v2 - local first late map registration
+run-name: V2-P1-07-A2-C0-B3-B2-S local-first late map registration
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['v2/map/a2c0b3late-request.json', '.github/workflows/v2-p1-07-a2c0b3late.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: v2-map-hf-late
+  cancel-in-progress: false
+jobs:
+  native-graph:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base
+    timeout-minutes: 180
+    defaults:
+      run:
+        shell: bash
+    env:
+      OUT: evidence/v2-map-c0b3late
+      CMAKE_BUILD_PARALLEL_LEVEL: '2'
+      MAKEFLAGS: '-j2'
+    steps:
+      - name: Provision pinned build recipe dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends build-essential pkg-config cmake git libeigen3-dev libboost-all-dev libtbb-dev libpcl-dev libgoogle-glog-dev libgflags-dev libyaml-cpp-dev python3-colcon-common-extensions python3-numpy python3-yaml curl zstd ros-jazzy-pcl-conversions ros-jazzy-tf2-eigen ros-jazzy-urdf ros-jazzy-kdl-parser ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-rosidl-default-generators ros-jazzy-visualization-msgs
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: '78fd3702bfae619f37629aa3558969e0f99ea401'
+          path: frozen
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: '042ed37914c387ba1b189786db3a2f1afbf44b94'
+          path: frozen13
+          persist-credentials: false
+      - name: Pin HF and GTSAM and validate legacy native key
+        id: locks
+        run: |
+          set -eo pipefail
+          mkdir -p "$OUT" deps
+          test "$(git -c safe.directory="$GITHUB_WORKSPACE" rev-parse HEAD)" = "$GITHUB_SHA"
+          for spec in 'gtsam borglab/gtsam 71a25ca36c084cbad1f872e812d6d97fbadfdb05' 'hf leggedrobotics/holistic_fusion 6e2b3a8841d022552f83cfa90149ff2044645723'; do
+            read -r dir repo sha <<< "$spec"
+            git init -q "deps/$dir"
+            git -C "deps/$dir" remote add origin "https://github.com/$repo.git"
+            git -C "deps/$dir" fetch --depth 1 origin "$sha"
+            git -C "deps/$dir" checkout --detach FETCH_HEAD
+            test "$(git -C "deps/$dir" rev-parse HEAD)" = "$sha"
+            echo "$dir $sha" >> "$OUT/source-revisions.txt"
+          done
+          abi=$( { uname -m; c++ --version; dpkg-query -W -f='${Package}=${Version}\n' | sort; } | sha256sum | cut -d' ' -f1 )
+          legacy=$( { echo native-v1; echo "$abi"; git -C deps/gtsam rev-parse HEAD; echo c0796f04c143143899c87a773d9f6b7136453c0b; sed -n '/^          cmake -S deps\/gtsam /p; /^          cmake -S deps\/livox-sdk2 /p' frozen/.github/workflows/jazzy-build.yml; } | sha256sum | cut -d' ' -f1 )
+          echo "legacy=$legacy" >> "$GITHUB_OUTPUT"
+          echo "gtsam=$( { echo "$abi"; git -C deps/gtsam rev-parse HEAD; sha256sum .github/workflows/v2-p1-07-a2c0b1.yml; } | sha256sum | cut -d' ' -f1 )" >> "$GITHUB_OUTPUT"
+          printf 'abi=%s\nlegacy=%s\n' "$abi" "$legacy" > "$OUT/cache-fingerprints.txt"
+          { cat /etc/os-release; c++ --version; nproc; free -h; df -h .; } > "$OUT/cpu-environment.txt"
+          # Pinned prior source patch; no change to existing v1 or shared adapter.
+          python3 frozen13/scripts/instrument_hf.py deps/hf
+          python3 frozen13/experiments/run13e2br/patch_absolute_association.py deps/hf
+          python3 v2/map/c0b1_patch.py deps/hf
+          git -C deps/hf diff > "$OUT/hf-map-experiment.patch"
+          python3 - <<'PY'
+          import json,os,pathlib,hashlib
+          files=['v2/map/a2c0b3late-request.json','v2/map/c0b3late_prepare.py','v2/map/c0b3late_audit.py','v2/map/c0b3late/replay.cpp','v2/map/c0b3late/CMakeLists.txt','v2/map/a2c0b2-request.json','v2/map/c0b1_patch.py','v2/map/c0b2/replay.cpp','v2/map/c0b2_audit.py','v2/map/c0b2_prepare.py','v2/map/c0b2/CMakeLists.txt','v2/map/c0a_prepare.py','v2/map/map_bridge_gate.py','v2/map/a2c0a-request.json','frozen13/scripts/instrument_hf.py','frozen13/experiments/run13e2br/patch_absolute_association.py']
+          out=pathlib.Path(os.environ['OUT'])
+          q={'experiment_id':'V2-P1-07-A2-C0-B3-B2-S','run_id':int(os.environ['GITHUB_RUN_ID']),'revision':os.environ['GITHUB_SHA'],'files':{f:hashlib.sha256(pathlib.Path(f).read_bytes()).hexdigest() for f in files},'promotion':False}
+          (out/'execution-receipt.json').write_text(json.dumps(q,indent=2)+'\n')
+          PY
+      - name: Restore exact prior native underlay (only matching ABI and recipe)
+        id: legacy
+        if: steps.locks.outputs.legacy == '7d4eed34fde80ff32626486d7c0f2974514bf659b94ddb5b68331034f8415138'
+        uses: actions/cache/restore@v4
+        with:
+          path: cache/native.tar.zst
+          key: jazzy-native-${{ steps.locks.outputs.legacy }}
+      - name: Restore exact standalone GTSAM cache
+        if: steps.legacy.outputs.cache-hit != 'true'
+        id: gtsam
+        uses: actions/cache/restore@v4
+        with:
+          path: cache/gtsam.tar.zst
+          key: c0b-gtsam-${{ steps.locks.outputs.gtsam }}
+      - name: Restore or compile pinned GTSAM
+        run: |
+          set -eo pipefail
+          if [[ "${{ steps.legacy.outputs.cache-hit }}" == true ]]; then
+            tar -C / -I zstd -xf cache/native.tar.zst
+            echo exact_legacy_native > "$OUT/native-cache.txt"
+          elif [[ "${{ steps.gtsam.outputs.cache-hit }}" == true ]]; then
+            tar -C / -I zstd -xf cache/gtsam.tar.zst
+            echo exact_standalone_gtsam > "$OUT/native-cache.txt"
+          else
+            cmake -S deps/gtsam -B deps/gtsam/build -DCMAKE_BUILD_TYPE=Release -DGTSAM_BUILD_TESTS=OFF -DGTSAM_BUILD_EXAMPLES_ALWAYS=OFF -DGTSAM_ALLOW_DEPRECATED_SINCE_V43=OFF -DGTSAM_BUILD_WITH_MARCH_NATIVE=OFF -DGTSAM_POSE3_EXPMAP=ON -DGTSAM_ROT3_EXPMAP=ON -DGTSAM_USE_QUATERNIONS=ON -DGTSAM_USE_SYSTEM_EIGEN=ON 2>&1 | tee "$OUT/gtsam-configure.txt"
+            cmake --build deps/gtsam/build --parallel 2 2>&1 | tee "$OUT/gtsam-build.log"
+            cmake --install deps/gtsam/build
+            mkdir -p cache
+            sed 's|^/||' deps/gtsam/build/install_manifest.txt > cache/gtsam-manifest.txt
+            test -s cache/gtsam-manifest.txt
+            tar -C / --no-recursion -I 'zstd -3 -T2' -cf "$PWD/cache/gtsam.tar.zst" -T "$PWD/cache/gtsam-manifest.txt"
+            echo built_pinned_gtsam > "$OUT/native-cache.txt"
+          fi
+          ldconfig
+      - uses: actions/cache/save@v4
+        if: steps.legacy.outputs.cache-hit != 'true' && steps.gtsam.outputs.cache-hit != 'true'
+        continue-on-error: true
+        with:
+          path: cache/gtsam.tar.zst
+          key: c0b-gtsam-${{ steps.locks.outputs.gtsam }}
+      - name: Build isolated HF core and upstream native tests
+        run: |
+          set -eo pipefail
+          cmake -S deps/hf/holistic_fusion -B deps/hf/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$PWD/hf-install" -DBUILD_TESTING=ON 2>&1 | tee "$OUT/hf-configure.txt"
+          cmake --build deps/hf/build --parallel 2 2>&1 | tee "$OUT/hf-build.log"
+          ctest --test-dir deps/hf/build --output-on-failure 2>&1 | tee "$OUT/hf-ctest.txt"
+          cmake --install deps/hf/build
+          cmake -S v2/map/c0b3late -B hf-fixture-build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$PWD/hf-install" 2>&1 | tee "$OUT/fixture-configure.txt"
+          cmake --build hf-fixture-build --parallel 2 2>&1 | tee "$OUT/fixture-build.log"
+          sha256sum hf-fixture-build/c0b3late_replay hf-install/lib/libholistic_fusion.so > "$OUT/binary-sha256.txt"
+
+
+      - name: Recover actual B3-B startup receipt and identical B2 sensor tape
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eo pipefail
+          apt-get install -y --no-install-recommends gh
+          python3 v2/map/c0b2_prepare.py --out /tmp/c0late-input
+          python3 v2/map/c0b3late_prepare.py --fixture /tmp/c0late-input --prior /tmp/c0late-prior
+          cp /tmp/c0late-input/late-receipt.json "$OUT/source-receipt.json"
+          cp /tmp/c0late-prior/startup-qualification.json "$OUT/prior-startup-qualification.json"
+      - name: Real native local-first graph, delayed gauge registration, fixed-world transformed map factors
+        run: |
+          set -eo pipefail
+          export LD_LIBRARY_PATH="$PWD/hf-install/lib:${LD_LIBRARY_PATH:-}"
+          approval=$(python3 -c "import json;print(json.load(open('v2/map/a2c0b3late-request.json'))['approval_source_lower_bound_ns'])")
+          failed=0
+          for arm in map_off clean; do
+            mkdir -p "$OUT/$arm"
+            if ! timeout 120s hf-fixture-build/c0b3late_replay "$arm" /tmp/c0late-input "$OUT/$arm" "$approval" 2>&1 | tee "$OUT/$arm/native.log"; then
+              echo "$arm failed" >> "$OUT/failed-arms.txt"
+              failed=1
+            fi
+          done
+          test "$failed" = 0
+          python3 v2/map/c0b3late_audit.py "$OUT" /tmp/c0late-input /tmp/c0late-prior
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-p1-07-a2-c0-b3-b2-s-compact-attempt-${{ github.run_attempt }}
+          path: |
+            evidence/v2-map-c0b3late/*.json
+            evidence/v2-map-c0b3late/*.txt
+            evidence/v2-map-c0b3late/*.patch
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-p1-07-a2-c0-b3-b2-s-raw-attempt-${{ github.run_attempt }}
+          path: evidence/v2-map-c0b3late/
+          retention-days: 14

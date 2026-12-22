@@ -1,0 +1,95 @@
+name: SLAM Cloud Lab v2 - online map timing retry
+run-name: V2-P1-07-A2-C0-B3-B1-R same-runner batch stream diagnosis
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['v2/map/a2c0b3b-retry-request.json', '.github/workflows/v2-p1-07-a2c0b3b-r.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: v2-map-hf-b3b-r
+  cancel-in-progress: false
+jobs:
+  measured:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    defaults:
+      run:
+        shell: bash
+    env:
+      ROOT: /tmp/v2-offline-yaw
+      OUT: evidence/v2-map-c0b3b-r
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify role permissions and install minimal Python dependencies
+        run: |
+          set -eo pipefail
+          mkdir -p "$OUT"
+          bash v2/map/test_yaw_permissions.sh | tee "$OUT/acl-selftest.txt"
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3-numpy python3-scipy python3-yaml
+          { cat /etc/os-release; nproc; free -h; git rev-parse HEAD; /usr/bin/python3 -c 'import numpy, scipy; print(numpy.__version__,scipy.__version__)'; } > "$OUT/cpu-environment.txt"
+      - name: Recover exact B3-A receipts and frozen actual clouds and map
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eo pipefail
+          /usr/bin/python3 v2/map/c0b3b_prepare.py --root "$ROOT" --out "$OUT"
+          mkdir -p "$ROOT/code"
+          cp -r v2 "$ROOT/code/"
+          chmod -R a+rX "$ROOT/code"
+          sudo bash v2/map/yaw_permissions.sh prepare "$ROOT" | tee "$OUT/isolation.txt"
+          sudo install -o root -g root -m 0444 "$ROOT/private/approved-seed.txt" "$ROOT/input/frozen-tracking-seed.txt"
+          sudo chown root:map-bench "$ROOT/input/frozen-tracking-seed.txt"
+          sudo chmod 0440 "$ROOT/input/frozen-tracking-seed.txt"
+          python3 - <<'PY'
+          import hashlib,json,os,pathlib
+          files=['v2/map/a2c0b3b-retry-request.json','v2/map/c0b3b_retry.py','v2/map/a2c0b3b-request.json','v2/map/c0b3b_prepare.py','v2/map/c0b3b_startup.py','v2/map/c0b3b_tracking.py','v2/map/c0b3b/stream_adapter.py','v2/map/map_match_c1.cpp','v2/map/yaw_search.py','v2/map/startup_guard.py','v2/map/offline_yaw_diag.py','v2/map/map_bridge_gate.py','v2/map/map_observation_contract.py','.github/workflows/v2-p1-07-a2c0b3b-r.yml']
+          q=dict(experiment_id='V2-P1-07-A2-C0-B3-B1-R',run_id=int(os.environ['GITHUB_RUN_ID']),revision=os.environ['GITHUB_SHA'],files={f:hashlib.sha256(pathlib.Path(f).read_bytes()).hexdigest() for f in files},promotion=False)
+          pathlib.Path(os.environ['OUT'],'execution-receipt.json').write_text(json.dumps(q,indent=2,sort_keys=True)+'\n')
+          PY
+
+      - name: Compile original C1 and derived stream matcher in same environment
+        run: |
+          set -eo pipefail
+          sudo apt-get install -y --no-install-recommends g++ pkg-config libpcl-dev
+          /usr/bin/python3 v2/map/c0b3b/stream_adapter.py "$ROOT/matcher-stream.cpp"
+          g++ -std=c++17 -O1 v2/map/map_match_c1.cpp -o "$ROOT/matcher-original" $(pkg-config --cflags --libs pcl_io pcl_filters pcl_registration pcl_kdtree)
+          g++ -std=c++17 -O1 "$ROOT/matcher-stream.cpp" -o "$ROOT/matcher-stream" $(pkg-config --cflags --libs pcl_io pcl_filters pcl_registration pcl_kdtree)
+          "$ROOT/matcher-original" --self-test | tee "$OUT/geometry-selftest.txt"
+          "$ROOT/matcher-stream" --self-test | tee -a "$OUT/geometry-selftest.txt"
+          sha256sum v2/map/map_match_c1.cpp "$ROOT/matcher-stream.cpp" "$ROOT/matcher-original" "$ROOT/matcher-stream" > "$OUT/matcher-sha256.txt"
+          { pkg-config --modversion pcl_registration; lscpu; g++ --version; dpkg-query -W 'libpcl*' 'libeigen3*'; } >> "$OUT/cpu-environment.txt"
+      - name: Original batch, derived batch, 1x causal stream; preserve evidence before gate
+        run: |
+          set -eo pipefail
+          sudo /usr/bin/python3 v2/map/c0b3b_retry.py --root "$ROOT" --out "$OUT" --exe "$ROOT/matcher-stream" --original "$ROOT/matcher-original"
+          sha256sum -c "$OUT/matcher-sha256.txt"
+      - name: Make retained diagnostics readable after all workers have stopped
+        if: always()
+        run: |
+          if [[ -d "$OUT" ]]; then
+            sudo chmod -R a+rX "$OUT"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-p1-07-a2-c0-b3-b1-r-compact-attempt-${{ github.run_attempt }}
+          path: |
+            evidence/v2-map-c0b3b-r/*.json
+            evidence/v2-map-c0b3b-r/*.txt
+            evidence/v2-map-c0b3b-r/*/*regression.json
+          retention-days: 90
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-p1-07-a2-c0-b3-b1-r-raw-attempt-${{ github.run_attempt }}
+          path: evidence/v2-map-c0b3b-r/
+          retention-days: 14
+          if-no-files-found: warn

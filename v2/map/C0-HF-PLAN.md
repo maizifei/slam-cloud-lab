@@ -103,3 +103,7 @@ See [actual B2 qualification](c0b2-result.json) and [B3-A plan](C0-B3-PLAN.md). 
 
 ## C0-B3-A passed; B3-B1 actual timing dispatched
 See [B3-A qualification](c0b3a-result.json) and [B3-B1 plan](C0-B3B-PLAN.md). Separate measured causal pointcloud tracking and full-circle search jobs. Actual age and moving-start determine B3-B2 design; no production promotion.
+
+## C0-B3-B1 reviewed; parallel B3-B1-R and B3-B2-S
+
+[Review, actual measurements and experimental decisions](C0-B3B1-REVIEW.md), [startup result](c0b3b1-startup-result.json), [artifact verification](c0b3b1-review.json). Search approved at measured +25.375510 s after fifth input; robot had moved 20.996 m and 97.424 deg by the earliest approval; static initialization at approval is invalid. Tracking historical regression stopped before evidence persisted. Run same-runner original/derived batch and paced clean/drop stream with evidence-before-gate (unchanged thresholds). In parallel validate local-first native HF with delayed external gauge registration, 540 LIO, 0/30 fixed map factors and paired B2 map-off equivalence. Actual startup availability lower bound, subsequent delivery simulated; no independent GT or promotion. Then measured-delivery ROS/HF integration and independent precision qualification.
