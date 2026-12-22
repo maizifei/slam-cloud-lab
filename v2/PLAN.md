@@ -577,3 +577,10 @@ A1-F [独立完整序列请求](map/a1-full-request.json)，保持算法 snapsho
 - [C0-B1 run 50950550551](https://github.com/maizifei/slam-cloud-lab/actions/runs/50950550551) 两项任务均 success：上游4/4测试，实际固定地图X(k)因子5/0、两条非因果关联拒绝、19/20 native updates。合成轨迹末端差 0.016566 m 非精度结论。原始IMU完整119819条语义匹配，短窗12017条、约60.08s。实际ZIP SHA及原始receipt见 [C0-B2 review](map/C0-B2-REVIEW.md) 与 [input review](map/c0b2-input-review.json)。
 - 自动进入 [C0-B2 request](map/a2c0b2-request.json)：原始IMU、冻结LIO与C2地图候选，四arm分别 map_off、clean、drop、clean_loose (0/54/44/54 map factor expected); 540 post-approval LIO states。使用同一冻结原生HF、GTSAM，原生严格25ms关联；50ms模拟交付；启动seed从第一帧匹配位姿推导T_map_odom，应用到第五帧批准对应状态；相同seed、1x paced sensor time、不读GNSS/reference、不修改正式适配器。
 - 本地五ZIP预检成功：启动静态与重力一致性通过；Python语法、YAML与shell检查通过；原生实际编译/回放待CI。审计实际factor source timestamp/key、更新、轨迹连续性、候选一致性、paired差与drop恢复，不使用候选一致性作为独立精度；固定高斯noise假设、非标定，未实现在线ROS matcher→HF全链路；不晋升B/C。后续只有B2实际因子/连续性验收才进 C0-B3 实时 consumer 和独立交叉场景，A2-C/V2-08/V2-09计划保持。
+
+
+### C0-B2 验收及 C0-B3-A ROS2 实际消息融合（2026-12-22）
+
+- [C0-B2 50953765409](https://github.com/maizifei/slam-cloud-lab/actions/runs/50953765409) 成功。已实际下载并验证 compact/raw ZIP SHA 及相同qualification/source receipt；[正式结果](map/c0b2-result.json)。上游 4/4、四组 native 540 LIO 因子、540 优化更新、11041 propagated states；地图 0/54/44/54 fixed X(k) 因子；最大地图时间关联10.268ms。map_off/clean/drop/loose 候选一致性RMS 9.07/4.58/4.81/5.42cm；clean/drop 10个缺失观测、末端差0.30cm。所有连续性门控通过。非独立真值，不排名最终sigma，不晋升。
+- [C0-B3-A计划](map/C0-B3-PLAN.md) 和 [锁定请求](map/a2c0b3-request.json)：实际ROS2 DDS IMU/LIO/既有C0-A bridge地图pose+status输入、独立C++ HF consumer，严格同源seed审批及静态/重力检查、native 25ms、地图0/54/44，原生输出ROS PoseStamped并逐样本核对。测试错误frame/covariance、future/stale、重复、不配对status 6类，拒绝无实际额外因子。B2原始输出仅供评估器，逐同ns传播/优化轨迹对比；传播差RMS门限0.1m/1deg、连续性同B2，工程诊断而非产品指标。无需原始bag重下载，无GNSS/ENU，不改生产adapter。
+- 本地实际5个上游ZIP和B2 compact/raw重新验证并恢复原样sensor fixture；Python/YAML/bash语法通过；mock DDS receipt回归audit通过（非真实DDS执行）。CI待实际C++编译、DDS运行。后续B3-B实际在线地图匹配及启动时延，独立跨场景/全序列精度，之后A2-C及V2-P1-08/09保持。

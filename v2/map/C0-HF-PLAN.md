@@ -97,3 +97,6 @@ fixed-map seed on both arms, no independent accuracy claim, no promotion.
 
 ## C0-B2 (dispatched after B1 successful)
 See [C0-B2 review](C0-B2-REVIEW.md), [request](a2c0b2-request.json), and actual [input receipt](c0b2-input-review.json). Real sensor tape, fixed candidates, four paired arms; native optimization and trajectory screen pending; no online matcher/ROS/independent accuracy claim.
+
+## C0-B2 passed; C0-B3-A dispatched
+See [actual B2 qualification](c0b2-result.json) and [B3-A plan](C0-B3-PLAN.md). Isolated ROS transport consumer with pacing and negative checks; B3-B actual live matcher remains pending. No promotion.
