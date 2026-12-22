@@ -1,0 +1,10 @@
+# P09-B2 execution review — native blocked by ROS ABI; performance successful
+Run [51062166572](https://github.com/maizifei/slam-cloud-lab/actions/runs/51062166572), commit dae43102c0a6f948d0f93617ca32534d675393d8. All three native graph jobs failed after successful GTSAM build, HF core compile and upstream 4/4 tests. Identical linker error in actual consumer: /opt/ros/jazzy/lib/librclcpp.so undefined reference to rcl_timer_set_on_schedule_change_callback. Logs show explicit late installation updated rclcpp 28.1.23-1noble.20261105.084818 -> 28.1.24-1noble.20261212.152154 and other ROS packages, no corresponding rcl upgrade. No native replay and no accuracy result; evaluator skipped. Root category partial ROS package upgrade, not demonstrated algorithm failure. Original job excerpts and artifact SHA-256 evidence archived; actual failed artifact zips and completed preflight/performance SHA-256 verified locally.
+
+Same-runner performance succeeded (Intel Xeon 6975P-C, two counterbalanced trials; frozen causal seeds, fresh process each arm), mean across repeats:
+| Mode | Mean same 462 eligible (ms) | P95 averaged across runs (ms) | Total all attempts (s) | Load/rebuild sum (s) | Rebuilds |
+|---|---:|---:|---:|---:|---:|
+| Full | 62.93 | 100.89 | 32.867 | .138 | 1 |
+| Tiled | 69.94 | 147.48 | 36.625 | 2.846 | 46 |
+| Light | 72.13 | 135.92 | 33.323 | 1.996 | 35 |
+Light matches 104 fewer scans; ICP total 28.082s vs 29.086s Full, but submap reconstruction offsets gain; total +1.39%. Same-eligible Light mean +14.62%; Tiled +11.14%. No compute-cost promotion. P95 values are average of per-trial percentiles rather than pooled percentile. Frozen-seed performance results are not native graph or hard real-time evidence. Preserve actual physical map reduction and B1 geometry qualification; next test one resident KD-tree of all 48 light tiles as distinct small-map variant, retaining unchanged center coverage + causal quality gate. Proceed with original B2 graph rerun unmodified algorithm after ABI repair; no P09-C until graph results.

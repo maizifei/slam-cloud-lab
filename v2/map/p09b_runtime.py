@@ -27,7 +27,8 @@ def manifest(root,mode):
     for e in m['files'].values():require(sha((root/e['file']).read_bytes())==e['sha256'],'tile integrity '+e['file'])
     require(sum(e['count'] for e in m['files'].values())==m['point_count'],'tile point accounting')
     return m
-def schedule(query,root,mode):
+def schedule(query,root,mode,static_light=False):
+    require(not static_light or mode=="light","static target only for physical light map")
     r=spec();m=manifest(root,mode);q=read(query/'jobs.json');g=read(query/'fixed-arrivals.json');require(not q['query_truth_read'],'truth isolation')
     gate=QualityGate(r);i=0;rows=[];last=0
     for j in q['jobs']:
@@ -38,7 +39,7 @@ def schedule(query,root,mode):
         phase=gate.state(tick);center=tile_id(j['map_seed'],r['tile_size_m']);centerkey=key(*center)
         if mode=='full':selected=['map'];coverage=True
         else:
-            selected=sorted(key(*x) for x in nearby(center,r['active_halo_tiles']) if key(*x) in m['files'])
+            selected=sorted(m['files']) if static_light else sorted(key(*x) for x in nearby(center,r['active_halo_tiles']) if key(*x) in m['files'])
             coverage=centerkey in m['files']
         points=sum(m['files'][x]['count'] for x in selected)
         reason='attempt'
@@ -48,8 +49,8 @@ def schedule(query,root,mode):
         rows.append(dict(j,quality_phase=phase,latest_fixed_delivery_ns=str(gate.last),center_tile=centerkey,center_covered=coverage,selected_tiles=selected,target_raw_points=points,reason=reason))
     return m,rows
 def run(a):
-    m,rows=schedule(a.query,a.map,a.mode);a.out.mkdir(parents=True,exist_ok=True)
-    write(a.out/'schedule.json',dict(mode=a.mode,rows=rows,query_truth_read=False,policy='causal fixed-arrival timeout/confirmation, current map-seed tile, no query mask; replay not feedback'))
+    static_light=getattr(a,"static_light_target",False);m,rows=schedule(a.query,a.map,a.mode,static_light);a.out.mkdir(parents=True,exist_ok=True)
+    write(a.out/'schedule.json',dict(mode=a.mode,rows=rows,query_truth_read=False,static_light_target=static_light,policy='causal fixed-arrival timeout/confirmation, current map-seed tile, no query mask; replay not feedback'))
     counts=collections.Counter(x['reason'] for x in rows)
     if a.plan_only:return dict(mode=a.mode,counts=dict(counts),quality=dict(collections.Counter(x['quality_phase'] for x in rows)),covered=sum(x['center_covered'] for x in rows),mean_selected_target_points=float(np.mean([x['target_raw_points'] for x in rows if x['reason']=='attempt'])),total_points=m['point_count'])
     require(a.exe is not None,'native matcher required')
@@ -75,7 +76,7 @@ def run(a):
     require(len(native)==counts['attempt'],'attempt count')
     def q(v):
         x=np.array(v,dtype=float);return dict(mean=float(x.mean()),p95=float(np.percentile(x,95)),max=float(x.max()))
-    result=dict(mode=a.mode,source_count=len(rows),attempts=len(native),accepted=sum(int(x['accepted']) for x in native),schedule_counts=dict(counts),quality=dict(collections.Counter(x['quality_phase'] for x in rows)),center_covered=sum(x['center_covered'] for x in rows),physical_pcd_count=len(m['files']),physical_points=m['point_count'],physical_pcd_bytes=sum(x['bytes'] for x in m['files'].values()),target_points=q([x['target_points'] for x in native]),target_raw_points=q([x['target_raw_points'] for x in native]),native_target_rebuilds=sum(int(x['rebuilt']) for x in native),fit_ms=q([x['fit_ms'] for x in native]),total_ms=q([x['total_ms'] for x in native]),load_ms=q([x['load_ms'] for x in native]),host_roundtrip_ms=q([x['host_roundtrip_ms'] for x in native]),native_attempts_validated=True,fresh_registration=True,native_HF_feedback=False,real_time_paced=False,query_truth_read=False,promotion=False)
+    result=dict(mode=a.mode,static_light_target=static_light,source_count=len(rows),attempts=len(native),accepted=sum(int(x['accepted']) for x in native),schedule_counts=dict(counts),quality=dict(collections.Counter(x['quality_phase'] for x in rows)),center_covered=sum(x['center_covered'] for x in rows),physical_pcd_count=len(m['files']),physical_points=m['point_count'],physical_pcd_bytes=sum(x['bytes'] for x in m['files'].values()),target_points=q([x['target_points'] for x in native]),target_raw_points=q([x['target_raw_points'] for x in native]),native_target_rebuilds=sum(int(x['rebuilt']) for x in native),fit_ms=q([x['fit_ms'] for x in native]),total_ms=q([x['total_ms'] for x in native]),load_ms=q([x['load_ms'] for x in native]),host_roundtrip_ms=q([x['host_roundtrip_ms'] for x in native]),native_attempts_validated=True,fresh_registration=True,native_HF_feedback=False,real_time_paced=False,query_truth_read=False,promotion=False)
     write(a.out/'qualification.json',result);print(json.dumps(result),flush=True);return result
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--query',type=pathlib.Path,required=True);p.add_argument('--map',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);p.add_argument('--exe',type=pathlib.Path);p.add_argument('--mode',choices=['full','tiled','light'],required=True);p.add_argument('--plan-only',action='store_true');a=p.parse_args();v=run(a);print(json.dumps(v)) if a.plan_only else None
+    p=argparse.ArgumentParser();p.add_argument('--query',type=pathlib.Path,required=True);p.add_argument('--map',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);p.add_argument('--exe',type=pathlib.Path);p.add_argument('--mode',choices=['full','tiled','light'],required=True);p.add_argument('--plan-only',action='store_true');p.add_argument('--static-light-target',action='store_true');a=p.parse_args();v=run(a);print(json.dumps(v)) if a.plan_only else None
