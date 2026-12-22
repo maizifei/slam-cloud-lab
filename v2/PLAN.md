@@ -570,3 +570,10 @@ A1-F [独立完整序列请求](map/a1-full-request.json)，保持算法 snapsho
   合成 receipt evaluator 正/反例（固定地图因子错误地带额外key）本地通过；该测试仅验证审计逻辑，非真实图结果。
 
 - 自动调度已验证：[C0-B1 50950550551](https://github.com/maizifei/slam-cloud-lab/actions/runs/50950550551) in_progress，两并行 jobs [native graph 157288578384](https://github.com/maizifei/slam-cloud-lab/actions/runs/50950550551/job/157288578384) 与 [IMU tape 157288578996](https://github.com/maizifei/slam-cloud-lab/actions/runs/50950550551/job/157288578996) 均已初始化容器并开始安装依赖。固定执行提交 `0e85315467b3765e61455e72e31b117d7a163897`；[P0 CI 50950550541](https://github.com/maizifei/slam-cloud-lab/actions/runs/50950550541) success，[ledger 50950550533](https://github.com/maizifei/slam-cloud-lab/actions/runs/50950550533) 已启动。无需手动触发；实际 native graph 与原始IMU tape资格待验收。
+
+
+### C0-B1 验收与 C0-B2 实际传感器短窗 replay（2026-12-22）
+
+- [C0-B1 run 50950550551](https://github.com/maizifei/slam-cloud-lab/actions/runs/50950550551) 两项任务均 success：上游4/4测试，实际固定地图X(k)因子5/0、两条非因果关联拒绝、19/20 native updates。合成轨迹末端差 0.016566 m 非精度结论。原始IMU完整119819条语义匹配，短窗12017条、约60.08s。实际ZIP SHA及原始receipt见 [C0-B2 review](map/C0-B2-REVIEW.md) 与 [input review](map/c0b2-input-review.json)。
+- 自动进入 [C0-B2 request](map/a2c0b2-request.json)：原始IMU、冻结LIO与C2地图候选，四arm分别 map_off、clean、drop、clean_loose (0/54/44/54 map factor expected); 540 post-approval LIO states。使用同一冻结原生HF、GTSAM，原生严格25ms关联；50ms模拟交付；启动seed从第一帧匹配位姿推导T_map_odom，应用到第五帧批准对应状态；相同seed、1x paced sensor time、不读GNSS/reference、不修改正式适配器。
+- 本地五ZIP预检成功：启动静态与重力一致性通过；Python语法、YAML与shell检查通过；原生实际编译/回放待CI。审计实际factor source timestamp/key、更新、轨迹连续性、候选一致性、paired差与drop恢复，不使用候选一致性作为独立精度；固定高斯noise假设、非标定，未实现在线ROS matcher→HF全链路；不晋升B/C。后续只有B2实际因子/连续性验收才进 C0-B3 实时 consumer 和独立交叉场景，A2-C/V2-08/V2-09计划保持。

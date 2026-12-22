@@ -94,3 +94,6 @@ The replay must not backdate approval nor silently reset a moving robot to a
 stale seed. If the original window is moving at approval, document and validate
 a causal initialization/replay policy before ranking full profiles. Same
 fixed-map seed on both arms, no independent accuracy claim, no promotion.
+
+## C0-B2 (dispatched after B1 successful)
+See [C0-B2 review](C0-B2-REVIEW.md), [request](a2c0b2-request.json), and actual [input receipt](c0b2-input-review.json). Real sensor tape, fixed candidates, four paired arms; native optimization and trajectory screen pending; no online matcher/ROS/independent accuracy claim.
