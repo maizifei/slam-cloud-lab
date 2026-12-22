@@ -100,3 +100,6 @@ See [C0-B2 review](C0-B2-REVIEW.md), [request](a2c0b2-request.json), and actual 
 
 ## C0-B2 passed; C0-B3-A dispatched
 See [actual B2 qualification](c0b2-result.json) and [B3-A plan](C0-B3-PLAN.md). Isolated ROS transport consumer with pacing and negative checks; B3-B actual live matcher remains pending. No promotion.
+
+## C0-B3-A passed; B3-B1 actual timing dispatched
+See [B3-A qualification](c0b3a-result.json) and [B3-B1 plan](C0-B3B-PLAN.md). Separate measured causal pointcloud tracking and full-circle search jobs. Actual age and moving-start determine B3-B2 design; no production promotion.
