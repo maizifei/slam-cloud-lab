@@ -552,3 +552,19 @@ A1-F [独立完整序列请求](map/a1-full-request.json)，保持算法 snapsho
 
 - [第一次重试 A-R 50946469449](https://github.com/maizifei/slam-cloud-lab/actions/runs/50946469449) failure，Git scoped SHA 通过（容器 uid0、workspace owner1001），7项单测、真实 3 ZIP 完整校验与 413/35/35/343 本地 gate 全通过，P0 CI 50946469384 通过。实测 rclpy 7.1.13 Jazzy；实际 ROS 入口在 import qos_profile_clock 报 ImportError，未创建节点/未执行DDS。compact 17498934864 SHA256 8514f55b3f532d9a4d69a2ee356e8ceda9bd56c5982cac1b5cb7967365c5b08c 下载校验4文件，[ledger compact_saved](https://github.com/maizifei/slam-cloud-lab/blob/evidence/v2/v2-ledger/artifacts/17498934864/manifest.json)。无 qualification，非候选算法失败。
 - **A-R2**：按照同版本 ROS2 rclpy TimeSource 源码（ros2/rclpy 7.1.13，time_source.py blob e72e206b64ce33a19a5401224901b9411e47819e）显式 QoSProfile(depth=1, reliability=BEST_EFFORT) 创建 /clock publisher，匹配 TimeSource subscriber；其它 local/state/record/pose/status/approval 通道仍为原可靠QoS。增加逐臂进度日志便于排查。不改 bridge gate/请求/先验、年龄、协方差、预期状态/数据来源。Python、workflow YAML/shell 语法通过，本地无 ROS，待真实运行。C0-B 未解锁。
+
+
+### 2026-12-22 A2-C0-A-R2 验收与 A2-C0-B1 推进
+
+- [C0-A-R2 50946797094](https://github.com/maizifei/slam-cloud-lab/actions/runs/50946797094) success，真实 Jazzy 7/7 gate tests、3历史ZIP锁、7臂DDS通过，413记录/35 startup withheld/35 matcher rejected/343诊断位姿全部接收，精确状态stamp、frame、ROS covariance roundtrip通过；0 HF factors、GNSS=false、promotion=false。P0 CI 50946797123 success。[compact 17499917949](https://github.com/maizifei/slam-cloud-lab/actions/runs/50946797094/artifacts/17499917949) SHA256 191295fa0c48858caffeb7ca75f0dacbcffc8adf8be2f9982df9ffbbb86e47d8，[ledger compact_saved](https://github.com/maizifei/slam-cloud-lab/blob/evidence/v2/v2-ledger/artifacts/17499917949/manifest.json)，[review](reviews/20261222-a2-c0-a-r2.json)。真实job日志/ledger qualification/ZIP digest receipt交叉核对，未在本轮单独下载ZIP。50ms模拟审批延迟并非在线搜索时延。
+
+- **[C0-B1 请求](map/a2c0b1-request.json)**：C0-B 分为 native graph preflight 与真实短窗 paired replay。首次实装固定地图world语义，采用 HF pinned 6e2b3a8 + GTSAM 71a25ca；HF 源确认 initHeadingAndPosition 通过 gravity-aligned rotation+position 初始化，fixedFrame==worldFrame 不创建 reference alignment key；LIO仍在 lio_world 并调用 initWorldFrameToFixedFrameTransform，不复用GNSS锁，不发ENU。ROS covariance xyz/rxyz variance 转换为 HF/GTSAM rot/trans sigma（仅同方差对角块本测试旋转不改变）；不宣称协方差标定。隔离 C0-B 实验补丁复用旧严格绝对关联路径（MapAbsolute +25ms门限、拒绝future/stale），并记录固定地图因子是否只作用于X(k)、buffer结果和真实优化更新。原有GNSS/LIO生产代码及冻结评测不修改。
+
+- Native job: 复用完全匹配 ABI/recipe 的历史 native cache，否则独立编译 pinned GTSAM；编译隔离 HF core，运行 upstream 4 tests 和 synthetic map-off/map-on 同源IMU+LIO，两个 arm 共用非零 yaw/translation map seed，不计初始化为地图因子；map-on 5 post-init map观测，另2 future/stale 尝试要求拒绝。要求真实 single-state fixed-map factors、实际 buffer 5/0、两拒绝、优化更新及有限状态、无GNSS。合成条件 smoke，非机器人定位精度。实际 C++ build/run 尚待CI。
+
+- 并行 IMU tape job: C0-A 原 compact SHA/formal qualification锁、C2及LIO三个 ZIP复验；使用原Construction02 SQLite DB3固定revision、大小和SHA256。仅下载一次原始10.66GB（历史 runner-local CAS不具跨runner保证），不再次完整bag转换/LIO/地图匹配，不读GNSS或reference数据；只查询原始IMU stream，逐字段重建 frozen normalizer IMU 语义 hash，匹配119819条及完整历史 ordered SHA，检查静态SI单位、精确ns/顺序、末端覆盖；提取原始头/记录stamp与6轴数值覆盖581 LIO状态及末尾250ms，生成小短窗 sensor-only tape和SHA receipt，CSV作为有期限raw artifact，紧凑receipt进ledger。若语义不相等则停止、无替代IMU或改阈值。两个job独立并行，任一失败不解锁真实paired replay。
+
+- C0-B2 待两job验收：使用 frozen IMU/LIO tape、模拟 approval 与 C2 actual candidate records，同 graph 设置下严格 map-off/map-on 短窗对照，明确批准时刻、初始化移动/重力约束、同一受控噪声、状态与实际因子；无GNSS、无独立精度结论、不晋升。随后 A2-C、V2-08 至 V2-09 既定顺序不变。
+
+- 本地预检：实际 pinned HF 3个精确源文件上串行应用 frozen instrument、严格关联、C0-B补丁成功；Python编译、workflow YAML及所有shell run blocks bash -n通过。本地无ROS/GTSAM库，实际 native build、原始IMU抽取均由CI执行验证。
+  合成 receipt evaluator 正/反例（固定地图因子错误地带额外key）本地通过；该测试仅验证审计逻辑，非真实图结果。

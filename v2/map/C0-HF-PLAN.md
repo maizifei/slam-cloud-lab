@@ -60,3 +60,37 @@ as a prior map without explicit initialization is invalid.
    held-out results. A conditional same-map diagnostic is not independent
    accuracy. No profile B promotion until full-window and independent
    cross-scene evidence; C remains blocked pending map/ENU registration.
+
+
+## C0-B1: native HF / sensor input preflight (2026-12-22)
+
+The C0-A-R2 qualification is durable: 343/343 diagnostic candidates received,
+35 startup and 35 matcher rejections, zero HF factors. Before actual sensor
+replay run the two independent B1 gates. Use map as fixed world
+(`fixedFrameName == worldFrameName == prior_map`); absolute map factors must
+have only X(k), no optimized map-alignment key. Keep LIO observations in
+`lio_world`, initialize that reference transform from the approved seed.
+Both paired arms share the seed; startup is not counted as a map factor.
+Isotropic ROS variance blocks become tangent rotation/translation sigmas
+after square root and reorder, not a general covariance-mapping claim.
+Instrument actual factor association, graph buffer insertion and graph updates;
+a buffered factor alone is not an independent optimizer or accuracy verdict.
+
+The historical LIO artifact contains stamps and poses but no validated IMU
+payload. Recover the original RTK-SLAM Construction02 SQLite DB3 at the
+frozen source revision, check its full size and SHA, extract only IMU and
+verify the complete normalized decoded IMU semantic hash against the existing
+lock. Retain only the window covering the recorded LIO, with 250 ms tail.
+No new map matching, large normalized bag, GNSS or truth provider. The
+short tape raw artifact has limited retention; hash/coverage receipt durable.
+
+B1 runs a native synthetic fixed-world graph, not a ROS adapter or dataset
+fusion result. B2 implements the separate experimental HF consumer over the
+actual immutable sensor tapes, with exact ns delivery and one explicit start
+time/approval policy. Future actual-moving-start handling requires a deliberate
+gate: the native HF initializer preserves IMU gravity and sets heading/position,
+but its default pre-graph state does not integrate motion while awaiting approval.
+The replay must not backdate approval nor silently reset a moving robot to a
+stale seed. If the original window is moving at approval, document and validate
+a causal initialization/replay policy before ranking full profiles. Same
+fixed-map seed on both arms, no independent accuracy claim, no promotion.
