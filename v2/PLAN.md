@@ -642,3 +642,8 @@ A1-F [独立完整序列请求](map/a1-full-request.json)，保持算法 snapsho
 ### B3-C1-R 历史恢复失败，B3-C1-R2 直接数据源（2026-12-22）
 
 [Run 51003710587](https://github.com/maizifei/slam-cloud-lab/actions/runs/51003710587)：实际预检42地图 tests成功，数据3 pass/1 ROS-only skip；native/ROS缓存命中，诊断LIO编译成功；legacy A2-B1历史恢复的input provenance失败。新旧ZIP实际比较，仅generic contract_key 346587d2... vs d96c515f... 不同，原始semantic lock、map、decoder、算法、60s/stride相同。[实际结果](map/c0b3c1-r-result.json)。C1-R2 新独立source adapter直接恢复实际B2-A原始短轨迹artifact 17443499748，分别钉死两个contract key且独立精确验证原始raw源、完整语义锁、calibration、mapping.yaml、QoS、581 local/11989 IMU/589 LiDAR callback及前缀。真实本地[预检](map/c0b3c1-r2-local-prefix-preflight.json)及[C1-R二进制对应](map/c0b3c1-r2-build-preflight.json)通过；三负向变更拒绝。CI先验preflight direct artifact，后重用缓存及完整规范化；去除旧地图/历史C轨迹及多轮中间benchmark产物恢复，不修改算法/缩减精度门控，增exact prefix stamp check。全程采集仍未执行，C2待真实验收。[详细方案](map/C0-B3C1-PLAN.md)。
+
+### 2026-12-22: A2-B3-C2 qualification and A2-C1/C2 joint factor isolation
+- Native measured C2 full-sequence paired completed, all 16 held-out survey controls improved; 3D RMS 0.554435→0.119591m. Preserve startup and correction continuity limitations. [C2 review](map/C0-B3C2-REVIEW.md).
+- Next gate: physical Map→ENU yaw and translation from independent Seq1 actual fixed RTK and lever; held-out Seq1 check; replay frozen measured C2 map delivery tape paired with/without qualified Seq2 GNSS fixed positions in native HF. [C1/C2 scope, limits and subsequent gates](map/C0-C1-PLAN.md).
+- Do not promote until native results and recovery/continuity gates reviewed. After this, V2-08 independent map-free GNSS A / map B / joint C, then V2-09 cross-scene and light-map coverage benchmark.
