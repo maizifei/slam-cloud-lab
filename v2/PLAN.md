@@ -1,6 +1,6 @@
 # slam-cloud-lab v2 任务计划
 
-更新时间 2026-12-21（北京时间）。**P0 已完成并验收，P1 已启动，按 V2-04 → V2-05 → V2-06 → V2-07 顺序推进。**此表为 v2 研发主线。每项完成时记录提交、Actions Run、证据和未决事项。保留所有 v1 冻结分支，禁止自动晋升算法。
+更新时间 2026-12-22（北京时间）。**P0 已完成并验收，P1 已启动，按 V2-04 → V2-05 → V2-06 → V2-07 顺序推进。**此表为 v2 研发主线。每项完成时记录提交、Actions Run、证据和未决事项。保留所有 v1 冻结分支，禁止自动晋升算法。
 
 | ID | 优先级 | 任务 | 验收标准 | 状态 |
 |---|---|---|---|---|
@@ -12,7 +12,7 @@
 | V2-05 | P1 | Campus07 重复性 | 固定输入与配置的重复试验；定位关联和因子序列差异；i2Nav 单独 1× 验证 | 通过（筛查门槛；非确定性保留已知风险） |
 | V2-06 | P1 | 数据来源和标准化分离 | 抽取 provider、包转换和独立参考；新增同格式序列无须改算法或 YAML；冷恢复/缓存校验通过 | 已通过（A/B1/B2-R 集成验收；跨 Run 存储仍有期限） |
 | V2-06-C | P1 | FusionPortableV2 数据源扩展与适配 | rclone 经 Actions 认证读取、完整下载、独立 bundle 与恢复、原速融合资格；按场景能力登记，不改变旧数据集或算法 | 阶段收口（C1/C2-A/C2-B/C3-A/C3-B-A 通过；C3-B-B-R 三臂准确投递与运行资格通过；C3-C 数据质量与条件参考审查通过，GNSS/独立 reference 未获资格；C3-D1 坐标诊断、C3-D2 完整新序列索引通过；C4-A payload 语义通过；C4-B-R 完整标准化和两臂60s LIO runtime 通过；C4-C max_end 全长通过、max_start 末尾2帧丢失；C4-C-R 两臂完整回放资格通过；C4-D1 条件参考评价通过；C5-A能力准入通过；两序列 runtime/conditional 通过，GNSS/独立精度/正式融合资格阻塞，待明确语义证据再推进） |
-| V2-07 | P1 | 地图链路修复 | 固定地图前端重复性及健康观测 HF 隔离检查；独立局部里程计和地图位姿接入；禁用 GNSS 的 B 合格 | 进行中（A1-R 短窗通过；R2 字段语义通过但通信门控失败；R4 全长重复完全一致但发散；A1-D1 90s 三臂通过；R5 完整输入仍发散；D2 确认初值敏感、五臂定位均未通过；转独立 LIO+地图观测；A2-A-R 局部 LIO/原子 packet/隔离通过，59/59 map low overlap；A2-B1 重力初值改善但健康门未过；A2-B1-D 稠密匹配34/59 vs 2/59，历史C高地图支持；A2-B2-A 留出52/54 vs 35/54但启动支持/区分度失败；本地全航向搜索47.5°、启动100%、固定变换留出中位99.94%；A2-B2-B 输入与真实匹配器构建通过但隔离脚本失败、未进入搜索/配对；A2-B2-B-R 正式三臂通过（54/54留出、0.106m残差、启动47.5°）；A2-B2-C1 七臂验收通过、35异常零误接受、全部首个正常包恢复；C2初始化拒绝与离线观测契约本地通过，CI复验中，B尚未合格） |
+| V2-07 | P1 | 地图链路修复 | 固定地图前端重复性及健康观测 HF 隔离检查；独立局部里程计和地图位姿接入；禁用 GNSS 的 B 合格 | 进行中（A1-R 短窗通过；R2 字段语义通过但通信门控失败；R4 全长重复完全一致但发散；A1-D1 90s 三臂通过；R5 完整输入仍发散；D2 确认初值敏感、五臂定位均未通过；转独立 LIO+地图观测；A2-A-R 局部 LIO/原子 packet/隔离通过，59/59 map low overlap；A2-B1 重力初值改善但健康门未过；A2-B1-D 稠密匹配34/59 vs 2/59，历史C高地图支持；A2-B2-A 留出52/54 vs 35/54但启动支持/区分度失败；本地全航向搜索47.5°、启动100%、固定变换留出中位99.94%；A2-B2-B 输入与真实匹配器构建通过但隔离脚本失败、未进入搜索/配对；A2-B2-B-R 正式三臂通过（54/54留出、0.106m残差、启动47.5°）；A2-B2-C1 七臂验收通过、35异常零误接受、全部首个正常包恢复；C2正式验收通过；A2-C0-A ROS诊断桥接已提交，C0-B HF短窗待解锁，B尚未合格） |
 | V2-08 | P2 | 统一三种融合配置 | 单代码基座，A/B/C 明确观测语义、初始化与源可用性；C 地图-ENU 注册和切换测试；FPV2 仅进入经资格验证的配置 | 待开始 |
 | V2-09 | P2 | 能力驱动 benchmark | 场景级注册、按配置生成矩阵、留出场景、跨配置配对消融；含合格的 FPV2 场景；无合格案例显式拒绝 | 待开始 |
 
@@ -533,3 +533,11 @@ A1-F [独立完整序列请求](map/a1-full-request.json)，保持算法 snapsho
 - C2通过后仍须完成**A2-C0**：地图观测时间/ROS topic atomic pose bridge、初值状态机、协方差或保守配置噪声的明确策略与验证（不以同图重叠率替代协方差标定），隔离GNSS，HF B短窗一臂对照；然后 A2-C 全window/C跨场景验证、V2-08 A/B/C、V2-09数据集能力矩阵。C2仅拒绝/审批与offline observation contract，不宣称在线或独立精度。若C2失败，按具体验收项修复。
 
 - 自动调度已核实：[A2-B2-C2 50939101233](https://github.com/maizifei/slam-cloud-lab/actions/runs/50939101233) in_progress，试验提交 `8e5906eb570fe81937e1c2796e4f959c00cb3cad`；[P0 CI 50939101255](https://github.com/maizifei/slam-cloud-lab/actions/runs/50939101255) success，[ledger 50939101178](https://github.com/maizifei/slam-cloud-lab/actions/runs/50939101178) 已启动。C2实际CI资格待验收，无需手动触发。
+
+
+### 2026-12-22 A2-B2-C2 正式验收及 A2-C0-A 推进
+
+- [C2 50939101233](https://github.com/maizifei/slam-cloud-lab/actions/runs/50939101233) 全步骤 success；compact 17497672699 SHA256 6723fed209f3738655403b2bcb6b402ccd404fbf43adde54bb2da830cbfcf4cb、raw 17497428379 SHA256 8193c0114899f1a056d4c9f19bffe15f3815eb0e1e9e58b9d77014b9d43c69f9 均实际下载校验，11 compact 文件与 raw 完全一致，[ledger compact_saved](https://github.com/maizifei/slam-cloud-lab/blob/evidence/v2/v2-ledger/artifacts/17497672699/manifest.json)，[完整复盘](reviews/20261222-a2-b2-c2.json)。正式 nominal/+137°/combined 三接受，outside/no coverage/双解三拒绝；support 1/.995324/1/.437542/0，margin .188711/.121910/.188711/.016366/0；三批准 seed 留出支持中位 .999369/.994281/.999369。真实搜索 wall 27.45/27.78/27.91/25.45/194.43s，不能宣称实时初始化，后续需优化无覆盖快速拒绝和搜索。413离线观测、378有效、35拒绝纯状态、0 HF eligible；非独立GT，未晋升。
+- 审查当前 main adapter 源（blob b69f0aac5e27b2d3046cd484ded1e4be543663b8）：LIO unary 使用 lio_world/hf_world；identity heading/position 初始化；GNSS callback 负责运动定航，global export 依赖 locked_ 并标注 enu。直接复用 GNSS lock 或将输出改名为 prior_map 不符合 B 的独立语义。故 A2-C0 拆分成两个门控子任务：[C0-A 请求](map/a2c0a-request.json) 与 [C0-B HF 联调方案](map/C0-HF-PLAN.md)。不更改旧算法基线、GNSS、数据集合同。
+- **C0-A**：精确复用 C2 两 ZIP 与 A2-B2-A 原始小 ZIP，重新核对 map/seed/record/packet/local SHA；实际581个局部pose、59个精确同状态 scan stamp、413记录。本地纯 Python 综合验收期望 35 启动包 withheld（每臂5）、35异常 status only、343诊断 pose、0 HF eligible。模拟 ROS sensor clock +50ms 后才投递 pose，批准事件在第5包输入之后；仅模拟批准可用的下界，并不假设在线初值搜索只需50ms。不重放原始大包、不跑PCL/LIO/IMU/HF/GNSS，不把轨迹提交Git。明确 ROS topic 为实验命名空间，可靠 QoS、同时间 local odom/clock、同消息 pose+frame+covariance、拒绝仅 status。使用固定保守 smoke noise 0.5m/10deg 每轴（ROS variance .25m²/.0304617rad²，非标定、非 Hessian），默认桥禁用、显式诊断才能输出，仍不允许真实 HF 因子。年龄上限250ms仅诊断策略。7项纯门控测试、真实三 ZIP 本地输入 gate、Python/YAML/bash 已通过。本地没有ROS Jazzy，实际 DDS、ROS时间及接收端逐条对比交由 Actions，未提前宣称通过。
+- **C0-B** 待 C0-A CI：pin HF API/构建，独立 B adapter，不订阅GNSS，不发布ENU，明确初始化 map gauge、gravity、map-odom关系、ROS covariance/HF tangent顺序、factor association；相同 LIO+IMU 输入下短窗 paired map-off/map-on；记实际 submitted/buffered/matched、优化轨迹与不连续性；使用明确试验噪声而非事后优化。实际在线 startup latency/跨场景独立GT仍待后续。A2-C 全窗 / V2-08 三配置 / V2-09 benchmark 顺序不变。所有候选保持 promotion=false。
