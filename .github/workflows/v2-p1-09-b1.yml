@@ -1,0 +1,141 @@
+name: SLAM Cloud Lab v2 - spatial light map
+run-name: V2-P1-09-B1 spatial tiles and fresh native registration
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['v2/map/p09b-request.json', '.github/workflows/v2-p1-09-b1.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: v2-p09b1-spatial
+  cancel-in-progress: false
+jobs:
+  spatial-preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Willyzw/rtk-slam-eval
+          ref: f2921a58caf5a87c1f4f73b48c6f2a5e35f92924
+          path: official-sensors
+          persist-credentials: false
+      - name: Build disjoint physical maps and independent causal query fixture
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OPENBLAS_NUM_THREADS: '1'
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 -c 'import numpy, scipy' || (sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-numpy python3-scipy)
+          /usr/bin/python3 v2/map/p09b_prepare.py --cache /tmp/p09b-cache --official official-sensors --out evidence/p09b
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v2-p09b-query
+          path: evidence/p09b/query/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v2-p09b-full-map
+          path: evidence/p09b/full/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v2-p09b-tiled-map
+          path: evidence/p09b/tiled/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v2-p09b-light-map
+          path: evidence/p09b/light/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v2-p09b-preflight
+          path: evidence/p09b/preflight.json
+          if-no-files-found: error
+          retention-days: 90
+  fresh-registration:
+    needs: spatial-preflight
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [full, tiled, light]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      MODE: ${{ matrix.mode }}
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: v2-p09b-query
+          path: input/query
+      - uses: actions/download-artifact@v4
+        with:
+          name: v2-p09b-${{ matrix.mode }}-map
+          path: input/map
+      - name: Compile native PCL worker with frozen geometry gate
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libpcl-dev pkg-config g++ python3-numpy python3-scipy
+          mkdir -p evidence/native
+          { lscpu; cat /etc/os-release; g++ --version; pkg-config --modversion pcl_io; } > evidence/native/cpu-environment.txt
+          g++ -std=c++17 -O2 v2/map/p09b/worker.cpp -o /tmp/p09b-worker $(pkg-config --cflags --libs pcl_io pcl_filters pcl_registration pcl_kdtree)
+          sha256sum v2/map/p09b/worker.cpp v2/map/map_match_c1.cpp /tmp/p09b-worker > evidence/native/native-sha256.txt
+          /tmp/p09b-worker --self-test | tee evidence/native/self-test.txt
+      - name: Register actual scans against selected physical target
+        run: |
+          set -euo pipefail
+          timeout 1500s /usr/bin/python3 v2/map/p09b_runtime.py --mode "$MODE" --query input/query --map input/map --exe /tmp/p09b-worker --out evidence/native
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-p09b-native-${{ matrix.mode }}
+          path: evidence/native/
+          retention-days: 90
+  paired-review:
+    needs: fresh-registration
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: v2-p09b-preflight
+          path: input/preflight
+      - uses: actions/download-artifact@v4
+        with:
+          name: v2-p09b-native-full
+          path: input/full
+      - uses: actions/download-artifact@v4
+        with:
+          name: v2-p09b-native-tiled
+          path: input/tiled
+      - uses: actions/download-artifact@v4
+        with:
+          name: v2-p09b-native-light
+          path: input/light
+      - name: Evaluate same-source geometry and spatial policy
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 -c 'import numpy, scipy' || (sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-numpy python3-scipy)
+          /usr/bin/python3 v2/map/p09b_eval.py --preflight input/preflight/preflight.json --full input/full --tiled input/tiled --light input/light --out evidence/paired
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-p09b-paired-result
+          path: evidence/paired/
+          retention-days: 90
