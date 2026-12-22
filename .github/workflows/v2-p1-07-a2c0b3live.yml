@@ -1,5 +1,5 @@
 name: SLAM Cloud Lab v2 - concurrent live map HF replay
-run-name: V2-P1-07-A2-C0-B3-B2-L-R exact acceleration and map-only prewarm
+run-name: V2-P1-07-A2-C0-B3-B2-L-R2 ACL retry and independent reference preflight
 on:
   workflow_dispatch:
   push:
@@ -74,9 +74,9 @@ jobs:
           git -C deps/hf diff > "$OUT/hf-map-experiment.patch"
           python3 - <<'PY'
           import json,os,pathlib,hashlib
-          files=['v2/map/a2c0b3live-request.json','v2/map/c0b3live/consumer.cpp','v2/map/c0b3live/CMakeLists.txt','v2/map/c0b3live_driver.py','v2/map/c0b3live_prepare.py','v2/map/c0b3live_audit.py','v2/map/c0b3delay_ros_driver.py','v2/map/c0b3b_prepare.py','v2/map/c0b3b/stream_adapter.py','v2/map/c0b3b/stream_live_adapter.py','v2/map/yaw_search_fast.py','v2/map/c0b3live_regression.py','v2/map/c0b3b2-l-startup.json','v2/map/c0b3b2-l-review.json','v2/map/map_match_c1.cpp','v2/map/yaw_search.py','v2/map/search_seed.py','v2/map/startup_guard.py','v2/map/yaw_permissions.sh','v2/map/map_observation_contract.py','v2/map/offline_yaw_diag.py','v2/map/a2b2b-request.json','v2/map/a2c0b3b-request.json','v2/map/a2c0b2-request.json','v2/map/c0b1_patch.py','v2/map/c0b2_prepare.py','v2/map/c0a_prepare.py','v2/map/map_bridge_gate.py','v2/map/a2c0a-request.json','v2/map/ros_map_bridge.py','frozen13/scripts/instrument_hf.py','frozen13/experiments/run13e2br/patch_absolute_association.py','.github/workflows/v2-p1-07-a2c0b3live.yml']
+          files=['v2/map/a2c0b3live-request.json','v2/map/c0b3live/consumer.cpp','v2/map/c0b3live/CMakeLists.txt','v2/map/c0b3live_driver.py','v2/map/c0b3live_acl.sh','v2/map/c0b3live_prepare.py','v2/map/c0b3live_audit.py','v2/map/c0b3delay_ros_driver.py','v2/map/c0b3b_prepare.py','v2/map/c0b3b/stream_adapter.py','v2/map/c0b3b/stream_live_adapter.py','v2/map/yaw_search_fast.py','v2/map/c0b3live_regression.py','v2/map/c0b3b2-l-startup.json','v2/map/c0b3b2-l-review.json','v2/map/map_match_c1.cpp','v2/map/yaw_search.py','v2/map/search_seed.py','v2/map/startup_guard.py','v2/map/yaw_permissions.sh','v2/map/map_observation_contract.py','v2/map/offline_yaw_diag.py','v2/map/a2b2b-request.json','v2/map/a2c0b3b-request.json','v2/map/a2c0b2-request.json','v2/map/c0b1_patch.py','v2/map/c0b2_prepare.py','v2/map/c0a_prepare.py','v2/map/map_bridge_gate.py','v2/map/a2c0a-request.json','v2/map/ros_map_bridge.py','frozen13/scripts/instrument_hf.py','frozen13/experiments/run13e2br/patch_absolute_association.py','.github/workflows/v2-p1-07-a2c0b3live.yml']
           out=pathlib.Path(os.environ['OUT'])
-          q={'experiment_id':'V2-P1-07-A2-C0-B3-B2-L-R','run_id':int(os.environ['GITHUB_RUN_ID']),'revision':os.environ['GITHUB_SHA'],'files':{f:hashlib.sha256(pathlib.Path(f).read_bytes()).hexdigest() for f in files},'promotion':False}
+          q={'experiment_id':'V2-P1-07-A2-C0-B3-B2-L-R2','run_id':int(os.environ['GITHUB_RUN_ID']),'revision':os.environ['GITHUB_SHA'],'files':{f:hashlib.sha256(pathlib.Path(f).read_bytes()).hexdigest() for f in files},'promotion':False}
           (out/'execution-receipt.json').write_text(json.dumps(q,indent=2)+'\n')
           PY
       - name: Restore exact prior native underlay (only matching ABI and recipe)
@@ -168,6 +168,10 @@ jobs:
           runuser -u map-bench -- test ! -x "$ROOT/input/startup"
           runuser -u map-bench -- test ! -r "$ROOT/input/prior.txt"
           runuser -u map-seed -- test ! -r "$ROOT/input/bounded.txt"
+      - name: Preflight actual workspace-owner and worker access isolation
+        run: |
+          set -eo pipefail
+          bash v2/map/c0b3live_acl.sh --check 2>&1 | tee "$OUT/workspace-isolation-preflight.txt"
       - name: Compile original C1 and prewarmed optimized stream with unchanged geometry gates
         id: matcher_build
         run: |
@@ -187,14 +191,7 @@ jobs:
           set -eo pipefail
           source /opt/ros/jazzy/setup.bash
           export LD_LIBRARY_PATH="$PWD/hf-install/lib:${LD_LIBRARY_PATH:-}"
-          workspace_mode=$(stat -c '%a' "$GITHUB_WORKSPACE")
-          trap 'chmod "$workspace_mode" "$GITHUB_WORKSPACE"' EXIT
-          chmod 0700 "$GITHUB_WORKSPACE"
-          for role in map-seed map-bench; do
-            runuser -u "$role" -- test ! -x "$GITHUB_WORKSPACE"
-            runuser -u "$role" -- test ! -r "$ROOT/code/v2/map/c0b3b2-l-startup.json"
-          done
-          timeout 240s python3 v2/map/c0b3live_driver.py --root "$ROOT" --fixture /tmp/c0b3live-input --out "$OUT" --exe hf-fixture-build/c0b3live_consumer --matcher "$ROOT/matcher-stream" 2>&1 | tee "$OUT/driver.log"
+          bash v2/map/c0b3live_acl.sh -- timeout 240s python3 v2/map/c0b3live_driver.py --root "$ROOT" --fixture /tmp/c0b3live-input --out "$OUT" --exe hf-fixture-build/c0b3live_consumer --matcher "$ROOT/matcher-stream" 2>&1 | tee "$OUT/driver.log"
           python3 v2/map/c0b3live_audit.py "$OUT" /tmp/c0b3live-input /tmp/c0b3live-prior "$ROOT"
       - name: Post-live same-runner exact search and original-vs-optimized matcher regression
         if: always() && steps.matcher_build.outcome == 'success' && steps.recover.outcome == 'success'
@@ -212,7 +209,7 @@ jobs:
               return json.loads(p.read_text()) if p.exists() else {}
           live=read('live-runtime-qualification.json')
           reg=read('optimization-regression.json')
-          q=dict(live,experiment_id='V2-P1-07-A2-C0-B3-B2-L-R',diagnostic_complete=bool(live.get('diagnostic_complete') and reg),live_runtime_pass=bool(live.get('diagnostic_pass')),optimization_regression_pass=bool(reg.get('regression_pass')),diagnostic_pass=bool(live.get('diagnostic_pass') and reg.get('regression_pass')),promotion=False)
+          q=dict(live,experiment_id='V2-P1-07-A2-C0-B3-B2-L-R2',diagnostic_complete=bool(live.get('diagnostic_complete') and reg),live_runtime_pass=bool(live.get('diagnostic_pass')),optimization_regression_pass=bool(reg.get('regression_pass')),diagnostic_pass=bool(live.get('diagnostic_pass') and reg.get('regression_pass')),promotion=False)
           (out/'qualification.json').write_text(json.dumps(q,indent=2)+'\n')
           print(json.dumps(q),flush=True)
           if not q['diagnostic_pass']: raise SystemExit('joint runtime/regression gate failed')
@@ -220,7 +217,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v2-p1-07-a2-c0-b3-b2-l-r-compact-attempt-${{ github.run_attempt }}
+          name: v2-p1-07-a2-c0-b3-b2-l-r2-compact-attempt-${{ github.run_attempt }}
           path: |
             evidence/v2-map-c0b3live/*.json
             evidence/v2-map-c0b3live/*.txt
@@ -232,6 +229,42 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v2-p1-07-a2-c0-b3-b2-l-r-raw-attempt-${{ github.run_attempt }}
+          name: v2-p1-07-a2-c0-b3-b2-l-r2-raw-attempt-${{ github.run_attempt }}
           path: evidence/v2-map-c0b3live/
           retention-days: 14
+  reference-preflight:
+    # Independent runner, no dependencies on native-graph, reference data
+    # never present in the runtime runner or used to initialize the estimator.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Willyzw/rtk-slam-eval
+          ref: f2921a58caf5a87c1f4f73b48c6f2a5e35f92924
+          path: official-reference
+          persist-credentials: false
+      - name: Verify official checkpoint and exact mapping/query artifacts; evaluator only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eo pipefail
+          test "$(git -C official-reference rev-parse HEAD)" = f2921a58caf5a87c1f4f73b48c6f2a5e35f92924
+          /usr/bin/python3 -c 'import numpy, scipy' || (sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-numpy python3-scipy)
+          mkdir -p /tmp/b3c-ref evidence/v2-map-c0b3c-reference
+          chmod 0700 /tmp/b3c-ref
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17066024061/zip" > /tmp/b3c-ref/map.zip
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17443499748/zip" > /tmp/b3c-ref/local.zip
+          /usr/bin/python3 v2/map/c0b3c_reference.py --map-zip /tmp/b3c-ref/map.zip --local-zip /tmp/b3c-ref/local.zip --official official-reference --out evidence/v2-map-c0b3c-reference/reference-preflight.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-p1-07-a2-c0-b3-c0-reference-compact-attempt-${{ github.run_attempt }}
+          path: evidence/v2-map-c0b3c-reference/
+          retention-days: 90
+          if-no-files-found: warn
