@@ -568,3 +568,5 @@ A1-F [独立完整序列请求](map/a1-full-request.json)，保持算法 snapsho
 
 - 本地预检：实际 pinned HF 3个精确源文件上串行应用 frozen instrument、严格关联、C0-B补丁成功；Python编译、workflow YAML及所有shell run blocks bash -n通过。本地无ROS/GTSAM库，实际 native build、原始IMU抽取均由CI执行验证。
   合成 receipt evaluator 正/反例（固定地图因子错误地带额外key）本地通过；该测试仅验证审计逻辑，非真实图结果。
+
+- 自动调度已验证：[C0-B1 50950550551](https://github.com/maizifei/slam-cloud-lab/actions/runs/50950550551) in_progress，两并行 jobs [native graph 157288578384](https://github.com/maizifei/slam-cloud-lab/actions/runs/50950550551/job/157288578384) 与 [IMU tape 157288578996](https://github.com/maizifei/slam-cloud-lab/actions/runs/50950550551/job/157288578996) 均已初始化容器并开始安装依赖。固定执行提交 `0e85315467b3765e61455e72e31b117d7a163897`；[P0 CI 50950550541](https://github.com/maizifei/slam-cloud-lab/actions/runs/50950550541) success，[ledger 50950550533](https://github.com/maizifei/slam-cloud-lab/actions/runs/50950550533) 已启动。无需手动触发；实际 native graph 与原始IMU tape资格待验收。
