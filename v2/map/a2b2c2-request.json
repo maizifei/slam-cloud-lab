@@ -1,0 +1,25 @@
+{
+  "experiment_id": "V2-P1-07-A2-B2-C2",
+  "prior_run": 50929793189,
+  "prior_compact": {"id": 17494270116, "digest": "sha256:adecd6d5035ca0f2babd20b8545258929bdeae9aaeba89b80620a835d8476440"},
+  "prior_raw": {"id": 17492602825, "digest": "sha256:a22b3cab20f162e17ef2a83c61a88d2af9f3585671450a9f191fb7e52872b575"},
+  "input_lock_sha256": "9082c633c18ed16fee700c8c004822fcc23751f5a54a672d46ccc0404adde7d2",
+  "cases": {
+    "nominal": {"offset_xyz_m": [0,0,0], "offset_yaw_deg": 0, "expect_approved": true},
+    "wrong_yaw": {"offset_xyz_m": [0,0,0], "offset_yaw_deg": 137, "expect_approved": true},
+    "combined": {"offset_xyz_m": [1,-1,0.5], "offset_yaw_deg": 90, "expect_approved": true},
+    "outside_local_bound": {"offset_xyz_m": [8,0,0], "offset_yaw_deg": -90, "expect_approved": false},
+    "no_coverage": {"offset_xyz_m": [150,150,0], "offset_yaw_deg": 0, "expect_approved": false}
+  },
+  "positive_check": {"max_seed_translation_delta_m": 0.5, "max_seed_yaw_delta_deg": 2.5, "min_heldout_fixed_support_median": 0.9},
+  "observation_contract": {
+    "schema_version": "map-observation-v0.1-offline",
+    "map_frame": "prior_map",
+    "child_frame": "imu",
+    "clock_domain": "dataset_local_lio_state_stamp",
+    "timestamp_encoding": "int64_ns_decimal_string",
+    "covariance_policy": "unqualified_null_no_hf_delivery"
+  },
+  "promotion": false,
+  "independent_accuracy": false
+}

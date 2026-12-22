@@ -1,0 +1,540 @@
+{
+  "archive_status": "compact_saved",
+  "artifacts": {
+    "compact": {
+      "id": 17494270116,
+      "sha256": "adecd6d5035ca0f2babd20b8545258929bdeae9aaeba89b80620a835d8476440"
+    },
+    "raw": {
+      "id": 17492602825,
+      "sha256": "a22b3cab20f162e17ef2a83c61a88d2af9f3585671450a9f191fb7e52872b575"
+    }
+  },
+  "conclusion": "success",
+  "decision": "C1 gate passed; proceed C2 actual startup approval and offline atomic map observation schema; covariance and ROS/HF delivery remain unqualified",
+  "experiment_id": "V2-P1-07-A2-B2-C1",
+  "head_sha": "7cb671a7344f47b1cf60b5f476b67fb350756529",
+  "ledger_manifest": "https://github.com/maizifei/slam-cloud-lab/blob/evidence/v2/v2-ledger/artifacts/17494270116/manifest.json",
+  "local_c2_preflight": {
+    "observation_contract": {
+      "accepted_candidate_not_propagated_state": true,
+      "contract_screen_pass": true,
+      "counts": {
+        "clean": {
+          "hf_eligible": 0,
+          "records": 59,
+          "rejected_status_only": 0,
+          "valid_observations": 59
+        },
+        "drop": {
+          "hf_eligible": 0,
+          "records": 59,
+          "rejected_status_only": 10,
+          "valid_observations": 49
+        },
+        "gross_mismatch": {
+          "hf_eligible": 0,
+          "records": 59,
+          "rejected_status_only": 5,
+          "valid_observations": 54
+        },
+        "planar": {
+          "hf_eligible": 0,
+          "records": 59,
+          "rejected_status_only": 5,
+          "valid_observations": 54
+        },
+        "sparse": {
+          "hf_eligible": 0,
+          "records": 59,
+          "rejected_status_only": 5,
+          "valid_observations": 54
+        },
+        "stale_far": {
+          "hf_eligible": 0,
+          "records": 59,
+          "rejected_status_only": 5,
+          "valid_observations": 54
+        },
+        "stale_near": {
+          "hf_eligible": 0,
+          "records": 59,
+          "rejected_status_only": 5,
+          "valid_observations": 54
+        }
+      },
+      "covariance_qualified": false,
+      "exact_int64_roundtrip": true,
+      "hf_eligible": 0,
+      "records": 413,
+      "records_sha256": "5475c02e2823b9eb28f9aadd72b6503c21446a01f0dd2705aab0a44f163dbf91",
+      "rejected_status_only": 35,
+      "schema": {
+        "child_frame": "imu",
+        "clock_domain": "dataset_local_lio_state_stamp",
+        "covariance_policy": "unqualified_null_no_hf_delivery",
+        "map_frame": "prior_map",
+        "schema_version": "map-observation-v0.1-offline",
+        "timestamp_encoding": "int64_ns_decimal_string"
+      },
+      "scope": "offline contract only; ROS time delivery and covariance calibration pending",
+      "source_frame_contract": true,
+      "valid_observations": 378
+    },
+    "qualification": {
+      "ambiguity_fixture": {
+        "approved": false,
+        "best": {
+          "clipped_mean_distance": 0.0,
+          "offset": [
+            -1.5,
+            0,
+            0,
+            0
+          ],
+          "support_0p25": 1.0,
+          "support_0p5": 1.0
+        },
+        "distinct_runner_up": {
+          "clipped_mean_distance": 0.0,
+          "offset": [
+            1.5,
+            0,
+            0,
+            0
+          ],
+          "support_0p25": 1.0,
+          "support_0p5": 1.0
+        },
+        "margin": 0.0,
+        "reason": "ambiguous",
+        "synthetic": true
+      },
+      "cases": {
+        "combined": {
+          "approved": true,
+          "best": {
+            "clipped_mean_distance": 0.12051117764733033,
+            "offset": [
+              -1,
+              1,
+              -0.5,
+              -42.5
+            ],
+            "support_0p25": 0.9906479625918504,
+            "support_0p5": 1.0
+          },
+          "expected_approval": true,
+          "heldout_fixed_support": {
+            "median": 0.9993690875540455,
+            "minimum": 0.9668181818181818,
+            "packets": 54
+          },
+          "margin": 0.18871075484301936,
+          "reason": "approved",
+          "screen_pass": true,
+          "seed": [
+            -0.007451207842677832,
+            0.0029206087347120047,
+            0.002722204430028796,
+            0.0,
+            0.0,
+            47.523422465581234
+          ],
+          "seed_delta_to_b2b_m": 0.0,
+          "seed_yaw_delta_to_b2b_deg": 2.842170943040401e-14,
+          "wall_s": 29.449590011999987
+        },
+        "no_coverage": {
+          "approved": false,
+          "best": {
+            "clipped_mean_distance": 1.5,
+            "offset": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "support_0p25": 0.0,
+            "support_0p5": 0.0
+          },
+          "expected_approval": false,
+          "heldout_fixed_support": null,
+          "margin": 0.0,
+          "reason": "low_support",
+          "screen_pass": true,
+          "seed": [
+            149.99254879215732,
+            150.0029206087347,
+            0.002722204430028796,
+            0.0,
+            0.0,
+            0.023422465581205643
+          ],
+          "seed_delta_to_b2b_m": 212.13203435596427,
+          "seed_yaw_delta_to_b2b_deg": 47.5,
+          "wall_s": 166.86294998099999
+        },
+        "nominal": {
+          "approved": true,
+          "best": {
+            "clipped_mean_distance": 0.1205111776473328,
+            "offset": [
+              0,
+              0,
+              0,
+              47.5
+            ],
+            "support_0p25": 0.9906479625918504,
+            "support_0p5": 1.0
+          },
+          "expected_approval": true,
+          "heldout_fixed_support": {
+            "median": 0.9993690875540455,
+            "minimum": 0.9668181818181818,
+            "packets": 54
+          },
+          "margin": 0.18871075484301936,
+          "reason": "approved",
+          "screen_pass": true,
+          "seed": [
+            -0.007451207842677832,
+            0.0029206087347120047,
+            0.002722204430028796,
+            0.0,
+            0.0,
+            47.523422465581206
+          ],
+          "seed_delta_to_b2b_m": 0.0,
+          "seed_yaw_delta_to_b2b_deg": 0.0,
+          "wall_s": 33.699477591999994
+        },
+        "outside_local_bound": {
+          "approved": false,
+          "best": {
+            "clipped_mean_distance": 0.7571793323986804,
+            "offset": [
+              -2,
+              0.5,
+              0,
+              155
+            ],
+            "support_0p25": 0.25083500334001335,
+            "support_0p5": 0.43754175016700064
+          },
+          "expected_approval": false,
+          "heldout_fixed_support": null,
+          "margin": 0.016366065464261836,
+          "reason": "low_support",
+          "screen_pass": true,
+          "seed": [
+            5.992548792157322,
+            0.502920608734712,
+            0.002722204430028796,
+            0.0,
+            0.0,
+            65.0234224655812
+          ],
+          "seed_delta_to_b2b_m": 6.020797289396148,
+          "seed_yaw_delta_to_b2b_deg": 17.5,
+          "wall_s": 26.78944565100005
+        },
+        "wrong_yaw": {
+          "approved": true,
+          "best": {
+            "clipped_mean_distance": 0.20357755344153564,
+            "offset": [
+              0,
+              -0.25,
+              0.25,
+              -90
+            ],
+            "support_0p25": 0.6750167000668003,
+            "support_0p5": 0.9953239812959251
+          },
+          "expected_approval": true,
+          "heldout_fixed_support": {
+            "median": 0.9942806410236222,
+            "minimum": 0.9622727272727273,
+            "packets": 54
+          },
+          "margin": 0.12191048764195056,
+          "reason": "approved",
+          "screen_pass": true,
+          "seed": [
+            -0.007451207842677832,
+            -0.247079391265288,
+            0.2527222044300288,
+            0.0,
+            0.0,
+            47.023422465581234
+          ],
+          "seed_delta_to_b2b_m": 0.3535533905932738,
+          "seed_yaw_delta_to_b2b_deg": 0.4999999999999716,
+          "wall_s": 29.42994782599999
+        }
+      },
+      "covariance_qualified": false,
+      "diagnostic_complete": true,
+      "experiment_id": "V2-P1-07-A2-B2-C2",
+      "independent_accuracy": false,
+      "offline_observation_contract_pass": true,
+      "profile_b_qualified": false,
+      "promotion": false,
+      "scope": "same-map startup capability only; no online HF, no independent accuracy",
+      "startup_robustness_screen_pass": true
+    },
+    "scope": "B2-B nominal retained artifact plus four actual perturbed startup searches in local sandbox, five real cases and one synthetic ambiguity fixture; official CI repetition pending; no HF delivery"
+  },
+  "qualification": {
+    "arms": {
+      "clean": {
+        "accepted": 59,
+        "false_accept_indices": [],
+        "false_accepts": 0,
+        "fault_packets": 0,
+        "geometry_gate_rejects": 0,
+        "max_transform_deviation_m": 0.0,
+        "nonfault_accept_fraction": 1.0,
+        "packets": 59,
+        "reasons": {
+          "accepted": 59
+        },
+        "screen_pass": true
+      },
+      "drop": {
+        "accepted": 49,
+        "false_accept_indices": [],
+        "false_accepts": 0,
+        "fault_packets": 10,
+        "geometry_gate_rejects": 0,
+        "max_post_recovery_delta_to_clean_deg": 0.032689086573143976,
+        "max_post_recovery_delta_to_clean_m": 0.002860163957072514,
+        "max_transform_deviation_m": 0.025711642127833948,
+        "nonfault_accept_fraction": 1.0,
+        "packets": 59,
+        "reasons": {
+          "accepted": 49,
+          "forced_missing": 10
+        },
+        "recovery_packets": 1,
+        "screen_pass": true
+      },
+      "gross_mismatch": {
+        "accepted": 54,
+        "false_accept_indices": [],
+        "false_accepts": 0,
+        "fault_packets": 5,
+        "geometry_gate_rejects": 0,
+        "max_post_recovery_delta_to_clean_deg": 0.038200322662143585,
+        "max_post_recovery_delta_to_clean_m": 0.004092612190248725,
+        "max_transform_deviation_m": 0.013837256330365316,
+        "nonfault_accept_fraction": 1.0,
+        "packets": 59,
+        "reasons": {
+          "accepted": 54,
+          "not_converged": 5
+        },
+        "recovery_packets": 1,
+        "screen_pass": true
+      },
+      "planar": {
+        "accepted": 54,
+        "false_accept_indices": [],
+        "false_accepts": 0,
+        "fault_packets": 5,
+        "geometry_gate_rejects": 5,
+        "max_post_recovery_delta_to_clean_deg": 0.029404589028709478,
+        "max_post_recovery_delta_to_clean_m": 0.003619613447643026,
+        "max_transform_deviation_m": 0.021066268267625282,
+        "nonfault_accept_fraction": 1.0,
+        "packets": 59,
+        "reasons": {
+          "accepted": 54,
+          "degenerate_geometry": 5
+        },
+        "recovery_packets": 1,
+        "screen_pass": true
+      },
+      "sparse": {
+        "accepted": 54,
+        "false_accept_indices": [],
+        "false_accepts": 0,
+        "fault_packets": 5,
+        "geometry_gate_rejects": 5,
+        "max_post_recovery_delta_to_clean_deg": 0.029404589028709478,
+        "max_post_recovery_delta_to_clean_m": 0.003619613447643026,
+        "max_transform_deviation_m": 0.021066268267625282,
+        "nonfault_accept_fraction": 1.0,
+        "packets": 59,
+        "reasons": {
+          "accepted": 54,
+          "low_plane_count": 5
+        },
+        "recovery_packets": 1,
+        "screen_pass": true
+      },
+      "stale_far": {
+        "accepted": 54,
+        "false_accept_indices": [],
+        "false_accepts": 0,
+        "fault_packets": 5,
+        "geometry_gate_rejects": 0,
+        "max_post_recovery_delta_to_clean_deg": 0.029408712217685776,
+        "max_post_recovery_delta_to_clean_m": 0.002381752214593666,
+        "max_transform_deviation_m": 0.022500082998389695,
+        "nonfault_accept_fraction": 1.0,
+        "packets": 59,
+        "reasons": {
+          "accepted": 54,
+          "low_overlap": 5
+        },
+        "recovery_packets": 1,
+        "screen_pass": true
+      },
+      "stale_near": {
+        "accepted": 54,
+        "false_accept_indices": [],
+        "false_accepts": 0,
+        "fault_packets": 5,
+        "geometry_gate_rejects": 0,
+        "max_post_recovery_delta_to_clean_deg": 0.05069855017547764,
+        "max_post_recovery_delta_to_clean_m": 0.0064003985215569555,
+        "max_transform_deviation_m": 0.017030810251202604,
+        "nonfault_accept_fraction": 1.0,
+        "packets": 59,
+        "reasons": {
+          "accepted": 54,
+          "low_overlap": 5
+        },
+        "recovery_packets": 1,
+        "screen_pass": true
+      }
+    },
+    "clean_regression": {
+      "max_angle_deg": 4.535123089256632e-14,
+      "max_position_m": 7.640399661428378e-15,
+      "screen_pass": true
+    },
+    "comparison_scope": "same-sequence B2-B clean estimated trajectory, not independent truth; stale/planar injected faults are adversarial diagnostics; no HF or ROS online timing",
+    "diagnostic_complete": true,
+    "experiment_id": "V2-P1-07-A2-B2-C1",
+    "fault_injection_screen_pass": true,
+    "geometry_gate_exercised": true,
+    "independent_accuracy": false,
+    "profile_b_qualified": false,
+    "promotion": false,
+    "source_integrity_pass": true,
+    "state_invariant_pass": true
+  },
+  "raw_rejection_statistics": {
+    "clean": {
+      "accepted": 59,
+      "csv_sha256": "1a1ce47bd934e48059da0d3d6689930ed54015041949fa04a67cf87c84c5d5e8",
+      "pre_geometry_accept_rejected": 0
+    },
+    "drop": {
+      "accepted": 49,
+      "csv_sha256": "b13b5577327664db2da0bebd00c38c9312faecd9450182ddbe3e529a554c1078",
+      "overlap": [
+        0.0,
+        0.0
+      ],
+      "plane_count": [
+        0.0,
+        0.0
+      ],
+      "plane_ratio": [
+        0.0,
+        0.0
+      ],
+      "pre_geometry_accept_rejected": 0
+    },
+    "gross_mismatch": {
+      "accepted": 54,
+      "csv_sha256": "f88253965f7669fc363e27c55b3dc10804499feb4dc895b81ec07091fb321fa9",
+      "overlap": [
+        0.0,
+        0.0
+      ],
+      "plane_count": [
+        0.0,
+        0.0
+      ],
+      "plane_ratio": [
+        0.0,
+        0.0
+      ],
+      "pre_geometry_accept_rejected": 0
+    },
+    "planar": {
+      "accepted": 54,
+      "csv_sha256": "24e5fdd4b19342c58d246726b5daac2c52d3ea6cfef68433ee84e5bd65b767f3",
+      "overlap": [
+        1.0,
+        1.0
+      ],
+      "plane_count": [
+        559.0,
+        709.0
+      ],
+      "plane_ratio": [
+        6.391940659051556e-05,
+        0.0002922744464763623
+      ],
+      "pre_geometry_accept_rejected": 5
+    },
+    "sparse": {
+      "accepted": 54,
+      "csv_sha256": "421a289086200669b2c86d5dc1a8502001f31aec390a8145da428a092dd7b85b",
+      "overlap": [
+        0.9625,
+        1.0
+      ],
+      "plane_count": [
+        60.0,
+        67.0
+      ],
+      "plane_ratio": [
+        0.047577746604221614,
+        0.07386898435539842
+      ],
+      "pre_geometry_accept_rejected": 5
+    },
+    "stale_far": {
+      "accepted": 54,
+      "csv_sha256": "446aa0799a7c2094a0a19d07d384b33f33f420d5a08e97d17970ebfd228511bb",
+      "overlap": [
+        0.3121468926553672,
+        0.4279661016949153
+      ],
+      "plane_count": [
+        410.0,
+        593.0
+      ],
+      "plane_ratio": [
+        0.013299742895169676,
+        0.05025823508418454
+      ],
+      "pre_geometry_accept_rejected": 0
+    },
+    "stale_near": {
+      "accepted": 54,
+      "csv_sha256": "ef3cf30f60ce65737cacba2cf96db65cdb7e4c344a9151bf8ff08fd87476e8d7",
+      "overlap": [
+        0.3213276836158192,
+        0.3997175141242938
+      ],
+      "plane_count": [
+        418.0,
+        496.0
+      ],
+      "plane_ratio": [
+        0.03963725580997393,
+        0.05836717882048671
+      ],
+      "pre_geometry_accept_rejected": 0
+    }
+  },
+  "run_id": 50929793189
+}
