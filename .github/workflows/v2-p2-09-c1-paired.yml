@@ -1,0 +1,66 @@
+name: SLAM Cloud Lab v2 - paired LIO GNSS HF benchmark
+run-name: V2-P2-09-C1 paired benchmark qualification
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['v2/benchmark_pair/request.json', '.github/workflows/v2-p2-09-c1-paired.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: v2-p2-09-c1-paired
+  cancel-in-progress: false
+jobs:
+  paired-case:
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [rtk-slam, i2nav-robot, msn-de, fpv2]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        if: matrix.case == 'rtk-slam'
+        with:
+          repository: Willyzw/rtk-slam-eval
+          ref: f2921a58caf5a87c1f4f73b48c6f2a5e35f92924
+          path: official-reference
+          persist-credentials: false
+      - name: Qualification and immutable actual evidence evaluation
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 -c 'import numpy, scipy' || (sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-numpy python3-scipy)
+          (cd v2/benchmark_pair && /usr/bin/python3 -m unittest -v test_evaluate)
+          /usr/bin/python3 v2/benchmark_pair/evaluate.py --case "${{ matrix.case }}" --cache /tmp/p09c1-cache --official official-reference --out "evidence/${{ matrix.case }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v2-p09c1-${{ matrix.case }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
+  aggregate:
+    needs: paired-case
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: v2-p09c1-*
+          path: evidence
+      - name: Require explicit result for every case
+        run: python3 v2/benchmark_pair/aggregate.py --root evidence
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v2-p09c1-summary
+          path: evidence/summary.json
+          retention-days: 90

@@ -1,0 +1,34 @@
+{
+  "experiment_id": "V2-P2-09-C1-PAIRED",
+  "purpose": "qualification of paired benchmark infrastructure before any new accuracy tuning",
+  "cases": {
+    "rtk-slam": {
+      "sequence": "construction_seq2",
+      "reference_type": "independent_sparse_survey_base_center",
+      "base": {"id": 17550477460, "sha256": "c2e4fdb7e7153f1cd0bfdbd383698d83d6ace26e2a30d9359d6504c03d379952"},
+      "native": {"id": 17553115526, "sha256": "fd14ba16a6d404cd9a823852839708337a0e3546ee5f6741f4b4132f606a96bc"},
+      "prior_pair": {"id": 17551808624, "sha256": "e92659d9e08c1b9fa93fa711b2a75a40add75edf84f12c9f01906a5c9e2a4426"},
+      "heights_m": [48.5, 48.22],
+      "association_max_ns": 100000000
+    },
+    "i2nav-robot": {
+      "sequence": "building00",
+      "reference_type": "dense_adis_derived_local_reference",
+      "native": {"id": 17397908358, "sha256": "d9947cbba1686d6278f86952bd99021c76d5b5712d18b26aca6b21e412b2d827"},
+      "startup_fit_s": 20,
+      "rpe_lags_s": [1, 10],
+      "rpe_time_tolerance_s": 0.11
+    },
+    "msn-de": {
+      "sequence": "07_1128_outdoor_campus",
+      "reference_type": "conditional_gnss_derived_antenna_reference",
+      "native": {"id": 17372443754, "sha256": "ce8066fe8c6ae5e81308902aa6b74a9512b25fec444ba6ebcba3fae0819984df"}
+    },
+    "fpv2": {
+      "sequence": null,
+      "reference_type": "unqualified",
+      "blocked_reason": "native executable registration and independent reference qualification incomplete"
+    }
+  },
+  "promotion": false
+}

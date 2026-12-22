@@ -1,0 +1,10 @@
+# P09-B2-R native and map stage closure
+
+Run 51068330665, commit 5ddb4e55effa68fae23f52c6c8393361a9949c6d: all seven jobs succeeded. ZIPs downloaded and SHA256 verified (feedback 17551808624 e92659d9e08c1b9fa93fa711b2a75a40add75edf84f12c9f01906a5c9e2a4426; static perf 17551855820 0bc46383f8a7d6eff9a2e9e44095bf27a6defb0f43a1b53f76de76d020acd31b; native GNSS 17553115526 fd14ba16a6d404cd9a823852839708337a0e3546ee5f6741f4b4132f606a96bc; full 17550574691 2369da32cb5e0f0d4e4419a4f030216ba671c01e76b6eca0883358bbfcb9f84d; light 17553760218 bee2bc3d083f28a579c1005d0cc0a68026005a6bf255beb81858b83b67043ad0; base 17550477460 c2e4fdb7e7153f1cd0bfdbd383698d83d6ace26e2a30d9359d6504c03d379952; ROS smoke 17549649158 7efb23e77998b0135a8e48fce710df93c4f64b9cd3ea144ac76b0ac67a0988ca; preflight 17549399576 b6e59b69b61cf075b39d5e87b41a314bc573bc5b093be8d2df125726eef262b7).
+
+- ROS ABI coherent repair passed actual C++ timer smoke and all native jobs.
+- GNSS-only/full/light 1157 common GNSS factors, map 0/542/412. All three strict recovery screens passed. GNSS-only/full/light survey horizontal RMSE 0.1487/0.0611/0.0626 m; outage 0.1649/0.0675/0.0692 m; recovery max step 0.0898/0.0165/0.0165 m. Full vs light outage trajectory RMS difference 0.00997 m. Two physical height conventions unresolved, no absolute vertical or covariance qualification.
+- Same-runner separate performance experiment: counterbalanced full/dynamic-light/static-light cumulative workload approximately 32.82/33.31/28.51 s. Resident light reduces rebuilds 35 to 1 and saves 14.4% versus dynamic light with zero lost eligible accepts; this is frozen-seed isolated matching, not closed-loop native static-light deployment or hard realtime qualification.
+- Exact compact results persisted as p09b2r-feedback-result.json and p09b2r-static-result.json. Freeze the map parameters/candidate and keep explicit unqualified real-time, static closed-loop, map covariance, and height datum capabilities. Do not tune map accuracy during P2 framework qualification. No production promotion.
+
+Next: paired LIO vs LIO+GNSS+HF benchmark in ../benchmark_pair/PLAN.md.
