@@ -1,0 +1,27 @@
+{
+  "experiment_id": "V2-P1-07-A2-C0-B3-C1",
+  "run_id": 51002599548,
+  "job_id": 157459056087,
+  "head_sha": "31127d9c61b499627725b8e872f94892de0cb92a",
+  "conclusion": "failure",
+  "stage": "Map startup qualification contract",
+  "test_count": 34,
+  "test_import_errors": 3,
+  "affected_modules": [
+    "test_c2_diag",
+    "test_reliability_diag",
+    "test_yaw_search"
+  ],
+  "error": "ModuleNotFoundError: No module named 'numpy'",
+  "downstream_replay": "skipped",
+  "artifacts": [],
+  "source_qualification_pass": false,
+  "hf_run": false,
+  "promotion": false,
+  "local_snapshot_retest": {
+    "map_tests_passed": 41,
+    "integrity_tests_pass": 2,
+    "ros_runtime_test_skipped": 1
+  },
+  "retry_scope": "explicit system Python NumPy/SciPy/PyYAML dependencies and durable logs, same source qualification gates"
+}

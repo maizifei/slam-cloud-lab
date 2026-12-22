@@ -632,3 +632,8 @@ A1-F [独立完整序列请求](map/a1-full-request.json)，保持算法 snapsho
 - [实际 CI 51000264345](https://github.com/maizifei/slam-cloud-lab/actions/runs/51000264345) 联合门控通过，[L-R2资格](map/c0b3b2-l-r2-result.json)、[数值回归](map/c0b3b2-l-r2-regression.json)、[独立参考预检](map/c0b3c-reference-result.json)。39/39几何有效、及时和native factors；search15.901s、首帧至注册20.030s、ack P95 102.339ms；同runner ICP原/优化7.834/1.468s，几何状态/种子一致。ACL UID冲突已实际确认修复。短段HF前端是回放，非实时时间内运行Super-LIO，不是全地图无位置先验，也非独立绝对精度。
 - C0独立参考已锁，Seq1留出8点3D/XY/Z RMS .13131/.04781/.12230m，Seq2全程16点、11室内、9未参与地图标定ID；短段只有一个标定ID控制点。不得将其作为query精度或使用query真值对齐。
 - [B3-C1方案](map/C0-B3C1-PLAN.md)、[运行请求](map/a2c0b3c1-request.json)：一次完整数据规范化和1x LiDAR+IMU独立LIO回放，原始语义等价IMU完整tape、同帧dense PCD/Local pose、exact sensor callback、duration≥592s、SHA和短前缀一致性。锁定raw artifact供所有后续并行arm复用。此轮不运行HF、不作精度晋升。C2同源MAP-OFF vs live Map-HF，固定起始地图gauge和Seq1 evaluator transform，完整稀疏控制点/室内/未fit子集评估；A2-C/08/09保持。
+
+
+### B3-C1 首次预检失败；B3-C1-R（2026-12-22）
+
+[Run 51002599548](https://github.com/maizifei/slam-cloud-lab/actions/runs/51002599548) plan 34 项测试，31 成功，3 项模块导入错误，均缺 NumPy；完整回放下游 skipped，无源数据产物，不是算法/数据集失败。[实际失败回执](map/c0b3c1-first-attempt-result.json)、[复盘/重试](map/C0-B3C1-PLAN.md)。本地已有快照在有 NumPy/SciPy/PyYAML 环境中 41 项地图测试均通过，完整性测试 2 pass/1 ROS-only skip。C1-R 增加 Ubuntu runner 显式 OS Python 依赖与 import 检查、统一 /usr/bin/python3、失败日志和早期 evidence 目录；不改变任何源数据/算法/门限。请求自动 push 触发，C2 须等完整 source gate。

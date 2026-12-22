@@ -130,3 +130,8 @@ See [B3-A qualification](c0b3a-result.json) and [B3-B1 plan](C0-B3B-PLAN.md). Se
 ## L-R2 and C0 pass; B3-C1 complete query source qualification
 
 [CI 51000264345](https://github.com/maizifei/slam-cloud-lab/actions/runs/51000264345), [L-R2 actual qualification](c0b3b2-l-r2-result.json), [actual numerical regression](c0b3b2-l-r2-regression.json), [actual independent reference preflight](c0b3c-reference-result.json). All concurrent gates, 39/39 accepted/timely/factors; actual search 15.901s, first scan→registration 20.030s, acknowledgment p95 102.339ms. Offline same-runner regression equal; confirmed ACL UID collision fixed. C0 8 held-out map survey RMS 0.13131m; complete query 16 controls (11 indoor, 9 non-fit IDs); short has only one. [C1 plan](C0-B3C1-PLAN.md) [request](a2c0b3c1-request.json): complete sensor-only 1x LIO + dense scan-end packets + 119819 IMU tape from semantic-identical normalized bag, strictly audit delivery, pose semantics and hashes, minimum 592s. No map influence, GNSS, HF run, query fit, accuracy qualification or promotion. C2 paired full map-off vs live map-HF and fixed Seq1 evaluator gauge after source gate; no per-arm alignment. A2-C/08/09 remain.
+
+
+## C1-R dependency retry
+
+[Initial C1 51002599548](https://github.com/maizifei/slam-cloud-lab/actions/runs/51002599548) failed before any replay: 3 Python test import errors, NumPy absent. [Result](c0b3c1-first-attempt-result.json), [plan](C0-B3C1-PLAN.md). C1-R declares NumPy/SciPy/PyYAML on plan runner and preserves tests/logs; same data, source logic, gate values. Local reconstructed snapshot maps 41/41 pass; exact CI replay remains pending. No algorithm/accuracy/promotion claims. Proceed C2 only after complete source qualification.

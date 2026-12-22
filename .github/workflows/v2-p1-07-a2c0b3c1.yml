@@ -1,5 +1,5 @@
 name: SLAM Cloud Lab v2 - Map HF full query source
-run-name: V2-P1-07-A2-C0-B3-C1 full query source qualification
+run-name: V2-P1-07-A2-C0-B3-C1-R full query source qualification
 on:
   workflow_dispatch:
   push:
@@ -21,13 +21,21 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Install and verify explicit map test dependencies
+        run: |
+          set -eo pipefail
+          mkdir -p evidence/v2-map-split-a2a
+          sudo apt-get update 2>&1 | tee evidence/v2-map-split-a2a/plan-apt-update.log
+          sudo apt-get install -y --no-install-recommends python3-numpy python3-scipy python3-yaml 2>&1 | tee evidence/v2-map-split-a2a/plan-dependencies.log
+          /usr/bin/python3 -c 'import sys,numpy,scipy,yaml; print(sys.executable, sys.version, numpy.__version__, scipy.__version__, yaml.__version__)' | tee evidence/v2-map-split-a2a/plan-python-versions.txt
       - name: Map startup qualification contract
         run: |
-          python3 -m unittest discover -s v2/map -p 'test_*.py' -v
-          python3 -m unittest discover -s v2/data/integrity -v
+          set -eo pipefail
+          /usr/bin/python3 -m unittest discover -s v2/map -p 'test_*.py' -v 2>&1 | tee evidence/v2-map-split-a2a/plan-map-tests.log
+          /usr/bin/python3 -m unittest discover -s v2/data/integrity -v 2>&1 | tee evidence/v2-map-split-a2a/plan-integrity-tests.log
       - name: Resolve fixed map and data inputs
         id: resolve
-        run: python3 v2/map/seed_diag.py plan
+        run: /usr/bin/python3 v2/map/seed_diag.py plan
       - name: Preflight exact upstream source patch before allocating the heavy replay job
         run: |
           set -eo pipefail
@@ -36,7 +44,7 @@ jobs:
           git -C preflight-source fetch --depth 1 origin c13c5de2b7c714f1a7242fb9867d41a9ead53c74
           git -C preflight-source checkout --detach FETCH_HEAD
           test "$(git -C preflight-source rev-parse HEAD)" = c13c5de2b7c714f1a7242fb9867d41a9ead53c74
-          python3 v2/map/patch_support.py preflight-source
+          /usr/bin/python3 v2/map/patch_support.py preflight-source
           sha256sum preflight-source/src/super_lio/src/ros/ROSWrapper.cpp preflight-source/src/super_lio/src/lio/super_lio.cpp > evidence/v2-map-split-a2a/preflight-source-sha256.txt
           git -C preflight-source diff -- src/super_lio/src/ros/ROSWrapper.cpp src/super_lio/src/lio/super_lio.cpp > evidence/v2-map-split-a2a/map-startup-diag.patch
       - uses: actions/upload-artifact@v4
