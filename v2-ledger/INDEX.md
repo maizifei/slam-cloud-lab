@@ -2,7 +2,7 @@
 
 可使用浏览器查找实验名、Run ID、分支、SHA、Artifact ID 或数据集。所有时间为 UTC。每次归档更新此页。
 
-执行次数：354；产物数：338；已提取紧凑证据：286。
+执行次数：355；产物数：338；已提取紧凑证据：286。
 
 工作流成功仅表示该工作流的检查通过，算法精度需看证据中的指标和资格记录。
 
@@ -10,6 +10,7 @@
 
 | Run / Attempt | 工作流 | 实验 ID | 状态 | 分支 | 提交 | 作业和产物 |
 |---|---|---|---|---|---|---|
+| [50940115474/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50940115474) | SLAM Cloud Lab v2 - evidence ledger | — | success | main | `59b062b357` | [记录](runs/50940115474/attempt-1.json) · 0 产物 · 0 文件 |
 | [50939181499/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50939181499) | SLAM Cloud Lab v2 - P0 CI | — | success | main | `59b062b357` | [记录](runs/50939181499/attempt-1.json) · 0 产物 · 0 文件 |
 | [50939101178/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50939101178) | SLAM Cloud Lab v2 - evidence ledger | — | success | main | `8e5906eb57` | [记录](runs/50939101178/attempt-1.json) · 0 产物 · 0 文件 |
 | [50939101233/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50939101233) | V2-P1-07-A2-B2-C2 startup perturbations and atomic observation audit | V2-P1-07-A2-B2-C2 | success | main | `8e5906eb57` | [记录](runs/50939101233/attempt-1.json) · 2 产物 · 27 文件 |
