@@ -1,5 +1,5 @@
 name: SLAM Cloud Lab v2 - concurrent live map HF replay
-run-name: V2-P1-07-A2-C0-B3-B2-L concurrent actual search match DDS
+run-name: V2-P1-07-A2-C0-B3-B2-L-R exact acceleration and map-only prewarm
 on:
   workflow_dispatch:
   push:
@@ -74,9 +74,9 @@ jobs:
           git -C deps/hf diff > "$OUT/hf-map-experiment.patch"
           python3 - <<'PY'
           import json,os,pathlib,hashlib
-          files=['v2/map/a2c0b3live-request.json','v2/map/c0b3live/consumer.cpp','v2/map/c0b3live/CMakeLists.txt','v2/map/c0b3live_driver.py','v2/map/c0b3live_prepare.py','v2/map/c0b3live_audit.py','v2/map/c0b3delay_ros_driver.py','v2/map/c0b3b_prepare.py','v2/map/c0b3b/stream_adapter.py','v2/map/map_match_c1.cpp','v2/map/yaw_search.py','v2/map/search_seed.py','v2/map/startup_guard.py','v2/map/yaw_permissions.sh','v2/map/map_observation_contract.py','v2/map/offline_yaw_diag.py','v2/map/a2b2b-request.json','v2/map/a2c0b3b-request.json','v2/map/a2c0b2-request.json','v2/map/c0b1_patch.py','v2/map/c0b2_prepare.py','v2/map/c0a_prepare.py','v2/map/map_bridge_gate.py','v2/map/a2c0a-request.json','v2/map/ros_map_bridge.py','frozen13/scripts/instrument_hf.py','frozen13/experiments/run13e2br/patch_absolute_association.py','.github/workflows/v2-p1-07-a2c0b3live.yml']
+          files=['v2/map/a2c0b3live-request.json','v2/map/c0b3live/consumer.cpp','v2/map/c0b3live/CMakeLists.txt','v2/map/c0b3live_driver.py','v2/map/c0b3live_prepare.py','v2/map/c0b3live_audit.py','v2/map/c0b3delay_ros_driver.py','v2/map/c0b3b_prepare.py','v2/map/c0b3b/stream_adapter.py','v2/map/c0b3b/stream_live_adapter.py','v2/map/yaw_search_fast.py','v2/map/c0b3live_regression.py','v2/map/c0b3b2-l-startup.json','v2/map/c0b3b2-l-review.json','v2/map/map_match_c1.cpp','v2/map/yaw_search.py','v2/map/search_seed.py','v2/map/startup_guard.py','v2/map/yaw_permissions.sh','v2/map/map_observation_contract.py','v2/map/offline_yaw_diag.py','v2/map/a2b2b-request.json','v2/map/a2c0b3b-request.json','v2/map/a2c0b2-request.json','v2/map/c0b1_patch.py','v2/map/c0b2_prepare.py','v2/map/c0a_prepare.py','v2/map/map_bridge_gate.py','v2/map/a2c0a-request.json','v2/map/ros_map_bridge.py','frozen13/scripts/instrument_hf.py','frozen13/experiments/run13e2br/patch_absolute_association.py','.github/workflows/v2-p1-07-a2c0b3live.yml']
           out=pathlib.Path(os.environ['OUT'])
-          q={'experiment_id':'V2-P1-07-A2-C0-B3-B2-L','run_id':int(os.environ['GITHUB_RUN_ID']),'revision':os.environ['GITHUB_SHA'],'files':{f:hashlib.sha256(pathlib.Path(f).read_bytes()).hexdigest() for f in files},'promotion':False}
+          q={'experiment_id':'V2-P1-07-A2-C0-B3-B2-L-R','run_id':int(os.environ['GITHUB_RUN_ID']),'revision':os.environ['GITHUB_SHA'],'files':{f:hashlib.sha256(pathlib.Path(f).read_bytes()).hexdigest() for f in files},'promotion':False}
           (out/'execution-receipt.json').write_text(json.dumps(q,indent=2)+'\n')
           PY
       - name: Restore exact prior native underlay (only matching ABI and recipe)
@@ -138,6 +138,7 @@ jobs:
           cmake --build hf-fixture-build --parallel 2 2>&1 | tee "$OUT/fixture-build.log"
           sha256sum hf-fixture-build/c0b3live_consumer hf-install/lib/libholistic_fusion.so > "$OUT/binary-sha256.txt"
       - name: Recover exact prior map, actual PCDs and sensor tapes; lock D receipts
+        id: recover
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -152,6 +153,9 @@ jobs:
           cmp "$ROOT/private/local.txt" /tmp/c0b3live-input/local.txt
           mkdir -p "$ROOT/code"
           cp -r v2 "$ROOT/code/"
+          # Worker-visible copy only includes Python and the launch search grid,
+          # never historical result/qualification/review JSONs or evidence.
+          find "$ROOT/code/v2" -type f ! -name '*.py' ! -path "$ROOT/code/v2/map/a2b2b-request.json" -delete
           chmod -R a+rX "$ROOT/code"
           bash v2/map/yaw_permissions.sh prepare "$ROOT" | tee "$OUT/isolation.txt"
           # Tighten original offline ACLs for causal live dispatch.
@@ -164,26 +168,59 @@ jobs:
           runuser -u map-bench -- test ! -x "$ROOT/input/startup"
           runuser -u map-bench -- test ! -r "$ROOT/input/prior.txt"
           runuser -u map-seed -- test ! -r "$ROOT/input/bounded.txt"
-      - name: Compile pinned C1 streaming matcher; no algorithm changes
+      - name: Compile original C1 and prewarmed optimized stream with unchanged geometry gates
+        id: matcher_build
         run: |
           set -eo pipefail
-          python3 v2/map/c0b3b/stream_adapter.py "$ROOT/matcher-stream.cpp"
-          g++ -std=c++17 -O1 "$ROOT/matcher-stream.cpp" -o "$ROOT/matcher-stream" $(pkg-config --cflags --libs pcl_io pcl_filters pcl_registration pcl_kdtree)
+          python3 v2/map/c0b3b/stream_live_adapter.py "$ROOT/matcher-stream.cpp"
+          g++ -std=c++17 -O1 v2/map/map_match_c1.cpp -o "$ROOT/matcher-original" $(pkg-config --cflags --libs pcl_io pcl_filters pcl_registration pcl_kdtree)
+          g++ -std=c++17 -O2 "$ROOT/matcher-stream.cpp" -o "$ROOT/matcher-stream" $(pkg-config --cflags --libs pcl_io pcl_filters pcl_registration pcl_kdtree)
+          "$ROOT/matcher-original" --self-test | tee "$OUT/original-geometry-selftest.txt"
           "$ROOT/matcher-stream" --self-test | tee "$OUT/geometry-selftest.txt"
+          python3 v2/map/yaw_search_fast.py --self-test | tee "$OUT/exact-search-selftest.txt"
           chmod 0555 "$ROOT/matcher-stream"
-          sha256sum v2/map/map_match_c1.cpp "$ROOT/matcher-stream.cpp" "$ROOT/matcher-stream" > "$OUT/matcher-sha256.txt"
+          chmod 0700 "$ROOT/matcher-original"
+          sha256sum v2/map/map_match_c1.cpp "$ROOT/matcher-stream.cpp" "$ROOT/matcher-stream" "$ROOT/matcher-original" > "$OUT/matcher-sha256.txt"
           { pkg-config --modversion pcl_registration; lscpu; free -h; } >> "$OUT/cpu-environment.txt"
       - name: Actual concurrent search, causal postapproval live matcher, DDS native graph
         run: |
           set -eo pipefail
           source /opt/ros/jazzy/setup.bash
           export LD_LIBRARY_PATH="$PWD/hf-install/lib:${LD_LIBRARY_PATH:-}"
+          workspace_mode=$(stat -c '%a' "$GITHUB_WORKSPACE")
+          trap 'chmod "$workspace_mode" "$GITHUB_WORKSPACE"' EXIT
+          chmod 0700 "$GITHUB_WORKSPACE"
+          for role in map-seed map-bench; do
+            runuser -u "$role" -- test ! -x "$GITHUB_WORKSPACE"
+            runuser -u "$role" -- test ! -r "$ROOT/code/v2/map/c0b3b2-l-startup.json"
+          done
           timeout 240s python3 v2/map/c0b3live_driver.py --root "$ROOT" --fixture /tmp/c0b3live-input --out "$OUT" --exe hf-fixture-build/c0b3live_consumer --matcher "$ROOT/matcher-stream" 2>&1 | tee "$OUT/driver.log"
           python3 v2/map/c0b3live_audit.py "$OUT" /tmp/c0b3live-input /tmp/c0b3live-prior "$ROOT"
+      - name: Post-live same-runner exact search and original-vs-optimized matcher regression
+        if: always() && steps.matcher_build.outcome == 'success' && steps.recover.outcome == 'success'
+        run: |
+          set -eo pipefail
+          python3 v2/map/c0b3live_regression.py --root "$ROOT" --out "$OUT" --original "$ROOT/matcher-original" --stream "$ROOT/matcher-stream" 2>&1 | tee "$OUT/regression.log"
+      - name: Final joint runtime and numerical regression qualification
+        if: always() && steps.matcher_build.outcome == 'success' && steps.recover.outcome == 'success'
+        run: |
+          python3 - <<'PY'
+          import json,os,pathlib
+          out=pathlib.Path(os.environ['OUT'])
+          def read(name):
+              p=out/name
+              return json.loads(p.read_text()) if p.exists() else {}
+          live=read('live-runtime-qualification.json')
+          reg=read('optimization-regression.json')
+          q=dict(live,experiment_id='V2-P1-07-A2-C0-B3-B2-L-R',diagnostic_complete=bool(live.get('diagnostic_complete') and reg),live_runtime_pass=bool(live.get('diagnostic_pass')),optimization_regression_pass=bool(reg.get('regression_pass')),diagnostic_pass=bool(live.get('diagnostic_pass') and reg.get('regression_pass')),promotion=False)
+          (out/'qualification.json').write_text(json.dumps(q,indent=2)+'\n')
+          print(json.dumps(q),flush=True)
+          if not q['diagnostic_pass']: raise SystemExit('joint runtime/regression gate failed')
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v2-p1-07-a2-c0-b3-b2-l-compact-attempt-${{ github.run_attempt }}
+          name: v2-p1-07-a2-c0-b3-b2-l-r-compact-attempt-${{ github.run_attempt }}
           path: |
             evidence/v2-map-c0b3live/*.json
             evidence/v2-map-c0b3live/*.txt
@@ -195,6 +232,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v2-p1-07-a2-c0-b3-b2-l-raw-attempt-${{ github.run_attempt }}
+          name: v2-p1-07-a2-c0-b3-b2-l-r-raw-attempt-${{ github.run_attempt }}
           path: evidence/v2-map-c0b3live/
           retention-days: 14

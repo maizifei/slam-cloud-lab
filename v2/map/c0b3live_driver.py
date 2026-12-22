@@ -80,9 +80,9 @@ def run(inp,root,out,exe,matcher):
     def seed_search():
         nonlocal stproc
         try:
-            begin=time.monotonic_ns();pub=root/'input';result=root/'startup-results';cmd=['runuser','-u','map-seed','--','env','-i','HOME=/home/map-seed','PATH=/usr/bin:/bin','OPENBLAS_NUM_THREADS=1','/usr/bin/python3',str(root/'code/v2/map/yaw_search.py'),'--map',str(pub/'map.pcd'),'--packets',str(pub/'startup'),'--seed',str(pub/'prior.txt'),'--out',str(result)]
+            begin=time.monotonic_ns();pub=root/'input';result=root/'startup-results';cmd=['runuser','-u','map-seed','--','env','-i','HOME=/home/map-seed','PATH=/usr/bin:/bin','OPENBLAS_NUM_THREADS=1','/usr/bin/python3',str(root/'code/v2/map/yaw_search_fast.py'),'--map',str(pub/'map.pcd'),'--packets',str(pub/'startup'),'--seed',str(pub/'prior.txt'),'--out',str(result)]
             with (out/'startup-worker.log').open('w') as f:
-                stproc=subprocess.Popen(cmd,stdout=f,stderr=subprocess.STDOUT)
+                stproc=subprocess.Popen(cmd,stdout=f,stderr=subprocess.STDOUT,cwd=root)
                 require(stproc.wait(timeout=120)==0,'startup search failed')
             search_done=time.monotonic_ns();appr=approve(result,pub/'map.pcd',pub/'startup',pub/'prior.txt',read(HERE/'a2b2b-request.json'))
             for f in ('yaw-search.json','yaw-seed.txt','startup-approval.json'):
@@ -98,14 +98,25 @@ def run(inp,root,out,exe,matcher):
                 at=time.monotonic_ns();trace.write(line);trace.flush();qmatch.put((at,line.rstrip('\n')))
         finally:qmatch.put((time.monotonic_ns(),None))
     def start_match(t,pose):
-        nonlocal worker,read_thread
         # Use the freshly approved map/odom gauge and only the first eligible *already released* local state.
         v=map_pose(Mpos,Mrot,pose);seed=[*v[:3],0.,0.,yaw(Rotation.from_quat(v[3:]).as_matrix())]
         f=root/'live-tracking-seed.txt';f.write_text(' '.join(map(str,seed))+'\n');os.chown(f,0,grp.getgrnam('map-bench').gr_gid);f.chmod(0o440)
         journal(dict(type='matcher_start',source_ns=str(t),wall_ns=str(time.monotonic_ns()),seed=seed,seed_sha256=digest(f.read_bytes())))
-        cmd=['runuser','-u','map-bench','--','env','-i','HOME=/home/map-bench','PATH=/usr/bin:/bin',str(matcher),str(root/'input/map.pcd'),str(stage),str(f),'gravity_stream','-']
-        worker=subprocess.Popen(cmd,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=err,text=True,bufsize=1)
+        require(worker is not None and header is not None and not eof,'prewarmed map worker unavailable')
+        worker.stdin.write(' '.join(map(str,seed))+'\n');worker.stdin.flush()
+    def prewarm_matcher():
+        nonlocal worker,read_thread
+        require(not list(stage.iterdir()),'prewarm stage must be empty')
+        # Map/index only: no seed path, no packet lines, no released files until new source.
+        journal(dict(type='matcher_prewarm',wall_ns=str(time.monotonic_ns()),map_only=True))
+        cmd=['runuser','-u','map-bench','--','env','-i','HOME=/home/map-bench','PATH=/usr/bin:/bin',str(matcher),str(root/'input/map.pcd'),str(stage),'-','gravity_stream','-']
+        worker=subprocess.Popen(cmd,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=err,text=True,bufsize=1,cwd=root)
         read_thread=threading.Thread(target=reader,daemon=True);read_thread.start()
+        deadline=time.monotonic()+30
+        while header is None and time.monotonic()<deadline:
+            require(worker.poll() is None,'matcher prewarm failed')
+            drain();time.sleep(.001)
+        require(header is not None and not eof and not list(stage.iterdir()),'map prewarm readiness')
     def drain():
         nonlocal header,pending,eof
         while True:
@@ -118,9 +129,10 @@ def run(inp,root,out,exe,matcher):
             require(pending is not None and int(row['stamp_ns'])==pending['source'] and 'result' not in pending,'matcher result order')
             pending.update(result=row,receipt_wall=at)
             journal(dict(type='matcher_result',source_ns=str(pending['source']),receipt_wall_ns=str(at),record=record(row,pending['source'],pending['sha'],manifest,dict(map_frame='prior_map',child_frame='imu',schema_version='map-observation-v0.1-offline',clock_domain='dataset_local_lio_state_stamp'))))
-    delivered=[];decisions=collections.Counter();lrows=list(local.items());li=0;booted=False;max_late=0.;lateness=[];startup_release_wall=None
+    delivered=[];decisions=collections.Counter();lrows=list(local.items());li=0;booted=False;max_late=0.;lateness=[];startup_release_wall=None;matcher_seeded=False
     try:
         wait(lambda:ip.get_subscription_count()==1 and lp.get_subscription_count()==2 and all(p.get_subscription_count()>=1 for p in (clock,rp,ap,bp,sp,fp,bridge.pose_pub,bridge.status_pub)) and all(x.get_publisher_count()>=1 for x in subs),'DDS endpoints',30)
+        prewarm_matcher()
         start_ns=time.monotonic_ns();journal(dict(type='clock_origin',wall_ns=str(start_ns),source_ns=str(origin)))
         for n,v in imus:
             target=start_ns+n-origin;remaining=target-time.monotonic_ns()
@@ -171,14 +183,15 @@ def run(inp,root,out,exe,matcher):
                     decisions['busy_drop']+=1;journal(dict(type='scan_withheld',source_ns=str(t),wall_ns=str(wall),reason='busy_drop'));continue
                 name=row[0];require(pathlib.Path(name).name==name,'cloud path');h=digest((master/name).read_bytes());require(h==clouds[name],'source PCD hash')
                 os.link(master/name,stage/name)
-                if worker is None:start_match(t,p)
+                if not matcher_seeded:
+                    start_match(t,p);matcher_seeded=True
                 require(worker.poll() is None and not eof,'matcher exited')
                 release=time.monotonic_ns();pending=dict(source=t,sha=h,release_wall=release)
                 worker.stdin.write(' '.join(row)+'\n');worker.stdin.flush()
                 journal(dict(type='scan_released',source_ns=str(t),sensor_delivery_ns=str(n),release_wall_ns=str(release),source_cloud_sha256=h))
             if not booted and n>=boot:
                 require(bridge.state_stamp==ref,'local bootstrap exact source');bp.publish(jsonmsg(dict(source_ns=str(ref),approval_ns=str(boot))));wait(lambda:got(f'init,{n}'),'local HF bootstrap');booted=True
-        require(li==len(local) and booted and reg is not None and worker is not None and startup_release_wall is not None,'combined replay incomplete')
+        require(li==len(local) and booted and reg is not None and worker is not None and matcher_seeded and startup_release_wall is not None,'combined replay incomplete')
         worker.stdin.close();require(worker.wait(timeout=15)==0,'matcher failed');read_thread.join(timeout=5);require(not read_thread.is_alive(),'reader tail');drain()
         if pending is not None:
             require('result' in pending,'missing result tail');decisions['tail_withheld']+=1;journal(dict(type='map_decision',source_ns=str(pending['source']),receipt_wall_ns=str(pending['receipt_wall']),reason='tail_withheld',valid=pending['result']['accepted']=='1'));pending=None
