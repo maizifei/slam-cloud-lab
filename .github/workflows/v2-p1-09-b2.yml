@@ -1,0 +1,332 @@
+name: SLAM Cloud Lab v2 - spatial HF feedback
+run-name: V2-P1-09-B2 native map feedback and same-runner performance
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['v2/map/p09b2-request.json', '.github/workflows/v2-p1-09-b2.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: v2-p09b2-feedback
+  cancel-in-progress: false
+jobs:
+  spatial-feedback-preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify B1 qualification and physically remove all historical seeds from live fixture
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OPENBLAS_NUM_THREADS: '1'
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 -c 'import numpy, scipy' || (sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-numpy python3-scipy)
+          /usr/bin/python3 v2/map/p09b2_prepare.py --cache /tmp/p09b2-cache --out input
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v2-p09b2-base
+          path: input/base
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v2-p09b2-live-query
+          path: input/query
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v2-p09b2-map-full
+          path: input/full
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v2-p09b2-map-light
+          path: input/light
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v2-p09b2-map-tiled
+          path: input/tiled
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v2-p09b2-perf-only-frozen-query
+          path: input/frozen-query
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v2-p09b2-preflight
+          path: input/preflight.json
+          if-no-files-found: error
+  native-graph:
+    needs: spatial-feedback-preflight
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [gnss, full, light]
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base
+    timeout-minutes: 180
+    defaults:
+      run:
+        shell: bash
+    env:
+      PROFILE: ramp3
+      ARM: ${{ matrix.arm }}
+      OUT: evidence/v2-p09b2
+      CMAKE_BUILD_PARALLEL_LEVEL: '2'
+      MAKEFLAGS: '-j2'
+      ROS_DOMAIN_ID: '70'
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+      PYTHONUNBUFFERED: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      ROOT: /tmp/v2-offline-yaw
+    steps:
+      - name: Provision pinned build recipe dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends build-essential pkg-config cmake git libeigen3-dev libboost-all-dev libtbb-dev libpcl-dev libgoogle-glog-dev libgflags-dev libyaml-cpp-dev python3-colcon-common-extensions python3-numpy python3-yaml curl zstd ros-jazzy-pcl-conversions ros-jazzy-tf2-eigen ros-jazzy-urdf ros-jazzy-kdl-parser ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-rosidl-default-generators ros-jazzy-visualization-msgs
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: '78fd3702bfae619f37629aa3558969e0f99ea401'
+          path: frozen
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: '042ed37914c387ba1b189786db3a2f1afbf44b94'
+          path: frozen13
+          persist-credentials: false
+      - name: Pin HF and GTSAM and validate legacy native key
+        id: locks
+        run: |
+          set -eo pipefail
+          mkdir -p "$OUT" deps
+          test "$(git -c safe.directory="$GITHUB_WORKSPACE" rev-parse HEAD)" = "$GITHUB_SHA"
+          for spec in 'gtsam borglab/gtsam 71a25ca36c084cbad1f872e812d6d97fbadfdb05' 'hf leggedrobotics/holistic_fusion 6e2b3a8841d022552f83cfa90149ff2044645723'; do
+            read -r dir repo sha <<< "$spec"
+            git init -q "deps/$dir"
+            git -C "deps/$dir" remote add origin "https://github.com/$repo.git"
+            git -C "deps/$dir" fetch --depth 1 origin "$sha"
+            git -C "deps/$dir" checkout --detach FETCH_HEAD
+            test "$(git -C "deps/$dir" rev-parse HEAD)" = "$sha"
+            echo "$dir $sha" >> "$OUT/source-revisions.txt"
+          done
+          abi=$( { uname -m; c++ --version; dpkg-query -W -f='${Package}=${Version}\n' | sort; } | sha256sum | cut -d' ' -f1 )
+          legacy=$( { echo native-v1; echo "$abi"; git -C deps/gtsam rev-parse HEAD; echo c0796f04c143143899c87a773d9f6b7136453c0b; sed -n '/^          cmake -S deps\/gtsam /p; /^          cmake -S deps\/livox-sdk2 /p' frozen/.github/workflows/jazzy-build.yml; } | sha256sum | cut -d' ' -f1 )
+          echo "legacy=$legacy" >> "$GITHUB_OUTPUT"
+          echo "gtsam=$( { echo "$abi"; git -C deps/gtsam rev-parse HEAD; sha256sum .github/workflows/v2-p1-07-a2c0b1.yml; } | sha256sum | cut -d' ' -f1 )" >> "$GITHUB_OUTPUT"
+          printf 'abi=%s\nlegacy=%s\n' "$abi" "$legacy" > "$OUT/cache-fingerprints.txt"
+          { cat /etc/os-release; c++ --version; nproc; free -h; df -h .; } > "$OUT/cpu-environment.txt"
+          # Pinned prior source patch; no change to existing v1 or shared adapter.
+          python3 frozen13/scripts/instrument_hf.py deps/hf
+          python3 frozen13/experiments/run13e2br/patch_absolute_association.py deps/hf
+          python3 v2/map/c0b1_patch.py deps/hf
+          git -C deps/hf diff > "$OUT/hf-map-experiment.patch"
+          python3 - <<'PY'
+          import json,os,pathlib,hashlib
+          files=['v2/map/p09b2-request.json','v2/map/p09b2_prepare.py','v2/map/p09b2_driver.py','v2/map/p09b2_live.py','v2/map/p09b2_audit.py','v2/map/p09b2_feedback_audit.py','v2/map/p09b2_eval.py','v2/map/p09b2/consumer.cpp','v2/map/p09b2/CMakeLists.txt','v2/map/p09a/recovery_policy.h','v2/map/p09b/worker.cpp','v2/map/map_match_c1.cpp','v2/map/p09a_policy.py','v2/map/p08-request.json','v2/map/p08_prepare.py','v2/map/c0b1_patch.py','frozen13/scripts/instrument_hf.py','frozen13/experiments/run13e2br/patch_absolute_association.py','.github/workflows/v2-p1-09-b2.yml']
+          out=pathlib.Path(os.environ['OUT'])
+          q={'experiment_id':'V2-P1-09-B2-LIVE-FEEDBACK','run_id':int(os.environ['GITHUB_RUN_ID']),'profile':os.environ['PROFILE'],'arm':os.environ['ARM'],'revision':os.environ['GITHUB_SHA'],'files':{f:hashlib.sha256(pathlib.Path(f).read_bytes()).hexdigest() for f in files},'promotion':False}
+          (out/'execution-receipt.json').write_text(json.dumps(q,indent=2)+'\n')
+          PY
+      - name: Restore exact prior native underlay (only matching ABI and recipe)
+        id: legacy
+        if: steps.locks.outputs.legacy == '7d4eed34fde80ff32626486d7c0f2974514bf659b94ddb5b68331034f8415138'
+        uses: actions/cache/restore@v4
+        with:
+          path: cache/native.tar.zst
+          key: jazzy-native-${{ steps.locks.outputs.legacy }}
+      - name: Restore exact standalone GTSAM cache
+        if: steps.legacy.outputs.cache-hit != 'true'
+        id: gtsam
+        uses: actions/cache/restore@v4
+        with:
+          path: cache/gtsam.tar.zst
+          key: c0b-gtsam-${{ steps.locks.outputs.gtsam }}
+      - name: Restore or compile pinned GTSAM
+        run: |
+          set -eo pipefail
+          if [[ "${{ steps.legacy.outputs.cache-hit }}" == true ]]; then
+            tar -C / -I zstd -xf cache/native.tar.zst
+            echo exact_legacy_native > "$OUT/native-cache.txt"
+          elif [[ "${{ steps.gtsam.outputs.cache-hit }}" == true ]]; then
+            tar -C / -I zstd -xf cache/gtsam.tar.zst
+            echo exact_standalone_gtsam > "$OUT/native-cache.txt"
+          else
+            cmake -S deps/gtsam -B deps/gtsam/build -DCMAKE_BUILD_TYPE=Release -DGTSAM_BUILD_TESTS=OFF -DGTSAM_BUILD_EXAMPLES_ALWAYS=OFF -DGTSAM_ALLOW_DEPRECATED_SINCE_V43=OFF -DGTSAM_BUILD_WITH_MARCH_NATIVE=OFF -DGTSAM_POSE3_EXPMAP=ON -DGTSAM_ROT3_EXPMAP=ON -DGTSAM_USE_QUATERNIONS=ON -DGTSAM_USE_SYSTEM_EIGEN=ON 2>&1 | tee "$OUT/gtsam-configure.txt"
+            cmake --build deps/gtsam/build --parallel 2 2>&1 | tee "$OUT/gtsam-build.log"
+            cmake --install deps/gtsam/build
+            mkdir -p cache
+            sed 's|^/||' deps/gtsam/build/install_manifest.txt > cache/gtsam-manifest.txt
+            test -s cache/gtsam-manifest.txt
+            tar -C / --no-recursion -I 'zstd -3 -T2' -cf "$PWD/cache/gtsam.tar.zst" -T "$PWD/cache/gtsam-manifest.txt"
+            echo built_pinned_gtsam > "$OUT/native-cache.txt"
+          fi
+          ldconfig
+      - uses: actions/cache/save@v4
+        if: steps.legacy.outputs.cache-hit != 'true' && steps.gtsam.outputs.cache-hit != 'true'
+        continue-on-error: true
+        with:
+          path: cache/gtsam.tar.zst
+          key: c0b-gtsam-${{ steps.locks.outputs.gtsam }}
+      - name: Build isolated HF core and upstream native tests
+        run: |
+          set -eo pipefail
+          cmake -S deps/hf/holistic_fusion -B deps/hf/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$PWD/hf-install" -DBUILD_TESTING=ON 2>&1 | tee "$OUT/hf-configure.txt"
+          cmake --build deps/hf/build --parallel 2 2>&1 | tee "$OUT/hf-build.log"
+          ctest --test-dir deps/hf/build --output-on-failure 2>&1 | tee "$OUT/hf-ctest.txt"
+          cmake --install deps/hf/build
+
+      - name: Provision ROS consumer dependencies after native ABI lock
+        run: |
+          apt-get install -y --no-install-recommends gh python3-scipy sudo nlohmann-json3-dev ros-jazzy-rclcpp ros-jazzy-sensor-msgs ros-jazzy-nav-msgs ros-jazzy-geometry-msgs ros-jazzy-std-msgs ros-jazzy-rosgraph-msgs
+      - name: Build separate experimental DDS consumer
+        run: |
+          set -eo pipefail
+          source /opt/ros/jazzy/setup.bash
+          cmake -S v2/map/p09b2 -B hf-fixture-build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$PWD/hf-install;/opt/ros/jazzy" 2>&1 | tee "$OUT/fixture-configure.txt"
+          cmake --build hf-fixture-build --parallel 2 2>&1 | tee "$OUT/fixture-build.log"
+          sha256sum hf-fixture-build/c0b3live_consumer hf-install/lib/libholistic_fusion.so > "$OUT/binary-sha256.txt"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: v2-p09b2-base
+          path: /tmp/p09b2-base
+      - uses: actions/download-artifact@v4
+        if: matrix.arm != 'gnss'
+        with:
+          name: v2-p09b2-live-query
+          path: /tmp/p09b2-query
+      - uses: actions/download-artifact@v4
+        if: matrix.arm != 'gnss'
+        with:
+          name: v2-p09b2-map-${{ matrix.arm }}
+          path: /tmp/p09b2-map
+      - name: Build actual map matcher for feedback arms
+        if: matrix.arm != 'gnss'
+        run: |
+          set -eo pipefail
+          g++ -std=c++17 -O2 v2/map/p09b/worker.cpp -o /tmp/p09b2-matcher $(pkg-config --cflags --libs pcl_io pcl_filters pcl_registration pcl_kdtree)
+          /tmp/p09b2-matcher --self-test | tee "$OUT/matcher-self-test.txt"
+          sha256sum /tmp/p09b2-matcher >> "$OUT/binary-sha256.txt"
+      - name: Native DDS replay with fresh causal feedback and measured logical delay
+        run: |
+          set -eo pipefail
+          source /opt/ros/jazzy/setup.bash
+          export LD_LIBRARY_PATH="$PWD/hf-install/lib:${LD_LIBRARY_PATH:-}"
+          cp /tmp/p09b2-base/manifest.json "$OUT/base-manifest.json"
+          cp /tmp/p09b2-base/motion-init.json "$OUT/"
+          args=()
+          audit=()
+          if [[ "$ARM" != gnss ]]; then
+            args+=(--map /tmp/p09b2-map --query /tmp/p09b2-query --matcher /tmp/p09b2-matcher)
+            audit+=(--map /tmp/p09b2-map --query /tmp/p09b2-query)
+          fi
+          timeout 1500s python3 v2/map/p09b2_driver.py --arm "$ARM" --profile "$PROFILE" --base /tmp/p09b2-base --out "$OUT" --exe hf-fixture-build/c0b3live_consumer "${args[@]}" 2>&1 | tee "$OUT/driver.log"
+          python3 v2/map/p09b2_audit.py --arm "$ARM" --profile "$PROFILE" --base /tmp/p09b2-base --out "$OUT" "${audit[@]}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-p09b2-native-${{ matrix.arm }}
+          path: evidence/v2-p09b2/
+          overwrite: true
+          retention-days: 90
+
+  same-runner-performance:
+    needs: spatial-feedback-preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: v2-p09b2-perf-only-frozen-query
+          path: input/query
+      - uses: actions/download-artifact@v4
+        with:
+          name: v2-p09b2-map-full
+          path: input/full
+      - uses: actions/download-artifact@v4
+        with:
+          name: v2-p09b2-map-tiled
+          path: input/tiled
+      - uses: actions/download-artifact@v4
+        with:
+          name: v2-p09b2-map-light
+          path: input/light
+      - name: Sequential counterbalanced same-runner native ICP calls
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libpcl-dev pkg-config g++ python3-numpy python3-scipy
+          mkdir -p evidence/performance
+          { lscpu; cat /etc/os-release; g++ --version; pkg-config --modversion pcl_io; } > evidence/performance/cpu-environment.txt
+          g++ -std=c++17 -O2 v2/map/p09b/worker.cpp -o /tmp/p09b2-perf $(pkg-config --cflags --libs pcl_io pcl_filters pcl_registration pcl_kdtree)
+          /tmp/p09b2-perf --self-test
+          for repeat in forward reverse; do
+            modes="full tiled light"
+            if [[ "$repeat" == reverse ]]; then modes="light tiled full"; fi
+            for mode in $modes; do
+              timeout 300s /usr/bin/python3 v2/map/p09b_runtime.py --mode "$mode" --query input/query --map "input/$mode" --exe /tmp/p09b2-perf --out "evidence/performance/$repeat/$mode"
+            done
+          done
+          /usr/bin/python3 v2/map/p09b2_perf.py --root evidence/performance
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-p09b2-same-runner-performance
+          path: evidence/performance/
+          retention-days: 90
+  feedback-evaluation:
+    needs: native-graph
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Willyzw/rtk-slam-eval
+          ref: f2921a58caf5a87c1f4f73b48c6f2a5e35f92924
+          path: official-reference
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: v2-p09b2-base
+          path: input/base
+      - uses: actions/download-artifact@v4
+        with:
+          name: v2-p09b2-native-gnss
+          path: input/gnss
+      - uses: actions/download-artifact@v4
+        with:
+          name: v2-p09b2-native-full
+          path: input/full
+      - uses: actions/download-artifact@v4
+        with:
+          name: v2-p09b2-native-light
+          path: input/light
+      - name: Independent held-out survey and native transition continuum
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 -c 'import numpy, scipy' || (sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-numpy python3-scipy)
+          /usr/bin/python3 v2/map/p09b2_eval.py --base input/base --gnss input/gnss --full input/full --light input/light --official official-reference --out evidence/feedback
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-p09b2-feedback-result
+          path: evidence/feedback/
+          retention-days: 90
