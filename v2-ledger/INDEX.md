@@ -2,7 +2,7 @@
 
 可使用浏览器查找实验名、Run ID、分支、SHA、Artifact ID 或数据集。所有时间为 UTC。每次归档更新此页。
 
-执行次数：374；产物数：347；已提取紧凑证据：295。
+执行次数：375；产物数：347；已提取紧凑证据：295。
 
 工作流成功仅表示该工作流的检查通过，算法精度需看证据中的指标和资格记录。
 
@@ -10,6 +10,7 @@
 
 | Run / Attempt | 工作流 | 实验 ID | 状态 | 分支 | 提交 | 作业和产物 |
 |---|---|---|---|---|---|---|
+| [50955188887/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50955188887) | SLAM Cloud Lab v2 - evidence ledger | — | success | main | `4d4d3d9e39` | [记录](runs/50955188887/attempt-1.json) · 0 产物 · 0 文件 |
 | [50953765343/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50953765343) | SLAM Cloud Lab v2 - evidence ledger | — | success | main | `4d4d3d9e39` | [记录](runs/50953765343/attempt-1.json) · 0 产物 · 0 文件 |
 | [50953765409/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50953765409) | V2-P1-07-A2-C0-B2 real sensor frozen-map paired replay | V2-P1-07-A2-C0-B2 | success | main | `4d4d3d9e39` | [记录](runs/50953765409/attempt-1.json) · 2 产物 · 14 文件 |
 | [50953765440/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50953765440) | SLAM Cloud Lab v2 - P0 CI | — | success | main | `4d4d3d9e39` | [记录](runs/50953765440/attempt-1.json) · 0 产物 · 0 文件 |
