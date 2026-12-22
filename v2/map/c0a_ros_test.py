@@ -6,7 +6,7 @@ from pathlib import Path
 import rclpy
 from rclpy.node import Node
 from rclpy.executors import SingleThreadedExecutor
-from rclpy.qos import qos_profile_clock
+from rclpy.qos import QoSProfile, ReliabilityPolicy
 from rclpy.serialization import serialize_message,deserialize_message
 from rosgraph_msgs.msg import Clock
 from nav_msgs.msg import Odometry
@@ -19,7 +19,7 @@ def run_arm(arm,records,local,startup,r):
     prefix='/v2/map_c0a/'+arm
     bridge=Bridge(prefix,r,enable_diagnostic=True);driver=Node('source_'+arm);sink=Node('sink_'+arm)
     ex=SingleThreadedExecutor();[ex.add_node(n) for n in (bridge,driver,sink)]
-    clock=driver.create_publisher(Clock,'/clock',qos_profile_clock)
+    clock=driver.create_publisher(Clock,'/clock',QoSProfile(depth=1,reliability=ReliabilityPolicy.BEST_EFFORT))
     lp=driver.create_publisher(Odometry,prefix+'/lio_state',QOS)
     rp=driver.create_publisher(String,prefix+'/record',QOS)
     ap=driver.create_publisher(String,prefix+'/approval',QOS)
@@ -80,7 +80,12 @@ def main():
     for l in (a.fixture/'records.jsonl').read_text().splitlines():
         x=json.loads(l);rows[x['arm']].append(x['record'])
     rclpy.init()
-    try:results={arm:run_arm(arm,rs,local,read(a.fixture/'startup.json'),r) for arm,rs in rows.items()}
+    try:
+        results={}
+        for arm,rs in rows.items():
+            print('ROS transport arm:',arm,flush=True)
+            results[arm]=run_arm(arm,rs,local,read(a.fixture/'startup.json'),r)
+            print(json.dumps(results[arm],sort_keys=True),flush=True)
     finally:rclpy.shutdown()
     count=lambda k:sum(x[k] for x in results.values())
     e=r['expected'];require(count('records')==e['records'] and count('startup_withheld')==e['startup_withheld'] and count('matcher_rejected')==e['matcher_rejected'] and count('received_poses')==e['diagnostic_poses'] and count('hf_eligible')==0,'DDS aggregate gate')

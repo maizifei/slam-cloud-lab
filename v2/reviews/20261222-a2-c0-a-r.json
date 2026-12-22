@@ -1,0 +1,27 @@
+{
+  "experiment_id": "V2-P1-07-A2-C0-A",
+  "run_id": 50946469449,
+  "job_id": 157275054604,
+  "revision": "307e17bc486153571828583722b6324f99b783fb",
+  "conclusion": "failure",
+  "failed_step": "Actual ROS clock, local state, approval and atomic candidate delivery",
+  "failure": "ImportError: cannot import name 'qos_profile_clock' from 'rclpy.qos' (Jazzy 7.1.13)",
+  "completed": [
+    "scoped checkout SHA",
+    "7 pure gate tests",
+    "three source ZIP locks and all 413 records"
+  ],
+  "not_run": [
+    "DDS nodes",
+    "pose delivery"
+  ],
+  "artifact": {
+    "id": 17498934864,
+    "sha256": "8514f55b3f532d9a4d69a2ee356e8ceda9bd56c5982cac1b5cb7967365c5b08c",
+    "members": 4,
+    "ledger_status": "compact_saved"
+  },
+  "qualification": null,
+  "promotion": false,
+  "fix": "explicit clock QoS matching TimeSource, depth=1 BEST_EFFORT; no other channel or gate change"
+}
