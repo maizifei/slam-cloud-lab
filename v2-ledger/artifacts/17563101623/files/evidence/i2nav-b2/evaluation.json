@@ -1,0 +1,105 @@
+{
+  "dataset": "i2nav-robot",
+  "metrics": {
+    "common_duration_s": 1173.8044271469116,
+    "common_samples": 11739,
+    "datum_note": "Truth local ENU and GNSS ENU origins differ; these are evaluation-only alignments, not absolute geodetic errors. Identical common times; HF translation-only preserves its causal yaw.",
+    "hf_global_yaw": {
+      "all": {
+        "end_m": 1.2395070382161433,
+        "horizontal_rmse_m": 0.9399699650522838,
+        "rmse_m": 1.9779760334396188,
+        "vertical_rmse_m": 1.740357909644202
+      },
+      "fit_count": 11739,
+      "translation_m": [
+        -1.6459991589238427,
+        0.06885230304538936,
+        -0.7515590367241802
+      ],
+      "yaw_deg": 0.0909021513866099
+    },
+    "hf_initial_20s_translation_only": {
+      "all": {
+        "end_m": 0.2813175525734517,
+        "horizontal_rmse_m": 0.9739173408323067,
+        "rmse_m": 2.20696345594576,
+        "vertical_rmse_m": 1.9804476032216
+      },
+      "fit_count": 200,
+      "post_fit": {
+        "end_m": 0.2813175525734517,
+        "horizontal_rmse_m": 0.9823190604161667,
+        "rmse_m": 2.2260055604648916,
+        "vertical_rmse_m": 1.9975359868507285
+      },
+      "translation_m": [
+        -1.3536972958349054,
+        0.2602035588712871,
+        0.19360076745977228
+      ],
+      "yaw_deg": 0.0
+    },
+    "hf_initial_20s_yaw": {
+      "all": {
+        "end_m": 0.2685125225319242,
+        "horizontal_rmse_m": 0.980793061387799,
+        "rmse_m": 2.2100062756410064,
+        "vertical_rmse_m": 1.9804476032216
+      },
+      "fit_count": 200,
+      "post_fit": {
+        "end_m": 0.2685125225319242,
+        "horizontal_rmse_m": 0.9892546352146535,
+        "rmse_m": 2.229074864614778,
+        "vertical_rmse_m": 1.9975359868507285
+      },
+      "translation_m": [
+        -1.3540299335495831,
+        0.21627394845594683,
+        0.19360076745977228
+      ],
+      "yaw_deg": 0.050217600438400324
+    },
+    "pure_lio_global_yaw": {
+      "all": {
+        "end_m": 10.579031180060259,
+        "horizontal_rmse_m": 3.4270627788112065,
+        "rmse_m": 3.7934198633758185,
+        "vertical_rmse_m": 1.626430130666862
+      },
+      "fit_count": 11739,
+      "translation_m": [
+        -5.802714534586727,
+        -7.960161896476119,
+        -2.376716230822868
+      ],
+      "yaw_deg": 1.2825884527715399
+    },
+    "pure_lio_initial_20s_yaw": {
+      "all": {
+        "end_m": 18.801890027959548,
+        "horizontal_rmse_m": 7.6523415664173005,
+        "rmse_m": 8.111426545583097,
+        "vertical_rmse_m": 2.6901503964039173
+      },
+      "fit_count": 200,
+      "post_fit": {
+        "end_m": 18.801890027959548,
+        "horizontal_rmse_m": 7.718373700414323,
+        "rmse_m": 8.181415090057424,
+        "vertical_rmse_m": 2.7133485394567054
+      },
+      "translation_m": [
+        -1.395333444230637,
+        0.09391936160282144,
+        -0.2339063500048913
+      ],
+      "yaw_deg": -4.64491070367295
+    },
+    "status": "diagnostic"
+  },
+  "reference_sha256": "cc8bffb9b1d7232c5572faa5d96d977c6a915c52ce9d608e1e4138e7d4e7b576",
+  "scope": "dense ADIS-derived reference transformed to internal MID360 IMU ENU; frozen initial 20 s alignment; not absolute geodetic accuracy",
+  "sequence": "building00"
+}
