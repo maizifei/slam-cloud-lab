@@ -1,0 +1,88 @@
+{
+  "cases": {
+    "combined": {
+      "expect_approved": true,
+      "offset_xyz_m": [
+        1,
+        -1,
+        0.5
+      ],
+      "offset_yaw_deg": 90
+    },
+    "no_coverage": {
+      "expect_approved": false,
+      "offset_xyz_m": [
+        150,
+        150,
+        0
+      ],
+      "offset_yaw_deg": 0
+    },
+    "nominal": {
+      "expect_approved": true,
+      "offset_xyz_m": [
+        0,
+        0,
+        0
+      ],
+      "offset_yaw_deg": 0
+    },
+    "outside_local_bound": {
+      "expect_approved": false,
+      "offset_xyz_m": [
+        8,
+        0,
+        0
+      ],
+      "offset_yaw_deg": -90
+    },
+    "wrong_yaw": {
+      "expect_approved": true,
+      "offset_xyz_m": [
+        0,
+        0,
+        0
+      ],
+      "offset_yaw_deg": 137
+    }
+  },
+  "experiment_id": "V2-P1-07-A2-B2-C2",
+  "frozen_clean_seed_sha256": "8954d210c14e6e8b841c102b650a3013e68253adc4e2bb07d3552510b0c2cd2c",
+  "gnss_replayed": false,
+  "hf_launched": false,
+  "independent_accuracy": false,
+  "input_lock_sha256": "9082c633c18ed16fee700c8c004822fcc23751f5a54a672d46ccc0404adde7d2",
+  "map_sha256": "cdbc1b851cc36b2cf051e3cb6bcfe4f6f606a9b43731b68f61ce1ccfd4a187c5",
+  "observation_contract": {
+    "child_frame": "imu",
+    "clock_domain": "dataset_local_lio_state_stamp",
+    "covariance_policy": "unqualified_null_no_hf_delivery",
+    "map_frame": "prior_map",
+    "schema_version": "map-observation-v0.1-offline",
+    "timestamp_encoding": "int64_ns_decimal_string"
+  },
+  "positive_check": {
+    "max_seed_translation_delta_m": 0.5,
+    "max_seed_yaw_delta_deg": 2.5,
+    "min_heldout_fixed_support_median": 0.9
+  },
+  "prior_compact": {
+    "digest": "sha256:adecd6d5035ca0f2babd20b8545258929bdeae9aaeba89b80620a835d8476440",
+    "id": 17494270116
+  },
+  "prior_hashes": {
+    "combined": "70b5755772c99e832adc8a02948fd3ed7f23ea6f92a6dbfbb7f452c6931b1074",
+    "no_coverage": "744dab8a06e2cf549b882f1d24afd350518affac4a6a4437dc0bc092a7460965",
+    "nominal": "c6308cbb51b0e989bae2299e8c959643c2ec9409b0499b9c8c27f8c316c563fa",
+    "outside_local_bound": "c9d4ffa2f53425032aaf56bc9195815dc66e366f98291c9a566da6aedf544968",
+    "wrong_yaw": "b0c9eb34e7da952178fb312dfcf753844015a694b3611fbbe26029b8381a5bc8"
+  },
+  "prior_raw": {
+    "digest": "sha256:a22b3cab20f162e17ef2a83c61a88d2af9f3585671450a9f191fb7e52872b575",
+    "id": 17492602825
+  },
+  "prior_run": 50929793189,
+  "promotion": false,
+  "replay_reused": true,
+  "search_request_sha256": "e478ef93f633747ed7d2dcefea523a4cdcaf5e5909e45e8c181c29f2d3a419f3"
+}
