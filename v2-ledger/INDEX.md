@@ -2,7 +2,7 @@
 
 可使用浏览器查找实验名、Run ID、分支、SHA、Artifact ID 或数据集。所有时间为 UTC。每次归档更新此页。
 
-执行次数：365；产物数：341；已提取紧凑证据：289。
+执行次数：367；产物数：341；已提取紧凑证据：289。
 
 工作流成功仅表示该工作流的检查通过，算法精度需看证据中的指标和资格记录。
 
@@ -10,6 +10,8 @@
 
 | Run / Attempt | 工作流 | 实验 ID | 状态 | 分支 | 提交 | 作业和产物 |
 |---|---|---|---|---|---|---|
+| [50950550541/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50950550541) | SLAM Cloud Lab v2 - P0 CI | — | success | main | `0e85315467` | [记录](runs/50950550541/attempt-1.json) · 0 产物 · 0 文件 |
+| [50946902354/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50946902354) | SLAM Cloud Lab v2 - evidence ledger | — | success | main | `1e994deac6` | [记录](runs/50946902354/attempt-1.json) · 0 产物 · 0 文件 |
 | [50946797094/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50946797094) | V2-P1-07-A2-C0-A-R2 diagnostic ROS map observation bridge | V2-P1-07-A2-C0-A-R2 | success | main | `1e994deac6` | [记录](runs/50946797094/attempt-1.json) · 1 产物 · 5 文件 |
 | [50946797123/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50946797123) | SLAM Cloud Lab v2 - P0 CI | — | success | main | `1e994deac6` | [记录](runs/50946797123/attempt-1.json) · 0 产物 · 0 文件 |
 | [50946567330/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/50946567330) | SLAM Cloud Lab v2 - evidence ledger | — | success | main | `307e17bc48` | [记录](runs/50946567330/attempt-1.json) · 0 产物 · 0 文件 |
