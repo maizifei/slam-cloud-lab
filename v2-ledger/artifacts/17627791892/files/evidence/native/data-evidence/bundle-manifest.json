@@ -1,0 +1,56 @@
+{
+  "calibration_path": "calibration.json",
+  "contract_key": "fe6a888bbc78dc95efcbd36f4eff69f40d825edd9999d604b278e4484163fe6d",
+  "conversion_snapshot": "042ed37914c387ba1b189786db3a2f1afbf44b94",
+  "dataset": "rtk-slam",
+  "files": {
+    "calibration.json": "21fa2aca6694eab369508ad3fdea7fa9ccf64ddf9912e2aa610f8b73c7dec4e9",
+    "conversion.json": "d6a1c2febf5b794b4377e79c789897e0c658066d34b922c894e47dc0b0a0b26a",
+    "reference/control_points.csv": "81111d6507ab27b5a4095ddf7af0972f64b6636cd3aa55c380daa74e948b827c",
+    "reference/rtk_quality_sidecar.txt": "ee6676b54c1cbc214bdc2f85c2384da1ae37dbd0173ae93dbdc3f788e0c9c39a",
+    "sensors/converted_0.db3": "cbafb2d91a62a0a4959edb61171dbedf8b3fdff89a136357b8868fc0cd38726f",
+    "sensors/metadata.yaml": "5b44a9d74a21608c5798561f9a8735fdb861b1e48effd974817f6b38baf988a6",
+    "source-receipt.json": "b098f247c3456dc94c61eada6b7882715fd5021773771c981e4300d05b2c7e9f"
+  },
+  "normalizer": "rtk-slam",
+  "observation": {
+    "gnss_hz": 10,
+    "gnss_quality": [
+      4
+    ],
+    "lidar": "livox_ros_driver2/msg/CustomMsg",
+    "semantics": "native message stamps retained; scan-end derived by consumer"
+  },
+  "provider": "huggingface",
+  "reference_evaluation_only": true,
+  "reference_path": "reference",
+  "reference_scope": "official sparse control points, not continuous dense trajectory",
+  "roles": {
+    "gnss": "/rtk/fixed",
+    "imu": "/livox/imu",
+    "lidar": "/rtk/livox_lidar"
+  },
+  "schema_version": 1,
+  "sensor_path": "sensors",
+  "sequence": "stadtgarten_seq1",
+  "topic_inventory": {
+    "/livox/imu": {
+      "count": 320460,
+      "first_record_ns": 1762267489952764672,
+      "last_record_ns": 1762269092254393088,
+      "type": "sensor_msgs/msg/Imu"
+    },
+    "/rtk/fixed": {
+      "count": 8720,
+      "first_record_ns": 1762267490000000000,
+      "last_record_ns": 1762269092799999952,
+      "type": "sensor_msgs/msg/NavSatFix"
+    },
+    "/rtk/livox_lidar": {
+      "count": 15795,
+      "first_record_ns": 1762267489872663021,
+      "last_record_ns": 1762269092680452585,
+      "type": "livox_ros_driver2/msg/CustomMsg"
+    }
+  }
+}

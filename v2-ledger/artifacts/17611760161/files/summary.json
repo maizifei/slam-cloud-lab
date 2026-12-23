@@ -1,0 +1,368 @@
+{
+  "experiment_id": "V2-P2-09-C2-B",
+  "functional_gate": true,
+  "quality_screen_pass": true,
+  "representative_sequence": "RTK-SLAM Construction Seq2",
+  "all_dataset_controlled_outage_qualified": false,
+  "production_qualified": false,
+  "promotion": false,
+  "results": {
+    "local_only": {
+      "qualification": {
+        "native_audit_pass": true,
+        "no_gnss_no_map": true,
+        "lio_factors": 5826,
+        "gnss_factors": 0,
+        "map_factors": 0,
+        "global_samples": 0,
+        "imu_count": 119819,
+        "propagated": 118843,
+        "optimized": 5826,
+        "continuity": {
+          "count": 118842,
+          "max_step_m": 0.026996409763525072,
+          "peak_step_ns": "1764590497970817024",
+          "peak_step_dt_ms": 10.808575999999999,
+          "peak_step_vector_m": [
+            -0.006618866930583778,
+            -0.025686061623844125,
+            0.005022248394042084
+          ],
+          "p99_step_m": 0.010201979700786616,
+          "max_motion_proxy_residual_m": 0.07254841753272492,
+          "peak_motion_proxy_residual_ns": "1764590899735451392",
+          "p99_motion_proxy_residual_m": 0.031036983538615403,
+          "motion_proxy": "causal constant-velocity LIO extrapolation, not exact HF correction"
+        },
+        "transport": {
+          "imu_acked": 119819,
+          "lio_acked": 5867,
+          "gnss_acked": 0,
+          "map_acked": 0,
+          "global_samples": 0,
+          "propagated": 118843,
+          "optimized": 5826,
+          "output_roundtrip_exact": true,
+          "no_gnss_or_map_endpoints": true,
+          "promotion": false
+        },
+        "promotion": false
+      },
+      "pre_gnss_equivalence": {
+        "n": 3402,
+        "position_rms_m": 0.00020598314096328816,
+        "angle_rms_deg": 0.0015295794905847834,
+        "max_position_m": 0.0059351397135778425
+      }
+    },
+    "late": {
+      "qualification": {
+        "experiment_id": "V2-P1-09-B2-LIVE-FEEDBACK",
+        "arm": "gnss",
+        "profile": "ramp3",
+        "native_policy_audit_pass": true,
+        "gnss_received": 766,
+        "gnss_held": 2,
+        "native_audit_pass": true,
+        "lio_factors": 5826,
+        "map_factors": 0,
+        "gnss_factors": 764,
+        "updates": 5837,
+        "max_lio_association_s": 0.015871523,
+        "max_map_association_s": 0.0,
+        "max_gnss_association_s": 0.010051328,
+        "enu_registration_ns": "1764590429174055680",
+        "max_imu_step_m": 0.217532954789271,
+        "p99_imu_step_m": 0.010263216684994648,
+        "max_imu_step_deg": 1.8451499399754785,
+        "continuity_screen_pass": true,
+        "no_map": true,
+        "gnss_covariance_qualified": false,
+        "map_covariance_qualified": false,
+        "live_matcher": false,
+        "feedback": {
+          "attempts": 0,
+          "delivered": 0
+        },
+        "query_truth_read": false,
+        "promotion": false,
+        "transport": {
+          "arm": "gnss",
+          "imu_acked": 119819,
+          "lio_acked": 5867,
+          "map_acked": 0,
+          "gnss_acked": 766,
+          "gnss_accepted": 764,
+          "recovery_profile": "ramp3",
+          "output_roundtrip_exact": true,
+          "propagated": 118843,
+          "optimized": 5836,
+          "global_samples": 107575,
+          "wall_s": 600.9275986910001,
+          "max_wall_lateness_s": 0.19485564100000002,
+          "causal_motion_certificate_recomputed": true,
+          "live_matcher": false,
+          "logical_measured_map_delay": false,
+          "hard_realtime_qualified": false,
+          "controlled_gnss_delay_ns": 50000000,
+          "promotion": false
+        }
+      },
+      "local_prefix_equivalence": {
+        "n": 11268,
+        "position_rms_m": 0.0006036823634599683,
+        "angle_rms_deg": 0.0024464023486655494,
+        "max_position_m": 0.02073234568446127
+      },
+      "registration_s": 61.214097664,
+      "local_pre_registration_samples": 11268,
+      "origin_first_retained": true
+    },
+    "drop": {
+      "qualification": {
+        "experiment_id": "V2-P1-09-B2-LIVE-FEEDBACK",
+        "arm": "gnss",
+        "profile": "ramp3",
+        "native_policy_audit_pass": true,
+        "gnss_received": 959,
+        "gnss_held": 4,
+        "native_audit_pass": true,
+        "lio_factors": 5826,
+        "map_factors": 0,
+        "gnss_factors": 955,
+        "updates": 5841,
+        "max_lio_association_s": 0.015871523,
+        "max_map_association_s": 0.0,
+        "max_gnss_association_s": 0.010051328,
+        "enu_registration_ns": "1764590389844346880",
+        "max_imu_step_m": 0.08893124956274241,
+        "p99_imu_step_m": 0.010266079561718176,
+        "max_imu_step_deg": 1.8451499557222524,
+        "continuity_screen_pass": true,
+        "no_map": true,
+        "gnss_covariance_qualified": false,
+        "map_covariance_qualified": false,
+        "live_matcher": false,
+        "feedback": {
+          "attempts": 0,
+          "delivered": 0
+        },
+        "query_truth_read": false,
+        "promotion": false,
+        "transport": {
+          "arm": "gnss",
+          "imu_acked": 119819,
+          "lio_acked": 5867,
+          "map_acked": 0,
+          "gnss_acked": 959,
+          "gnss_accepted": 955,
+          "recovery_profile": "ramp3",
+          "output_roundtrip_exact": true,
+          "propagated": 118843,
+          "optimized": 5840,
+          "global_samples": 115441,
+          "wall_s": 600.527348438,
+          "max_wall_lateness_s": 0.176211745,
+          "causal_motion_certificate_recomputed": true,
+          "live_matcher": false,
+          "logical_measured_map_delay": false,
+          "hard_realtime_qualified": false,
+          "controlled_gnss_delay_ns": 50000000,
+          "promotion": false
+        }
+      },
+      "pre_drop_equivalence": {
+        "n": 11024,
+        "position_rms_m": 0.0014942547768076347,
+        "angle_rms_deg": 0.006143714634612255,
+        "max_position_m": 0.01795943345129561
+      },
+      "recovery": {
+        "steps": {
+          "count": 3000,
+          "max_step_m": 0.01616358424579197,
+          "peak_step_ns": "1764590461960762624",
+          "peak_step_dt_ms": 10.840064,
+          "peak_step_vector_m": [
+            -0.0018214827722307092,
+            0.0011299941010154413,
+            0.016020822997366624
+          ],
+          "p99_step_m": 0.008111062535550835,
+          "max_motion_proxy_residual_m": 0.06017792152698129,
+          "peak_motion_proxy_residual_ns": "1764590461579733248",
+          "p99_motion_proxy_residual_m": 0.01145300141097374,
+          "motion_proxy": "causal constant-velocity LIO extrapolation, not exact HF correction"
+        },
+        "innovation": {
+          "first_innovation_m": [
+            -0.057133350546408224,
+            -0.05261790510058262,
+            0.034599239822059535
+          ],
+          "first_norm_m": 0.08502923660775201,
+          "first_5s": {
+            "n": 51,
+            "rmse_m": 0.05307167601721748,
+            "horizontal_rmse_m": 0.044325523508399634,
+            "vertical_rmse_m": 0.029186482504454155,
+            "max_m": 0.09238044669240034
+          },
+          "terminal_5s": {
+            "n": 51,
+            "rmse_m": 0.017500013650424744,
+            "horizontal_rmse_m": 0.006275450515388967,
+            "vertical_rmse_m": 0.0163361316900286,
+            "max_m": 0.0438140720579192
+          },
+          "settle_s": 0.0,
+          "settle_confirmation_window_s": 1.0,
+          "settle_threshold_m": 0.12,
+          "source_time_innovation_not_truth": true
+        },
+        "strict_screen_pass": true
+      },
+      "continued_during_drop": 4000
+    },
+    "map": {
+      "qualification": {
+        "experiment_id": "V2-P1-09-B2-LIVE-FEEDBACK",
+        "arm": "light",
+        "profile": "ramp3",
+        "native_policy_audit_pass": true,
+        "gnss_received": 1159,
+        "gnss_held": 2,
+        "native_audit_pass": true,
+        "lio_factors": 5826,
+        "map_factors": 448,
+        "gnss_factors": 1157,
+        "updates": 5869,
+        "max_lio_association_s": 0.015871523,
+        "max_map_association_s": 0.014399276,
+        "max_gnss_association_s": 0.010051328,
+        "enu_registration_ns": "1764590389844346880",
+        "max_imu_step_m": 0.04556993401008071,
+        "p99_imu_step_m": 0.010272073470253723,
+        "max_imu_step_deg": 1.845106926684892,
+        "continuity_screen_pass": true,
+        "no_map": false,
+        "gnss_covariance_qualified": false,
+        "map_covariance_qualified": false,
+        "live_matcher": true,
+        "feedback": {
+          "attempts": 462,
+          "geometry_accepted": 448,
+          "delivered": 448,
+          "reasons": {
+            "gnss_good": 104,
+            "map_factor": 448,
+            "geometry_rejected": 14
+          },
+          "max_source_age_ms": 236.879249,
+          "worker_ms_mean": 62.33023267099567,
+          "worker_ms_p95": 138.98291189999992,
+          "source_state_witness": true,
+          "prior_factor_conditioned_attempts": 461
+        },
+        "query_truth_read": false,
+        "promotion": false,
+        "transport": {
+          "arm": "light",
+          "imu_acked": 119819,
+          "lio_acked": 5867,
+          "map_acked": 448,
+          "gnss_acked": 1159,
+          "gnss_accepted": 1157,
+          "recovery_profile": "ramp3",
+          "output_roundtrip_exact": true,
+          "propagated": 118843,
+          "optimized": 5867,
+          "global_samples": 115441,
+          "wall_s": 600.5326898550001,
+          "max_wall_lateness_s": 0.17828681700000001,
+          "causal_motion_certificate_recomputed": true,
+          "live_matcher": true,
+          "logical_measured_map_delay": true,
+          "hard_realtime_qualified": false,
+          "controlled_gnss_delay_ns": 50000000,
+          "promotion": false
+        }
+      },
+      "pre_map_equivalence": {
+        "n": 18222,
+        "position_rms_m": 0.0032991584282154526,
+        "angle_rms_deg": 0.010044124953261903,
+        "max_position_m": 0.034696486066349855
+      },
+      "horizontal_rmse_m": 0.06229838294012109,
+      "prior_horizontal_rmse_m": 0.0625750047270378,
+      "margin_m": 0.05,
+      "horizontal_screen_pass": true,
+      "recovery": {
+        "steps": {
+          "count": 3000,
+          "max_step_m": 0.018493070132818045,
+          "peak_step_ns": "1764590945024166144",
+          "peak_step_dt_ms": 12.701184,
+          "peak_step_vector_m": [
+            -0.006880942180626626,
+            0.017124055046405573,
+            0.0011887036686542007
+          ],
+          "p99_step_m": 0.009258611359260073,
+          "max_motion_proxy_residual_m": 0.06482608827806198,
+          "peak_motion_proxy_residual_ns": "1764590951391488512",
+          "p99_motion_proxy_residual_m": 0.03461283853199167,
+          "motion_proxy": "causal constant-velocity LIO extrapolation, not exact HF correction"
+        },
+        "innovation": {
+          "first_innovation_m": [
+            0.00017594012438149065,
+            0.049351913590200525,
+            0.0017846841153603688
+          ],
+          "first_norm_m": 0.04938448569473622,
+          "first_5s": {
+            "n": 51,
+            "rmse_m": 0.041465986594529984,
+            "horizontal_rmse_m": 0.03417376403010568,
+            "vertical_rmse_m": 0.023485780725204682,
+            "max_m": 0.06530381792731238
+          },
+          "terminal_5s": {
+            "n": 51,
+            "rmse_m": 0.031074904453179546,
+            "horizontal_rmse_m": 0.0282928124559718,
+            "vertical_rmse_m": 0.012851710007055287,
+            "max_m": 0.05941187193133011
+          },
+          "settle_s": 0.0,
+          "settle_confirmation_window_s": 1.0,
+          "settle_threshold_m": 0.12,
+          "source_time_innovation_not_truth": true
+        },
+        "strict_screen_pass": true
+      }
+    }
+  },
+  "c2a_jump_review": {
+    "rtk-slam": {
+      "paired_adjacent_steps": 11443,
+      "max_raw_step_m": 0.0978872564184636,
+      "max_residual_m": 0.04657085516194388,
+      "residual_p99_m": 0.011987629756888213
+    },
+    "msn-de": {
+      "paired_adjacent_steps": 11227,
+      "max_raw_step_m": 1.7663115897823736,
+      "max_residual_m": 1.7838932070296307,
+      "residual_p99_m": 0.027192701566580758
+    },
+    "i2nav-robot": {
+      "paired_adjacent_steps": 23789,
+      "max_raw_step_m": 0.5940796072186039,
+      "max_residual_m": 0.5403119349793142,
+      "residual_p99_m": 0.05646606040891263
+    }
+  }
+}
