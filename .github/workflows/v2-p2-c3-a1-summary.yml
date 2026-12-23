@@ -1,0 +1,54 @@
+name: V2 P2 C3-A1-S RTK paired summary
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/v2-p2-c3-a1-summary.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  aggregate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51246608214
+          name: v2-c3-a1-r-paired-construction_seq2
+          path: inputs/construction_seq2
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51255112518
+          pattern: v2-c3-a1-r1-paired-*
+          path: inputs/retry
+      - name: Validate and aggregate paired results
+        run: |
+          mkdir -p evidence
+          python3 - <<'PY'
+          import json, pathlib, hashlib
+          expected={'construction_seq1':16,'construction_seq2':16,'stadtgarten_seq1':36,'stadtgarten_seq2':19}
+          ids={'construction_seq1':17630593632,'construction_seq2':17628471967,'stadtgarten_seq1':17634426284,'stadtgarten_seq2':17632721353}
+          rows={}
+          for p in pathlib.Path('inputs').rglob('result.json'):
+              q=json.loads(p.read_text()); s=q['sequence']
+              assert s in expected and s not in rows and q['dataset']=='rtk-slam'
+              assert q['status']=='native_paired_evaluated' and q['native_rerun'] and q['runtime_rate']==1 and not q['map_enabled'] and not q['promotion']
+              assert q['coverage']['common_epochs']==q['coverage']['reference_epochs']==expected[s]
+              assert q['reference_independent'] and not q['continuous_truth']
+              assert q['native_receipt']['association_pass'] and q['native_receipt']['exact_callbacks']
+              rows[s]=dict(artifact_id=ids[s],result_sha256=hashlib.sha256(p.read_bytes()).hexdigest(),result=q)
+          assert set(rows)==set(expected)
+          result=dict(experiment_id='V2-P2-C3-A1-S',source_runs=[51246608214,51255112518],cases=rows,controls=sum(expected.values()),promotion=False,algorithm_tuning=False,vertical_datum_qualified=False,cross_run_payload_equivalence_proven=False)
+          pathlib.Path('evidence/summary.json').write_text(json.dumps(result,indent=2,allow_nan=False)+'\n')
+          for s,r in sorted(rows.items()):
+              q=r['result']
+              print(s,json.dumps(dict(coverage=q['coverage'],metrics_by_height=q['metrics_by_height'],continuity=q['continuity'],native_factors=q['native_factors'],alignment=q['alignment']),allow_nan=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c3-a1-s-rtk-summary
+          path: evidence/summary.json
+          retention-days: 90
