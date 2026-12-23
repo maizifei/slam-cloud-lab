@@ -1,0 +1,359 @@
+{
+  "experiment_id": "V2-P2-C3-A0",
+  "scope": "inventory only; no execution or promotion",
+  "sources": [
+    "https://github.com/maizifei/slam-cloud-lab/blob/870c817ca6518c32a5d9b2bbd352b4f3cba19810/v2/data/catalog.json",
+    "https://github.com/lizhipro/MSN-DE",
+    "https://github.com/i2Nav-WHU/i2Nav-Robot/tree/2ffdca6d56e6432d4daf27c070e570171548f32d"
+  ],
+  "c2b": {
+    "run_id": 51206029626,
+    "jobs_success": 8,
+    "raw_artifact_review": "not independently repeated in A0"
+  },
+  "policy": {
+    "rate": 1,
+    "map_factors": 0,
+    "promotion": false,
+    "reference": "dataset-local; no cross-dataset aggregate RMSE",
+    "admission": "unregistered and registered are not executable paired qualification; do not weaken C2 gates",
+    "msn_names": "official aliases; exact archive members unresolved except registered campus06/07"
+  },
+  "cases": [
+    {
+      "dataset": "rtk-slam",
+      "sequence": "construction_seq1",
+      "status": "registered",
+      "track": "gnss_pair",
+      "blockers": [
+        "sequence-specific reference digest/count and native receipt locks"
+      ]
+    },
+    {
+      "dataset": "rtk-slam",
+      "sequence": "construction_seq2",
+      "status": "c2_paired_pass",
+      "track": "gnss_pair",
+      "blockers": []
+    },
+    {
+      "dataset": "rtk-slam",
+      "sequence": "stadtgarten_seq1",
+      "status": "registered",
+      "track": "gnss_pair",
+      "blockers": [
+        "sequence-specific reference digest/count and native receipt locks"
+      ]
+    },
+    {
+      "dataset": "rtk-slam",
+      "sequence": "stadtgarten_seq2",
+      "status": "unregistered",
+      "track": "gnss_pair",
+      "blockers": [
+        "sequence-specific reference digest/count and native receipt locks",
+        "source size/count and terminal empty-cloud policy"
+      ]
+    },
+    {
+      "dataset": "msn-de",
+      "sequence": "open-sky_01",
+      "status": "unregistered",
+      "track": "gnss_pair",
+      "blockers": [
+        "resolve archive member and exact raw hashes",
+        "verify sensor/calibration/reference semantics",
+        "native receipt and evaluator admission"
+      ]
+    },
+    {
+      "dataset": "msn-de",
+      "sequence": "open-sky_02",
+      "status": "unregistered",
+      "track": "gnss_pair",
+      "blockers": [
+        "resolve archive member and exact raw hashes",
+        "verify sensor/calibration/reference semantics",
+        "native receipt and evaluator admission"
+      ]
+    },
+    {
+      "dataset": "msn-de",
+      "sequence": "campus_01",
+      "status": "unregistered",
+      "track": "gnss_pair",
+      "blockers": [
+        "resolve archive member and exact raw hashes",
+        "verify sensor/calibration/reference semantics",
+        "native receipt and evaluator admission"
+      ]
+    },
+    {
+      "dataset": "msn-de",
+      "sequence": "campus_02",
+      "status": "unregistered",
+      "track": "gnss_pair",
+      "blockers": [
+        "resolve archive member and exact raw hashes",
+        "verify sensor/calibration/reference semantics",
+        "native receipt and evaluator admission"
+      ]
+    },
+    {
+      "dataset": "msn-de",
+      "sequence": "campus_03",
+      "status": "unregistered",
+      "track": "gnss_pair",
+      "blockers": [
+        "resolve archive member and exact raw hashes",
+        "verify sensor/calibration/reference semantics",
+        "native receipt and evaluator admission"
+      ]
+    },
+    {
+      "dataset": "msn-de",
+      "sequence": "campus_04",
+      "status": "unregistered",
+      "track": "gnss_pair",
+      "blockers": [
+        "resolve archive member and exact raw hashes",
+        "verify sensor/calibration/reference semantics",
+        "native receipt and evaluator admission"
+      ]
+    },
+    {
+      "dataset": "msn-de",
+      "sequence": "campus_05",
+      "status": "unregistered",
+      "track": "gnss_pair",
+      "blockers": [
+        "resolve archive member and exact raw hashes",
+        "verify sensor/calibration/reference semantics",
+        "native receipt and evaluator admission"
+      ]
+    },
+    {
+      "dataset": "msn-de",
+      "sequence": "campus_06",
+      "status": "registered",
+      "track": "gnss_pair",
+      "blockers": [
+        "resolve archive member and exact raw hashes",
+        "verify sensor/calibration/reference semantics",
+        "native receipt and evaluator admission"
+      ],
+      "registry_sequence": "06_1128_outdoor_campus"
+    },
+    {
+      "dataset": "msn-de",
+      "sequence": "campus_07",
+      "status": "c2_paired_pass",
+      "track": "gnss_pair",
+      "blockers": [],
+      "registry_sequence": "07_1128_outdoor_campus"
+    },
+    {
+      "dataset": "msn-de",
+      "sequence": "campus_08",
+      "status": "unregistered",
+      "track": "gnss_pair",
+      "blockers": [
+        "resolve archive member and exact raw hashes",
+        "verify sensor/calibration/reference semantics",
+        "native receipt and evaluator admission"
+      ]
+    },
+    {
+      "dataset": "msn-de",
+      "sequence": "campus_09",
+      "status": "unregistered",
+      "track": "gnss_pair",
+      "blockers": [
+        "resolve archive member and exact raw hashes",
+        "verify sensor/calibration/reference semantics",
+        "native receipt and evaluator admission"
+      ]
+    },
+    {
+      "dataset": "msn-de",
+      "sequence": "indoor_01",
+      "status": "unregistered",
+      "track": "local_only",
+      "blockers": [
+        "resolve archive member and exact raw hashes",
+        "verify sensor/calibration/reference semantics",
+        "native receipt and evaluator admission"
+      ]
+    },
+    {
+      "dataset": "msn-de",
+      "sequence": "indoor_02",
+      "status": "unregistered",
+      "track": "local_only",
+      "blockers": [
+        "resolve archive member and exact raw hashes",
+        "verify sensor/calibration/reference semantics",
+        "native receipt and evaluator admission"
+      ]
+    },
+    {
+      "dataset": "msn-de",
+      "sequence": "indoor_03",
+      "status": "unregistered",
+      "track": "local_only",
+      "blockers": [
+        "resolve archive member and exact raw hashes",
+        "verify sensor/calibration/reference semantics",
+        "native receipt and evaluator admission"
+      ]
+    },
+    {
+      "dataset": "msn-de",
+      "sequence": "transition_01",
+      "status": "unregistered",
+      "track": "gnss_pair",
+      "blockers": [
+        "resolve archive member and exact raw hashes",
+        "verify sensor/calibration/reference semantics",
+        "native receipt and evaluator admission"
+      ]
+    },
+    {
+      "dataset": "msn-de",
+      "sequence": "transition_02",
+      "status": "unregistered",
+      "track": "gnss_pair",
+      "blockers": [
+        "resolve archive member and exact raw hashes",
+        "verify sensor/calibration/reference semantics",
+        "native receipt and evaluator admission"
+      ]
+    },
+    {
+      "dataset": "msn-de",
+      "sequence": "transition_03",
+      "status": "unregistered",
+      "track": "gnss_pair",
+      "blockers": [
+        "resolve archive member and exact raw hashes",
+        "verify sensor/calibration/reference semantics",
+        "native receipt and evaluator admission"
+      ]
+    },
+    {
+      "dataset": "i2nav-robot",
+      "sequence": "building00",
+      "status": "c2_paired_pass",
+      "track": "gnss_pair",
+      "blockers": []
+    },
+    {
+      "dataset": "i2nav-robot",
+      "sequence": "building01",
+      "status": "unregistered",
+      "track": "gnss_availability_pending",
+      "blockers": [
+        "verify official sequence detail and GNSS availability",
+        "lock source hashes and reduced extraction",
+        "validate time/frame/calibration and reference",
+        "native receipt and evaluator admission"
+      ]
+    },
+    {
+      "dataset": "i2nav-robot",
+      "sequence": "building02",
+      "status": "unregistered",
+      "track": "gnss_availability_pending",
+      "blockers": [
+        "verify official sequence detail and GNSS availability",
+        "lock source hashes and reduced extraction",
+        "validate time/frame/calibration and reference",
+        "native receipt and evaluator admission"
+      ]
+    },
+    {
+      "dataset": "i2nav-robot",
+      "sequence": "parking00",
+      "status": "unregistered",
+      "track": "gnss_availability_pending",
+      "blockers": [
+        "verify official sequence detail and GNSS availability",
+        "lock source hashes and reduced extraction",
+        "validate time/frame/calibration and reference",
+        "native receipt and evaluator admission"
+      ]
+    },
+    {
+      "dataset": "i2nav-robot",
+      "sequence": "parking01",
+      "status": "unregistered",
+      "track": "gnss_availability_pending",
+      "blockers": [
+        "verify official sequence detail and GNSS availability",
+        "lock source hashes and reduced extraction",
+        "validate time/frame/calibration and reference",
+        "native receipt and evaluator admission"
+      ]
+    },
+    {
+      "dataset": "i2nav-robot",
+      "sequence": "parking02",
+      "status": "unregistered",
+      "track": "gnss_availability_pending",
+      "blockers": [
+        "verify official sequence detail and GNSS availability",
+        "lock source hashes and reduced extraction",
+        "validate time/frame/calibration and reference",
+        "native receipt and evaluator admission"
+      ]
+    },
+    {
+      "dataset": "i2nav-robot",
+      "sequence": "playground00",
+      "status": "unregistered",
+      "track": "gnss_availability_pending",
+      "blockers": [
+        "verify official sequence detail and GNSS availability",
+        "lock source hashes and reduced extraction",
+        "validate time/frame/calibration and reference",
+        "native receipt and evaluator admission"
+      ]
+    },
+    {
+      "dataset": "i2nav-robot",
+      "sequence": "street00",
+      "status": "unregistered",
+      "track": "gnss_availability_pending",
+      "blockers": [
+        "verify official sequence detail and GNSS availability",
+        "lock source hashes and reduced extraction",
+        "validate time/frame/calibration and reference",
+        "native receipt and evaluator admission"
+      ]
+    },
+    {
+      "dataset": "i2nav-robot",
+      "sequence": "street01",
+      "status": "unregistered",
+      "track": "gnss_availability_pending",
+      "blockers": [
+        "verify official sequence detail and GNSS availability",
+        "lock source hashes and reduced extraction",
+        "validate time/frame/calibration and reference",
+        "native receipt and evaluator admission"
+      ]
+    },
+    {
+      "dataset": "i2nav-robot",
+      "sequence": "street02",
+      "status": "unregistered",
+      "track": "gnss_availability_pending",
+      "blockers": [
+        "verify official sequence detail and GNSS availability",
+        "lock source hashes and reduced extraction",
+        "validate time/frame/calibration and reference",
+        "native receipt and evaluator admission"
+      ]
+    }
+  ]
+}
