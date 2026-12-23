@@ -1,4 +1,4 @@
-name: V2 P2 C3-A2-E3 Campus03 PC2 native paired replay
+name: V2 P2 C3-A2-E3-R1 Campus03 PC2 native paired replay
 on:
   push:
     branches: [main]
@@ -128,6 +128,18 @@ jobs:
           python3 experiments/run13e2cr2/patch_transport.py ws/src/hf
           python3 experiments/run13e2cr2r2/audit_sensors.py selftest | tee evidence/sensor-audit-self-test.txt
           python3 experiments/run13e2cr2r2/patch_startup.py ws/src/super-lio
+          python3 - <<'PY'
+          import pathlib,re
+          p=pathlib.Path('ws/src/super-lio/src/super_lio/src/ros/ROSWrapper.cpp')
+          t=p.read_text()
+          m=list(re.finditer(r'void\s+ROSWrapper::\w+\s*\(\s*const\s+sensor_msgs::msg::PointCloud2::SharedPtr\s+(\w+)\s*\)\s*\{',t))
+          assert len(m)==1,[(x.group(0)) for x in m]
+          a=t.index('static std::ofstream receipt',t.index('void ROSWrapper::livoxHandler'))
+          b=t.index("<< '\\n';",a)+len("<< '\\n';")
+          trace=t[a:b].replace('msg->header.stamp',m[0].group(1)+'->header.stamp')
+          t=t[:m[0].end()]+'\n'+trace+'\n'+t[m[0].end():]
+          p.write_text(t)
+          PY
           python3 experiments/run13rp1r/patch_replay.py scripts/replay.sh
           python3 experiments/run13e2d/patch_gravity_aligned_walk.py ws/src/hf
           python3 experiments/run13e3a/patch_audited_yaw.py ws/src/hf
@@ -153,7 +165,7 @@ jobs:
           abi=$( { uname -m; c++ --version; dpkg-query -W -f='${Package}=${Version}\n' | sort; } | sha256sum | cut -d' ' -f1 )
           native=$( { echo native-v1; echo "$abi"; git -C deps/gtsam rev-parse HEAD; git -C deps/livox-sdk2 rev-parse HEAD; sed -n '/^          cmake -S deps\/gtsam /p; /^          cmake -S deps\/livox-sdk2 /p' .github/workflows/jazzy-build.yml; } | sha256sum | cut -d' ' -f1 )
           extra=(); if [[ "$TRANSPORT_KIND" == run13 ]]; then extra+=(experiments/run13b/patch_rate.py); fi
-          ros=$( { echo ros-v4-e2br; echo "$native"; cat evidence/source-revisions.txt; sha256sum "${extra[@]}" experiments/run13e3a/patch_audited_yaw.py experiments/run13e2d/GravityAlignedReferenceWalk.h experiments/run13e2d/patch_gravity_aligned_walk.py experiments/run13e2cr2r2/patch_startup.py experiments/run13e2cr2/patch_transport.py experiments/run13e2br/patch_absolute_association.py scripts/instrument_hf.py scripts/patch_alignment.py scripts/patch_c3_lifecycle.py scripts/patch_c3b_between.py scripts/patch_gravity.py; find adapter/rtk_hf_adapter -type f -print0 | sort -z | xargs -0 sha256sum; sed -n '/^          colcon build /p' .github/workflows/jazzy-build.yml; } | sha256sum | cut -d' ' -f1 )
+          ros=$( { echo ros-v4-e2br-pc2-receipt-r1; echo "$native"; cat evidence/source-revisions.txt; sha256sum "${extra[@]}" experiments/run13e3a/patch_audited_yaw.py experiments/run13e2d/GravityAlignedReferenceWalk.h experiments/run13e2d/patch_gravity_aligned_walk.py experiments/run13e2cr2r2/patch_startup.py experiments/run13e2cr2/patch_transport.py experiments/run13e2br/patch_absolute_association.py scripts/instrument_hf.py scripts/patch_alignment.py scripts/patch_c3_lifecycle.py scripts/patch_c3b_between.py scripts/patch_gravity.py; find adapter/rtk_hf_adapter -type f -print0 | sort -z | xargs -0 sha256sum; sed -n '/^          colcon build /p' .github/workflows/jazzy-build.yml; } | sha256sum | cut -d' ' -f1 )
           data=$( { echo data-v1; git -C ws/src/livox_ros_driver2 rev-parse HEAD; sha256sum scripts/convert_bag.py; echo f2921a58caf5a87c1f4f73b48c6f2a5e35f92924; echo 9e808703a57d7be6afa6a37abb8f5d65c6566f71f4864cd4c24cb01f6ab82af5; } | sha256sum | cut -d' ' -f1 )
           { echo "native=$native"; echo "ros=$ros"; echo "data=$data"; echo "stage=run13e3a"; } | tee -a "$GITHUB_OUTPUT" evidence/cache-fingerprints.txt
       - name: Restore native cache
@@ -380,7 +392,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v2-c3-a2-e3-paired-${{ matrix.sequence }}
+          name: v2-c3-a2-e3-r1-paired-${{ matrix.sequence }}
           path: |
             evidence/c2/
           if-no-files-found: warn
@@ -388,7 +400,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v2-c3-a2-e3-${{ matrix.sequence }}-compact-attempt-${{ github.run_attempt }}
+          name: v2-c3-a2-e3-r1-${{ matrix.sequence }}-compact-attempt-${{ github.run_attempt }}
           path: |
             evidence/native/*.json
             evidence/native/*.yaml
@@ -410,7 +422,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v2-c3-a2-e3-${{ matrix.sequence }}-raw-attempt-${{ github.run_attempt }}
+          name: v2-c3-a2-e3-r1-${{ matrix.sequence }}-raw-attempt-${{ github.run_attempt }}
           path: |
             evidence/native/
             evidence/ros-abi/
