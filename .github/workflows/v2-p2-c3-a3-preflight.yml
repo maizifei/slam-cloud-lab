@@ -1,0 +1,50 @@
+name: V2 P2 C3-A3-P i2Nav full inventory
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/v2-p2-c3-a3-preflight.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y rclone
+      - name: Inventory authenticated source without downloading bags
+        env:
+          RCLONE_CONFIG_TEXT: ${{ secrets.ONEDRIVE_RCLONE_CONFIG }}
+        run: |
+          python3 - <<'PY'
+          import os,json,pathlib,tempfile,subprocess,hashlib,shutil
+          p=pathlib.Path('evidence/c3-a3');p.mkdir(parents=True,exist_ok=True)
+          lock=json.loads(pathlib.Path('v2/data/catalog.json').read_text())['datasets']['i2nav-robot']['source']
+          secret=os.environ.pop('RCLONE_CONFIG_TEXT','');assert secret
+          with tempfile.TemporaryDirectory() as td:
+              cfg=pathlib.Path(td)/'rclone.conf';cfg.write_text(secret);cfg.chmod(0o600)
+              args=['rclone','--config',str(cfg),'lsjson',lock['remote']+':','--onedrive-drive-id',lock['drive_id'],'--onedrive-root-folder-id',lock['root_folder_id'],'--recursive']
+              rows=json.loads(subprocess.check_output(args))
+          files=sorted([x for x in rows if not x['IsDir']],key=lambda x:x['Path'])
+          expected=['building00','building01','building02','parking00','parking01','parking02','playground00','street00','street01','street02']
+          cases={}
+          for s in expected:
+              selected=[x for x in files if x['Path'].startswith(s+'/') or x['Path']=='calibration.yaml']
+              bags=[x for x in selected if x['Path'].lower().endswith('.bag')]
+              # Exact provider manifest format used by historical building00.
+              raw=json.dumps(selected,sort_keys=True).encode()
+              sha=hashlib.sha256(raw).hexdigest()
+              historical=hashlib.sha256(bytes.fromhex(sha)).hexdigest()
+              size=sum(x['Size'] for x in selected)
+              cases[s]=dict(files=[dict(path=x['Path'],bytes=x['Size']) for x in selected],bag_count=len(bags),bytes=size,source_manifest_sha256=sha,provider_lock=historical,within_current_disk_budget=size+20*1024**3<=shutil.disk_usage('.').free,reference_kind='MM/INS' if s in ['building00','building01','parking00','parking01','parking02'] else 'GNSS/INS_or_unverified',gnss_availability='requires_bag_topic_audit',status='candidate_metadata_only' if len(bags)==1 else 'blocked_source_layout')
+              print(s,json.dumps(cases[s]))
+          assert cases['building00']['provider_lock']==lock['source_manifest_hashfiles_sha256'],'historical building00 manifest changed'
+          (p/'inventory.json').write_text(json.dumps(dict(cases=cases,source_revision=lock['upstream_revision'],disk_free_bytes=shutil.disk_usage('.').free,promotion=False),indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c3-a3-p-i2nav-inventory
+          path: evidence/c3-a3/
+          retention-days: 90
