@@ -1,0 +1,58 @@
+name: V2 P2 C3-A2-E1 Campus admission audit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/v2-p2-c3-a2-extension.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: control
+      - uses: actions/checkout@v4
+        with:
+          ref: 042ed37914c387ba1b189786db3a2f1afbf44b94
+          path: decoder
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/pip install numpy==2.2.6 requests==2.32.5 PyYAML==6.0.2
+      - name: Audit all Campus sidecars
+        working-directory: decoder
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: ../.venv/bin/python experiments/run13c/inventory.py
+      - name: Classify remaining sequences without historical outage selection
+        working-directory: decoder
+        run: |
+          python3 - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('evidence/run13c1')
+          prior=pathlib.Path('../control/datasets/evidence/2026-12-19/msn-inventory')
+          for n in ('volume_manifest.json','archive_members.json'):
+              assert json.loads((p/n).read_text())==json.loads((prior/n).read_text()),n
+          rows=json.loads((p/'sequence_audit.json').read_text())
+          assert len(rows)==9
+          for r in rows:
+              s=r['sequence']
+              if s.startswith(('06_','07_')): status='already_evaluated'
+              elif r.get('audit_error'): status='requires_source_adapter'
+              elif r['bag_bytes']>15*1024**3: status='requires_large_bag_budget'
+              elif r.get('fixed_valid_proxy',0)<100 or r.get('initial_fixed_30s',0)<15: status='requires_actual_time_quality_audit'
+              else: status='candidate_full_conversion'
+              r['c3_admission']=status
+              print(s,json.dumps(r))
+          (p/'c3-admission.json').write_text(json.dumps(rows,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c3-a2-e1-campus-admission
+          path: |
+            decoder/evidence/run13c1/*.json
+          retention-days: 90
