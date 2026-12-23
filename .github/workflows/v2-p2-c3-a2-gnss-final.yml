@@ -1,0 +1,117 @@
+name: V2 P2 C3-A2-G3 GNSS solution qualification
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/v2-p2-c3-a2-gnss-final.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  solve:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        sequence: [01_0704_outdoor_campus, 02_0705_outdoor_campus, 05_1225_outdoor_campus, 08_1225_outdoor_campus, 09_1225_outdoor_campus, 07_1128_outdoor_campus]
+    env:
+      MSN_SEQUENCE: ${{ matrix.sequence }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: control
+      - uses: actions/checkout@v4
+        with:
+          ref: 042ed37914c387ba1b189786db3a2f1afbf44b94
+          path: decoder
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y rtklib
+          command -v rnx2rtkp
+          mkdir -p decoder/gnss-evidence
+          dpkg-query -W rtklib > decoder/gnss-evidence/tool-version.txt
+          python3 -m venv .venv
+          .venv/bin/pip install numpy==2.2.6 requests==2.32.5
+      - name: Extract only locked RINEX observation and navigation files
+        working-directory: decoder
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          PYTHONPATH=experiments/run13c ../.venv/bin/python - <<'PY'
+          import os,pathlib,json,re,hashlib
+          from remote_split import RemoteSplit,manifest
+          p=pathlib.Path('gnss-evidence');s=os.environ['MSN_SEQUENCE']
+          prior=pathlib.Path('../control/datasets/evidence/2026-12-19/msn-inventory')
+          rows=manifest()
+          assert rows==json.loads((prior/'volume_manifest.json').read_text())
+          with RemoteSplit(rows,p) as z:
+              entries=z.directory()
+              assert entries==json.loads((prior/'archive_members.json').read_text())
+              selected=[x for x in entries if re.fullmatch(re.escape(s)+r'/GNSS/(?:ublox\.\d\do|base\.\d\do|eph\.nav)',x['name'])]
+              assert len(selected)==3
+              selected += [x for x in entries if x['name']==s+'/GNSS/raw/result_2024_10_28_16_35.pos' or (x['name'].startswith(s+'/GNSS/raw/') and x['name'].endswith(('.nav','.rnx')))]
+              for x in sorted(selected,key=lambda x:x['header']):
+                  z.extract(x,p/pathlib.Path(x['name']).name)
+          (p/'input-sha256.json').write_text(json.dumps({x.name:hashlib.sha256(x.read_bytes()).hexdigest() for x in p.iterdir() if x.is_file() and re.fullmatch(r'(?:ublox|base)\.\d\do|eph\.nav',x.name)},indent=2))
+          PY
+      - name: Forward-only kinematic RTK solution
+        working-directory: decoder/gnss-evidence
+        run: |
+          set -eo pipefail
+          rnx2rtkp -? > help.log 2>&1 || true
+          for f in ublox.*o base.*o eph.nav; do head -100 "$f" > "$f.header.log"; done
+          python3 - <<'PY'
+          import pathlib,math,subprocess,json
+          b=next(pathlib.Path('.').glob('base.*o'))
+          xyz=None
+          for line in b.open(errors='replace'):
+              if 'APPROX POSITION XYZ' in line:
+                  xyz=list(map(float,line[:60].split()));break
+              if 'END OF HEADER' in line:break
+          valid=xyz is not None and 6e6<math.sqrt(sum(x*x for x in xyz))<7e6
+          nav=['eph.nav']+[str(p) for p in pathlib.Path('.').glob('*.nav') if p.name!='eph.nav']+[str(p) for p in pathlib.Path('.').glob('*.rnx')]
+          inputs=[str(next(pathlib.Path('.').glob('ublox.*o'))),str(b)]
+          variants=[('single-default',1,False,False),('single-header',1,True,False),('dual-header',2,True,False),('single-header-hold',1,True,True)]
+          for tag,freq,header,hold in variants:
+              if header and not valid:continue
+              args=['rnx2rtkp','-p','2','-m','15','-f',str(freq),'-sys','G,R,E,C','-v','3','-o',tag+'.pos']
+              if header:args+=['-r',*map(str,xyz)]
+              if hold:args+=['-h']
+              with open(tag+'.log','w') as log:subprocess.run(args+inputs+nav,stdout=log,stderr=log,check=True)
+          pathlib.Path('base-audit.json').write_text(json.dumps(dict(header_xyz=xyz,plausible_ecef=valid,nav_files=nav,certified_base=False)))
+          PY
+          cp single-default.pos forward.pos
+          test -s forward.pos
+      - name: Audit fixed solutions without reference trajectory
+        working-directory: decoder
+        run: |
+          PYTHONPATH=experiments/run13c ../.venv/bin/python - <<'PY'
+          import pathlib,json,collections,os,hashlib
+          from rtk_input import parse
+          p=pathlib.Path('gnss-evidence')
+          results={}
+          for f in sorted(p.glob('*.pos')):
+              try:
+                  rr,ss=parse(f)
+                  fixed=[r for r in rr if r['q']==1 and r['cov_valid']]
+                  results[f.name]=dict(rows=len(rr),valid_fixed=len(fixed),first_utc=rr[0]['t'],last_utc=rr[-1]['t'],quality=dict(collections.Counter(r['q'] for r in rr)))
+              except Exception as e:results[f.name]=dict(error=str(e))
+          (p/'control-comparison.json').write_text(json.dumps(results,indent=2))
+          print(json.dumps(results))
+          rows,scale=parse(p/'forward.pos')
+          fixed=[r for r in rows if r['q']==1 and r['cov_valid']]
+          q=dict(sequence=os.environ['MSN_SEQUENCE'],time_scale=scale,rows=len(rows),quality=dict(collections.Counter(r['q'] for r in rows)),valid_fixed=len(fixed),first_utc=rows[0]['t'],last_utc=rows[-1]['t'],fixed_first_utc=fixed[0]['t'] if fixed else None,fixed_last_utc=fixed[-1]['t'] if fixed else None,solution_sha256=hashlib.sha256((p/'forward.pos').read_bytes()).hexdigest(),status='candidate_requires_bag_time_and_base_audit' if fixed else 'exclude_no_fixed',promotion=False)
+          (p/'result.json').write_text(json.dumps(q,indent=2))
+          print(json.dumps(q))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c3-a2-g3-${{ matrix.sequence }}
+          path: |
+            decoder/gnss-evidence/*.json
+            decoder/gnss-evidence/*.pos
+            decoder/gnss-evidence/*.log
+            decoder/gnss-evidence/tool-version.txt
+          retention-days: 90
