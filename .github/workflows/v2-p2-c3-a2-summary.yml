@@ -1,0 +1,57 @@
+name: V2 P2 C3-A2-S MSN paired summary
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/v2-p2-c3-a2-summary.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  aggregate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51276356848
+          pattern: v2-c3-a2-r-campus-paired-*
+          path: inputs/campus
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51282402441
+          pattern: v2-c3-a2-r-open-paired-*
+          path: inputs/open
+      - name: Validate and aggregate paired results
+        run: |
+          mkdir -p evidence
+          python3 - <<'PY'
+          import json, pathlib, hashlib
+          expected={'06_1128_outdoor_campus','07_1128_outdoor_campus','01_0705_outdoor_open-sky','02_0702_outdoor_open-sky'}
+          ids={'06_1128_outdoor_campus':17640148371,'07_1128_outdoor_campus':17640892072,'01_0705_outdoor_open-sky':17642857933,'02_0702_outdoor_open-sky':17644015289}
+          locks=json.loads(pathlib.Path('v2/benchmark_pair/c3/msn-source-lock.json').read_text())['cases']
+          rows={}
+          for p in pathlib.Path('inputs').rglob('result.json'):
+              q=json.loads(p.read_text()); s=q['sequence']
+              assert s in expected and s not in rows and q['dataset']=='msn-de'
+              assert q['status']=='native_paired_evaluated' and q['native_rerun'] and q['runtime_rate']==1 and not q['map_enabled'] and not q['promotion']
+              assert q['coverage']['common_epochs']>100 and q['coverage']['common_fraction']>=.95
+              assert q['reference_sha256']==locks[s]['reference_hashes']['GroundTruth.TXT']
+              assert q['rtklib_sha256'] in locks[s]['reference_hashes'].values()
+              assert not q['reference_independent'] and not q['continuous_truth'] and not q['absolute_reference_qualified']
+              assert q['native_receipt']['association_pass'] and q['native_receipt']['exact_callbacks']
+              rows[s]=dict(artifact_id=ids[s],result_sha256=hashlib.sha256(p.read_bytes()).hexdigest(),result=q)
+          assert set(rows)==set(expected)
+          result=dict(experiment_id='V2-P2-C3-A2-S',source_runs=[51276356848,51282402441],cases=rows,promotion=False,algorithm_tuning=False,reference_independent=False,absolute_reference_qualified=False)
+          pathlib.Path('evidence/summary.json').write_text(json.dumps(result,indent=2,allow_nan=False)+'\n')
+          for s,r in sorted(rows.items()):
+              q=r['result']
+              print(s,json.dumps(dict(coverage=q['coverage'],primary=q['primary'],fixed_epoch_diagnostic=q['fixed_epoch_diagnostic'],reference_hypothesis=q['reference_hypothesis'],translation_displacement_rpe=q['translation_displacement_rpe'],continuity=q['continuity'],native_factors=q['native_factors'],alignment=q['alignment']),allow_nan=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c3-a2-s-msn-summary
+          path: evidence/summary.json
+          retention-days: 90
