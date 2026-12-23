@@ -1,0 +1,89 @@
+name: V2 P2 C3-A2-P MSN source qualification
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/v2-p2-c3-a2-preflight.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {sequence: 06_1128_outdoor_campus, kind: campus}
+          - {sequence: 07_1128_outdoor_campus, kind: campus}
+          - {sequence: 01_0705_outdoor_open-sky, kind: open}
+          - {sequence: 02_0702_outdoor_open-sky, kind: open}
+    env:
+      MSN_SEQUENCE: ${{ matrix.sequence }}
+      KIND: ${{ matrix.kind }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: control
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.kind == 'campus' && '042ed37914c387ba1b189786db3a2f1afbf44b94' || 'a66689ef3f1a970f676fb0d08a185163d0793a4c' }}
+          path: decoder
+      - uses: actions/download-artifact@v4
+        if: matrix.kind == 'open'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49398756201
+          artifact-ids: 16764456038
+          path: decoder/previous
+      - name: Install isolated decoder dependencies
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install numpy==2.2.6 rosbags==0.10.11 requests==2.32.5 PyYAML==6.0.2 scipy==1.15.3
+      - name: Acquire and qualify full source
+        working-directory: decoder
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          set -euo pipefail
+          if [[ "$KIND" == campus ]]; then
+            ../.venv/bin/python ../control/v2/data/cli.py acquire --dataset msn-de --sequence "$MSN_SEQUENCE"
+            ../.venv/bin/python ../control/v2/data/cli.py normalize --dataset msn-de --sequence "$MSN_SEQUENCE"
+            ../.venv/bin/python ../control/v2/data/cli.py verify --dataset msn-de --sequence "$MSN_SEQUENCE"
+          else
+            ../.venv/bin/python experiments/run13b3/download.py
+            ../.venv/bin/python experiments/run13b3/prepare.py
+          fi
+      - name: Record source and reference fingerprints
+        working-directory: decoder
+        run: |
+          mkdir -p qualification
+          ../.venv/bin/python - <<'PY'
+          import os,json,pathlib,hashlib,sqlite3
+          s=os.environ['MSN_SEQUENCE']; kind=os.environ['KIND']
+          def sha(p):
+              with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+          raw=pathlib.Path('msn_data')/('msn-de-campus' if kind=='campus' else 'msn-de-open-sky')/'extracted'/s
+          refs={str(p.relative_to(raw)):sha(p) for p in raw.rglob('*') if p.is_file() and p.suffix!='.bag'}
+          dbs=list(pathlib.Path('.').rglob('*.db3'))
+          assert len(dbs)==1,dbs
+          db=dbs[0]
+          with sqlite3.connect(db) as c: rows=c.execute('select t.name,t.type,count(*) from messages m join topics t on m.topic_id=t.id group by t.id').fetchall()
+          assert len(rows)==3 and all(r[2]>0 for r in rows)
+          q=dict(sequence=s,kind=kind,reference_hashes=refs,topics=rows,db_sha256=sha(db),metadata_sha256=sha(db.parent/'metadata.yaml'),promotion=False)
+          pathlib.Path('qualification/result.json').write_text(json.dumps(q,indent=2))
+          print(json.dumps(q))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c3-a2-p-${{ matrix.sequence }}
+          path: |
+            decoder/qualification/
+            decoder/source-receipt.json
+            decoder/data-evidence/
+            decoder/evidence/run13b/input_audit.json
+            decoder/evidence/run13a/extraction.json
+          retention-days: 90
