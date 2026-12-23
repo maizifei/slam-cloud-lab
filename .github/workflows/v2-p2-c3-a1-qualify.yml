@@ -1,0 +1,98 @@
+name: V2 P2 C3-A1-Q RTK full conversion
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/v2-p2-c3-a1-qualify.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        sequence: [construction_seq1, construction_seq2, stadtgarten_seq1, stadtgarten_seq2]
+    defaults:
+      run:
+        shell: bash
+    env:
+      SEQUENCE: ${{ matrix.sequence }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51227022169
+          name: c3-a1-preflight-${{ matrix.sequence }}
+          path: preflight
+      - uses: actions/checkout@v4
+        with:
+          ref: '042ed37914c387ba1b189786db3a2f1afbf44b94'
+          path: decoder
+          persist-credentials: false
+      - name: Install message-only decoder dependencies
+        run: |
+          set -eo pipefail
+          apt-get update
+          apt-get install -y --no-install-recommends git curl python3-colcon-common-extensions ros-jazzy-rosidl-default-generators ros-jazzy-rosbag2-py ros-jazzy-rosbag2-storage-default-plugins python3-numpy
+          bash v2/data/setup_rtk.sh
+      - name: Acquire exact payload and reference
+        run: |
+          set -eo pipefail
+          mkdir -p evidence
+          python3 - <<'PY'
+          import json, os, shutil, subprocess, hashlib, pathlib
+          p=json.load(open('preflight/result.json')); s=os.environ['SEQUENCE']
+          assert p['sequence']==s and p['source_revision']=='8abf10110b6e41ae2c9d0a03906d1027b48b8cf8'
+          assert p['reference_revision']=='f2921a58caf5a87c1f4f73b48c6f2a5e35f92924'
+          assert shutil.disk_usage('.').free>p['source_bytes']+12*1024**3
+          subprocess.run(['curl','--fail','--location','--retry','3','--max-time','3600','--max-filesize',str(p['source_bytes']),'-o','source.db3',f"https://huggingface.co/datasets/Willyzw/rtk-slam-dataset/resolve/{p['source_revision']}/ros2/{s}/{s}.db3"],check=True)
+          with open('source.db3','rb') as f: assert hashlib.file_digest(f,'sha256').hexdigest()==p['source_sha256']
+          assert pathlib.Path('source.db3').stat().st_size==p['source_bytes']
+          subprocess.run(['git','clone','https://github.com/Willyzw/rtk-slam-eval.git','official'],check=True)
+          subprocess.run(['git','-C','official','checkout','--detach',p['reference_revision']],check=True)
+          for path,key in [(f'official/ground_truth/{s}.csv','reference_sha256'),(f'official/data/{s}/rtk.txt','sidecar_sha256')]:
+              assert hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()==p[key]
+          shutil.copyfile('preflight/result.json','evidence/source-lock.json')
+          import sqlite3
+          with sqlite3.connect('file:source.db3?mode=ro',uri=True) as db:
+              n=db.execute("SELECT coalesce(sum(length(m.data)),0) FROM messages m JOIN topics t ON m.topic_id=t.id WHERE t.name IN ('/livox/lidar','/livox/imu','/gnss/fix')").fetchone()[0]
+          assert shutil.disk_usage('.').free>=n*3//2+14*1024**3,'insufficient conversion disk'
+          PY
+      - name: Full frozen conversion with explicit terminal policy
+        run: |
+          set -eo pipefail
+          source /opt/ros/jazzy/setup.bash
+          source msg_ws/install/setup.bash
+          extra=()
+          if [[ "$SEQUENCE" == stadtgarten_seq2 ]]; then extra=(--allow-invalid-lidar --terminal-empty-gt "official/ground_truth/$SEQUENCE.csv"); fi
+          python3 decoder/scripts/convert_bag.py source.db3 "official/data/$SEQUENCE/rtk.txt" converted --duration 0 --evidence evidence/conversion.json "${extra[@]}"
+          python3 - <<'PY'
+          import json, os, pathlib, sqlite3, hashlib
+          s=os.environ['SEQUENCE']; a=json.load(open('evidence/conversion.json')); c=json.load(open('v2/data/catalog.json'))['datasets']['rtk-slam']['sequences'].get(s)
+          w=a['written']; counts=[w[k] for k in ('/livox/lidar','/livox/imu','/gnss/fix')]
+          if c: assert counts==c['counts'] and a['invalid_lidar_count']==0
+          else: assert a['terminal_empty_audit']['classified'] and a['terminal_empty_audit']['interior_invalid_count']==0
+          assert a['terminal_empty_audit']['interior_pass']
+          p=next(pathlib.Path('converted').glob('*.db3'))
+          with sqlite3.connect(f'file:{p}?mode=ro',uri=True) as db:
+              actual=dict(db.execute('select t.name,count(*) from messages m join topics t on m.topic_id=t.id group by t.name'))
+          assert actual==dict(zip(('/rtk/livox_lidar','/livox/imu','/rtk/fixed'),counts))
+          with p.open('rb') as f: h=hashlib.file_digest(f,'sha256').hexdigest()
+          result=dict(sequence=s,counts=counts,normalized_db_sha256=h,metadata_sha256=hashlib.sha256(pathlib.Path('converted/metadata.yaml').read_bytes()).hexdigest(),conversion_pass=True,promotion=False)
+          pathlib.Path('evidence/qualification.json').write_text(json.dumps(result,indent=2)+'\n')
+          print(json.dumps(result,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c3-a1-q-${{ matrix.sequence }}
+          path: evidence/
+          if-no-files-found: warn
