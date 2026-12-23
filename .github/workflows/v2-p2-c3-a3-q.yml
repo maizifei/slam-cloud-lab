@@ -1,0 +1,87 @@
+name: V2 P2 C3-A3-Q i2Nav sidecar qualification
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/v2-p2-c3-a3-q.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        sequence: [building00, building01, building02, parking00, parking01, parking02, playground00, street00, street01, street02]
+    env:
+      SEQUENCE: ${{ matrix.sequence }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y rclone
+      - name: Acquire only manifest-locked sidecars
+        env:
+          RCLONE_CONFIG_TEXT: ${{ secrets.ONEDRIVE_RCLONE_CONFIG }}
+        run: |
+          python3 - <<'PY'
+          import os,json,pathlib,tempfile,subprocess,hashlib
+          s=os.environ['SEQUENCE'];p=pathlib.Path('evidence');p.mkdir(exist_ok=True)
+          lock=json.loads(pathlib.Path('v2/data/catalog.json').read_text())['datasets']['i2nav-robot']['source']
+          case=json.loads(pathlib.Path('v2/benchmark_pair/c3/i2nav-source-lock.json').read_text())['cases'][s]
+          secret=os.environ.pop('RCLONE_CONFIG_TEXT','');assert secret
+          with tempfile.TemporaryDirectory() as td:
+              cfg=pathlib.Path(td)/'rclone.conf';cfg.write_text(secret);cfg.chmod(0o600)
+              args=['rclone','--config',str(cfg)]
+              flags=['--onedrive-drive-id',lock['drive_id'],'--onedrive-root-folder-id',lock['root_folder_id']]
+              rows=json.loads(subprocess.check_output(args+['lsjson',lock['remote']+':',*flags,'--recursive']))
+              rows=sorted([x for x in rows if not x['IsDir'] and (x['Path'].startswith(s+'/') or x['Path']=='calibration.yaml')],key=lambda x:x['Path'])
+              assert hashlib.sha256(json.dumps(rows,sort_keys=True).encode()).hexdigest()==case['source_manifest_sha256']
+              files=[x for x in rows if not x['Path'].endswith('.bag')]
+              pathlib.Path('selected.txt').write_text(''.join(x['Path']+'\n' for x in files))
+              subprocess.run(args+['copy',lock['remote']+':','sidecars',*flags,'--files-from','selected.txt','--transfers','2'],check=True)
+          result={}
+          for x in files:
+              f=pathlib.Path('sidecars')/x['Path'];assert f.stat().st_size==x['Size']
+              result[x['Path']]=dict(bytes=x['Size'],sha256=hashlib.sha256(f.read_bytes()).hexdigest())
+          (p/'source.json').write_text(json.dumps(result,indent=2))
+          PY
+      - name: Audit sidecar schema and numeric distributions without assuming status semantics
+        run: |
+          python3 - <<'PY'
+          import pathlib,os,json,collections,math
+          s=os.environ['SEQUENCE'];out={}
+          for f in sorted((pathlib.Path('sidecars')/s).iterdir()):
+              if not f.is_file():continue
+              n=0;first=[];last=[];width=collections.Counter();cols={};prev=None;back=0
+              for line in f.open(errors='replace'):
+                  t=line.strip()
+                  if not t or t.startswith(('%','#')):continue
+                  a=t.replace(',',' ').split()
+                  try:v=[float(x) for x in a]
+                  except ValueError:
+                      if len(first)<3:first.append(t[:400])
+                      continue
+                  if not all(map(math.isfinite,v)):continue
+                  n+=1;width[len(v)]+=1
+                  if len(first)<3:first.append(v)
+                  last=v
+                  if prev is not None and v[0]<prev:back+=1
+                  prev=v[0]
+                  for i,x in enumerate(v[:20]):
+                      c=cols.setdefault(i,dict(min=x,max=x,integer_counts={},overflow=False))
+                      c['min']=min(c['min'],x);c['max']=max(c['max'],x)
+                      if x.is_integer() and not c['overflow']:
+                          k=str(int(x));c['integer_counts'][k]=c['integer_counts'].get(k,0)+1
+                          if len(c['integer_counts'])>32:c['integer_counts']={};c['overflow']=True
+              out[f.name]=dict(numeric_rows=n,first=first,last=last,width=dict(width),first_column_decreases=back,columns=cols)
+          q=dict(sequence=s,files=out,gnss_sidecars=sum(x.endswith('_GNSS.pos') for x in out),status='schema_audit_only',bag_topics_verified=False,reference_independence_verified=False,promotion=False)
+          pathlib.Path('evidence/audit.json').write_text(json.dumps(q,indent=2))
+          print(json.dumps(q))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c3-a3-q-${{ matrix.sequence }}
+          path: evidence/
+          retention-days: 90
