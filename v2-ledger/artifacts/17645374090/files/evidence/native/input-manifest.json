@@ -1,0 +1,62 @@
+{
+  "contract_key": "2e9390132c835f812ea4f717beed72f7a9943e6c5ea80a182c4bf1de9cbe0567",
+  "dataset": "msn-de",
+  "files": {
+    "calibration.json": "8d6e8950ca7c6ea107ca2b22c70ac0895a524c4277846320de206ef685323eb5",
+    "sensors/metadata.yaml": "67998f61d88007450700f4abb587a676b9661e77554f323891c7d47f1558c266",
+    "sensors/msn_converted.db3": "c7931d48bc9b2526390f89559f4782ab1c048f2bb9c2ba3e0aa5c81bc303ad38"
+  },
+  "observation": {
+    "decoder_selection": {
+      "bag_duration_s": 627.202033307,
+      "chosen": [
+        {
+          "count": 6270,
+          "topic": "/livox/pointcloud2",
+          "type": "sensor_msgs/msg/PointCloud2"
+        }
+      ],
+      "decoder": "experiments/run13c_r4/prepare.py",
+      "expected_imu": 125393,
+      "expected_lidar": 6270,
+      "fixed_input_coverage": 0.9419953596287703,
+      "written": {
+        "/byh_uav/ZEDF9P": 406,
+        "/livox/imu": 125393,
+        "/livox/lidar": 6270
+      }
+    },
+    "gnss_hz": 1,
+    "gnss_quality": [
+      1
+    ],
+    "lidar": "sensor_msgs/msg/PointCloud2",
+    "semantics": "frozen native timing decoder; PC2 XYZIT if detected"
+  },
+  "roles": {
+    "gnss": "/rtk/fixed",
+    "imu": "/livox/imu",
+    "lidar": "/rtk/livox_lidar"
+  },
+  "sequence": "03_1128_outdoor_campus",
+  "topic_inventory": {
+    "/livox/imu": {
+      "count": 125393,
+      "first_record_ns": 1732779046088180690,
+      "last_record_ns": 1732779673184966088,
+      "type": "sensor_msgs/msg/Imu"
+    },
+    "/rtk/fixed": {
+      "count": 406,
+      "first_record_ns": 1732779046011442857,
+      "last_record_ns": 1732779673152003465,
+      "type": "sensor_msgs/msg/NavSatFix"
+    },
+    "/rtk/livox_lidar": {
+      "count": 6270,
+      "first_record_ns": 1732779046114934309,
+      "last_record_ns": 1732779673146512847,
+      "type": "sensor_msgs/msg/PointCloud2"
+    }
+  }
+}

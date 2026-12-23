@@ -1,0 +1,49 @@
+{
+  "expected": {
+    "imu": {
+      "count": 125393,
+      "sha256": "96e16d43cf3240ce8490605795f3738b9ada04c4e7c9b1eb6914c6425b889325"
+    },
+    "lidar": {
+      "count": 6270,
+      "sha256": "fea674d89b70ec6f017fc49e2ed1013541bc0c058853c24ad3b4342d56df8a8a"
+    },
+    "gnss": {
+      "count": 406,
+      "sha256": "10dbd14a110d1159b0e1b9e4db74f6da572de131e610e73ff075a3c073f26070"
+    }
+  },
+  "variants": {
+    "C00": {
+      "imu": {
+        "expected": 125393,
+        "received": 125393,
+        "first_mismatch": null,
+        "monotonic": true,
+        "pass_exact": true
+      },
+      "lio_imu": {
+        "expected": 125393,
+        "received": 125393,
+        "first_mismatch": null,
+        "monotonic": true,
+        "pass_exact": true
+      },
+      "lio_lidar": {
+        "pass_exact": false,
+        "error": "[Errno 2] No such file or directory: 'evidence/native/C00/lio_lidar_received_ns.txt'"
+      },
+      "gnss": {
+        "expected": 406,
+        "received": 406,
+        "first_mismatch": null,
+        "monotonic": true,
+        "pass_exact": true
+      },
+      "startup": {
+        "pass_exact": true
+      }
+    }
+  },
+  "all_pass": false
+}

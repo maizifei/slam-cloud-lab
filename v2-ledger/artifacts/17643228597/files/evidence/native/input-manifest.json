@@ -1,0 +1,43 @@
+{
+  "contract_key": "f4566bd18b3c1772f22ca103f50a03febaff6a63d2aa34c1acceb6779ade3432",
+  "dataset": "msn-de",
+  "files": {
+    "calibration.json": "3b9cd9683258a1d0ec1f50335183830372d28f37de6e5d62972e81930cfffd5e",
+    "sensors/metadata.yaml": "345b4693e47f2ceaad9c83d2d8c435c6c6c8d69e5029d6c477f89185fc705c25",
+    "sensors/msn_converted.db3": "130b1713a6d3fa52bcd1bf323933b142ea8285a9b80ea20b3a9766b195d7fb6b"
+  },
+  "observation": {
+    "gnss_hz": 1,
+    "gnss_quality": [
+      1
+    ],
+    "lidar": "livox_ros_driver2/msg/CustomMsg",
+    "semantics": "qualified open-sky decoder"
+  },
+  "roles": {
+    "gnss": "/rtk/fixed",
+    "imu": "/livox/imu",
+    "lidar": "/rtk/livox_lidar"
+  },
+  "sequence": "01_0705_outdoor_open-sky",
+  "topic_inventory": {
+    "/livox/imu": {
+      "count": 146854,
+      "first_record_ns": 1751712560789612150,
+      "last_record_ns": 1751713295055743155,
+      "type": "sensor_msgs/msg/Imu"
+    },
+    "/rtk/fixed": {
+      "count": 722,
+      "first_record_ns": 1751712561125555556,
+      "last_record_ns": 1751713294138995572,
+      "type": "sensor_msgs/msg/NavSatFix"
+    },
+    "/rtk/livox_lidar": {
+      "count": 7343,
+      "first_record_ns": 1751712560803482929,
+      "last_record_ns": 1751713295002711059,
+      "type": "livox_ros_driver2/msg/CustomMsg"
+    }
+  }
+}

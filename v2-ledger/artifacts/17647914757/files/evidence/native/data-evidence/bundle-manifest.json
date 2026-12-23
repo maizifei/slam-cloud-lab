@@ -1,0 +1,76 @@
+{
+  "calibration_path": "calibration.json",
+  "contract_key": "2e9390132c835f812ea4f717beed72f7a9943e6c5ea80a182c4bf1de9cbe0567",
+  "conversion_snapshot": "042ed37914c387ba1b189786db3a2f1afbf44b94",
+  "dataset": "msn-de",
+  "files": {
+    "calibration.json": "8d6e8950ca7c6ea107ca2b22c70ac0895a524c4277846320de206ef685323eb5",
+    "conversion.json": "af0e476d5a341089752bd1fc1dc0d8e6d753679af835af30955e5303e7de87c6",
+    "reference/GroundTruth.TXT": "3558bab82405dd4685760f956349612eafcba29937e0e497cb80e3818e04b8dc",
+    "reference/rtklib.pos": "edb0d7c6557218a1b2261ada9dd426d4cc8132df1ed58ab559220364baab9679",
+    "reference/source_calibration.yaml": "611b0d1f691c5ccff7a29308abb3074ec458afa5afe392f78939858efc8e0c7b",
+    "sensors/metadata.yaml": "67998f61d88007450700f4abb587a676b9661e77554f323891c7d47f1558c266",
+    "sensors/msn_converted.db3": "c7931d48bc9b2526390f89559f4782ab1c048f2bb9c2ba3e0aa5c81bc303ad38",
+    "source-receipt.json": "79f6cddf13df701421e8a0b104006abfbd7dde3b6ff77e9fc1d026edb9ed12eb"
+  },
+  "normalizer": "msn-de",
+  "observation": {
+    "decoder_selection": {
+      "bag_duration_s": 627.202033307,
+      "chosen": [
+        {
+          "count": 6270,
+          "topic": "/livox/pointcloud2",
+          "type": "sensor_msgs/msg/PointCloud2"
+        }
+      ],
+      "decoder": "experiments/run13c_r4/prepare.py",
+      "expected_imu": 125393,
+      "expected_lidar": 6270,
+      "fixed_input_coverage": 0.9419953596287703,
+      "written": {
+        "/byh_uav/ZEDF9P": 406,
+        "/livox/imu": 125393,
+        "/livox/lidar": 6270
+      }
+    },
+    "gnss_hz": 1,
+    "gnss_quality": [
+      1
+    ],
+    "lidar": "sensor_msgs/msg/PointCloud2",
+    "semantics": "frozen native timing decoder; PC2 XYZIT if detected"
+  },
+  "provider": "kaggle",
+  "reference_evaluation_only": true,
+  "reference_path": "reference",
+  "reference_scope": "conditional ENU antenna GNSS/INS reference, not independent ground truth",
+  "roles": {
+    "gnss": "/rtk/fixed",
+    "imu": "/livox/imu",
+    "lidar": "/rtk/livox_lidar"
+  },
+  "schema_version": 1,
+  "sensor_path": "sensors",
+  "sequence": "03_1128_outdoor_campus",
+  "topic_inventory": {
+    "/livox/imu": {
+      "count": 125393,
+      "first_record_ns": 1732779046088180690,
+      "last_record_ns": 1732779673184966088,
+      "type": "sensor_msgs/msg/Imu"
+    },
+    "/rtk/fixed": {
+      "count": 406,
+      "first_record_ns": 1732779046011442857,
+      "last_record_ns": 1732779673152003465,
+      "type": "sensor_msgs/msg/NavSatFix"
+    },
+    "/rtk/livox_lidar": {
+      "count": 6270,
+      "first_record_ns": 1732779046114934309,
+      "last_record_ns": 1732779673146512847,
+      "type": "sensor_msgs/msg/PointCloud2"
+    }
+  }
+}
