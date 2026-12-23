@@ -18,7 +18,17 @@ def prepare():
     for k,v in hashes.items():
         with (src/k).open('rb') as f: require(hashlib.file_digest(f,'sha256').hexdigest()==v,'payload mismatch '+k)
     c=read(src/'conversion.json');cal=read(src/'contract.json')
-    require(c==lock['conversion'] and cal['sequence']==s,'conversion identity')
+    require(c==read(root/'conversion-evidence/conversion.json') and cal==read(root/'conversion-evidence/contract.json'),'exact D2 artifact identity')
+    require(cal['sequence']==s,'sequence identity')
+    # JSON persisted via JS may round epoch nanoseconds; exact artifact bytes remain authoritative.
+    expected=lock['conversion']
+    for k in ('counts','source_counts','dropped_first_lidar_scan','samples','imu_orientation','corrected_timebase_minus_header_ns','bag_bytes','elapsed_s'):
+        require(c[k]==expected[k],'conversion lock mismatch '+k)
+    for k in ('start_ns','end_ns'):
+        require(abs(c[k]-expected[k])<=256,'timestamp lock mismatch '+k)
+    for k in ('first_ns','last_ns'):
+        require(c[k].keys()==expected[k].keys() and all(abs(v-expected[k][t])<=256 for t,v in c[k].items()),'topic timestamp lock mismatch '+k)
+    print('D2 exact artifact identity verified',s,flush=True)
     b.mkdir(parents=True);view.mkdir()
     (b/'reference').mkdir()
     for k in ('truth_mid360_enu_flu.tum','truth_adis_ned_unix.tum'): shutil.move(src/k,b/'reference'/k)
@@ -32,6 +42,7 @@ def prepare():
     replay,ev=i2nav.split(P('i2nav/hf_short.py').read_text())
     for name,txt in [('replay',replay),('evaluator',ev)]:
         txt=txt.replace("manifest['sequence']=='building00'",f"manifest['sequence']=={s!r}").replace("assert meta['counts']=={imu:248858,lidar:12442,gnss:1244,contract['gps_secondary_topic']:1244}",f"assert meta['counts']=={c['counts']!r}").replace('assert duration>1240','assert duration>1000').replace("cfg['sequence']='building00'",f"cfg['sequence']={s!r}").replace('common>=10800','common>=int(.85*meta["counts"][lidar])')
+        txt=txt.replace("end_ns=max(v['last_record_ns'] for v in inv.values())+1",f"end_ns={c['end_ns']}")
         compile(txt,name,'exec');P('runner-generated').mkdir(exist_ok=True);P('runner-generated',name+'.py').write_text(txt)
     (root/'runner-store').chmod(0o700)
     for p in view.rglob('*'):p.chmod(0o555 if p.is_dir() else 0o444)
