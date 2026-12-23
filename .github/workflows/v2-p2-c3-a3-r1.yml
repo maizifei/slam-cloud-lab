@@ -1,4 +1,4 @@
-name: V2 P2 C3-A3-R1 i2Nav native paired replay
+name: V2 P2 C3-A3-R1-R1 i2Nav native paired replay
 on:
   push:
     branches: [main]
@@ -289,14 +289,14 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: c3-a3-r1-paired-${{ matrix.sequence }}
+          name: c3-a3-r1-r1-paired-${{ matrix.sequence }}
           path: evidence/c2/
           if-no-files-found: warn
           retention-days: 90
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: c3-a3-r1-${{ matrix.sequence }}-compact-attempt-${{ github.run_attempt }}
+          name: c3-a3-r1-r1-${{ matrix.sequence }}-compact-attempt-${{ github.run_attempt }}
           path: |
             evidence/i2nav-b2/*.json
             evidence/i2nav-b2/*.yaml
@@ -314,7 +314,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: c3-a3-r1-${{ matrix.sequence }}-raw-attempt-${{ github.run_attempt }}
+          name: c3-a3-r1-r1-${{ matrix.sequence }}-raw-attempt-${{ github.run_attempt }}
           path: |
             evidence/i2nav-b2/
             evidence/ros-abi/
