@@ -1,0 +1,29 @@
+# P2-09-C2-B: representative native functional regression (2026-12-23)
+
+## C2-A closure
+
+Run [51087814317](https://github.com/maizifei/slam-cloud-lab/actions/runs/51087814317), all six jobs succeeded. Actual summary artifact 17563368380 (ZIP SHA256 67f550b30623ba888a5ee98fbdaa044e05916c85ef9f4c37ec98b1fa2349c6dc) and all three paired result archives verified locally; their individually exported result.json objects exactly equal corresponding summary members. Persisted verbatim in ../c2/c2a-ci-summary.json. Three original native evidence ZIPs verified and independently audited by jump_audit.py. Exact i2Nav normalized/reduced cache retrieval restored, not a newly downloaded source variant.
+
+| dataset | paired coverage | pure LIO -> LIO+GNSS+HF 3D RMSE (m) | horizontal (m) | vertical (m) |
+|---|---:|---:|---:|---:|
+| RTK-SLAM Construction Hall Seq2, independent surveyed controls, 48.22m height convention | 16/16 | 0.28387 -> 0.13938 | 0.23918 -> 0.06857 | 0.15289 -> 0.12134 |
+| MSN-DE, conditional GNSS antenna-derived reference | 559/559 | 2.54578 -> 2.05260 | 1.87908 -> 1.97261 | 1.71758 -> 0.56742 |
+| i2Nav-Robot, conditional reference with initial 20s alignment excluded | 11539 held-out / 11739 total | 8.18142 -> 2.22907 | 7.71837 -> 0.98925 | 2.71335 -> 1.99754 |
+
+RTK alternative height convention 48.5m remains reported (0.47152 -> 0.21292 m). Do not pool or rank heterogeneous references. MSN overall horizontal degrades even though 3D/vertical improve. Conditional references are not independent ground truth; no algorithm promotion. Original C2-A native LIO/GNSS factor counts 5863/1105, 5902/281, 12432/880 respectively; no association rejections.
+Independent original trajectory evidence: maximum motion-proxy residual RTK 0.04657m, MSN 1.78389m (0.207s after recovery admission with 3x sigma and 2.298m innovation), i2Nav 0.54031m (0.064s after soft recovery admission with 5.209m innovation). Same-time base-centered LIO motion proxy is not the exact graph correction; temporal association is not causation. All events and top 5 residuals retained. No change to GNSS weighting or map policy in C2-B.
+
+## Scope and parallel jobs
+
+User priority: qualify the overall algorithm and evaluation framework, then systematically evaluate and optimize LIO+GNSS+HF against same-input pure LIO. Freeze current precision configuration. C2-B uses the previously native-validated P09B2R experimental DDS consumer + pinned real RTK-SLAM sequence IMU/LIO tape and map fixtures; this is not the same adapter executable as C2-A's B1/B2 native dataset pipelines. Keep these qualifications separate. Use immutable artifacts with SHA256, same ROS ABI gate and pinned HF/GTSAM, same Ramp3 policy. No new dataset downloads, query reference fitting, or estimator algorithm edits.
+
+- local-only: physical sensor-only fixture, zero GNSS/map input publishers or subscriptions, zero GNSS/map factors, zero global output, native optimizer and exact DDS roundtrip, compare complete pre-GNSS local timeline to prior GNSS-only graph. Minimal test consumer patch to allow explicit zero-GNSS completion and disable input subscriptions only. Does not certify production no-GNSS adapter.
+- late: withhold all GNSS source observations for first 30s; derive ENU origin only from first retained observation; causal motion certificate independently reproduced by native driver; actual local trajectory before ENU registration and no retrospective global output. Local pre-registration equivalence against current local-only run. Local preflight removed 300 qualified observations, registration about 61.214s.
+- drop: remove all GNSS observations in source-time [60,80)s, unchanged startup gauge, actual native recovery policy decisions and sigma audited, continued global and local outputs, compare complete pre-drop local state tape to previous GNSS-only graph. Local preflight removed 200 observations, post-registration 959 inputs. Report raw and motion-compensated steps, terminal innovation and settle time; screen thresholds frozen from P09A.
+- light: rerun original frozen physical light-map closed feedback, actual native matcher, source-time feedback, no map tuning. Require native factor and policy audit, pre-map equivalence vs previous GNSS graph, all 16 physical controls, compare horizontal survey RMSE to prior 0.062575m with predeclared 0.05m regression margin. Prior datum ambiguity retained; no claim of real-time or covariance qualification.
+- c2a-jump-audit: independently repeat original C2A proxy computation on all three evidence ZIPs (not replay/factor change).
+- independent aggregator: separate structural functional gate from quality screen; complete common prefix equality of timestamps and RMS 5cm/0.5deg pre-factor equivalence, original map reference, controlled recovery and frozen map screens, run receipts. Quality failure remains visible even if structural gate passes. Preserve no-promotion state. C2-B does not cross-dataset certify controlled outages or production adapter.
+
+## Local validation and remaining gates
+
+Actual pinned archives retrieved and hashes verified; local preparation validated complete sensor file hashes, physically isolated local-only fixture, filtered GNSS schedules, recomputed causal alignment, matching physical map and all 566 query scan hashes. Local input receipt persisted. Original consumer source SHA checked before applying narrowly scoped fixture patch. Python syntax, workflow YAML and shell syntax verified; independent original jump computation rerun. Native C++ compilation/DDS replay still requires GitHub Actions. C3 after review: freeze reproducible paired baseline contracts, expand independent/control and coverage-aware evaluation, controlled multi-dataset GNSS/no-GNSS ablation and optimization only after functional/measurement gaps are explicitly accounted for. FPV2 stays blocked/unqualified, not an implicit pass.
