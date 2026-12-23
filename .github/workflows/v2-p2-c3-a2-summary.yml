@@ -1,4 +1,4 @@
-name: V2 P2 C3-A2-S MSN paired summary
+name: V2 P2 C3-A2-S-R1 MSN paired summary
 on:
   push:
     branches: [main]
@@ -24,14 +24,21 @@ jobs:
           run-id: 51282402441
           pattern: v2-c3-a2-r-open-paired-*
           path: inputs/open
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51297351425
+          pattern: v2-c3-a2-e3-r1-paired-*
+          path: inputs/campus03
       - name: Validate and aggregate paired results
         run: |
           mkdir -p evidence
           python3 - <<'PY'
           import json, pathlib, hashlib
-          expected={'06_1128_outdoor_campus','07_1128_outdoor_campus','01_0705_outdoor_open-sky','02_0702_outdoor_open-sky'}
-          ids={'06_1128_outdoor_campus':17640148371,'07_1128_outdoor_campus':17640892072,'01_0705_outdoor_open-sky':17642857933,'02_0702_outdoor_open-sky':17644015289}
+          expected={'03_1128_outdoor_campus','06_1128_outdoor_campus','07_1128_outdoor_campus','01_0705_outdoor_open-sky','02_0702_outdoor_open-sky'}
+          ids={'03_1128_outdoor_campus':17650210131,'06_1128_outdoor_campus':17640148371,'07_1128_outdoor_campus':17640892072,'01_0705_outdoor_open-sky':17642857933,'02_0702_outdoor_open-sky':17644015289}
           locks=json.loads(pathlib.Path('v2/benchmark_pair/c3/msn-source-lock.json').read_text())['cases']
+          locks['03_1128_outdoor_campus']=json.loads(pathlib.Path('v2/benchmark_pair/c3/msn-campus03-lock.json').read_text())
           rows={}
           for p in pathlib.Path('inputs').rglob('result.json'):
               q=json.loads(p.read_text()); s=q['sequence']
@@ -44,7 +51,7 @@ jobs:
               assert q['native_receipt']['association_pass'] and q['native_receipt']['exact_callbacks']
               rows[s]=dict(artifact_id=ids[s],result_sha256=hashlib.sha256(p.read_bytes()).hexdigest(),result=q)
           assert set(rows)==set(expected)
-          result=dict(experiment_id='V2-P2-C3-A2-S',source_runs=[51276356848,51282402441],cases=rows,promotion=False,algorithm_tuning=False,reference_independent=False,absolute_reference_qualified=False)
+          result=dict(experiment_id='V2-P2-C3-A2-S-R1',source_runs=[51276356848,51282402441,51297351425],cases=rows,promotion=False,algorithm_tuning=False,reference_independent=False,absolute_reference_qualified=False)
           pathlib.Path('evidence/summary.json').write_text(json.dumps(result,indent=2,allow_nan=False)+'\n')
           for s,r in sorted(rows.items()):
               q=r['result']
@@ -52,6 +59,6 @@ jobs:
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: c3-a2-s-msn-summary
+          name: c3-a2-s-r1-msn-summary
           path: evidence/summary.json
           retention-days: 90
