@@ -1,0 +1,79 @@
+name: V2 P2 C3-A2-E2 Campus full conversion
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/v2-p2-c3-a2-e2.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        sequence: [03_1128_outdoor_campus, 04_1128_outdoor_campus]
+    env:
+      MSN_SEQUENCE: ${{ matrix.sequence }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: control
+      - uses: actions/checkout@v4
+        with:
+          ref: 042ed37914c387ba1b189786db3a2f1afbf44b94
+          path: decoder
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/pip install numpy==2.2.6 rosbags==0.10.11 requests==2.32.5 PyYAML==6.0.2 scipy==1.15.3
+      - name: Qualify source and decode without historical count assumptions
+        working-directory: decoder
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          ../.venv/bin/python - <<'PY'
+          import pathlib,sys,os,json,hashlib,sqlite3
+          root=pathlib.Path('../control').resolve()
+          sys.path.insert(0,str(root/'v2/data'))
+          from common import read,write
+          from providers import kaggle
+          from normalizers import patch_msn
+          import subprocess
+          seq=os.environ['MSN_SEQUENCE']
+          d=read(root/'v2/data/catalog.json')['datasets']['msn-de']
+          # Preserve original bytes; tolerate non-UTF8 only in RTKLIB comment lines.
+          for p in pathlib.Path('experiments').rglob('rtk_input.py'):
+              t=p.read_text()
+              if 'lines=path.read_text().splitlines()' in t:
+                  t=t.replace('lines=path.read_text().splitlines()', "lines=[b.decode('latin-1') if b.lstrip().startswith(b'%') else b.decode('ascii') for b in path.read_bytes().splitlines()]")
+                  p.write_text(t)
+          p=pathlib.Path('experiments/run13c/inventory.py');t=p.read_text()
+          t=t.replace(' and longest>=10','')
+          p.write_text(t)
+          spec=dict(sequence=seq,sequence_lock={},calibration=d['calibration'])
+          receipt=kaggle(spec)
+          patch_msn(spec)
+          subprocess.run([sys.executable,'experiments/run13c6/prepare_input.py'],check=True)
+          a=read('evidence/run13b/input_audit.json')
+          assert a['fixed_input_coverage']>=.90
+          dbs=list(pathlib.Path('data/msn_converted').glob('*.db3'));assert len(dbs)==1
+          db=dbs[0]
+          with sqlite3.connect(db) as c: rows=c.execute('select t.name,t.type,count(*) from messages m join topics t on m.topic_id=t.id group by t.id').fetchall()
+          assert len(rows)==3 and all(r[2]>0 for r in rows)
+          def sha(p):
+              with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+          q=dict(sequence=seq,source=receipt,topics=rows,db_sha256=sha(db),metadata_sha256=sha(db.parent/'metadata.yaml'),conversion=a,calibration=read('evidence/run13b/sensor_calibration.json'),promotion=False)
+          write('qualification/result.json',q)
+          print(json.dumps(q))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c3-a2-e2-${{ matrix.sequence }}
+          path: |
+            decoder/qualification/
+            decoder/evidence/run13b/*.json
+            decoder/inventory/sequence_audit.json
+          retention-days: 90
