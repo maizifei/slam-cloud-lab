@@ -1,4 +1,4 @@
-name: V2 P2 C3-A3-D1 i2Nav native bag topic qualification
+name: V2 P2 C3-A3-D1-R1 i2Nav native bag topic qualification
 on:
   push:
     branches: [main]
@@ -19,6 +19,17 @@ jobs:
       SEQUENCE: ${{ matrix.sequence }}
     steps:
       - uses: actions/checkout@v4
+      - name: Validate embedded Python before acquisition
+        run: |
+          python3 - <<'PY'
+          import pathlib,re
+          t=pathlib.Path('.github/workflows/v2-p2-c3-a3-d1.yml').read_text()
+          blocks=re.findall(r"^          (?:python3|\.venv/bin/python) - <<'PY'\n(.*?)^          PY$",t,re.M|re.S)
+          assert len(blocks)>=3
+          for i,b in enumerate(blocks):
+              compile('\n'.join(x[10:] for x in b.splitlines()),f'workflow-block-{i}','exec')
+          print('All embedded Python blocks compile')
+          PY
       - run: sudo apt-get update && sudo apt-get install -y rclone
       - name: Acquire manifest-locked full sequence
         env:
@@ -38,8 +49,8 @@ jobs:
               rows=sorted([x for x in rows if not x['IsDir'] and (x['Path'].startswith(s+'/') or x['Path']=='calibration.yaml')],key=lambda x:x['Path'])
               assert hashlib.sha256(json.dumps(rows,sort_keys=True).encode()).hexdigest()==case['source_manifest_sha256']
               files=rows
-          import shutil
-          assert shutil.disk_usage('.').free>sum(x['Size'] for x in files)+12*1024**3
+              import shutil
+              assert shutil.disk_usage('.').free>sum(x['Size'] for x in files)+12*1024**3
               pathlib.Path('selected.txt').write_text(''.join(x['Path']+'\n' for x in files))
               subprocess.run(args+['copy',lock['remote']+':','sidecars',*flags,'--files-from','selected.txt','--transfers','2'],check=True)
           result={}
@@ -74,6 +85,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: c3-a3-d1-${{ matrix.sequence }}
+          name: c3-a3-d1-r1-${{ matrix.sequence }}
           path: evidence/
           retention-days: 90
