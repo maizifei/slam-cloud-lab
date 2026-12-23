@@ -1,0 +1,88 @@
+name: V2 P2 C3-A3-D2 i2Nav full conversion
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/v2-p2-c3-a3-d2.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        sequence: [building01, parking00, playground00]
+    env:
+      SEQUENCE: ${{ matrix.sequence }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate embedded Python before acquisition
+        run: |
+          python3 - <<'PY'
+          import pathlib,re
+          t=pathlib.Path('.github/workflows/v2-p2-c3-a3-d2.yml').read_text()
+          blocks=re.findall(r"^          (?:python3|\.venv/bin/python) - <<'PY'\n(.*?)^          PY$",t,re.M|re.S)
+          assert len(blocks)>=2
+          for i,b in enumerate(blocks):
+              compile('\n'.join(x[10:] for x in b.splitlines()),f'workflow-block-{i}','exec')
+          print('All embedded Python blocks compile')
+          PY
+      - run: sudo apt-get update && sudo apt-get install -y rclone
+      - name: Acquire manifest-locked full sequence
+        env:
+          RCLONE_CONFIG_TEXT: ${{ secrets.ONEDRIVE_RCLONE_CONFIG }}
+        run: |
+          python3 - <<'PY'
+          import os,json,pathlib,tempfile,subprocess,hashlib
+          s=os.environ['SEQUENCE'];p=pathlib.Path('evidence');p.mkdir(exist_ok=True)
+          lock=json.loads(pathlib.Path('v2/data/catalog.json').read_text())['datasets']['i2nav-robot']['source']
+          case=json.loads(pathlib.Path('v2/benchmark_pair/c3/i2nav-source-lock.json').read_text())['cases'][s]
+          secret=os.environ.pop('RCLONE_CONFIG_TEXT','');assert secret
+          with tempfile.TemporaryDirectory() as td:
+              cfg=pathlib.Path(td)/'rclone.conf';cfg.write_text(secret);cfg.chmod(0o600)
+              args=['rclone','--config',str(cfg)]
+              flags=['--onedrive-drive-id',lock['drive_id'],'--onedrive-root-folder-id',lock['root_folder_id']]
+              rows=json.loads(subprocess.check_output(args+['lsjson',lock['remote']+':',*flags,'--recursive']))
+              rows=sorted([x for x in rows if not x['IsDir'] and (x['Path'].startswith(s+'/') or x['Path']=='calibration.yaml')],key=lambda x:x['Path'])
+              assert hashlib.sha256(json.dumps(rows,sort_keys=True).encode()).hexdigest()==case['source_manifest_sha256']
+              files=rows
+              import shutil
+              assert shutil.disk_usage('.').free>sum(x['Size'] for x in files)+25*1024**3
+              pathlib.Path('selected.txt').write_text(''.join(x['Path']+'\n' for x in files))
+              subprocess.run(args+['copy',lock['remote']+':','sidecars',*flags,'--files-from','selected.txt','--transfers','2'],check=True)
+          result={}
+          for x in files:
+              f=pathlib.Path('sidecars')/x['Path'];assert f.stat().st_size==x['Size']
+              result[x['Path']]=dict(bytes=x['Size'],sha256=hashlib.file_digest(f.open('rb'),'sha256').hexdigest())
+          (p/'source.json').write_text(json.dumps(result,indent=2))
+          PY
+      - name: Convert selected sensor streams and isolate reference
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install rosbags==0.11.11 numpy==2.2.6 pyyaml==6.0.2
+          .venv/bin/python -m py_compile v2/benchmark_pair/c3/prepare_i2nav.py
+          .venv/bin/python - <<'PY'
+          import json,pathlib,os
+          s=os.environ['SEQUENCE'];p=pathlib.Path('sidecars')
+          q=json.loads(pathlib.Path('v2/benchmark_pair/c3/i2nav-native-bag-audit.json').read_text())['cases'][s]
+          wanted={'/livox/mid360/points','/livox/mid360/imu','/novatel/oem7/fix','/ublox/f9p/fix'}
+          (p/'counts.json').write_text(json.dumps({x['topic']:x['count'] for x in q['topics'] if x['topic'] in wanted}))
+          hashes=json.loads(pathlib.Path('evidence/source.json').read_text())
+          (p/'sha256.json').write_text(json.dumps({k:v['sha256'] for k,v in hashes.items()}))
+          PY
+          .venv/bin/python v2/benchmark_pair/c3/prepare_i2nav.py --source sidecars --output i2nav_ready
+          cp i2nav_ready/{conversion,contract,sha256}.json evidence/
+          rm -rf sidecars
+      - uses: actions/cache/save@v4
+        with:
+          path: i2nav_ready
+          key: i2nav-c3-d2-${{ matrix.sequence }}-${{ github.sha }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c3-a3-d2-${{ matrix.sequence }}
+          path: evidence/
+          retention-days: 90
