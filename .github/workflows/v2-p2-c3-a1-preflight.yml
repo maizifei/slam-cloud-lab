@@ -1,0 +1,55 @@
+name: V2 P2 C3-A1 RTK source preflight
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/v2-p2-c3-a1-preflight.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        sequence: [construction_seq1, construction_seq2, stadtgarten_seq1, stadtgarten_seq2]
+    env:
+      SEQUENCE: ${{ matrix.sequence }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify pinned source metadata and official reference
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          git clone https://github.com/Willyzw/rtk-slam-eval.git official
+          git -C official checkout --detach f2921a58caf5a87c1f4f73b48c6f2a5e35f92924
+          python3 - <<'PY'
+          import csv, hashlib, json, os, pathlib, urllib.request
+          s=os.environ['SEQUENCE']
+          c=json.load(open('v2/data/catalog.json'))['datasets']['rtk-slam']
+          rev=c['source']['revision']
+          url=f'https://huggingface.co/api/datasets/Willyzw/rtk-slam-dataset/tree/{rev}/ros2/{s}?expand=true'
+          with urllib.request.urlopen(url,timeout=60) as f: entries=json.load(f)
+          matches=[x for x in entries if x['path']==f'ros2/{s}/{s}.db3']
+          assert len(matches)==1, entries
+          x=matches[0]; h=x['lfs']['oid']; size=x['size']
+          assert len(h)==64 and size>0
+          lock=c['sequences'].get(s)
+          if lock: assert (size,h)==(lock['bytes'],lock['sha256'])
+          p=pathlib.Path('official/ground_truth')/(s+'.csv')
+          q=pathlib.Path('official/data')/s/'rtk.txt'
+          rows=list(csv.DictReader(p.open()))
+          assert rows and {'timestamp','easting','northing','height'}<=set(rows[0])
+          assert q.stat().st_size>0
+          result=dict(sequence=s,source_revision=rev,source_bytes=size,source_sha256=h,existing_lock_match=True if lock else None,reference_revision=c['source']['eval_revision'],reference_sha256=hashlib.sha256(p.read_bytes()).hexdigest(),reference_count=len(rows),sidecar_sha256=hashlib.sha256(q.read_bytes()).hexdigest(),sidecar_rows=sum(1 for l in q.open() if l.strip()),runner_free_bytes=__import__('shutil').disk_usage('.').free,scope='metadata and reference only; no payload download, normalization or replay',promotion=False)
+          pathlib.Path('evidence/result.json').write_text(json.dumps(result,indent=2)+'\n')
+          print(json.dumps(result,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c3-a1-preflight-${{ matrix.sequence }}
+          path: evidence/
+          if-no-files-found: warn
