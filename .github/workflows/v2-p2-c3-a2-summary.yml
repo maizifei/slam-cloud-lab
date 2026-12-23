@@ -5,7 +5,7 @@ on:
     paths: ['.github/workflows/v2-p2-c3-a2-summary.yml']
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
   actions: read
 jobs:
   aggregate:
@@ -39,6 +39,8 @@ jobs:
           ids={'03_1128_outdoor_campus':17650210131,'06_1128_outdoor_campus':17640148371,'07_1128_outdoor_campus':17640892072,'01_0705_outdoor_open-sky':17642857933,'02_0702_outdoor_open-sky':17644015289}
           locks=json.loads(pathlib.Path('v2/benchmark_pair/c3/msn-source-lock.json').read_text())['cases']
           locks['03_1128_outdoor_campus']=json.loads(pathlib.Path('v2/benchmark_pair/c3/msn-campus03-lock.json').read_text())
+          if 'reference_hashes' not in locks['03_1128_outdoor_campus']:
+              locks['03_1128_outdoor_campus']['reference_hashes']=locks['03_1128_outdoor_campus']['source']['raw_file_sha256']
           rows={}
           for p in pathlib.Path('inputs').rglob('result.json'):
               q=json.loads(p.read_text()); s=q['sequence']
@@ -56,7 +58,22 @@ jobs:
           for s,r in sorted(rows.items()):
               q=r['result']
               print(s,json.dumps(dict(coverage=q['coverage'],primary=q['primary'],fixed_epoch_diagnostic=q['fixed_epoch_diagnostic'],reference_hypothesis=q['reference_hypothesis'],translation_displacement_rpe=q['translation_displacement_rpe'],continuity=q['continuity'],native_factors=q['native_factors'],alignment=q['alignment']),allow_nan=False))
+          compact=dict(run_id=51297351425,reference_independent=False,promotion=False,cases={})
+          for seq,row in rows.items():
+              q=row['result']
+              compact['cases'][seq]={k:q[k] for k in ('coverage','primary','fixed_epoch_diagnostic','reference_hypothesis','translation_displacement_rpe','continuity','native_factors','alignment')}
+              compact['cases'][seq]['artifact_id']=row['artifact_id']
+              compact['cases'][seq]['result_sha256']=row['result_sha256']
+          pathlib.Path('v2/benchmark_pair/c3/msn-summary.json').write_text(json.dumps(compact,indent=2,allow_nan=False)+'\n')
           PY
+      - name: Persist validated five-case summary
+        run: |
+          git config user.name github-actions[bot]
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add v2/benchmark_pair/c3/msn-summary.json
+          git diff --cached --quiet || git commit -m 'v2 persist five validated MSN paired results including Campus03'
+          git pull --rebase origin main
+          git push origin HEAD:main
       - uses: actions/upload-artifact@v4
         with:
           name: c3-a2-s-r1-msn-summary
