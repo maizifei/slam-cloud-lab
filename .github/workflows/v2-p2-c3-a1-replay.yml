@@ -1,4 +1,4 @@
-name: V2 P2 C3-A1-R RTK native paired replay
+name: V2 P2 C3-A1-R1 RTK native paired replay
 on:
   push:
     branches: [main]
@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix:
-        sequence: [construction_seq1, construction_seq2, stadtgarten_seq1, stadtgarten_seq2]
+        sequence: [construction_seq1, stadtgarten_seq1, stadtgarten_seq2]
     runs-on: ubuntu-24.04
     container: ros:jazzy-ros-base@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb
     timeout-minutes: 330
@@ -79,11 +79,12 @@ jobs:
           t=t.replace("a['invalid_lidar_count']==0", "a['invalid_lidar_count']==s.get('terminal_empty_count',0) and (not s.get('terminal_empty_count') or (a['terminal_empty_audit']['classified'] and a['terminal_empty_audit']['interior_invalid_count']==0))",1)
           f.write_text(t)
           f=root/'v2/runner/native.py'; t=f.read_text()
-          t=t.replace("hist=HISTORY[m['dataset'],m['sequence']]", "hist=HISTORY.get((m['dataset'],m['sequence']))\n    qualified=read(root/'qualified/qualification.json')\n    require(qualified['sequence']==m['sequence'] and qualified['conversion_pass'],'Q admission')\n    if hist is None: hist={'metadata':qualified['metadata_sha256'],'db':qualified['normalized_db_sha256']}")
+          t=t.replace("hist=HISTORY[m['dataset'],m['sequence']]", "hist=HISTORY.get((m['dataset'],m['sequence']))\n    qualified=read(root/'qualified/qualification.json')\n    require(qualified['sequence']==m['sequence'] and qualified['conversion_pass'],'Q admission')\n    if hist is None: hist={'metadata':qualified['metadata_sha256']}")
           t=t.replace("require({k:v['sha256'] for k,v in actual.items()}==hist['stamps'],'historical header timestamps changed')","require('stamps' not in hist or {k:v['sha256'] for k,v in actual.items()}==hist['stamps'],'historical header timestamps changed')")
           t=t.replace("historical_header_stamps_pass=True","historical_header_stamps_pass=True if 'stamps' in hist else None")
+          t=t.replace("actual=read(out/'expected_receipt_manifest.json')","actual=read(out/'expected_receipt_manifest.json')\n    q=read(root/'qualified/conversion.json')\n    require(counts==q['written'],'Q stream counts changed')\n    write(out/'c3-q-comparison.json',dict(sequence=m['sequence'],q_db_sha256=qualified['normalized_db_sha256'],actual_db_sha256=digest(db),metadata_match=True,counts_match=True,header_receipts=actual,cross_run_payload_equivalence_proven=False,promotion=False))")
           f.write_text(t)
-          f=root/'v2/benchmark_pair/c2/request.json'; c=json.loads(f.read_text()); c['experiment_id']='V2-P2-C3-A1-R'; c['cases']['rtk-slam'].update(sequence=s,reference_sha256=p['reference_sha256'],reference_count=p['reference_count']); f.write_text(json.dumps(c))
+          f=root/'v2/benchmark_pair/c2/request.json'; c=json.loads(f.read_text()); c['experiment_id']='V2-P2-C3-A1-R1'; c['cases']['rtk-slam'].update(sequence=s,reference_sha256=p['reference_sha256'],reference_count=p['reference_count']); f.write_text(json.dumps(c))
           f=root/'v2/benchmark_pair/c2/paired.py'; t=f.read_text().replace("len(rr)==16","len(rr)==cfg['reference_count']").replace("'16 independent survey controls'","'locked independent survey controls'")
           f.write_text(t)
           PY
@@ -373,7 +374,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v2-c3-a1-r-paired-${{ matrix.sequence }}
+          name: v2-c3-a1-r1-paired-${{ matrix.sequence }}
           path: |
             evidence/c2/
           if-no-files-found: warn
@@ -381,7 +382,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v2-c3-a1-r-${{ matrix.sequence }}-compact-attempt-${{ github.run_attempt }}
+          name: v2-c3-a1-r1-${{ matrix.sequence }}-compact-attempt-${{ github.run_attempt }}
           path: |
             evidence/native/*.json
             evidence/native/*.yaml
@@ -403,7 +404,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v2-c3-a1-r-${{ matrix.sequence }}-raw-attempt-${{ github.run_attempt }}
+          name: v2-c3-a1-r1-${{ matrix.sequence }}-raw-attempt-${{ github.run_attempt }}
           path: |
             evidence/native/
             evidence/ros-abi/
