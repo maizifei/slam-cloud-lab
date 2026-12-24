@@ -1,4 +1,4 @@
-name: V2-06-C6 D1 native discovery
+name: V2-06-C6 D1-R1 native discovery
 on:
   push:
     branches: [feature/v2-06-c6-a-fpv2-inventory]
@@ -17,6 +17,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y rclone p7zip-full
+      - name: Smoke test existing helper interfaces
+        run: |
+          PYTHONPATH=v2/data/fpv2 python3 -c "from probe import digest; from pathlib import Path; import hashlib; p=Path('v2/data/fpv2/c6_native_discovery.py'); assert digest(p,'sha256')==hashlib.sha256(p.read_bytes()).hexdigest()"
+          python3 -m py_compile v2/data/fpv2/c6_native_discovery.py
       - name: Verify archive and inspect native topics
         env:
           DRIVE_CONFIG: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
@@ -24,5 +28,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v2-c6-d1-${{ matrix.sequence }}
+          name: v2-c6-d1r1-${{ matrix.sequence }}
           path: c6-evidence/qualification.json
