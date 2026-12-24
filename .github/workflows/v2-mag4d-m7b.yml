@@ -1,0 +1,42 @@
+name: V2-MAG4D-M7-B1-B4
+on:
+  push:
+    branches: [experiment/v2-benchmark-mag4d]
+    paths: [.github/workflows/v2-mag4d-m7b.yml]
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p evidence
+          python3 - <<'PY'
+          import sys,json,shutil,tempfile
+          from pathlib import Path
+          sys.path.insert(0,'v2/data/mag4d')
+          import contract_loader as c
+          p=Path('v2/data/mag4d')
+          spec,docs=c.load(p)
+          cfg=c.super_lio(p)
+          assert cfg['lio.extrinsic.lidar_imu']==[-.011,-.02329,.04412,1,0,0,0,1,0,0,0,1]
+          key=c.fingerprint(p)
+          with tempfile.TemporaryDirectory() as d:
+              q=Path(d)/'contracts';shutil.copytree(p,q)
+              f=q/'benchmark-tracks.json';a=json.loads(f.read_text());a['tracks']['lio']['circle']='blocked';f.write_text(json.dumps(a))
+              assert c.fingerprint(q)==key
+              f=q/'sensor-contract.json';a=json.loads(f.read_text());a['imu']['scale']=9.81;f.write_text(json.dumps(a))
+              assert c.fingerprint(q)!=key
+              a['imu']['scale']=1;f.write_text(json.dumps(a))
+              try:c.load(q)
+              except ValueError:pass
+              else:raise AssertionError('invalid unit accepted')
+          r=dict(contract_validation=True,configuration_parity=True,fingerprint=key,mutation_tests=True,promotion=False)
+          Path('evidence/result.json').write_text(json.dumps(r,indent=2));print(json.dumps(r))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mag4d-m7b-contracts
+          path: evidence/
