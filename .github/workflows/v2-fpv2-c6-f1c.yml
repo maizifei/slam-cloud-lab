@@ -1,0 +1,39 @@
+name: V2-06-C6 F1-C lever observability
+on:
+  push:
+    branches: [feature/v2-06-c6-a-fpv2-inventory]
+    paths: ['.github/workflows/v2-fpv2-c6-f1c.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diagnostic:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 51589994412
+          github-token: ${{ github.token }}
+          pattern: v2-c6-f1br1-*
+          path: gnss
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 51570795826
+          github-token: ${{ github.token }}
+          pattern: v2-c6-e1r1-*
+          path: lio
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 51573906357
+          github-token: ${{ github.token }}
+          pattern: v2-c6-e1r2-ugv_transition00
+          path: lio
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y python3-numpy python3-scipy
+          /usr/bin/python3 v2/data/fpv2/c6_lever_diagnostic.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v2-c6-f1c-diagnostic
+          path: c6-f1c.json
