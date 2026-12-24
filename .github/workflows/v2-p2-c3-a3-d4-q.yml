@@ -1,0 +1,79 @@
+name: V2 P2 C3-A3-D4-Q i2Nav full conversion
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/v2-p2-c3-a3-d4-q.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        sequence: [street00, street02]
+    env:
+      SEQUENCE: ${{ matrix.sequence }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate embedded Python before acquisition
+        run: |
+          python3 - <<'PY'
+          import pathlib,re
+          t=pathlib.Path('.github/workflows/v2-p2-c3-a3-d4-q.yml').read_text()
+          blocks=re.findall(r"^          (?:python3|\.venv/bin/python) - <<'PY'\n(.*?)^          PY$",t,re.M|re.S)
+          assert len(blocks)>=2
+          for i,b in enumerate(blocks):
+              compile('\n'.join(x[10:] for x in b.splitlines()),f'workflow-block-{i}','exec')
+          print('All embedded Python blocks compile')
+          PY
+      - run: sudo apt-get update && sudo apt-get install -y rclone
+      - name: Acquire manifest-locked full sequence
+        env:
+          RCLONE_CONFIG_TEXT: ${{ secrets.ONEDRIVE_RCLONE_CONFIG }}
+        run: |
+          python3 - <<'PY'
+          import os,json,pathlib,tempfile,subprocess,hashlib
+          s=os.environ['SEQUENCE'];p=pathlib.Path('evidence');p.mkdir(exist_ok=True)
+          lock=json.loads(pathlib.Path('v2/data/catalog.json').read_text())['datasets']['i2nav-robot']['source']
+          case=json.loads(pathlib.Path('v2/benchmark_pair/c3/i2nav-source-lock.json').read_text())['cases'][s]
+          secret=os.environ.pop('RCLONE_CONFIG_TEXT','');assert secret
+          with tempfile.TemporaryDirectory() as td:
+              cfg=pathlib.Path(td)/'rclone.conf';cfg.write_text(secret);cfg.chmod(0o600)
+              args=['rclone','--config',str(cfg)]
+              flags=['--onedrive-drive-id',lock['drive_id'],'--onedrive-root-folder-id',lock['root_folder_id']]
+              rows=json.loads(subprocess.check_output(args+['lsjson',lock['remote']+':',*flags,'--recursive']))
+              rows=sorted([x for x in rows if not x['IsDir'] and (x['Path'].startswith(s+'/') or x['Path']=='calibration.yaml')],key=lambda x:x['Path'])
+              assert hashlib.sha256(json.dumps(rows,sort_keys=True).encode()).hexdigest()==case['source_manifest_sha256']
+              files=[x for x in rows if not x['Path'].endswith('.bag')]
+              import shutil
+              assert shutil.disk_usage('.').free>sum(x['Size'] for x in files)+1024**3
+              pathlib.Path('selected.txt').write_text(''.join(x['Path']+'\n' for x in files))
+              subprocess.run(args+['copy',lock['remote']+':','sidecars',*flags,'--files-from','selected.txt','--transfers','2','--stats','15s','--stats-one-line','--log-level','INFO'],check=True)
+          result={}
+          for x in files:
+              f=pathlib.Path('sidecars')/x['Path'];assert f.stat().st_size==x['Size']
+              result[x['Path']]=dict(bytes=x['Size'],sha256=hashlib.file_digest(f.open('rb'),'sha256').hexdigest())
+          (p/'source.json').write_text(json.dumps(result,indent=2))
+          PY
+      - name: Diagnose reference trajectory without modifying it
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install numpy==2.2.6
+          .venv/bin/python - <<'PY'
+          import pathlib,numpy as np,json,os
+          s=os.environ['SEQUENCE'];p=next(pathlib.Path('sidecars',s).glob('*_trajectory.csv'))
+          a=np.loadtxt(p,delimiter=',',ndmin=2)
+          d=np.diff(a[:,0]);bad=np.flatnonzero(~np.isfinite(a).all(axis=1));dup=np.flatnonzero(d==0);rev=np.flatnonzero(d<0)
+          q=dict(sequence=s,shape=list(a.shape),nonfinite_rows=bad.tolist(),duplicate_count=len(dup),reverse_count=len(rev),duplicate_examples=[dict(index=int(i),rows=a[i:i+2].tolist(),identical=bool(np.array_equal(a[i],a[i+1])) ) for i in dup[:20]],reverse_examples=[dict(index=int(i),rows=a[i:i+2].tolist()) for i in rev[:20]],first=a[0].tolist(),last=a[-1].tolist(),promotion=False)
+          pathlib.Path('evidence/reference-audit.json').write_text(json.dumps(q,indent=2));print('REFERENCE_AUDIT',json.dumps(q))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c3-a3-d4-q-${{ matrix.sequence }}
+          path: evidence/
+          retention-days: 90
