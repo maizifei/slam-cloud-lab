@@ -116,7 +116,19 @@ def transform_truth(src,out,metadata):
     lever=np.linalg.solve(R_A_I,np.asarray(c['adis16465']['gnss_lever'])-T_A_I[:3,3])
     file=next((src/os.environ['SEQUENCE']).glob('*_trajectory.csv'))
     tr=np.loadtxt(file,ndmin=2)
-    assert tr.shape[1]==8 and np.isfinite(tr).all() and (np.diff(tr[:,0])>0).all()
+    assert tr.shape[1]==8 and np.isfinite(tr).all()
+    repair=None
+    d=np.diff(tr[:,0])
+    if not (d>0).all():
+        seq=os.environ['SEQUENCE']
+        assert seq in ('street00','street02') and np.flatnonzero(d<=0).tolist()==[0] and d[0]==0
+        assert len(tr)=={'street00':277083,'street02':277103}[seq]
+        assert tr[0,0]=={'street00':96820.0086,'street02':111890.0082}[seq]
+        assert np.linalg.norm(tr[0,1:4]-tr[1,1:4])<.005
+        import hashlib
+        repair=dict(policy='retain_first_drop_second_initial_duplicate',source_sha256=hashlib.sha256(file.read_bytes()).hexdigest(),removed_index=1,removed_row=tr[1].tolist(),retained_row=tr[0].tolist())
+        tr=np.delete(tr,1,axis=0)
+    assert (np.diff(tr[:,0])>0).all()
     week=(metadata['start_ns']//10**9+GPS_UTC-GPS_EPOCH)//604800
     base=week*604800+GPS_EPOCH-GPS_UTC
     assert 2300 <= week <= 2500
@@ -142,6 +154,7 @@ def transform_truth(src,out,metadata):
     np.savetxt(out/'truth_adis_ned_unix.tum',np.column_stack((t,tr[:,1:])),fmt=['%.6f']+['%.9f']*7)
     T_I_L=np.eye(4); T_I_L[:3,3]=-P_L_I
     contract={'sequence':os.environ['SEQUENCE'],'truth_evaluation_only':True,'truth_frame':'ENU world, MID360 internal IMU FLU body, xyzw','gnss_frame':'WGS84 original NavSatFix; no heading measurement inferred','source_truth_frame':'NED world, ADIS16465 FRD body','gps_week':int(week),'sow_to_unix_add_seconds':int(base),'truth_rows':len(tr),'truth_unix_start':float(t[0]),'truth_unix_end':float(t[-1]),'T_I_L':T_I_L.tolist(),'T_A_L':T_A_L.tolist(),'T_A_I':T_A_I.tolist(),'gnss_lever_I_m':lever.tolist(),'lidar_topic':POINT,'imu_topic':IMU,'imu_frame_id':'mid360_imu_flu','lidar_frame_id':'mid360','gps_primary_topic':'/novatel/oem7/fix','gps_secondary_topic':'/ublox/f9p/fix','lidar_stamp_semantics':'scan_start; offset_time ns; scan_end=start+max(offset_time)','timebase_subtract_ns':OFFSET,'extrinsic_policy':'official ADIS-to-LiDAR matrix, not duplicated quaternion; vendor nominal internal chip translation; validate in LIO baseline','global_origin_policy':'local ENU truth origin not assumed equal to estimator GNSS datum; evaluate with explicit alignment','recommended_short_window_s':[30,150]}
+    if repair is not None: contract['reference_repair']=repair
     write_json(out/'contract.json',contract)
     return contract
 
