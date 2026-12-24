@@ -1,0 +1,97 @@
+name: V2 P2 C3-A2-T2-C Transition reference normalization
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/v2-p2-c3-a2-t2-c.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 042ed37914c387ba1b189786db3a2f1afbf44b94
+      - uses: actions/checkout@v4
+        with:
+          path: control
+          ref: 255cb5926128e171dfdcf98a4bd8dd1cee429fad
+      - run: python3 -m venv .venv && .venv/bin/pip install requests==2.32.5 numpy==2.2.6
+      - name: Discover Transition archive and sidecars
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          PYTHONPATH=experiments/run13c:experiments/run13a .venv/bin/python - <<'PY'
+          import pathlib,json,re,hashlib
+          import download as d
+          from remote_split import RemoteSplit
+          from rtk_input import parse
+          p=pathlib.Path('transition-evidence');p.mkdir()
+          slug='msn-de-transition'
+          rows=[dict(slug=slug,name=x['name'],totalBytes=d.size(x),creationDate=x.get('creationDate')) for x in d.list_files(slug)]
+          (p/'manifest.json').write_text(json.dumps(rows,indent=2))
+          print('T1_MANIFEST',json.dumps(rows))
+          split=[x for x in rows if re.fullmatch(r'.+\.z\d\d',x['name'],re.I)]
+          if not split:
+              print('T1_LAYOUT direct or unsupported archive; inspect manifest')
+          else:
+              assert len(split)==len(rows)
+              split.sort(key=lambda x:int(x['name'][-2:]) or 100)
+              assert sorted(int(x['name'][-2:]) for x in split)==list(range(len(split)))
+              with RemoteSplit(split,p) as z:
+                  entries=z.directory()
+                  (p/'members.json').write_text(json.dumps(entries,indent=2))
+                  print('T1_MEMBERS',json.dumps(entries))
+                  selected=[x for x in entries if 0<x['bytes']<=20*1024**2 and re.search(r'(config\.ya?ml|groundtruth\.txt|\.pos)$',x['name'],re.I)]
+                  for i,x in enumerate(sorted(selected,key=lambda x:x['header'])):
+                      f=p/(str(i)+'-'+pathlib.Path(x['name']).name)
+                      z.extract(x,f)
+                      q=dict(member=x['name'],sha256=hashlib.sha256(f.read_bytes()).hexdigest())
+                      if f.suffix.lower()=='.pos':
+                          try:
+                              rr,scale=parse(f);q.update(rows=len(rr),fixed=sum(r['q']==1 and r['cov_valid'] for r in rr),scale=scale,first=rr[0]['t'],last=rr[-1]['t'])
+                          except Exception as e:q['parse_error']=str(e)
+                      print('T1_SIDECAR',json.dumps(q))
+                      (p/(str(i)+'-receipt.json')).write_text(json.dumps(q,indent=2))
+          import numpy as np
+          audit=json.loads(pathlib.Path('control/v2/benchmark_pair/c3/msn-transition-t2b-audit.json').read_text())['cases']
+          lock=json.loads(pathlib.Path('control/v2/benchmark_pair/c3/msn-transition-lock.json').read_text())
+          assert rows==sorted(lock['manifest'],key=lambda x:int(x['name'][-2:]) or 100)
+          assert entries==lock['members']
+          for f in sorted(p.glob('*-receipt.json')):
+              q=json.loads(f.read_text());assert q['sha256']==next(x['sha256'] for x in lock['sidecars'] if x['member']==q['member'])
+              if not q['member'].lower().endswith('groundtruth.txt'):continue
+              s=q['member'].split('/')[0];lo,hi=audit[s]['common_header']
+              gt=p/(f.name.split('-')[0]+'-GroundTruth.TXT')
+              data=[];bad=[]
+              for j,line in enumerate(gt.read_text(errors='replace').splitlines()):
+                  v=line.split()
+                  if not v or not v[0][0].isdigit():continue
+                  try:
+                      if s.startswith('02'):
+                          assert len(v)==8
+                          x=list(map(float,v));t=315964800+2367*604800+x[0]-18
+                          data.append([t,*x[1:]])
+                      else:
+                          assert int(v[0])==2367
+                          t=315964800+int(v[0])*604800+float(v[1])-18
+                          data.append([t,*map(float,v[9:12]),*map(float,v[21:24]),float(v[5])])
+                  except Exception:bad.append(j)
+              x=np.array(data);assert x.ndim==2 and np.isfinite(x).all()
+              dt=np.diff(x[:,0]);assert (dt>0).all()
+              y=x[(x[:,0]>=lo)&(x[:,0]<=hi)]
+              report=dict(sequence=s,rows=len(x),bad_rows=bad,first=float(x[0,0]),last=float(x[-1,0]),overlap_rows=len(y),overlap_span_s=float(y[-1,0]-y[0,0]) if len(y)>1 else 0,bag_span_s=hi-lo,max_reference_gap_s=float(dt.max()),schema='local_xyz_quaternion' if s.startswith('02') else 'ECEF_heading_pitch_roll_quality',reference_point_certified=False,promotion=False)
+              if s.startswith('02'):report['quaternion_norm_range']=[float(np.linalg.norm(x[:,4:],axis=1).min()),float(np.linalg.norm(x[:,4:],axis=1).max())]
+              else:report['quality_counts']={str(k):int(sum(y[:,-1]==k)) for k in np.unique(y[:,-1])}
+              np.savetxt(p/(s+'-reference-candidate.txt'),x,fmt='%.9f')
+              (p/(s+'-qualification.json')).write_text(json.dumps(report,indent=2));print('T2C_REFERENCE',json.dumps(report))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c3-a2-t2-c-inventory
+          path: transition-evidence/
+          retention-days: 90
