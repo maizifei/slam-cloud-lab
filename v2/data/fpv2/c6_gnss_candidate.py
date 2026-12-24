@@ -34,20 +34,27 @@ def audit(p):
     reports={k:dict(meta[k],**a.result()) for k,a in agg.items()}
     import bisect,math
     summary={}
+    def stamp(row, clock):
+        return row['message']['header']['stamp'] if clock=='header' else row['record_ns']
     for side in ('left','right'):
         prefix='/3dm_ins/gnss_'+side
-        fixes=rows[prefix+'/fix'];infos=sorted(rows[prefix+'/fix_info'],key=lambda x:x['message']['header']['stamp'])
-        ts=[x['message']['header']['stamp'] for x in infos];used=set();accepted=[];hist=collections.Counter();deltas=[]
+        fixes=rows[prefix+'/fix'];infos=rows[prefix+'/fix_info']
+        need(bool(fixes) and bool(infos),'missing fix or quality stream')
+        clock='header' if all('header' in x['message'] and 'stamp' in x['message']['header'] for x in fixes+infos) else 'record'
+        infos=sorted(infos,key=lambda x:stamp(x,clock))
+        r.setdefault('association_clock',{})[side]=clock
+        r.setdefault('message_fields',{})[side]={'fix':sorted(fixes[0]['message']),'fix_info':sorted(infos[0]['message'])}
+        ts=[stamp(x,clock) for x in infos];used=set();accepted=[];hist=collections.Counter();deltas=[]
         for row in fixes:
-            v=row['message'];t=v['header']['stamp'];i=bisect.bisect_left(ts,t)
+            v=row['message'];t=stamp(row,clock);i=bisect.bisect_left(ts,t)
             j=min(range(max(0,i-1),min(len(ts),i+1)),key=lambda j:abs(ts[j]-t))
             if j in used or abs(ts[j]-t)>50000000:hist['unmatched']+=1;continue
             used.add(j);deltas.append(abs(ts[j]-t));info=infos[j]['message'];quality=info['fix_type'];hist[str(quality)]+=1
             cov=v['position_covariance']
             if quality==6 and info['num_sv']>=4 and all(math.isfinite(v[k]) for k in ('latitude','longitude','altitude')) and abs(v['latitude'])<=90 and abs(v['longitude'])<=180 and v['position_covariance_type'] in (2,3) and all(math.isfinite(cov[k]) and cov[k]>0 for k in (0,4,8)):
-                accepted.append(dict(stamp_ns=t,latitude=v['latitude'],longitude=v['longitude'],altitude=v['altitude'],covariance=cov,quality=quality))
+                accepted.append(dict(stamp_ns=v['header']['stamp'],association_clock=clock,quality_record_ns=infos[j]['record_ns'],latitude=v['latitude'],longitude=v['longitude'],altitude=v['altitude'],covariance=cov,quality=quality))
         times=sorted(x['stamp_ns'] for x in accepted)
-        summary[side]=dict(total=len(fixes),matched_quality=dict(hist),fixed_candidate_count=len(accepted),max_fixed_gap_s=max((b-a for a,b in zip(times,times[1:])),default=0)/1e9,match_max_ns=max(deltas,default=None))
+        summary[side]=dict(association_clock=clock,quality_time_semantics_verified=False,total=len(fixes),matched_quality=dict(hist),fixed_candidate_count=len(accepted),max_fixed_gap_s=max((b-a for a,b in zip(times,times[1:])),default=0)/1e9,match_max_ns=max(deltas,default=None))
         (out/(side+'-fixed-candidate.json')).write_text(json.dumps(accepted))
     print(json.dumps({'sequence':seq,'gnss_candidate_summary':summary,'nav_schemas':{k:v for k,v in reports.items() if '/nav/' in k}}))
     return {'topics':reports,'candidate_summary':summary,'semantic_admission':False}
@@ -86,7 +93,7 @@ try:
             p.unlink()
         r['stage']='complete'
         r['discovery_pass']=True
-except Exception as e:r['error_type']=type(e).__name__;r['error']=str(e)[:200] if type(e).__name__=='ProbeFailure' else 'see stage evidence';r['error_location']=__import__('traceback').extract_tb(e.__traceback__)[-1].lineno
+except Exception as e:r['error_type']=type(e).__name__;r['error']=str(e)[:200] if type(e).__name__=='ProbeFailure' else (str(e)[:120] if isinstance(e,KeyError) else 'see stage evidence');r['error_location']=__import__('traceback').extract_tb(e.__traceback__)[-1].lineno
 (out/'qualification.json').write_text(json.dumps(r,indent=2))
 print(json.dumps({k:v for k,v in r.items() if k!='bags'}|{'bag_count':len(r.get('bags',[]))}))
 sys.exit(0 if r['discovery_pass'] else 1)
