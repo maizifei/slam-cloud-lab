@@ -1,0 +1,91 @@
+name: V2-06-C6 E1 full LIO replay
+on:
+  push:
+    branches: [feature/v2-06-c6-a-fpv2-inventory]
+    paths: ['.github/workflows/v2-fpv2-c6-e1.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        sequence: [ugv_parking03, legged_grass01, handheld_room00, legged_transition00, legged_underground00, ugv_transition00]
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base
+    timeout-minutes: 240
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install ROS wire, provider and upstream build dependencies
+        run: |
+          set -eo pipefail
+          mkdir -p evidence/fpv2-c4b/build
+          apt-get update -o Acquire::Retries=3
+          apt-get install -y --no-install-recommends git gh rclone p7zip-full python3-yaml python3-lz4 python3-numpy python3-colcon-common-extensions build-essential cmake libeigen3-dev libboost-all-dev libtbb-dev libpcl-dev libgoogle-glog-dev libgflags-dev libyaml-cpp-dev ros-jazzy-pcl-conversions ros-jazzy-tf2-eigen ros-jazzy-visualization-msgs ros-jazzy-rosidl-default-generators ros-jazzy-rosbag2-py ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-ros2bag
+          apt-get clean
+          useradd --create-home --shell /bin/bash fpv2-check
+          df -h .
+      - name: Preflight
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          PYTHONPATH=v2/data/fpv2 python3 -c "import replay_reliable, replay_candidate, reference_audit, normalize_candidate"
+          python3 -m py_compile v2/data/fpv2/c6_replay.py v2/data/fpv2/c6_replay_convert.py
+          bash -n v2/data/fpv2/c6_replay.sh
+          ros2 bag play --help | grep -- --wait-for-all-acked
+      - name: Build pinned source with frozen timing patch and explicit reliable sensor QoS
+        run: |
+          set -eo pipefail
+          source /opt/ros/jazzy/setup.bash
+          git clone --branch ros2 --single-branch https://github.com/Liansheng-Wang/Super-LIO.git consumer-source
+          git -C consumer-source checkout --detach c13c5de2b7c714f1a7242fb9867d41a9ead53c74
+          test "$(git -C consumer-source rev-parse HEAD)" = c13c5de2b7c714f1a7242fb9867d41a9ead53c74
+          python3 v2/data/fpv2/patch_ouster_reliable.py consumer-source/src/super_lio/src/ros/ROSWrapper.cpp
+          echo "eae9d55f9407bc72c25048a9970e30d5e192539d82766775e3bf260c55c06bb2  consumer-source/src/super_lio/src/ros/ROSWrapper.cpp" | sha256sum -c -
+          git -C consumer-source diff -- src/super_lio/src/ros/ROSWrapper.cpp > evidence/fpv2-c4b/build/ouster-time-policy.patch
+          export CMAKE_BUILD_PARALLEL_LEVEL=2 MAKEFLAGS=-j2
+          bash v2/data/setup_rtk.sh
+          source msg_ws/install/setup.bash
+          colcon --log-base fpv2-build-log build --base-paths consumer-source/src --build-base fpv2-build --install-base fpv2-install --packages-up-to super_lio --executor sequential --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF 2>&1 | tee evidence/fpv2-c4b/build/build.log
+          test -x fpv2-install/super_lio/lib/super_lio/super_lio_node
+          sha256sum fpv2-install/super_lio/lib/super_lio/super_lio_node consumer-source/src/super_lio/src/ros/ROSWrapper.cpp v2/data/fpv2/c4b-request.json v2/data/fpv2/c4b-retry-request.json > evidence/fpv2-c4b/build/binary-sha256.txt
+          git -C consumer-source rev-parse HEAD > evidence/fpv2-c4b/build/source-revisions.txt
+          rm -rf fpv2-build fpv2-build-log msg_ws/build msg_ws/log
+          df -h .
+      - name: Convert locked sensor-only view
+        env:
+          DRIVE_CONFIG: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          python3 v2/data/fpv2/c6_replay_convert.py ${{ matrix.sequence }}
+      - name: Replay two timing policies
+        run: |
+          mkdir -p c6-replay
+          chmod -R a-w c6-view
+          chown fpv2-check:fpv2-check c6-replay
+          runuser -u fpv2-check -- test ! -w "$(realpath c6-view/sensors)"
+          runuser -u fpv2-check -- env -i HOME=/home/fpv2-check USER=fpv2-check PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin PYTHONUNBUFFERED=1 bash v2/data/fpv2/c6_replay.sh ${{ matrix.sequence }}
+          source /opt/ros/jazzy/setup.bash
+          python3 v2/data/fpv2/c6_replay.py ${{ matrix.sequence }} evaluate
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-c6-e1-${{ matrix.sequence }}
+          path: |
+            c6-evidence/qualification.json
+            c6-replay/plan.json
+            c6-replay/qualification.json
+            c6-replay/*/trajectory.tum
+            c6-replay/*/*.json
+            c6-replay/*/*.log
+            c6-replay/*/*.stamps
+            c6-replay/*/*.yaml
+            evidence/fpv2-c4b/build/*sha256.txt
+          retention-days: 90
