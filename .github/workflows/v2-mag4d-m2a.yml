@@ -1,4 +1,4 @@
-name: V2-MAG4D-M2-A
+name: V2-MAG4D-M2-A-R1
 on:
   push:
     branches: [experiment/v2-benchmark-mag4d]
@@ -10,6 +10,15 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
+      - name: Initialize evidence
+        run: |
+          mkdir -p evidence
+          echo '{"experiment_id":"V2-MAG4D-M2-A-R1","environment_pass":false,"auth_pass":false,"promotion":false}' > evidence/qualification.json
+      - name: Install rclone
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends rclone
+          rclone version
       - name: Scoped authentication and metadata probe
         env:
           RCLONE_SECRET: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
@@ -21,7 +30,7 @@ jobs:
           python3 - <<'PY'
           import os, tempfile, pathlib, subprocess, json, hashlib, base64, configparser
           out=pathlib.Path('evidence/qualification.json')
-          result=dict(experiment_id='V2-MAG4D-M2-A',auth_pass=False,inventory_pass=False,small_file_pass=False,promotion=False,executable_catalog=False)
+          result=dict(experiment_id='V2-MAG4D-M2-A-R1',environment_pass=True,auth_pass=False,inventory_pass=False,small_file_pass=False,promotion=False,executable_catalog=False)
           def save(): out.write_text(json.dumps(result,indent=2))
           save()
           raw=os.environ.pop('RCLONE_SECRET','')
@@ -43,7 +52,11 @@ jobs:
               p.write_text(cfg)
               def run(args):
                   r=subprocess.run(['rclone','--config',str(p),'--log-level','ERROR','--retries','1','--low-level-retries','2','--contimeout','15s','--timeout','60s']+args,capture_output=True,timeout=180)
-                  if r.returncode: raise SystemExit('scoped rclone operation failed')
+                  if r.returncode:
+                      err=r.stderr.decode(errors='replace').lower()
+                      result['failure_category']='not_found' if 'not found' in err or 'directory not found' in err else 'auth_or_permission' if any(x in err for x in ('401','403','permission','oauth','unauthorized')) else 'quota' if 'quota' in err or 'rate limit' in err else 'command_failed'
+                      save()
+                      raise SystemExit('scoped rclone operation failed: '+result['failure_category'])
                   return r.stdout
               root='gdrive:IROS26_Mag4D/bags/library_day_fwd_03'
               files=json.loads(run(['lsjson',root,'--files-only','--hash']))
@@ -67,7 +80,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: mag4d-m2a-qualification
+          name: mag4d-m2a-r1-qualification
           path: evidence/qualification.json
           if-no-files-found: warn
           retention-days: 14
