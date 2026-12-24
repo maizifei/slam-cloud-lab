@@ -1,0 +1,77 @@
+name: V2-MAG4D-M3-B2-B3
+on:
+  push:
+    branches: [experiment/v2-benchmark-mag4d]
+    paths: [.github/workflows/v2-mag4d-m3b23.yml]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    strategy:
+      fail-fast: false
+      matrix:
+        track: [reference, map]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p evidence
+          echo '{"pass":false}' > evidence/result.json
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends rclone python3-numpy
+      - name: Inspect locked inputs
+        env:
+          RCLONE_SECRET: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+          TRACK: ${{ matrix.track }}
+        run: |
+          python3 - <<'PY'
+          import sys,os,json,pathlib,tempfile,csv,numpy as np
+          sys.path.insert(0,'v2/data/plugins')
+          import gdrive
+          r=json.loads(pathlib.Path('v2/data/mag4d/reference-map-lock.json').read_text())
+          track=os.environ['TRACK']
+          locks=[x for x in r['files'] if x['path'].startswith('maps/')==(track=='map')]
+          result=dict(track=track,source_run=r['source_run'],pass_=False,independence_verified=False,promotion=False,inputs={})
+          out=pathlib.Path('evidence/result.json')
+          def save(): out.write_text(json.dumps(result,indent=2))
+          def report(files):
+              result['receipts']=list(files)
+              save()
+          with tempfile.TemporaryDirectory() as d:
+              paths=gdrive.acquire(r['source'],locks,pathlib.Path(d)/'download',os.environ.pop('RCLONE_SECRET'),report)
+              for name,p in paths.items():
+                  if name.endswith('.csv'):
+                      with p.open() as stream:
+                          rows=list(csv.reader(stream))
+                      if not rows: raise ValueError('empty csv')
+                      widths=sorted(set(map(len,rows)))
+                      numeric=[]
+                      for row in rows:
+                          try: numeric.append([float(v) for v in row])
+                          except ValueError: pass
+                      a=np.asarray(numeric,dtype=float)
+                      if a.ndim!=2 or not len(a): raise ValueError('no numeric rows')
+                      result['inputs'][name]=dict(rows=len(rows),widths=widths,numeric_rows=len(a),header=rows[0] if len(a)!=len(rows) else None,finite=bool(np.isfinite(a).all()),column_min=a.min(axis=0).tolist(),column_max=a.max(axis=0).tolist(),first_column_monotonic=bool((np.diff(a[:,0])>0).all()))
+                  elif name.endswith('.ply'):
+                      with p.open('rb') as stream:
+                          header=[]
+                          for i in range(256):
+                              line=stream.readline(4096).decode('ascii').strip()
+                              header.append(line)
+                              if line=='end_header': break
+                          if header[0]!='ply' or header[-1]!='end_header': raise ValueError('invalid PLY header')
+                          result['inputs'][name]=dict(header=header,payload_bytes=p.stat().st_size-stream.tell())
+                  else:
+                      result['inputs'][name]=dict(bytes=p.stat().st_size,lines=len(p.read_text().splitlines()))
+                  save()
+              result['pass_']=True
+              save()
+              print(json.dumps(result['inputs'],indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mag4d-m3-${{ matrix.track }}-qualification
+          path: evidence/result.json
+          retention-days: 14
