@@ -1,0 +1,34 @@
+name: V2-06-C6 E2-A paired trajectory diagnostic
+on:
+  push:
+    branches: [feature/v2-06-c6-a-fpv2-inventory]
+    paths: ['.github/workflows/v2-fpv2-c6-e2a.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 51570795826
+          github-token: ${{ github.token }}
+          pattern: v2-c6-e1r1-*
+          path: prior
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 51573906357
+          github-token: ${{ github.token }}
+          pattern: v2-c6-e1r2-*
+          path: prior
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y python3-numpy
+          /usr/bin/python3 v2/data/fpv2/c6_pair_diagnostic.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v2-c6-e2a-diagnostic
+          path: c6-e2a.json
