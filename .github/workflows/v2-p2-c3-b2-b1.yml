@@ -1,0 +1,64 @@
+name: V2 P2 C3-B2-B1 causal Hold cadence audit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/v2-p2-c3-b2-b1.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {case: transition02, run: 51559406233, artifact: c3-a2-t3-native-02_0521_indoor_transition, period: 1.0}
+          - {case: transition03, run: 51559406233, artifact: c3-a2-t3-native-03_0521_indoor_transition, period: 1.0}
+          - {case: campus07, run: 51570777234, artifact: v2-c3-b3-campus-07_1128_outdoor_campus-raw-attempt-1, period: 1.0}
+          - {case: open02, run: 51570784916, artifact: v2-c3-b3-open-02_0702_outdoor_open-sky-raw-attempt-1, period: 1.0}
+          - {case: construction01, run: 51570766576, artifact: v2-c3-b3-rtk-construction_seq1-raw-attempt-1, period: 0.1}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ matrix.run }}
+          name: ${{ matrix.artifact }}
+          path: replay
+      - name: Audit causal Hold state and rate-aware candidate
+        env:
+          CASE: ${{ matrix.case }}
+          PERIOD: ${{ matrix.period }}
+        run: |
+          python3 - <<'PY'
+          import pathlib,csv,json,os,math,statistics
+          files=list(pathlib.Path('replay').rglob('hold_decisions.csv'))
+          assert len(files)==1,files
+          with files[0].open() as f:
+              reader=csv.reader(f); header=next(reader); rows=[list(map(float,r)) for r in reader if r]
+          assert rows and all(len(r)==8 for r in rows),(header,rows[:1])
+          assert all(b[0]>=a[0] for a,b in zip(rows,rows[1:]))
+          period=float(os.environ['PERIOD'])
+          def audit(threshold):
+              held=False; flags=[]; ages=[]; entries=0; exits=0; healthy=0; false_held=0; spans=[]; start=None
+              for t,actual,fix,raw,trusted,submitted,quality,boundary in rows:
+                  last=trusted if held else raw
+                  new=last>0 and t-last>threshold
+                  if new and not held: entries+=1;start=t
+                  if held and not new:
+                      exits+=1;spans.append(t-start);start=None
+                  held=new;flags.append(int(held))
+                  if raw>0:
+                      age=t-raw;ages.append(age)
+                      if 0<=age<=period*1.2:
+                          healthy+=1;false_held+=int(held)
+              if start is not None:spans.append(rows[-1][0]-start)
+              return dict(held_fraction=sum(flags)/len(flags),entries=entries,exits=exits,nominal_raw_age_samples=healthy,held_during_nominal_raw_age=false_held,nominal_raw_age_held_fraction=false_held/max(1,healthy),max_hold_s=max(spans,default=0),agreement_with_logged=sum(int(r[1])==v for r,v in zip(rows,flags))/len(rows))
+          q=dict(case=os.environ['CASE'],header=header,n=len(rows),period=period,logged_hold_fraction=sum(r[1] for r in rows)/len(rows),legacy=audit(.5),candidate=audit(max(.5,2.5*period)),promotion=False,note='offline clock counterfactual only; trusted timestamps from original replay; no estimator precision claim')
+          pathlib.Path('audit.json').write_text(json.dumps(q,indent=2));print('B2B1_AUDIT',json.dumps(q))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c3-b2-b1-${{ matrix.case }}
+          path: audit.json
