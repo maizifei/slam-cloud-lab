@@ -1,7 +1,7 @@
 name: V2-06-C6 B2 C2 payload audit
 on:
   push:
-    branches: [feature/v2-06-c6-a-fpv2-payload]
+    branches: [feature/v2-06-c6-a-fpv2-inventory]
     paths: ['.github/workflows/v2-fpv2-c6-payload.yml']
 permissions:
   contents: read
@@ -12,19 +12,14 @@ jobs:
       matrix:
         task: [B2, C2]
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - if: matrix.task != 'A4'
-        run: sudo apt-get update -qq && sudo apt-get install -y rclone python3-yaml
+      - run: sudo apt-get update -qq && sudo apt-get install -y rclone python3-yaml
       - name: Scoped inventory
-        if: matrix.task != 'A4'
         env:
           DRIVE_CONFIG: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
         run: python3 v2/data/fpv2/c6_payload_audit.py ${{ matrix.task }}
-      - name: Disk budget
-        if: matrix.task == 'A4'
-        run: python3 v2/data/fpv2/c6_payload_audit.py A4
       - uses: actions/upload-artifact@v4
         if: always()
         with:
