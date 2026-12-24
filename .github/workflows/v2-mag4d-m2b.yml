@@ -1,0 +1,53 @@
+name: V2-MAG4D-M2-B
+on:
+  push:
+    branches: [experiment/v2-benchmark-mag4d]
+    paths: [.github/workflows/v2-mag4d-m2b.yml]
+permissions:
+  contents: read
+jobs:
+  acquire:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+      - name: Initialize evidence
+        run: |
+          mkdir -p evidence
+          echo '{"experiment_id":"V2-MAG4D-M2-B","source_pass":false,"promotion":false}' > evidence/qualification.json
+      - name: Install rclone
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends rclone
+          rclone version
+      - name: Acquire locked source
+        env:
+          RCLONE_SECRET: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+        run: |
+          python3 - <<'PY'
+          import sys,os,json,pathlib,tempfile,time,hashlib
+          sys.path.insert(0,'v2/data/plugins')
+          import gdrive
+          r=json.loads(pathlib.Path('v2/data/mag4d/m2b-request.json').read_text())
+          out=pathlib.Path('evidence/qualification.json')
+          result=dict(experiment_id=r['experiment_id'],source_run=r['source_run'],source_artifact=r['source_artifact'],provider_sha256=hashlib.sha256(pathlib.Path(gdrive.__file__).read_bytes()).hexdigest(),source_pass=False,promotion=False,executable_catalog=False,files=[])
+          def save(): out.write_text(json.dumps(result,indent=2))
+          def report(files):
+              result['files']=list(files)
+              save()
+          save()
+          start=time.monotonic()
+          with tempfile.TemporaryDirectory(prefix='mag4d-private-') as d:
+              paths=gdrive.acquire(r['source'],r['files'],pathlib.Path(d)/'download',os.environ.pop('RCLONE_SECRET',''),report)
+              if len(paths)!=len(r['files']): raise ValueError('incomplete source')
+              result.update(source_pass=True,elapsed_seconds=time.monotonic()-start)
+              save()
+          PY
+      - name: Upload evidence only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mag4d-m2b-qualification
+          path: evidence/qualification.json
+          if-no-files-found: warn
+          retention-days: 14
