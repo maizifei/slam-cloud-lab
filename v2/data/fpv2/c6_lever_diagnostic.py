@@ -19,7 +19,8 @@ def fit(p,R,y,lever):
 out={}
 for qpath in P('gnss').rglob('qualification.json'):
     q=json.loads(qpath.read_text());seq=q['sequence'];assert q['discovery_pass']
-    matches=[d for d in P('lio').rglob('qualification.json') if json.loads(d.read_text()).get('sequence')==seq];assert len(matches)==1
+    matches=[d for d in (P('lio')/seq).rglob('qualification.json') if json.loads(d.read_text()).get('sequence')==seq and (d.parent/'max_end/trajectory.tum').is_file()]
+    assert len(matches)==1, f'{seq}: expected one replay qualification with trajectory, found {matches}'
     d=matches[0].parent;assert json.loads(matches[0].read_text())['arms']['max_end']['runtime_pass']
     lines=[l.split() for l in (d/'max_end/trajectory.tum').read_text().splitlines() if l.strip() and not l.startswith('#')]
     t=np.array([exact_ns(l[0]) for l in lines],dtype=np.int64);a=np.array([[float(x) for x in l[1:]] for l in lines]);assert np.all(np.diff(t)>0)
@@ -29,7 +30,7 @@ for qpath in P('gnss').rglob('qualification.json'):
         if not len(g):out[seq][side]={'count':0};continue
         assert np.all(np.diff(g)>0)
         i=np.clip(np.searchsorted(t,g),1,len(t)-1);ok=(g>=t[0])&(g<=t[-1])&(t[i]-t[i-1]<=250000000)
-        y=enu(rows,None)[ok];g=g[ok];i=i[ok];assert len(g)>10
+        y=enu(rows,None)[ok];g=g[ok];i=i[ok];assert len(g)>10, f'{seq}/{side}: insufficient overlap {len(g)}'
         u=(g-t[i-1])/(t[i]-t[i-1]);p=a[i-1,:3]+u[:,None]*(a[i,:3]-a[i-1,:3]);R=Slerp((t-t[0])/1e9,Rotation.from_quat(a[:,3:]))((g-t[0])/1e9)
         z,sv=fit(p,R,y,False);v,sv2=fit(p,R,y,True)
         cut=len(g)*2//3;train,st=fit(p[:cut],R[:cut],y[:cut],True);base,_=fit(p[:cut],R[:cut],y[:cut],False)
@@ -38,5 +39,5 @@ for qpath in P('gnss').rglob('qualification.json'):
         rms=lambda o:float(np.sqrt(np.mean(np.sum(o.fun.reshape(-1,3)**2,axis=1))))
         r=dict(count=len(rows),overlap=len(g),leading_gap_s=float((g[0]-t[0])/1e9),trailing_gap_s=float((t[-1]-g[-1])/1e9),zero_lever_rms_m=rms(z),free_lever_rms_m=rms(v),candidate_lever_m=v.x[4:].tolist(),jacobian_singular_values=sv2.tolist(),train_lever_m=train.x[4:].tolist(),heldout_zero_rms_m=held(base,np.zeros(3)),heldout_free_rms_m=held(train,train.x[4:]),admitted=False)
         out[seq][side]=r;print(json.dumps({seq:{side:r}}))
-assert len(out)==2
+assert set(out)=={'ugv_parking03','ugv_transition00'}
 P('c6-f1c.json').write_text(json.dumps(dict(scope='exploratory yaw plus translation and lever fit, assumes LIO pose frame and GNSS clock; same-sequence temporal holdout not independent calibration',sequences=out),indent=2))
