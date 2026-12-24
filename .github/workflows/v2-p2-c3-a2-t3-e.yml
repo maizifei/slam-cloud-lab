@@ -1,0 +1,80 @@
+name: V2 P2 C3-A2-T3-E Transition paired diagnostic
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/v2-p2-c3-a2-t3-e.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  score:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        sequence: [02_0521_indoor_transition, 03_0521_indoor_transition]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51559406233
+          name: c3-a2-t3-native-${{ matrix.sequence }}
+          path: replay
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51550392876
+          name: c3-a2-t2-c-inventory
+          path: reference
+      - run: pip install numpy==2.2.6 pyproj==3.7.0
+      - name: Score common epochs with fixed prefix and outage displacement
+        env:
+          SEQUENCE: ${{ matrix.sequence }}
+        run: |
+          python - <<'PY'
+          import numpy as np,json,os,pathlib,hashlib
+          from pyproj import Transformer
+          p=pathlib.Path('replay');s=os.environ['SEQUENCE']
+          def load(name,root):
+              f=list(root.rglob(name));assert len(f)==1,(name,f)
+              x=np.loadtxt(f[0]);assert x.ndim==2 and np.isfinite(x).all() and (np.diff(x[:,0])>0).all()
+              return x,hashlib.sha256(f[0].read_bytes()).hexdigest()
+          l,lh=load('lio_local.tum',p);h,hh=load('traj_online.txt',p)
+          g,gh=load(s+'-reference-candidate.txt',pathlib.Path('reference'))
+          if s.startswith('03'):
+              xyz=g[:,1:4].copy();o=xyz[0];lon,lat,_=Transformer.from_crs(4978,4979,always_xy=True).transform(*o)
+              a,b=np.deg2rad([lon,lat]);R=np.array([[-np.sin(a),np.cos(a),0],[-np.sin(b)*np.cos(a),-np.sin(b)*np.sin(a),np.cos(b)],[np.cos(b)*np.cos(a),np.cos(b)*np.sin(a),np.sin(b)]])
+              g[:,1:4]=(xyz-o)@R.T
+          def interp(x,t):
+              i=np.searchsorted(x[:,0],t);i=np.clip(i,1,len(x)-1)
+              ok=(t>=x[0,0])&(t<=x[-1,0])&(x[i,0]-x[i-1,0]<=.15)
+              return np.column_stack([np.interp(t,x[:,0],x[:,j]) for j in range(1,4)]),ok
+          t=g[:,0];a,ok=interp(l,t);b,ok2=interp(h,t);mask=ok&ok2;t=t[mask];a=a[mask];b=b[mask];z=g[mask,1:4]
+          assert len(t)>100
+          lastfix=1747800545 if s.startswith('02') else 1747802160
+          fit=(t<=t[0]+20)&(t<lastfix);test=(t>t[0]+20)
+          assert fit.sum()>=10 and np.linalg.norm(np.ptp(z[fit,:2],axis=0))>=1
+          def align(x):
+              u=x[fit]-x[fit].mean(0);v=z[fit]-z[fit].mean(0)
+              angle=np.arctan2(np.sum(u[:,0]*v[:,1]-u[:,1]*v[:,0]),np.sum(u[:,:2]*v[:,:2]))
+              c,d=np.cos(angle),np.sin(angle);R=np.array([[c,-d,0],[d,c,0],[0,0,1]])
+              y=x@R.T;return y+z[fit].mean(0)-y[fit].mean(0),float(angle)
+          def metrics(e):
+              return dict(n=len(e),rmse3d=float(np.sqrt(np.mean(np.sum(e*e,axis=1)))),rmsexy=float(np.sqrt(np.mean(np.sum(e[:,:2]**2,axis=1)))),rmsez=float(np.sqrt(np.mean(e[:,2]**2))),p95=float(np.percentile(np.linalg.norm(e,axis=1),95)),end=float(np.linalg.norm(e[-1])))
+          report=dict(sequence=s,reference_point_certified=False,promotion=False,fit_count=int(fit.sum()),common_count=len(t),reference_count=len(g),first=float(t[0]),last=float(t[-1]),sha256=dict(lio=lh,hf=hh,reference=gh),cases={})
+          for name,x in [('lio',a),('hf',b)]:
+              y,angle=align(x);e=y-z;out=dict(yaw_rad=angle,heldout=metrics(e[test]),outage=metrics(e[t>=lastfix]),checkpoints={})
+              k=np.argmin(abs(t-lastfix));assert abs(t[k]-lastfix)<=1.1
+              for dt in [60,120,180,300]:
+                  j=np.argmin(abs(t-lastfix-dt))
+                  if abs(t[j]-lastfix-dt)<=1.1:out['checkpoints'][str(dt)]=dict(epoch=float(t[j]),error_m=float(np.linalg.norm(e[j])),z_error_m=float(e[j,2]),displacement_error_m=float(np.linalg.norm(e[j]-e[k])))
+              report['cases'][name]=out
+          pathlib.Path('paired.json').write_text(json.dumps(report,indent=2));print('T3E_PAIRED',json.dumps(report))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c3-a2-t3-e-${{ matrix.sequence }}
+          path: paired.json
