@@ -1,0 +1,554 @@
+{
+  "run_id": 51565361668,
+  "cases": {
+    "baseline": {
+      "sources": {
+        "rtk-summary.json": {
+          "sha256": "c384a58406a4a7c476896f85ee88761de90ba6cd5f95349381b1504fdc48d046",
+          "bytes": 63599
+        },
+        "msn-summary.json": {
+          "sha256": "23a5abfaedc6f39b6bfff2c5a6836cb203fdbe1e5b3d68a0390a88d5f39ca64a",
+          "bytes": 39435
+        },
+        "i2nav-gnss-baseline.json": {
+          "sha256": "e07e22a3e235f1caa6985e752c622a357264b8f61a52dab7aeff152a5ec4eb9d",
+          "bytes": 98985
+        },
+        "msn-transition-paired.json": {
+          "sha256": "43841d734024e722ae1262b9de6b9aa7662e5b3b84ba77e37eecdca9e4dcece0",
+          "bytes": 7295
+        },
+        "benchmark-report-v0.2.md": {
+          "sha256": "b97ea605bd2855f98e97fe25984d19cfc4efd52bf0d3c15bd7643a60e911eba3",
+          "bytes": 7146
+        },
+        "catalog.json": {
+          "sha256": "0760b1ef4a9619852751bb9fc2cc86ddfe3eb910edb939ca9029628c5344fcf1",
+          "bytes": 11018
+        }
+      },
+      "existing_baseline_count": 17,
+      "conditional_negative_count": 2,
+      "conditional": {
+        "02_0521_indoor_transition": {
+          "sequence": "02_0521_indoor_transition",
+          "reference_point_certified": false,
+          "promotion": false,
+          "fit_count": 21,
+          "common_count": 418,
+          "reference_count": 814,
+          "first": 1747800466,
+          "last": 1747800883,
+          "sha256": {
+            "lio": "29cfe4557b8145fb9eb005be500418fbb4e3525684a85c36545f20152ae0b7d0",
+            "hf": "b707112e374eddae700b12fcb6187d4d10bcae2ad8eaf18223cdc20478f0c127",
+            "reference": "ab39602e2e34fd8d02a73a82e77a2e927fc9623314c11a18aa015a4cacc031c0"
+          },
+          "cases": {
+            "lio": {
+              "yaw_rad": 1.547490158680083,
+              "heldout": {
+                "n": 397,
+                "rmse3d": 0.3830026129456681,
+                "rmsexy": 0.37454172052947327,
+                "rmsez": 0.08005935989021642,
+                "p95": 0.6317313080024993,
+                "end": 0.2855422361293362
+              },
+              "outage": {
+                "n": 339,
+                "rmse3d": 0.411168955058939,
+                "rmsexy": 0.4019784962554547,
+                "rmsez": 0.08644766134756456,
+                "p95": 0.6345432100312348,
+                "end": 0.2855422361293362
+              },
+              "checkpoints": {
+                "60": {
+                  "epoch": 1747800605,
+                  "error_m": 0.2681785929698055,
+                  "z_error_m": -0.06782405667206545,
+                  "displacement_error_m": 0.14400414576307904
+                },
+                "120": {
+                  "epoch": 1747800665,
+                  "error_m": 0.5406432959406398,
+                  "z_error_m": -0.09184966419413879,
+                  "displacement_error_m": 0.4343528683933703
+                },
+                "180": {
+                  "epoch": 1747800725,
+                  "error_m": 0.3748080664735795,
+                  "z_error_m": -0.004375915559433313,
+                  "displacement_error_m": 0.300458381629245
+                },
+                "300": {
+                  "epoch": 1747800845,
+                  "error_m": 0.3248322030925287,
+                  "z_error_m": -0.054281959006422575,
+                  "displacement_error_m": 0.3333547529882116
+                }
+              }
+            },
+            "hf": {
+              "yaw_rad": 0.0038003951024385163,
+              "heldout": {
+                "n": 397,
+                "rmse3d": 0.43019031632764554,
+                "rmsexy": 0.4197475376047362,
+                "rmsez": 0.09421100220696248,
+                "p95": 0.6515418124520411,
+                "end": 0.3552156415596501
+              },
+              "outage": {
+                "n": 339,
+                "rmse3d": 0.46091278726594165,
+                "rmsexy": 0.4495508153067666,
+                "rmsez": 0.10170871114255975,
+                "p95": 0.6541034244428123,
+                "end": 0.3552156415596501
+              },
+              "checkpoints": {
+                "60": {
+                  "epoch": 1747800605,
+                  "error_m": 0.2477939577269187,
+                  "z_error_m": 0.06745476249837087,
+                  "displacement_error_m": 0.17726806761186376
+                },
+                "120": {
+                  "epoch": 1747800665,
+                  "error_m": 0.6449510352848704,
+                  "z_error_m": 0.14657043906839104,
+                  "displacement_error_m": 0.5638071999664416
+                },
+                "180": {
+                  "epoch": 1747800725,
+                  "error_m": 0.5628023370402718,
+                  "z_error_m": 0.13643507215054332,
+                  "displacement_error_m": 0.4669103151414373
+                },
+                "300": {
+                  "epoch": 1747800845,
+                  "error_m": 0.48011772359550947,
+                  "z_error_m": 0.09499353089165463,
+                  "displacement_error_m": 0.38950504815446463
+                }
+              }
+            }
+          }
+        },
+        "03_0521_indoor_transition": {
+          "sequence": "03_0521_indoor_transition",
+          "reference_point_certified": false,
+          "promotion": false,
+          "fit_count": 201,
+          "common_count": 4519,
+          "reference_count": 6651,
+          "first": 1747802055.2,
+          "last": 1747802507,
+          "sha256": {
+            "lio": "58c2ffccc037e0b2701b709d05ec9d686c9a7579a3351c33d2d19254c5aa8336",
+            "hf": "eb9409a4c3adb9b42e7024934bb29289a63c438c425937d93418d5c05868280c",
+            "reference": "42f5e2af18ae67067ca7e573230c9edb8a555ef943aa98944251e098c94fb44c"
+          },
+          "cases": {
+            "lio": {
+              "yaw_rad": 1.4677538922926827,
+              "heldout": {
+                "n": 4318,
+                "rmse3d": 1.4973270668913414,
+                "rmsexy": 1.468383910093381,
+                "rmsez": 0.29297958601974483,
+                "p95": 2.0934352857920366,
+                "end": 1.7775827242561493
+              },
+              "outage": {
+                "n": 3471,
+                "rmse3d": 1.6563267189313473,
+                "rmsexy": 1.6238193828769656,
+                "rmsez": 0.32654067378957974,
+                "p95": 2.110521887587822,
+                "end": 1.7775827242561493
+              },
+              "checkpoints": {
+                "60": {
+                  "epoch": 1747802220,
+                  "error_m": 1.304487196828535,
+                  "z_error_m": 0.3072370177132191,
+                  "displacement_error_m": 0.5854030373455472
+                },
+                "120": {
+                  "epoch": 1747802280,
+                  "error_m": 1.8064386515681536,
+                  "z_error_m": 0.3305393020325742,
+                  "displacement_error_m": 1.054880622487359
+                },
+                "180": {
+                  "epoch": 1747802340,
+                  "error_m": 1.7484645285213507,
+                  "z_error_m": 0.39476564614535864,
+                  "displacement_error_m": 0.9842184221663497
+                },
+                "300": {
+                  "epoch": 1747802460,
+                  "error_m": 1.8368226511715429,
+                  "z_error_m": 0.42903397627040163,
+                  "displacement_error_m": 1.1356237936467
+                }
+              }
+            },
+            "hf": {
+              "yaw_rad": 0.07696097291804063,
+              "heldout": {
+                "n": 4318,
+                "rmse3d": 3.0881632792412983,
+                "rmsexy": 3.0642661457127263,
+                "rmsez": 0.3834389488474576,
+                "p95": 3.953279830442629,
+                "end": 3.501896758486658
+              },
+              "outage": {
+                "n": 3471,
+                "rmse3d": 3.400356474446959,
+                "rmsexy": 3.3733740525328835,
+                "rmsez": 0.427518017177314,
+                "p95": 4.009041628880418,
+                "end": 3.501896758486658
+              },
+              "checkpoints": {
+                "60": {
+                  "epoch": 1747802220,
+                  "error_m": 2.963025217720534,
+                  "z_error_m": 0.3506202796251897,
+                  "displacement_error_m": 1.2032971178469358
+                },
+                "120": {
+                  "epoch": 1747802280,
+                  "error_m": 3.695678195651774,
+                  "z_error_m": 0.49049679622040393,
+                  "displacement_error_m": 1.9446773158474282
+                },
+                "180": {
+                  "epoch": 1747802340,
+                  "error_m": 3.4664213562929858,
+                  "z_error_m": 0.507051945364889,
+                  "displacement_error_m": 1.691032376441613
+                },
+                "300": {
+                  "epoch": 1747802460,
+                  "error_m": 3.536478402438137,
+                  "z_error_m": 0.4985889609481024,
+                  "displacement_error_m": 1.6495080018151695
+                }
+              }
+            }
+          }
+        }
+      },
+      "promotion": false,
+      "policy": "No pooled cross-dataset RMSE; no parameter tuning; preserve negative cases"
+    },
+    "diagnostic (02_0521_indoor_transition)": {
+      "sequence": "02_0521_indoor_transition",
+      "fit_count": 300,
+      "yaw_rad": 1.5625043753318906,
+      "fit_singular_values": [
+        2697.6851671133863,
+        157.481553000398,
+        0.004743174041091937
+      ],
+      "rigid_rotation": [
+        [
+          0.008588867757965905,
+          -0.9998826386601544,
+          0.012686223103922919
+        ],
+        [
+          0.999918700091676,
+          0.008707367464738661,
+          0.009315307767636914
+        ],
+        [
+          -0.0094246781169418,
+          0.01260518376860663,
+          0.9998761347209711
+        ]
+      ],
+      "tilt_deg": 0.9018138602697688,
+      "yaw_fit": {
+        "n": 300,
+        "rms3d": 0.04870800517475941,
+        "rmsxy": 0.0431083301701997,
+        "rmsz": 0.022674691575442423
+      },
+      "rigid_fit": {
+        "n": 300,
+        "rms3d": 0.04609847354572245,
+        "rmsxy": 0.04309911008358978,
+        "rmsz": 0.01635652693111476
+      },
+      "windows": {
+        "0": {
+          "yaw": {
+            "n": 600,
+            "rms3d": 0.14105430299264984,
+            "rmsxy": 0.10200950303891063,
+            "rmsz": 0.09741856949522894
+          },
+          "rigid": {
+            "n": 600,
+            "rms3d": 0.10865269871448072,
+            "rmsxy": 0.09897916504157779,
+            "rmsz": 0.04481666905975748
+          }
+        },
+        "60": {
+          "yaw": {
+            "n": 600,
+            "rms3d": 0.4390619412909562,
+            "rmsxy": 0.3890449439519076,
+            "rmsz": 0.2035176156396299
+          },
+          "rigid": {
+            "n": 600,
+            "rms3d": 0.39474559515816715,
+            "rmsxy": 0.38124081006508126,
+            "rmsz": 0.10236957378877902
+          }
+        },
+        "120": {
+          "yaw": {
+            "n": 600,
+            "rms3d": 0.5180242792662342,
+            "rmsxy": 0.47923584567340616,
+            "rmsz": 0.19667780284261013
+          },
+          "rigid": {
+            "n": 600,
+            "rms3d": 0.4748936080206277,
+            "rmsxy": 0.47431497965266084,
+            "rmsz": 0.02343584894868402
+          }
+        },
+        "180": {
+          "yaw": {
+            "n": 1200,
+            "rms3d": 0.4390137930827874,
+            "rmsxy": 0.38736149080876425,
+            "rmsz": 0.2066015148912227
+          },
+          "rigid": {
+            "n": 1200,
+            "rms3d": 0.384878511470123,
+            "rmsxy": 0.38178896557684994,
+            "rmsz": 0.04866882323640586
+          }
+        },
+        "300": {
+          "yaw": {
+            "n": 387,
+            "rms3d": 0.2826293504390201,
+            "rmsxy": 0.21795645879565634,
+            "rmsz": 0.17992868531404266
+          },
+          "rigid": {
+            "n": 387,
+            "rms3d": 0.2172945179472402,
+            "rmsxy": 0.212255107431481,
+            "rmsz": 0.046526088371729266
+          }
+        }
+      },
+      "files": [
+        "adapter-self-test.txt",
+        "hf_core.yaml",
+        "binary-sha256.txt",
+        "experiment.yaml",
+        "super_lio.yaml",
+        "source-revisions.txt",
+        "cache-fingerprints.txt",
+        "C00/lio_filter_state.csv",
+        "C00/enu_origin.json",
+        "C00/hf_optimized.tum",
+        "C00/lio_lidar_received_ns.txt",
+        "C00/hf_local.tum",
+        "C00/play.log",
+        "C00/optimized_state.csv",
+        "C00/reference_alignment.csv",
+        "C00/gnss_vertical.csv",
+        "C00/heading_alignment.txt",
+        "C00/hold_decisions.csv",
+        "C00/lio.log",
+        "C00/events.csv",
+        "C00/anchor_events.csv",
+        "C00/lio_imu_received_ns.txt",
+        "C00/hf.log",
+        "C00/adapter_summary.json",
+        "C00/gnss_quality.csv",
+        "C00/startup_gate.json",
+        "C00/adapter_params.yaml",
+        "C00/hf_odom.tum",
+        "C00/hf_world_odom.tum",
+        "C00/c1_reference_cov.csv",
+        "C00/traj_online.txt",
+        "C00/imu_received_ns.txt",
+        "C00/c1_gnss_pairs.csv",
+        "C00/gnss_received_ns.txt",
+        "C00/lio_local.tum"
+      ],
+      "promotion": false
+    },
+    "diagnostic (03_0521_indoor_transition)": {
+      "sequence": "03_0521_indoor_transition",
+      "fit_count": 300,
+      "yaw_rad": 1.4465783538682666,
+      "fit_singular_values": [
+        1920.7364721140161,
+        38.18704150026261,
+        0.006530312586145794
+      ],
+      "rigid_rotation": [
+        [
+          0.12318393948697837,
+          -0.9921500300816425,
+          -0.021541468414773522
+        ],
+        [
+          0.9923654160584199,
+          0.12328495244664092,
+          -0.003420747203442809
+        ],
+        [
+          0.006049633349943689,
+          -0.020955627149426885,
+          0.9997621035161852
+        ]
+      ],
+      "tilt_deg": 1.249799227559509,
+      "yaw_fit": {
+        "n": 300,
+        "rms3d": 0.04018392725801246,
+        "rmsxy": 0.035107210794223624,
+        "rmsz": 0.019550748326526656
+      },
+      "rigid_fit": {
+        "n": 300,
+        "rms3d": 0.03936130482769259,
+        "rmsxy": 0.03511000534241396,
+        "rmsz": 0.017793252726643307
+      },
+      "windows": {
+        "0": {
+          "yaw": {
+            "n": 600,
+            "rms3d": 0.17387853149947274,
+            "rmsxy": 0.1713417808208783,
+            "rmsz": 0.02959286842371375
+          },
+          "rigid": {
+            "n": 600,
+            "rms3d": 0.20900225786438137,
+            "rmsxy": 0.17883798207334822,
+            "rmsz": 0.10816154566361444
+          }
+        },
+        "60": {
+          "yaw": {
+            "n": 600,
+            "rms3d": 0.5086890001405763,
+            "rmsxy": 0.4948174470177329,
+            "rmsz": 0.11798386750260521
+          },
+          "rigid": {
+            "n": 600,
+            "rms3d": 0.6008089788546033,
+            "rmsxy": 0.5147628026165522,
+            "rmsz": 0.3098236371141873
+          }
+        },
+        "120": {
+          "yaw": {
+            "n": 600,
+            "rms3d": 0.7169817918403826,
+            "rmsxy": 0.6911599028990454,
+            "rmsz": 0.19068528641514979
+          },
+          "rigid": {
+            "n": 600,
+            "rms3d": 0.7945094076146525,
+            "rmsxy": 0.7133186232109332,
+            "rmsz": 0.3498881829508461
+          }
+        },
+        "180": {
+          "yaw": {
+            "n": 1200,
+            "rms3d": 0.5184672148772069,
+            "rmsxy": 0.4957433291922023,
+            "rmsz": 0.15181174020463528
+          },
+          "rigid": {
+            "n": 1200,
+            "rms3d": 0.5911267254377933,
+            "rmsxy": 0.5122477922010966,
+            "rmsz": 0.2950135673353184
+          }
+        },
+        "300": {
+          "yaw": {
+            "n": 471,
+            "rms3d": 0.38720292651266386,
+            "rmsxy": 0.3651298792595564,
+            "rmsz": 0.1288653466680361
+          },
+          "rigid": {
+            "n": 471,
+            "rms3d": 0.47314320675271915,
+            "rmsxy": 0.3792879925896731,
+            "rmsz": 0.28285175052232286
+          }
+        }
+      },
+      "files": [
+        "adapter-self-test.txt",
+        "cache-fingerprints.txt",
+        "super_lio.yaml",
+        "source-revisions.txt",
+        "binary-sha256.txt",
+        "hf_core.yaml",
+        "experiment.yaml",
+        "C00/gnss_received_ns.txt",
+        "C00/play.log",
+        "C00/gnss_vertical.csv",
+        "C00/startup_gate.json",
+        "C00/imu_received_ns.txt",
+        "C00/anchor_events.csv",
+        "C00/enu_origin.json",
+        "C00/optimized_state.csv",
+        "C00/reference_alignment.csv",
+        "C00/lio_lidar_received_ns.txt",
+        "C00/heading_alignment.txt",
+        "C00/lio_imu_received_ns.txt",
+        "C00/gnss_quality.csv",
+        "C00/hf_odom.tum",
+        "C00/adapter_summary.json",
+        "C00/c1_gnss_pairs.csv",
+        "C00/hf_world_odom.tum",
+        "C00/events.csv",
+        "C00/lio.log",
+        "C00/hf_optimized.tum",
+        "C00/c1_reference_cov.csv",
+        "C00/hold_decisions.csv",
+        "C00/hf.log",
+        "C00/adapter_params.yaml",
+        "C00/hf_local.tum",
+        "C00/traj_online.txt",
+        "C00/lio_filter_state.csv",
+        "C00/lio_local.tum"
+      ],
+      "promotion": false
+    }
+  },
+  "promotion": false
+}
