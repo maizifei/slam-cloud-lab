@@ -1,0 +1,70 @@
+{
+  "run_id": 51550392876,
+  "cases": [
+    {
+      "sequence": "01_0521_indoor_transition",
+      "rows": 4871,
+      "bad_rows": [],
+      "first": 1747795126,
+      "last": 1747795613,
+      "overlap_rows": 2380,
+      "overlap_span_s": 237.90000009536743,
+      "bag_span_s": 517.322279214859,
+      "max_reference_gap_s": 0.10000014305114746,
+      "schema": "ECEF_heading_pitch_roll_quality",
+      "reference_point_certified": false,
+      "promotion": false,
+      "quality_counts": {
+        "1.0": 1677,
+        "2.0": 189,
+        "3.0": 350,
+        "4.0": 164
+      }
+    },
+    {
+      "sequence": "02_0521_indoor_transition",
+      "rows": 814,
+      "bad_rows": [],
+      "first": 1747800086,
+      "last": 1747800899,
+      "overlap_rows": 472,
+      "overlap_span_s": 471,
+      "bag_span_s": 472.49992394447327,
+      "max_reference_gap_s": 1,
+      "schema": "local_xyz_quaternion",
+      "reference_point_certified": false,
+      "promotion": false,
+      "quaternion_norm_range": [
+        0.9999999999999998,
+        1.0000000000000002
+      ]
+    },
+    {
+      "sequence": "03_0521_indoor_transition",
+      "rows": 6651,
+      "bad_rows": [],
+      "first": 1747801867,
+      "last": 1747802532,
+      "overlap_rows": 4892,
+      "overlap_span_s": 489.09999990463257,
+      "bag_span_s": 489.1933319568634,
+      "max_reference_gap_s": 0.10000014305114746,
+      "schema": "ECEF_heading_pitch_roll_quality",
+      "reference_point_certified": false,
+      "promotion": false,
+      "quality_counts": {
+        "1.0": 1301,
+        "2.0": 2870,
+        "3.0": 354,
+        "4.0": 85,
+        "5.0": 282
+      }
+    }
+  ],
+  "promotion": false,
+  "policy": {
+    "transition01": "partial_reference_only",
+    "transition02": "priority_native",
+    "transition03": "sidecar_driven_separate_protocol"
+  }
+}
