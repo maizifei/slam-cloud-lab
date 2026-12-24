@@ -24,9 +24,10 @@ def audit(p):
     for chunk,end,mode in chunks(p):
         while (rec:=record(chunk,end)) is not None:
             h,n=rec
-            if h[b'op']!=b'\\x02' or u32(h[b'conn']) not in selected:chunk.seek(n,1);continue
+            if h[b'op']!=bytes([2]) or u32(h[b'conn']) not in selected:chunk.seek(n,1);continue
             topic,typ,defs=selected[u32(h[b'conn'])]
             agg[topic].add(topic,time_ns(h[b'time']),decode(typ,defs,readn(chunk,n)))
+    r['decoded_counts']={k:{'actual':a.count,'expected':indexed[k]['count']} for k,a in agg.items()}
     need(all(a.count==indexed[k]['count'] for k,a in agg.items()),'decoded count mismatch')
     reports={k:dict(meta[k],**a.result()) for k,a in agg.items()}
     cross={k:nearest_deltas(agg['/os_cloud_node/points'].stamps,a.stamps) for k,a in agg.items() if k.endswith('/imu/data_raw')}
