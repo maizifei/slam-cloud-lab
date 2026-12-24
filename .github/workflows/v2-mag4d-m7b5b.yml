@@ -1,0 +1,77 @@
+name: V2-MAG4D-M7-B5-B
+on:
+  push:
+    branches: [experiment/v2-benchmark-mag4d]
+    paths: [.github/workflows/v2-mag4d-m7b5b.yml]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
+    env:
+      CMAKE_BUILD_PARALLEL_LEVEL: '2'
+      MAKEFLAGS: '-j2'
+      ROS_DOMAIN_ID: '74'
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build pinned runtime
+        run: |
+          set -eo pipefail
+          bash i2nav/prepare_lio_ws.sh
+          source /opt/ros/jazzy/setup.bash
+          cd lio_ws
+          colcon build --base-paths src --packages-up-to super_lio --executor sequential --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+      - name: Prepare locked sensor-only bag
+        env:
+          RCLONE_SECRET: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+        run: |
+          set -eo pipefail
+          apt-get install -y --no-install-recommends rclone python3-venv
+          python3 -m venv /tmp/mag4d-venv
+          /tmp/mag4d-venv/bin/pip install rosbags==0.10.11
+          /tmp/mag4d-venv/bin/python - <<'PY'
+          import sys,os,json,tempfile
+          from pathlib import Path
+          sys.path[:0]=['v2/data/plugins','v2/data/mag4d']
+          import gdrive,contract_normalizer
+          r=json.loads(Path('v2/data/mag4d/m2b-request.json').read_text())
+          with tempfile.TemporaryDirectory() as d:
+              paths=gdrive.acquire(r['source'],r['files'],Path(d)/'download',os.environ.pop('RCLONE_SECRET'),lambda _:None)
+              print(contract_normalizer.convert(paths['bags/library_day_fwd_03/library_day_fwd_03_0.db3'],Path('/tmp/mag4d-sensors')))
+          PY
+      - name: Full library replay
+        run: |
+          set -eo pipefail
+          source /opt/ros/jazzy/setup.bash
+          source lio_ws/install/setup.bash
+          python3 v2/data/mag4d/contract_replay.py /tmp/mag4d-sensors evidence07 1634 32688
+      - name: Offline evaluation after estimator shutdown
+        env:
+          RCLONE_SECRET: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+        run: |
+          set -eo pipefail
+          python3 - <<'PY'
+          import sys,os,json,tempfile,subprocess
+          from pathlib import Path
+          sys.path.insert(0,'v2/data/plugins')
+          import gdrive
+          r=json.loads(Path('v2/data/mag4d/reference-map-lock.json').read_text())
+          key='poses/library_day_fwd_03.csv'
+          with tempfile.TemporaryDirectory() as d:
+              paths=gdrive.acquire(r['source'],[x for x in r['files'] if x['path']==key],Path(d)/'download',os.environ.pop('RCLONE_SECRET'),lambda _:None)
+              subprocess.run(['python3','v2/data/mag4d/evaluate_full.py',str(paths[key])],check=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mag4d-m7b5b-full
+          path: evidence07/
+          retention-days: 14
