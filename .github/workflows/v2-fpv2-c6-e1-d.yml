@@ -1,0 +1,36 @@
+name: V2-06-C6 E1-D offline failure diagnosis
+on:
+  push:
+    branches: [feature/v2-06-c6-a-fpv2-inventory]
+    paths: ['.github/workflows/v2-fpv2-c6-e1-d.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 51560304795
+          github-token: ${{ github.token }}
+          pattern: v2-c6-e1-*
+          path: prior
+      - name: Inspect original logs and trajectory counts
+        run: |
+          python3 - <<'PY'
+          import pathlib,json,decimal
+          for d in sorted(pathlib.Path('prior').glob('*/c6-replay')):
+              print(d.parent.name)
+              for arm in ('max_start','max_end'):
+                  p=d/arm
+                  print(arm)
+                  for n in ('runtime.json','startup_gate.json','lio.log','recorder.log','barrier.log','bag.log'):
+                      f=p/n
+                      if f.exists():print(n, f.read_text(errors='replace')[-6000:])
+                  f=p/'trajectory.tum'
+                  rows=f.read_text().splitlines() if f.exists() else []
+                  t=[decimal.Decimal(r.split()[0]) for r in rows if r.strip()]
+                  print(json.dumps(dict(rows=len(t),duplicates=sum(a==b for a,b in zip(t,t[1:])),backwards=sum(a>b for a,b in zip(t,t[1:])),files={x.name:x.stat().st_size for x in p.iterdir()})))
+          PY
