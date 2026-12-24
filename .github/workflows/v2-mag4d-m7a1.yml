@@ -1,0 +1,47 @@
+name: V2-MAG4D-M7-A1
+on:
+  push:
+    branches: [experiment/v2-benchmark-mag4d]
+    paths: [.github/workflows/v2-mag4d-m7a1.yml]
+permissions:
+  contents: read
+jobs:
+  qualify:
+    strategy:
+      fail-fast: false
+      matrix:
+        sequence: [circle_day_fwd_rev_06, campus_day_fwd_01]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y rclone
+      - name: Locked source and native inventory
+        env:
+          RCLONE_SECRET: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+          SEQUENCE: ${{ matrix.sequence }}
+        run: |
+          mkdir -p evidence
+          df -h /tmp
+          python3 - <<'PY'
+          import sys,os,json,tempfile,sqlite3
+          from pathlib import Path
+          sys.path.insert(0,'v2/data/plugins')
+          import gdrive
+          r=json.loads(Path('v2/data/mag4d/expansion-lock.json').read_text())
+          n=os.environ['SEQUENCE']
+          with tempfile.TemporaryDirectory() as d:
+              paths=gdrive.acquire(r['source'],r['sequences'][n],Path(d)/'download',os.environ.pop('RCLONE_SECRET'),lambda _:None)
+              p=paths[f'bags/{n}/{n}_0.db3']
+              with sqlite3.connect(p.resolve().as_uri()+'?mode=ro&immutable=1',uri=True) as c:
+                  assert c.execute('PRAGMA quick_check').fetchone()[0]=='ok'
+                  rows=c.execute('SELECT t.name,t.type,t.serialization_format,count(m.id),min(m.timestamp),max(m.timestamp) FROM topics t LEFT JOIN messages m ON t.id=m.topic_id GROUP BY t.id').fetchall()
+              result=dict(sequence=n,source_pass=True,topics=rows,promotion=False)
+              Path('evidence/result.json').write_text(json.dumps(result,indent=2))
+              print(json.dumps(result))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mag4d-m7a1-${{ matrix.sequence }}
+          path: evidence/
