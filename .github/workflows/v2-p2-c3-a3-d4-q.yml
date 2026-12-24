@@ -66,7 +66,7 @@ jobs:
           .venv/bin/python - <<'PY'
           import pathlib,numpy as np,json,os
           s=os.environ['SEQUENCE'];p=next(pathlib.Path('sidecars',s).glob('*_trajectory.csv'))
-          a=np.loadtxt(p,delimiter=',',ndmin=2)
+          a=np.loadtxt(p,ndmin=2)
           d=np.diff(a[:,0]);bad=np.flatnonzero(~np.isfinite(a).all(axis=1));dup=np.flatnonzero(d==0);rev=np.flatnonzero(d<0)
           q=dict(sequence=s,shape=list(a.shape),nonfinite_rows=bad.tolist(),duplicate_count=len(dup),reverse_count=len(rev),duplicate_examples=[dict(index=int(i),rows=a[i:i+2].tolist(),identical=bool(np.array_equal(a[i],a[i+1])) ) for i in dup[:20]],reverse_examples=[dict(index=int(i),rows=a[i:i+2].tolist()) for i in rev[:20]],first=a[0].tolist(),last=a[-1].tolist(),promotion=False)
           pathlib.Path('evidence/reference-audit.json').write_text(json.dumps(q,indent=2));print('REFERENCE_AUDIT',json.dumps(q))
