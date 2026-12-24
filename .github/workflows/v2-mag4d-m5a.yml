@@ -1,0 +1,34 @@
+name: V2-MAG4D-M5-A
+on:
+  push:
+    branches: [experiment/v2-benchmark-mag4d]
+    paths: [.github/workflows/v2-mag4d-m5a.yml]
+permissions:
+  contents: read
+jobs:
+  runtime-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Resolve existing runtime and input contracts
+        run: |
+          mkdir -p evidence
+          git grep -n -i -E 'super.lio|60b57aa' -- .github/workflows v2/runner config | cut -c1-350 > evidence/runtime-contract.txt
+          git clone --filter=blob:none https://github.com/Liansheng-Wang/Super-LIO.git /tmp/super-lio
+          cd /tmp/super-lio
+          git rev-parse HEAD | tee "$GITHUB_WORKSPACE/evidence/revision.txt"
+          git grep -n -C 4 -E 'imu_type|offset_time|timebase|lidar_imu|gravity_norm|lidar_type' -- '*.cpp' '*.hpp' '*.h' > "$GITHUB_WORKSPACE/evidence/source-context.txt"
+          cd "$GITHUB_WORKSPACE"
+          echo '=== Existing runtime references ==='
+          head -100 evidence/runtime-contract.txt
+          echo '=== Upstream input implementation ==='
+          head -240 evidence/source-context.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mag4d-m5a-runtime-contract
+          path: evidence/
+          retention-days: 14
