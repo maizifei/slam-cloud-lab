@@ -1,0 +1,177 @@
+name: V2 P2 C3-A2-G4 bag time and base audit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/v2-p2-c3-a2-g4.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  solve:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        sequence: [08_1225_outdoor_campus, 09_1225_outdoor_campus, 07_1128_outdoor_campus]
+    env:
+      MSN_SEQUENCE: ${{ matrix.sequence }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: control
+      - uses: actions/checkout@v4
+        with:
+          ref: 042ed37914c387ba1b189786db3a2f1afbf44b94
+          path: decoder
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y rtklib
+          command -v rnx2rtkp
+          mkdir -p decoder/gnss-evidence
+          dpkg-query -W rtklib > decoder/gnss-evidence/tool-version.txt
+          python3 -m venv .venv
+          .venv/bin/pip install numpy==2.2.6 requests==2.32.5 rosbags==0.11.11
+      - name: Extract only locked RINEX observation and navigation files
+        working-directory: decoder
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          PYTHONPATH=experiments/run13c ../.venv/bin/python - <<'PY'
+          import os,pathlib,json,re,hashlib
+          from remote_split import RemoteSplit,manifest
+          p=pathlib.Path('gnss-evidence');s=os.environ['MSN_SEQUENCE']
+          prior=pathlib.Path('../control/datasets/evidence/2026-12-19/msn-inventory')
+          rows=manifest()
+          assert rows==json.loads((prior/'volume_manifest.json').read_text())
+          with RemoteSplit(rows,p) as z:
+              entries=z.directory()
+              assert entries==json.loads((prior/'archive_members.json').read_text())
+              selected=[x for x in entries if re.fullmatch(re.escape(s)+r'/GNSS/(?:ublox\.\d\do|base\.\d\do|eph\.nav)',x['name'])]
+              assert len(selected)==3
+              selected += [x for x in entries if x['name']==s+'/GNSS/raw/result_2024_10_28_16_35.pos' or (x['name'].startswith(s+'/GNSS/raw/') and x['name'].endswith(('.nav','.rnx')))]
+              for x in sorted(selected,key=lambda x:x['header']):
+                  z.extract(x,p/pathlib.Path(x['name']).name)
+          (p/'input-sha256.json').write_text(json.dumps({x.name:hashlib.sha256(x.read_bytes()).hexdigest() for x in p.iterdir() if x.is_file() and re.fullmatch(r'(?:ublox|base)\.\d\do|eph\.nav',x.name)},indent=2))
+          PY
+      - name: Forward-only kinematic RTK solution
+        working-directory: decoder/gnss-evidence
+        run: |
+          set -eo pipefail
+          rnx2rtkp -? > help.log 2>&1 || true
+          for f in ublox.*o base.*o eph.nav; do head -100 "$f" > "$f.header.log"; done
+          python3 - <<'PY'
+          import pathlib,math,subprocess,json
+          b=next(pathlib.Path('.').glob('base.*o'))
+          xyz=None
+          for line in b.open(errors='replace'):
+              if 'APPROX POSITION XYZ' in line:
+                  xyz=list(map(float,line[:60].split()));break
+              if 'END OF HEADER' in line:break
+          valid=xyz is not None and 6e6<math.sqrt(sum(x*x for x in xyz))<7e6
+          nav=['eph.nav']+[str(p) for p in pathlib.Path('.').glob('*.nav') if p.name!='eph.nav']+[str(p) for p in pathlib.Path('.').glob('*.rnx')]
+          inputs=[str(next(pathlib.Path('.').glob('ublox.*o'))),str(b)]
+          variants=[('single-default',1,False,False),('single-header',1,True,False),('dual-header',2,True,False),('single-header-hold',1,True,True)]
+          for tag,freq,header,hold in variants:
+              if header and not valid:continue
+              args=['rnx2rtkp','-p','2','-m','15','-f',str(freq),'-sys','G,R,E,C','-v','3','-o',tag+'.pos']
+              if header:args+=['-r',*map(str,xyz)]
+              if hold:args+=['-h']
+              with open(tag+'.log','w') as log:subprocess.run(args+inputs+nav,stdout=log,stderr=log,check=True)
+          pathlib.Path('base-audit.json').write_text(json.dumps(dict(header_xyz=xyz,plausible_ecef=valid,nav_files=nav,certified_base=False)))
+          PY
+          cp single-default.pos forward.pos
+          test -s forward.pos
+      - name: Audit fixed solutions without reference trajectory
+        working-directory: decoder
+        run: |
+          PYTHONPATH=experiments/run13c ../.venv/bin/python - <<'PY'
+          import pathlib,json,collections,os,hashlib
+          from rtk_input import parse
+          p=pathlib.Path('gnss-evidence')
+          results={}
+          for f in sorted(p.glob('*.pos')):
+              try:
+                  rr,ss=parse(f)
+                  fixed=[r for r in rr if r['q']==1 and r['cov_valid']]
+                  results[f.name]=dict(rows=len(rr),valid_fixed=len(fixed),first_utc=rr[0]['t'],last_utc=rr[-1]['t'],quality=dict(collections.Counter(r['q'] for r in rr)))
+              except Exception as e:results[f.name]=dict(error=str(e))
+          (p/'control-comparison.json').write_text(json.dumps(results,indent=2))
+          print(json.dumps(results))
+          rows,scale=parse(p/'forward.pos')
+          fixed=[r for r in rows if r['q']==1 and r['cov_valid']]
+          q=dict(sequence=os.environ['MSN_SEQUENCE'],time_scale=scale,rows=len(rows),quality=dict(collections.Counter(r['q'] for r in rows)),valid_fixed=len(fixed),first_utc=rows[0]['t'],last_utc=rows[-1]['t'],fixed_first_utc=fixed[0]['t'] if fixed else None,fixed_last_utc=fixed[-1]['t'] if fixed else None,solution_sha256=hashlib.sha256((p/'forward.pos').read_bytes()).hexdigest(),status='candidate_requires_bag_time_and_base_audit' if fixed else 'exclude_no_fixed',promotion=False)
+          (p/'result.json').write_text(json.dumps(q,indent=2))
+          print(json.dumps(q))
+          PY
+      - name: Extract locked bag and audit actual sensor time
+        working-directory: decoder
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          PYTHONPATH=experiments/run13c ../.venv/bin/python - <<'PY'
+          import os,pathlib,json,hashlib,collections,math
+          import numpy as np
+          from remote_split import RemoteSplit,manifest
+          from rosbags.rosbag1 import Reader
+          from rtk_input import parse
+          p=pathlib.Path('gnss-evidence');s=os.environ['MSN_SEQUENCE']
+          prior=pathlib.Path('../control/datasets/evidence/2026-12-19/msn-inventory')
+          rows=manifest()
+          assert rows==json.loads((prior/'volume_manifest.json').read_text())
+          with RemoteSplit(rows,p,mode='full') as z:
+              entries=z.directory()
+              assert entries==json.loads((prior/'archive_members.json').read_text())
+              bags=[x for x in entries if x['name'].startswith(s+'/') and x['name'].endswith('.bag')]
+              assert len(bags)==1
+              z.extract(bags[0],p/'sensor.bag')
+              for x in entries:
+                  if x['name'] in (s+'/GNSS/alloy.24o',s+'/config.yaml'):
+                      z.extract(x,p/pathlib.Path(x['name']).name)
+          topics={}
+          with Reader(p/'sensor.bag') as reader:
+              for c in reader.connections:
+                  q=topics.setdefault(c.topic,dict(type=c.msgtype,count=0,first_ns=None,last_ns=None,reverse=0))
+                  assert q['type']==c.msgtype
+              for c,t,raw in reader.messages():
+                  q=topics[c.topic]
+                  if q['last_ns'] is not None and t<q['last_ns']:q['reverse']+=1
+                  if q['first_ns'] is None:q['first_ns']=t
+                  q['last_ns']=t;q['count']+=1
+          sensors=[q for q in topics.values() if q['type'].endswith(('/Imu','/PointCloud2','/CustomMsg')) and q['count']]
+          assert sensors
+          lo=max(q['first_ns'] for q in sensors)/1e9;hi=min(q['last_ns'] for q in sensors)/1e9
+          assert hi>lo
+          headers={}
+          for f in sorted(p.glob('*.24o')):
+              h={}
+              for line in f.open(errors='replace'):
+                  tag=line[60:].strip()
+                  if tag in ('APPROX POSITION XYZ','MARKER NAME','MARKER NUMBER','TIME OF FIRST OBS','TIME OF LAST OBS','ANT # / TYPE','REC # / TYPE / VERS'):h[tag]=line[:60].strip()
+                  if tag=='END OF HEADER':break
+              headers[f.name]=h
+          solutions={}
+          for f in sorted(p.glob('*.pos')):
+              try:
+                  rr,scale=parse(f)
+                  fixed=[r for r in rr if r['q']==1 and r['cov_valid'] and lo<=r['t']<=hi]
+                  ts=np.array([r['t'] for r in fixed])
+                  gaps=np.diff(ts)
+                  solutions[f.name]=dict(scale=scale,rows=len(rr),overlap_fixed=len(fixed),first_fixed_offset_s=float(ts[0]-lo) if len(ts) else None,span_s=float(ts[-1]-ts[0]) if len(ts) else 0,max_gap_s=float(gaps.max()) if len(gaps) else None,first120_fixed=int(sum(ts<=lo+120)),max_cov_eigenvalue=float(max(np.linalg.eigvalsh(r['cov']).max() for r in fixed)) if fixed else None,sha256=hashlib.sha256(f.read_bytes()).hexdigest())
+              except Exception as e:solutions[f.name]=dict(error=str(e))
+          q=dict(sequence=s,bag_member=bags[0],topics=topics,common_sensor_start_utc=lo,common_sensor_end_utc=hi,rinex_headers=headers,solutions=solutions,base_certified=False,header_stamp_audit_pending=True,admission=False,promotion=False)
+          (p/'g4-audit.json').write_text(json.dumps(q,indent=2));print('G4_AUDIT',json.dumps(q))
+          (p/'sensor.bag').unlink()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c3-a2-g4-${{ matrix.sequence }}
+          path: |
+            decoder/gnss-evidence/*.json
+            decoder/gnss-evidence/*.pos
+            decoder/gnss-evidence/*.log
+            decoder/gnss-evidence/tool-version.txt
+          retention-days: 90
