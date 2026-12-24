@@ -1,0 +1,64 @@
+{
+  "qualification_pass": true,
+  "probe": "persistent rclpy matched publishers; no sensor messages published",
+  "elapsed_s": 0.5014368590000231,
+  "domain": "70",
+  "discovery_range": "LOCALHOST",
+  "rmw": "rmw_fastrtps_cpp",
+  "matched_subscriptions": {
+    "/os_cloud_node/imu/data_raw": 1,
+    "/os_cloud_node/points": 1
+  },
+  "sensor_subscriptions": {
+    "/os_cloud_node/imu/data_raw": [
+      {
+        "name": "super_lio",
+        "namespace": "/",
+        "type": "sensor_msgs/msg/Imu",
+        "reliability": "1",
+        "durability": "2"
+      }
+    ],
+    "/os_cloud_node/points": [
+      {
+        "name": "super_lio",
+        "namespace": "/",
+        "type": "sensor_msgs/msg/PointCloud2",
+        "reliability": "1",
+        "durability": "2"
+      }
+    ]
+  },
+  "odom_publishers": [
+    {
+      "name": "super_lio",
+      "namespace": "/",
+      "type": "nav_msgs/msg/Odometry",
+      "reliability": "1",
+      "durability": "2"
+    }
+  ],
+  "odom_subscriptions": [
+    {
+      "name": "run14b_trajectory_recorder",
+      "namespace": "/",
+      "type": "nav_msgs/msg/Odometry",
+      "reliability": "1",
+      "durability": "2"
+    }
+  ],
+  "nodes": [
+    [
+      "super_lio",
+      "/"
+    ],
+    [
+      "run14b_trajectory_recorder",
+      "/"
+    ],
+    [
+      "slam_lab_graph_barrier",
+      "/"
+    ]
+  ]
+}

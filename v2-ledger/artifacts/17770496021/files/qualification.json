@@ -1,0 +1,1842 @@
+{
+  "sequence": "ugv_transition00",
+  "discovery_pass": true,
+  "executable": false,
+  "source_lock": {
+    "sequence": "ugv_transition00",
+    "path": "sensor_data/ugv_transition00.7z",
+    "drive_file_id": "15ChHaSBrR05EL6X7W1VGSuo_zfebCvIm",
+    "bytes": 14779194746,
+    "md5": "4f767b54529a45b63ce30a89c0fbcd39",
+    "sha256": "27e74353bf65e61da3843bb2712aa4b852893dbe8d471ea63bcbaf1a22c6887f",
+    "modified_time": "2024-04-11T05:53:10.000Z"
+  },
+  "stage": "complete",
+  "payload_verified": true,
+  "members": [
+    {
+      "path": "ugv_transition00.bag",
+      "bytes": 42657427199,
+      "directory": false
+    }
+  ],
+  "extract_bytes": 42657427199,
+  "free_before_extract": 76291416064,
+  "bags": [
+    {
+      "path": "ugv_transition00.bag",
+      "bytes": 42657427199,
+      "directory": false,
+      "sha256": "779562c867b1426cc7953dd47baef49c258b10d9b78a2c11979437d6817eee0f",
+      "audit": {
+        "topics": {
+          "/3dm_ins/gnss_right/fix_info": {
+            "type": "microstrain_inertial_msgs/GNSSFixInfo",
+            "md5": "cb3314532886b25255798400e78fc222",
+            "constants": {
+              "uint8 FIX_3D": "0",
+              "uint8 FIX_2D": "1",
+              "uint8 FIX_TIME_ONLY": "2",
+              "uint8 FIX_NONE": "3",
+              "uint8 FIX_INVALID": "4",
+              "uint8 FIX_RTK_FLOAT": "5",
+              "uint8 FIX_RTK_FIXED": "6"
+            },
+            "definition_sha256": "f6a7ffb401214b9e9efd84cf73728f6c6f5692358369d3c062b2fb269cac256c",
+            "count": 984,
+            "header_samples": 0,
+            "frames": {},
+            "header_first_ns": null,
+            "header_last_ns": null,
+            "zero_header_count": 0,
+            "header_backwards": 0,
+            "header_duplicate_adjacent": 0,
+            "header_gap_ns": null,
+            "record_minus_header_ns": null,
+            "scalar_stats": {
+              "fix_type": {
+                "min": 0,
+                "p50": 5,
+                "p95": 6,
+                "max": 6,
+                "mean": 4.736788617886178
+              },
+              "num_sv": {
+                "min": 0,
+                "p50": 25,
+                "p95": 29,
+                "max": 29,
+                "mean": 19.54471544715447
+              },
+              "sbas_used": {
+                "min": false,
+                "p50": true,
+                "p95": true,
+                "max": true,
+                "mean": 0.7947154471544715
+              },
+              "dngss_used": {
+                "min": false,
+                "p50": false,
+                "p95": false,
+                "max": false,
+                "mean": 0.0
+              }
+            },
+            "integer_histograms": {
+              "fix_type": {
+                "6": 209,
+                "5": 519,
+                "0": 53,
+                "4": 203
+              },
+              "num_sv": {
+                "28": 216,
+                "27": 71,
+                "26": 20,
+                "22": 19,
+                "25": 40,
+                "24": 35,
+                "21": 8,
+                "23": 5,
+                "19": 100,
+                "20": 31,
+                "18": 14,
+                "16": 3,
+                "14": 18,
+                "17": 14,
+                "15": 10,
+                "9": 2,
+                "10": 5,
+                "12": 7,
+                "11": 3,
+                "13": 4,
+                "8": 1,
+                "0": 202,
+                "6": 1,
+                "29": 155
+              },
+              "sbas_used": {
+                "True": 782,
+                "False": 202
+              },
+              "dngss_used": {
+                "False": 984
+              }
+            },
+            "nonfinite": {}
+          },
+          "/3dm_ins/gnss_left/fix": {
+            "type": "sensor_msgs/NavSatFix",
+            "md5": "2d3a8cd499b9b4a0249fb98fd05cfa48",
+            "constants": {
+              "uint8 COVARIANCE_TYPE_UNKNOWN": "0",
+              "uint8 COVARIANCE_TYPE_APPROXIMATED": "1",
+              "uint8 COVARIANCE_TYPE_DIAGONAL_KNOWN": "2",
+              "uint8 COVARIANCE_TYPE_KNOWN": "3"
+            },
+            "definition_sha256": "4e4ed80efb4b935a213384ec9bcd139eafeaeb17710b693a02c86f4ae71f9949",
+            "count": 984,
+            "header_samples": 984,
+            "frames": {
+              "3dm_gnss00_wgs84": 984
+            },
+            "header_first_ns": 1686614989095257879,
+            "header_last_ns": 1686615480589965364,
+            "zero_header_count": 0,
+            "header_backwards": 0,
+            "header_duplicate_adjacent": 0,
+            "header_gap_ns": {
+              "min": 356273081,
+              "p50": 498743436,
+              "p95": 590679198,
+              "max": 651741559,
+              "mean": 499994615.95625633
+            },
+            "record_minus_header_ns": {
+              "min": 76207,
+              "p50": 125100,
+              "p95": 890334,
+              "max": 12093521,
+              "mean": 324614.4705284553
+            },
+            "scalar_stats": {
+              "geodetic_finite_range": {
+                "min": 1,
+                "p50": 1,
+                "p95": 1,
+                "max": 1,
+                "mean": 1.0
+              },
+              "status.status": {
+                "min": 0,
+                "p50": 0,
+                "p95": 0,
+                "max": 0,
+                "mean": 0.0
+              },
+              "status.service": {
+                "min": 1,
+                "p50": 1,
+                "p95": 1,
+                "max": 1,
+                "mean": 1.0
+              },
+              "position_covariance.0": {
+                "min": 0.014999999664723873,
+                "p50": 1.2489999532699585,
+                "p95": 4314.9248046875,
+                "max": 6748.64892578125,
+                "mean": 540.826917721128
+              },
+              "position_covariance.1": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "position_covariance.2": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "position_covariance.3": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "position_covariance.4": {
+                "min": 0.014999999664723873,
+                "p50": 1.2489999532699585,
+                "p95": 4314.9248046875,
+                "max": 6748.64892578125,
+                "mean": 540.826917721128
+              },
+              "position_covariance.5": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "position_covariance.6": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "position_covariance.7": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "position_covariance.8": {
+                "min": 0.02199999988079071,
+                "p50": 2.2909998893737793,
+                "p95": 1531.157958984375,
+                "max": 2391.8720703125,
+                "mean": 195.71338629645552
+              },
+              "position_covariance_type": {
+                "min": 2,
+                "p50": 2,
+                "p95": 2,
+                "max": 2,
+                "mean": 2.0
+              }
+            },
+            "integer_histograms": {
+              "geodetic_finite_range": {
+                "1": 984
+              },
+              "status.status": {
+                "0": 984
+              },
+              "status.service": {
+                "1": 984
+              },
+              "position_covariance_type": {
+                "2": 984
+              }
+            },
+            "nonfinite": {}
+          },
+          "/3dm_ins/gnss_left/fix_info": {
+            "type": "microstrain_inertial_msgs/GNSSFixInfo",
+            "md5": "cb3314532886b25255798400e78fc222",
+            "constants": {
+              "uint8 FIX_3D": "0",
+              "uint8 FIX_2D": "1",
+              "uint8 FIX_TIME_ONLY": "2",
+              "uint8 FIX_NONE": "3",
+              "uint8 FIX_INVALID": "4",
+              "uint8 FIX_RTK_FLOAT": "5",
+              "uint8 FIX_RTK_FIXED": "6"
+            },
+            "definition_sha256": "f6a7ffb401214b9e9efd84cf73728f6c6f5692358369d3c062b2fb269cac256c",
+            "count": 984,
+            "header_samples": 0,
+            "frames": {},
+            "header_first_ns": null,
+            "header_last_ns": null,
+            "zero_header_count": 0,
+            "header_backwards": 0,
+            "header_duplicate_adjacent": 0,
+            "header_gap_ns": null,
+            "record_minus_header_ns": null,
+            "scalar_stats": {
+              "fix_type": {
+                "min": 0,
+                "p50": 5,
+                "p95": 6,
+                "max": 6,
+                "mean": 4.490853658536586
+              },
+              "num_sv": {
+                "min": 0,
+                "p50": 24,
+                "p95": 27,
+                "max": 27,
+                "mean": 17.954268292682926
+              },
+              "sbas_used": {
+                "min": false,
+                "p50": true,
+                "p95": true,
+                "max": true,
+                "mean": 0.8008130081300813
+              },
+              "dngss_used": {
+                "min": false,
+                "p50": false,
+                "p95": false,
+                "max": false,
+                "mean": 0.0
+              }
+            },
+            "integer_histograms": {
+              "fix_type": {
+                "5": 533,
+                "6": 159,
+                "0": 92,
+                "4": 200
+              },
+              "num_sv": {
+                "26": 219,
+                "25": 116,
+                "24": 22,
+                "23": 12,
+                "22": 30,
+                "19": 9,
+                "20": 3,
+                "18": 23,
+                "16": 55,
+                "17": 59,
+                "13": 15,
+                "15": 28,
+                "12": 21,
+                "14": 10,
+                "11": 8,
+                "10": 12,
+                "0": 194,
+                "4": 4,
+                "7": 1,
+                "21": 3,
+                "27": 140
+              },
+              "sbas_used": {
+                "True": 788,
+                "False": 196
+              },
+              "dngss_used": {
+                "False": 984
+              }
+            },
+            "nonfinite": {}
+          },
+          "/3dm_ins/nav/dual_antenna_status": {
+            "type": "microstrain_inertial_msgs/GNSSDualAntennaStatus",
+            "md5": "efecf4f9bdf572f04f6f06ccc9c1095a",
+            "constants": {},
+            "definition_sha256": "c196a9bed7e1bb7554a8e8e7246c8664c996e2d4bb050e7fa44c454f3d0bb407",
+            "count": 14910,
+            "header_samples": 0,
+            "frames": {},
+            "header_first_ns": null,
+            "header_last_ns": null,
+            "zero_header_count": 0,
+            "header_backwards": 0,
+            "header_duplicate_adjacent": 0,
+            "header_gap_ns": null,
+            "record_minus_header_ns": null,
+            "scalar_stats": {
+              "gps_tow": {
+                "min": 173406.0,
+                "p50": 173652.0,
+                "p95": 173873.5,
+                "max": 173898.0,
+                "mean": 173652.15955734407
+              },
+              "heading": {
+                "min": -3.1399786472320557,
+                "p50": 0.0,
+                "p95": 2.087141990661621,
+                "max": 3.1304750442504883,
+                "mean": -0.5828297889879814
+              },
+              "heading_uncertainty": {
+                "min": 0.0,
+                "p50": 0.03246011584997177,
+                "p95": 0.1353745311498642,
+                "max": 0.14204545319080353,
+                "mean": 0.051990127489645356
+              },
+              "fix_type": {
+                "min": 0,
+                "p50": 1,
+                "p95": 2,
+                "max": 2,
+                "mean": 0.9339369550637157
+              },
+              "rcv_1_valid": {
+                "min": 0,
+                "p50": 1,
+                "p95": 1,
+                "max": 1,
+                "mean": 0.7936955063715627
+              },
+              "rcv_2_valid": {
+                "min": 0,
+                "p50": 2,
+                "p95": 2,
+                "max": 2,
+                "mean": 1.5934272300469483
+              },
+              "antenna_offsets_valid": {
+                "min": 4,
+                "p50": 4,
+                "p95": 4,
+                "max": 4,
+                "mean": 4.0
+              }
+            },
+            "integer_histograms": {
+              "fix_type": {
+                "2": 2789,
+                "1": 8347,
+                "0": 3774
+              },
+              "rcv_1_valid": {
+                "1": 11834,
+                "0": 3076
+              },
+              "rcv_2_valid": {
+                "2": 11879,
+                "0": 3031
+              },
+              "antenna_offsets_valid": {
+                "4": 14910
+              }
+            },
+            "nonfinite": {}
+          },
+          "/3dm_ins/nav/odom": {
+            "type": "nav_msgs/Odometry",
+            "md5": "cd5e73d190d741a2f92e81eda573aca7",
+            "constants": {},
+            "definition_sha256": "7957e73d6cb41926ad4d3fd41a33b9104401aa0e104d7c001eaf466df9a1e187",
+            "count": 14910,
+            "header_samples": 14910,
+            "frames": {
+              "3dm_nav_wgs84": 14910
+            },
+            "header_first_ns": 1686614989000328221,
+            "header_last_ns": 1686615480996351185,
+            "zero_header_count": 0,
+            "header_backwards": 0,
+            "header_duplicate_adjacent": 0,
+            "header_gap_ns": {
+              "min": 20266341,
+              "p50": 32560515,
+              "p95": 34986814,
+              "max": 44572004,
+              "mean": 32999934.46669797
+            },
+            "record_minus_header_ns": {
+              "min": 116542,
+              "p50": 196808,
+              "p95": 590593,
+              "max": 17189954,
+              "mean": 331956.60938967136
+            },
+            "scalar_stats": {
+              "pose_covariance.0": {
+                "min": 0.0031886285746241527,
+                "p50": 1.1920266635797816,
+                "p95": 10602.266525917279,
+                "max": 25544.80029586726,
+                "mean": 1332.897164776535
+              },
+              "pose_covariance.1": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "pose_covariance.2": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "pose_covariance.3": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "pose_covariance.4": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "pose_covariance.5": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "pose_covariance.6": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "pose_covariance.7": {
+                "min": 0.00420465703140227,
+                "p50": 1.5154973459527952,
+                "p95": 11600.22608333826,
+                "max": 22017.04244524613,
+                "mean": 1327.0306389953926
+              },
+              "pose_covariance.8": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "pose_covariance.9": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "pose_covariance.10": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "pose_covariance.11": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "pose_covariance.12": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "pose_covariance.13": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "pose_covariance.14": {
+                "min": 0.002045635738803009,
+                "p50": 0.9322481389482995,
+                "p95": 13.49784346643196,
+                "max": 13.803312980844794,
+                "mean": 3.811930817545895
+              },
+              "pose_covariance.15": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "pose_covariance.16": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "pose_covariance.17": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "pose_covariance.18": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "pose_covariance.19": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "pose_covariance.20": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "pose_covariance.21": {
+                "min": 1.083836608850784e-07,
+                "p50": 2.2893337332460873e-07,
+                "p95": 1.3426398593744033e-06,
+                "max": 3.502022053192364e-05,
+                "mean": 7.609819563773841e-07
+              },
+              "pose_covariance.22": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "pose_covariance.23": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "pose_covariance.24": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "pose_covariance.25": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "pose_covariance.26": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "pose_covariance.27": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "pose_covariance.28": {
+                "min": 1.0516623989216233e-07,
+                "p50": 2.3227294370837628e-07,
+                "p95": 1.3008030777372223e-06,
+                "max": 0.00010994395452804465,
+                "mean": 1.837739971575793e-06
+              },
+              "pose_covariance.29": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "pose_covariance.30": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "pose_covariance.31": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "pose_covariance.32": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "pose_covariance.33": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "pose_covariance.34": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "pose_covariance.35": {
+                "min": 9.12728052951707e-05,
+                "p50": 0.00017842399020310054,
+                "p95": 0.00021586833160642475,
+                "max": 0.0038462553766160923,
+                "mean": 0.0002176277005969154
+              },
+              "twist.twist.linear.x": {
+                "min": -13.904930114746094,
+                "p50": 0.6305456757545471,
+                "p95": 7.521124839782715,
+                "max": 8.004118919372559,
+                "mean": 0.7998470605643782
+              },
+              "twist.twist.linear.y": {
+                "min": -29.769332885742188,
+                "p50": 0.13227827847003937,
+                "p95": 1.2439459562301636,
+                "max": 2.0254809856414795,
+                "mean": -2.697177477299319
+              },
+              "twist.twist.linear.z": {
+                "min": -0.5703670978546143,
+                "p50": 0.018218761309981346,
+                "p95": 0.3535940647125244,
+                "max": 1.4653425216674805,
+                "mean": 0.05673634818651603
+              },
+              "twist.twist.angular.x": {
+                "min": -0.15311351418495178,
+                "p50": -0.0006589395925402641,
+                "p95": 0.048697132617235184,
+                "max": 0.18988342583179474,
+                "mean": -0.0006465169099625264
+              },
+              "twist.twist.angular.y": {
+                "min": -0.28536126017570496,
+                "p50": -0.0001919669593917206,
+                "p95": 0.0310940183699131,
+                "max": 0.3114820718765259,
+                "mean": -0.00029256797282309604
+              },
+              "twist.twist.angular.z": {
+                "min": -0.362604558467865,
+                "p50": 0.0016740687424317002,
+                "p95": 0.223020538687706,
+                "max": 0.684721827507019,
+                "mean": 0.01244974547047715
+              },
+              "twist.covariance.0": {
+                "min": 0.0002283674085335058,
+                "p50": 0.0027180055927335106,
+                "p95": 0.6314740510517822,
+                "max": 1.0593929154670292,
+                "mean": 0.08747263600196833
+              },
+              "twist.covariance.1": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "twist.covariance.2": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "twist.covariance.3": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "twist.covariance.4": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "twist.covariance.5": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "twist.covariance.6": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "twist.covariance.7": {
+                "min": 0.00026347270571941417,
+                "p50": 0.0029658538914457133,
+                "p95": 0.5686720612169758,
+                "max": 0.8301019612279248,
+                "mean": 0.07509820028399718
+              },
+              "twist.covariance.8": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "twist.covariance.9": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "twist.covariance.10": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "twist.covariance.11": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "twist.covariance.12": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "twist.covariance.13": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "twist.covariance.14": {
+                "min": 9.357963773682157e-05,
+                "p50": 0.0008699228807141669,
+                "p95": 0.0021913575660761353,
+                "max": 0.01124734357200069,
+                "mean": 0.0010308313740319144
+              },
+              "twist.covariance.15": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "twist.covariance.16": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "twist.covariance.17": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "twist.covariance.18": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "twist.covariance.19": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "twist.covariance.20": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "twist.covariance.21": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "twist.covariance.22": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "twist.covariance.23": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "twist.covariance.24": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "twist.covariance.25": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "twist.covariance.26": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "twist.covariance.27": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "twist.covariance.28": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "twist.covariance.29": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "twist.covariance.30": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "twist.covariance.31": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "twist.covariance.32": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "twist.covariance.33": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "twist.covariance.34": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "twist.covariance.35": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              }
+            },
+            "integer_histograms": {},
+            "nonfinite": {}
+          },
+          "/3dm_ins/gnss_right/fix": {
+            "type": "sensor_msgs/NavSatFix",
+            "md5": "2d3a8cd499b9b4a0249fb98fd05cfa48",
+            "constants": {
+              "uint8 COVARIANCE_TYPE_UNKNOWN": "0",
+              "uint8 COVARIANCE_TYPE_APPROXIMATED": "1",
+              "uint8 COVARIANCE_TYPE_DIAGONAL_KNOWN": "2",
+              "uint8 COVARIANCE_TYPE_KNOWN": "3"
+            },
+            "definition_sha256": "4e4ed80efb4b935a213384ec9bcd139eafeaeb17710b693a02c86f4ae71f9949",
+            "count": 984,
+            "header_samples": 984,
+            "frames": {
+              "3dm_gnss01_wgs84": 984
+            },
+            "header_first_ns": 1686614989172754539,
+            "header_last_ns": 1686615480639937721,
+            "zero_header_count": 0,
+            "header_backwards": 0,
+            "header_duplicate_adjacent": 0,
+            "header_gap_ns": {
+              "min": 388758377,
+              "p50": 498750720,
+              "p95": 573974475,
+              "max": 612474431,
+              "mean": 499966615.6480163
+            },
+            "record_minus_header_ns": {
+              "min": 80134,
+              "p50": 120665,
+              "p95": 785948,
+              "max": 15138745,
+              "mean": 321108.5020325203
+            },
+            "scalar_stats": {
+              "geodetic_finite_range": {
+                "min": 1,
+                "p50": 1,
+                "p95": 1,
+                "max": 1,
+                "mean": 1.0
+              },
+              "status.status": {
+                "min": 0,
+                "p50": 0,
+                "p95": 0,
+                "max": 0,
+                "mean": 0.0
+              },
+              "status.service": {
+                "min": 1,
+                "p50": 1,
+                "p95": 1,
+                "max": 1,
+                "mean": 1.0
+              },
+              "position_covariance.0": {
+                "min": 0.014000000432133675,
+                "p50": 1.0089999437332153,
+                "p95": 4677.8251953125,
+                "max": 7167.48291015625,
+                "mean": 596.6469970107736
+              },
+              "position_covariance.1": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "position_covariance.2": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "position_covariance.3": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "position_covariance.4": {
+                "min": 0.014000000432133675,
+                "p50": 1.0089999437332153,
+                "p95": 4677.8251953125,
+                "max": 7167.48291015625,
+                "mean": 596.6469970107736
+              },
+              "position_covariance.5": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "position_covariance.6": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "position_covariance.7": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "position_covariance.8": {
+                "min": 0.01600000075995922,
+                "p50": 1.4290000200271606,
+                "p95": 1632.8409423828125,
+                "max": 2509.781005859375,
+                "mean": 210.1928675831958
+              },
+              "position_covariance_type": {
+                "min": 2,
+                "p50": 2,
+                "p95": 2,
+                "max": 2,
+                "mean": 2.0
+              }
+            },
+            "integer_histograms": {
+              "geodetic_finite_range": {
+                "1": 984
+              },
+              "status.status": {
+                "0": 984
+              },
+              "status.service": {
+                "1": 984
+              },
+              "position_covariance_type": {
+                "2": 984
+              }
+            },
+            "nonfinite": {}
+          },
+          "/3dm_ins/nav/aiding_summary": {
+            "type": "microstrain_inertial_msgs/FilterAidingMeasurementSummary",
+            "md5": "150119d26260add7097bcac810af3fdb",
+            "constants": {},
+            "definition_sha256": "3f1a6205092c7ae72d40cb197fb3b1dccda132fcedc52b3c72de38ad0114b5c5",
+            "count": 14910,
+            "header_samples": 0,
+            "frames": {},
+            "header_first_ns": null,
+            "header_last_ns": null,
+            "zero_header_count": 0,
+            "header_backwards": 0,
+            "header_duplicate_adjacent": 0,
+            "header_gap_ns": null,
+            "record_minus_header_ns": null,
+            "scalar_stats": {
+              "gps_tow": {
+                "min": 0.0,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 0.0,
+                "mean": 0.0
+              },
+              "gnss1.enabled": {
+                "min": false,
+                "p50": false,
+                "p95": false,
+                "max": false,
+                "mean": 0.0
+              },
+              "gnss1.used": {
+                "min": false,
+                "p50": false,
+                "p95": false,
+                "max": false,
+                "mean": 0.0
+              },
+              "gnss1.residual_high_warning": {
+                "min": false,
+                "p50": false,
+                "p95": false,
+                "max": false,
+                "mean": 0.0
+              },
+              "gnss1.sample_time_warning": {
+                "min": false,
+                "p50": false,
+                "p95": false,
+                "max": false,
+                "mean": 0.0
+              },
+              "gnss1.configuration_error": {
+                "min": false,
+                "p50": false,
+                "p95": false,
+                "max": false,
+                "mean": 0.0
+              },
+              "gnss1.max_num_meas_exceeded": {
+                "min": false,
+                "p50": false,
+                "p95": false,
+                "max": false,
+                "mean": 0.0
+              },
+              "gnss2.enabled": {
+                "min": true,
+                "p50": true,
+                "p95": true,
+                "max": true,
+                "mean": 1.0
+              },
+              "gnss2.used": {
+                "min": false,
+                "p50": true,
+                "p95": true,
+                "max": true,
+                "mean": 0.7744466800804829
+              },
+              "gnss2.residual_high_warning": {
+                "min": false,
+                "p50": false,
+                "p95": false,
+                "max": true,
+                "mean": 0.013279678068410463
+              },
+              "gnss2.sample_time_warning": {
+                "min": false,
+                "p50": false,
+                "p95": false,
+                "max": false,
+                "mean": 0.0
+              },
+              "gnss2.configuration_error": {
+                "min": false,
+                "p50": false,
+                "p95": false,
+                "max": false,
+                "mean": 0.0
+              },
+              "gnss2.max_num_meas_exceeded": {
+                "min": false,
+                "p50": false,
+                "p95": false,
+                "max": false,
+                "mean": 0.0
+              },
+              "dual_antenna.enabled": {
+                "min": true,
+                "p50": true,
+                "p95": true,
+                "max": true,
+                "mean": 1.0
+              },
+              "dual_antenna.used": {
+                "min": false,
+                "p50": false,
+                "p95": true,
+                "max": true,
+                "mean": 0.18705566733735748
+              },
+              "dual_antenna.residual_high_warning": {
+                "min": false,
+                "p50": false,
+                "p95": false,
+                "max": false,
+                "mean": 0.0
+              },
+              "dual_antenna.sample_time_warning": {
+                "min": false,
+                "p50": false,
+                "p95": false,
+                "max": false,
+                "mean": 0.0
+              },
+              "dual_antenna.configuration_error": {
+                "min": false,
+                "p50": false,
+                "p95": false,
+                "max": false,
+                "mean": 0.0
+              },
+              "dual_antenna.max_num_meas_exceeded": {
+                "min": false,
+                "p50": false,
+                "p95": false,
+                "max": false,
+                "mean": 0.0
+              },
+              "heading.enabled": {
+                "min": false,
+                "p50": false,
+                "p95": false,
+                "max": false,
+                "mean": 0.0
+              },
+              "heading.used": {
+                "min": false,
+                "p50": false,
+                "p95": false,
+                "max": false,
+                "mean": 0.0
+              },
+              "heading.residual_high_warning": {
+                "min": false,
+                "p50": false,
+                "p95": false,
+                "max": false,
+                "mean": 0.0
+              },
+              "heading.sample_time_warning": {
+                "min": false,
+                "p50": false,
+                "p95": false,
+                "max": false,
+                "mean": 0.0
+              },
+              "heading.configuration_error": {
+                "min": false,
+                "p50": false,
+                "p95": false,
+                "max": false,
+                "mean": 0.0
+              },
+              "heading.max_num_meas_exceeded": {
+                "min": false,
+                "p50": false,
+                "p95": false,
+                "max": false,
+                "mean": 0.0
+              },
+              "pressure.enabled": {
+                "min": true,
+                "p50": true,
+                "p95": true,
+                "max": true,
+                "mean": 1.0
+              },
+              "pressure.used": {
+                "min": true,
+                "p50": true,
+                "p95": true,
+                "max": true,
+                "mean": 1.0
+              },
+              "pressure.residual_high_warning": {
+                "min": false,
+                "p50": false,
+                "p95": false,
+                "max": false,
+                "mean": 0.0
+              },
+              "pressure.sample_time_warning": {
+                "min": false,
+                "p50": false,
+                "p95": false,
+                "max": false,
+                "mean": 0.0
+              },
+              "pressure.configuration_error": {
+                "min": false,
+                "p50": false,
+                "p95": false,
+                "max": false,
+                "mean": 0.0
+              },
+              "pressure.max_num_meas_exceeded": {
+                "min": false,
+                "p50": false,
+                "p95": false,
+                "max": false,
+                "mean": 0.0
+              },
+              "magnetometer.enabled": {
+                "min": false,
+                "p50": false,
+                "p95": false,
+                "max": false,
+                "mean": 0.0
+              },
+              "magnetometer.used": {
+                "min": false,
+                "p50": false,
+                "p95": false,
+                "max": false,
+                "mean": 0.0
+              },
+              "magnetometer.residual_high_warning": {
+                "min": false,
+                "p50": false,
+                "p95": false,
+                "max": false,
+                "mean": 0.0
+              },
+              "magnetometer.sample_time_warning": {
+                "min": false,
+                "p50": false,
+                "p95": false,
+                "max": false,
+                "mean": 0.0
+              },
+              "magnetometer.configuration_error": {
+                "min": false,
+                "p50": false,
+                "p95": false,
+                "max": false,
+                "mean": 0.0
+              },
+              "magnetometer.max_num_meas_exceeded": {
+                "min": false,
+                "p50": false,
+                "p95": false,
+                "max": false,
+                "mean": 0.0
+              },
+              "speed.enabled": {
+                "min": false,
+                "p50": false,
+                "p95": false,
+                "max": false,
+                "mean": 0.0
+              },
+              "speed.used": {
+                "min": false,
+                "p50": false,
+                "p95": false,
+                "max": false,
+                "mean": 0.0
+              },
+              "speed.residual_high_warning": {
+                "min": false,
+                "p50": false,
+                "p95": false,
+                "max": false,
+                "mean": 0.0
+              },
+              "speed.sample_time_warning": {
+                "min": false,
+                "p50": false,
+                "p95": false,
+                "max": false,
+                "mean": 0.0
+              },
+              "speed.configuration_error": {
+                "min": false,
+                "p50": false,
+                "p95": false,
+                "max": false,
+                "mean": 0.0
+              },
+              "speed.max_num_meas_exceeded": {
+                "min": false,
+                "p50": false,
+                "p95": false,
+                "max": false,
+                "mean": 0.0
+              }
+            },
+            "integer_histograms": {
+              "gnss1.enabled": {
+                "False": 14910
+              },
+              "gnss1.used": {
+                "False": 14910
+              },
+              "gnss1.residual_high_warning": {
+                "False": 14910
+              },
+              "gnss1.sample_time_warning": {
+                "False": 14910
+              },
+              "gnss1.configuration_error": {
+                "False": 14910
+              },
+              "gnss1.max_num_meas_exceeded": {
+                "False": 14910
+              },
+              "gnss2.enabled": {
+                "True": 14910
+              },
+              "gnss2.used": {
+                "True": 11547,
+                "False": 3363
+              },
+              "gnss2.residual_high_warning": {
+                "False": 14712,
+                "True": 198
+              },
+              "gnss2.sample_time_warning": {
+                "False": 14910
+              },
+              "gnss2.configuration_error": {
+                "False": 14910
+              },
+              "gnss2.max_num_meas_exceeded": {
+                "False": 14910
+              },
+              "dual_antenna.enabled": {
+                "True": 14910
+              },
+              "dual_antenna.used": {
+                "True": 2789,
+                "False": 12121
+              },
+              "dual_antenna.residual_high_warning": {
+                "False": 14910
+              },
+              "dual_antenna.sample_time_warning": {
+                "False": 14910
+              },
+              "dual_antenna.configuration_error": {
+                "False": 14910
+              },
+              "dual_antenna.max_num_meas_exceeded": {
+                "False": 14910
+              },
+              "heading.enabled": {
+                "False": 14910
+              },
+              "heading.used": {
+                "False": 14910
+              },
+              "heading.residual_high_warning": {
+                "False": 14910
+              },
+              "heading.sample_time_warning": {
+                "False": 14910
+              },
+              "heading.configuration_error": {
+                "False": 14910
+              },
+              "heading.max_num_meas_exceeded": {
+                "False": 14910
+              },
+              "pressure.enabled": {
+                "True": 14910
+              },
+              "pressure.used": {
+                "True": 14910
+              },
+              "pressure.residual_high_warning": {
+                "False": 14910
+              },
+              "pressure.sample_time_warning": {
+                "False": 14910
+              },
+              "pressure.configuration_error": {
+                "False": 14910
+              },
+              "pressure.max_num_meas_exceeded": {
+                "False": 14910
+              },
+              "magnetometer.enabled": {
+                "False": 14910
+              },
+              "magnetometer.used": {
+                "False": 14910
+              },
+              "magnetometer.residual_high_warning": {
+                "False": 14910
+              },
+              "magnetometer.sample_time_warning": {
+                "False": 14910
+              },
+              "magnetometer.configuration_error": {
+                "False": 14910
+              },
+              "magnetometer.max_num_meas_exceeded": {
+                "False": 14910
+              },
+              "speed.enabled": {
+                "False": 14910
+              },
+              "speed.used": {
+                "False": 14910
+              },
+              "speed.residual_high_warning": {
+                "False": 14910
+              },
+              "speed.sample_time_warning": {
+                "False": 14910
+              },
+              "speed.configuration_error": {
+                "False": 14910
+              },
+              "speed.max_num_meas_exceeded": {
+                "False": 14910
+              }
+            },
+            "nonfinite": {}
+          },
+          "/3dm_ins/nav/status": {
+            "type": "microstrain_inertial_msgs/FilterStatus",
+            "md5": "44b6cdd5e336c9a880e785b76ea6be97",
+            "constants": {},
+            "definition_sha256": "01bbb938804e75de980427f3fd5834381eec41b8ceca8b139f9281d1366aa557",
+            "count": 14910,
+            "header_samples": 0,
+            "frames": {},
+            "header_first_ns": null,
+            "header_last_ns": null,
+            "zero_header_count": 0,
+            "header_backwards": 0,
+            "header_duplicate_adjacent": 0,
+            "header_gap_ns": null,
+            "record_minus_header_ns": null,
+            "scalar_stats": {
+              "filter_state": {
+                "min": 4,
+                "p50": 4,
+                "p95": 4,
+                "max": 4,
+                "mean": 4.0
+              },
+              "dynamics_mode": {
+                "min": 1,
+                "p50": 1,
+                "p95": 1,
+                "max": 1,
+                "mean": 1.0
+              },
+              "status_flags": {
+                "min": 1,
+                "p50": 1,
+                "p95": 1025,
+                "max": 1201,
+                "mean": 219.05513078470824
+              }
+            },
+            "integer_histograms": {
+              "filter_state": {
+                "4": 14910
+              },
+              "dynamics_mode": {
+                "1": 14910
+              },
+              "status_flags": {
+                "1": 10832,
+                "129": 166,
+                "17": 106,
+                "1025": 3002,
+                "1041": 15,
+                "1201": 76,
+                "177": 167,
+                "50": 273,
+                "18": 273
+              }
+            },
+            "nonfinite": {}
+          },
+          "/3dm_ins/nav/heading": {
+            "type": "microstrain_inertial_msgs/FilterHeading",
+            "md5": "b90b446055a9cca548055d2a70764344",
+            "constants": {},
+            "definition_sha256": "a0c970d88dcd5a4d88ed23cf2cb19a5b916e922c5e5eb6fc59ddf0c0b81a706f",
+            "count": 14910,
+            "header_samples": 0,
+            "frames": {},
+            "header_first_ns": null,
+            "header_last_ns": null,
+            "zero_header_count": 0,
+            "header_backwards": 0,
+            "header_duplicate_adjacent": 0,
+            "header_gap_ns": null,
+            "record_minus_header_ns": null,
+            "scalar_stats": {
+              "heading_deg": {
+                "min": -179.96466064453125,
+                "p50": 12.93625259399414,
+                "p95": 159.7861328125,
+                "max": 179.98550415039062,
+                "mean": 12.473969438406723
+              },
+              "heading_rad": {
+                "min": -3.1409759521484375,
+                "p50": 0.2257802039384842,
+                "p95": 2.7887940406799316,
+                "max": 3.1413395404815674,
+                "mean": 0.21771183727013735
+              },
+              "status_flags": {
+                "min": 1,
+                "p50": 1,
+                "p95": 1,
+                "max": 1,
+                "mean": 1.0
+              }
+            },
+            "integer_histograms": {
+              "status_flags": {
+                "1": 14910
+              }
+            },
+            "nonfinite": {}
+          }
+        },
+        "candidate_summary": {
+          "left": {
+            "association_clock": "record",
+            "quality_time_semantics_verified": false,
+            "total": 984,
+            "matched_quality": {
+              "5": 533,
+              "6": 159,
+              "0": 92,
+              "4": 200
+            },
+            "fixed_candidate_count": 159,
+            "max_fixed_gap_s": 5.994713568,
+            "match_max_ns": 9147598
+          },
+          "right": {
+            "association_clock": "record",
+            "quality_time_semantics_verified": false,
+            "total": 984,
+            "matched_quality": {
+              "6": 209,
+              "5": 519,
+              "0": 53,
+              "4": 203
+            },
+            "fixed_candidate_count": 209,
+            "max_fixed_gap_s": 1.989370565,
+            "match_max_ns": 5196783
+          }
+        },
+        "semantic_admission": false
+      }
+    }
+  ],
+  "decoded_counts": {
+    "/3dm_ins/gnss_right/fix_info": {
+      "actual": 984,
+      "expected": 984
+    },
+    "/3dm_ins/gnss_left/fix": {
+      "actual": 984,
+      "expected": 984
+    },
+    "/3dm_ins/gnss_left/fix_info": {
+      "actual": 984,
+      "expected": 984
+    },
+    "/3dm_ins/nav/dual_antenna_status": {
+      "actual": 14910,
+      "expected": 14910
+    },
+    "/3dm_ins/nav/odom": {
+      "actual": 14910,
+      "expected": 14910
+    },
+    "/3dm_ins/gnss_right/fix": {
+      "actual": 984,
+      "expected": 984
+    },
+    "/3dm_ins/nav/aiding_summary": {
+      "actual": 14910,
+      "expected": 14910
+    },
+    "/3dm_ins/nav/status": {
+      "actual": 14910,
+      "expected": 14910
+    },
+    "/3dm_ins/nav/heading": {
+      "actual": 14910,
+      "expected": 14910
+    }
+  },
+  "association_clock": {
+    "left": "record",
+    "right": "record"
+  },
+  "message_fields": {
+    "left": {
+      "fix": [
+        "altitude",
+        "header",
+        "latitude",
+        "longitude",
+        "position_covariance",
+        "position_covariance_type",
+        "status"
+      ],
+      "fix_info": [
+        "dngss_used",
+        "fix_type",
+        "num_sv",
+        "sbas_used"
+      ]
+    },
+    "right": {
+      "fix": [
+        "altitude",
+        "header",
+        "latitude",
+        "longitude",
+        "position_covariance",
+        "position_covariance_type",
+        "status"
+      ],
+      "fix_info": [
+        "dngss_used",
+        "fix_type",
+        "num_sv",
+        "sbas_used"
+      ]
+    }
+  }
+}

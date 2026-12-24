@@ -1,0 +1,43 @@
+{
+  "contract_key": "eeeddc42bca20dd5cd7f98358f5e4404825ebbbfe67a5770a3b6eef682da002f",
+  "dataset": "rtk-slam",
+  "files": {
+    "calibration.json": "21fa2aca6694eab369508ad3fdea7fa9ccf64ddf9912e2aa610f8b73c7dec4e9",
+    "sensors/converted_0.db3": "e2d77c79249fdefacf81fc6f3cf4ea5eb064a0772514ef23c5b44c9483f925f7",
+    "sensors/metadata.yaml": "fb298333179731386b72300a041175a7a670b88661c170bf490118287a8c6130"
+  },
+  "observation": {
+    "gnss_hz": 10,
+    "gnss_quality": [
+      4
+    ],
+    "lidar": "livox_ros_driver2/msg/CustomMsg",
+    "semantics": "native message stamps retained; scan-end derived by consumer"
+  },
+  "roles": {
+    "gnss": "/rtk/fixed",
+    "imu": "/livox/imu",
+    "lidar": "/rtk/livox_lidar"
+  },
+  "sequence": "construction_seq1",
+  "topic_inventory": {
+    "/livox/imu": {
+      "count": 148203,
+      "first_record_ns": 1764589611357376512,
+      "last_record_ns": 1764590352369538304,
+      "type": "sensor_msgs/msg/Imu"
+    },
+    "/rtk/fixed": {
+      "count": 1885,
+      "first_record_ns": 1764589611400000095,
+      "last_record_ns": 1764590352599999904,
+      "type": "sensor_msgs/msg/NavSatFix"
+    },
+    "/rtk/livox_lidar": {
+      "count": 7286,
+      "first_record_ns": 1764589611286919116,
+      "last_record_ns": 1764590352514073610,
+      "type": "livox_ros_driver2/msg/CustomMsg"
+    }
+  }
+}

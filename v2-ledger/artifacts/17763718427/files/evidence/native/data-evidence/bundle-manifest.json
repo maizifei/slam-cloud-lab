@@ -1,0 +1,57 @@
+{
+  "calibration_path": "calibration.json",
+  "contract_key": "747070d02b99ead917d950f1d737b307c0d09ec1b6840304ff7fe13c76cfa2c7",
+  "conversion_snapshot": "a66689ef3f1a970f676fb0d08a185163d0793a4c",
+  "dataset": "msn-de",
+  "files": {
+    "calibration.json": "3b9cd9683258a1d0ec1f50335183830372d28f37de6e5d62972e81930cfffd5e",
+    "conversion.json": "2607574b1de9dbe338d6229ce3e45994619d151e5f1fcb8c196148b4293800a1",
+    "reference/GroundTruth.TXT": "3abc542a15b601a49e9e7b3a2cb408744469ec6adc4133614d789cb577b9f2d5",
+    "reference/rtklib.pos": "c8cdb35fd823b3ef4344ac21e16066ca2cc98b14e4b2cca545b792f8268f2a84",
+    "reference/source_calibration.yaml": "b707d8c998d9200a7b38669e89199fd8ea3fd13bd5a83a48d67942ed5b78253b",
+    "sensors/metadata.yaml": "3c1d83c4d5a96ab3a2295b982872021fffde887e2f16bc67a95c3b058a120d5f",
+    "sensors/msn_converted.db3": "3d9c7f7e4bc200b3ee363e21d4fe83838dfe703238c516b4d402bea329931b10",
+    "source-receipt.json": "028e55da8132f8e20a289c6ffcfef7782114066d548da055c9f69c8de7f17240"
+  },
+  "normalizer": "msn-de",
+  "observation": {
+    "gnss_hz": 1,
+    "gnss_quality": [
+      1
+    ],
+    "lidar": "livox_ros_driver2/msg/CustomMsg",
+    "semantics": "qualified open-sky decoder"
+  },
+  "provider": "kaggle",
+  "reference_evaluation_only": true,
+  "reference_path": "reference",
+  "reference_scope": "conditional ENU antenna GNSS/INS reference, not independent ground truth",
+  "roles": {
+    "gnss": "/rtk/fixed",
+    "imu": "/livox/imu",
+    "lidar": "/rtk/livox_lidar"
+  },
+  "schema_version": 1,
+  "sensor_path": "sensors",
+  "sequence": "02_0702_outdoor_open-sky",
+  "topic_inventory": {
+    "/livox/imu": {
+      "count": 148632,
+      "first_record_ns": 1751457332582006840,
+      "last_record_ns": 1751458075747902111,
+      "type": "sensor_msgs/msg/Imu"
+    },
+    "/rtk/fixed": {
+      "count": 684,
+      "first_record_ns": 1751457333068636168,
+      "last_record_ns": 1751458075075209089,
+      "type": "sensor_msgs/msg/NavSatFix"
+    },
+    "/rtk/livox_lidar": {
+      "count": 7432,
+      "first_record_ns": 1751457332602937339,
+      "last_record_ns": 1751458075702752407,
+      "type": "livox_ros_driver2/msg/CustomMsg"
+    }
+  }
+}

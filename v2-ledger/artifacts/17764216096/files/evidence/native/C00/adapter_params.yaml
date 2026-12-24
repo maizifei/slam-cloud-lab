@@ -1,0 +1,78 @@
+/rtk_hf_estimator:
+  ros__parameters:
+    adapter:
+      align_sigma:
+      - 0.05
+      - 0.05
+      - 0.1
+      - 0.3
+      - 0.3
+      - 0.5
+      alignment_policy: hold
+      antenna:
+      - 0.0927434287359871
+      - 0.09163467377290924
+      - 0.41423937197856187
+      base:
+      - -0.18905560108408537
+      - 0.06535750444292926
+      - -0.14329162910072313
+      c1_diagnostics: true
+      factor_delay_s: 0.08
+      fallback_sigma:
+      - 0.05
+      - 0.05
+      - 0.1
+      gnss_huber: 3.0
+      gnss_quality_mode: recovery
+      gnss_rate_hz: 1.0
+      hold_clock_mode: raw_entry_trusted_exit
+      lio_huber: 3.0
+      max_dt: 0.02
+      max_rmse: 0.2
+      max_yaw_delta_deg: 5.0
+      min_samples: 10
+      min_sigma:
+      - 0.03
+      - 0.03
+      - 0.06
+      min_span: 5.0
+      output_dir: /__w/slam-cloud-lab/slam-cloud-lab/evidence/native/C00
+      pose_sigma:
+      - 0.03
+      - 0.03
+      - 0.03
+      - 0.1
+      - 0.1
+      - 0.15
+      post_lock_walk:
+      - 0.0001
+      - 0.0001
+      - 0.01
+      - 0.03
+      - 0.03
+      - 0.05
+      recovery: 3
+      walk:
+      - 0.0001
+      - 0.0001
+      - 0.01
+      - 0.03
+      - 0.03
+      - 0.05
+    common_params:
+      logLatencyAndUpdateDurationToMemory: false
+      logRealTimeStateToMemory: false
+      odomNotJumpAtStart: false
+      verbosity: 0
+    extrinsics:
+      baseLinkFrame: base_center
+      imuFrame: imu
+      initializeZeroYawAndPositionOfFrame: imu
+      odomFrame: hf_odom
+      worldFrame: hf_world
+    name_ids:
+      referenceFrameAligned: _holistic_fusion_aligned
+      sensorFrameCorrected: _corrected
+    sensor_params:
+      createStateEveryNthImuMeasurement: 4

@@ -1,0 +1,43 @@
+{
+  "contract_key": "820e32ec1e51398fffe31cb66061248898337fc8e34863620615d5d0dee17d21",
+  "dataset": "rtk-slam",
+  "files": {
+    "calibration.json": "21fa2aca6694eab369508ad3fdea7fa9ccf64ddf9912e2aa610f8b73c7dec4e9",
+    "sensors/converted_0.db3": "6210b833beae2b680d0c07d53664b8757f03a3439916360e55c8bdc03ac4c868",
+    "sensors/metadata.yaml": "f4a3f6302252a9ad748236b237bb5da379f02712d28594217d5f3c3e1480f571"
+  },
+  "observation": {
+    "gnss_hz": 10,
+    "gnss_quality": [
+      4
+    ],
+    "lidar": "livox_ros_driver2/msg/CustomMsg",
+    "semantics": "native message stamps retained; scan-end derived by consumer"
+  },
+  "roles": {
+    "gnss": "/rtk/fixed",
+    "imu": "/livox/imu",
+    "lidar": "/rtk/livox_lidar"
+  },
+  "sequence": "stadtgarten_seq2",
+  "topic_inventory": {
+    "/livox/imu": {
+      "count": 175191,
+      "first_record_ns": 1762269335632626176,
+      "last_record_ns": 1762270211585690624,
+      "type": "sensor_msgs/msg/Imu"
+    },
+    "/rtk/fixed": {
+      "count": 3541,
+      "first_record_ns": 1762269335599999904,
+      "last_record_ns": 1762270030500000000,
+      "type": "sensor_msgs/msg/NavSatFix"
+    },
+    "/rtk/livox_lidar": {
+      "count": 8643,
+      "first_record_ns": 1762269335594932794,
+      "last_record_ns": 1762270212233597993,
+      "type": "livox_ros_driver2/msg/CustomMsg"
+    }
+  }
+}
