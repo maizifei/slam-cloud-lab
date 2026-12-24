@@ -1,0 +1,43 @@
+{
+  "promotion": false,
+  "tracks": {
+    "lio": {
+      "library": "candidate_full_pass",
+      "circle": "pending_full_result",
+      "campus": "pending_full_result"
+    },
+    "lio_gnss_hf": {
+      "library": "unsupported",
+      "circle": "candidate",
+      "campus": "candidate",
+      "blockers": [
+        "GNSS lever arm",
+        "geographic CRS and height datum",
+        "valid-only covariance qualification",
+        "HF runtime"
+      ]
+    },
+    "lio_localization": {
+      "status": "candidate",
+      "blockers": [
+        "map independence",
+        "initialization contract",
+        "runtime"
+      ]
+    },
+    "livo": {
+      "status": "candidate",
+      "blockers": [
+        "camera timing",
+        "intrinsics",
+        "runtime"
+      ]
+    },
+    "magnetic": {
+      "status": "candidate",
+      "blockers": [
+        "calibration and runtime"
+      ]
+    }
+  }
+}
