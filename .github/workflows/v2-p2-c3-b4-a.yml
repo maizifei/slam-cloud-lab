@@ -1,0 +1,40 @@
+name: V2 P2 C3-B4-A frozen baseline evidence gate
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/v2-p2-c3-b4-a.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate frozen baseline and close tilt experiments
+        run: |
+          mkdir -p evidence
+          python3 - <<'PY'
+          import pathlib,json,hashlib,math
+          p=pathlib.Path('v2/benchmark_pair/c3')
+          files=['rtk-summary.json','msn-summary.json','i2nav-gnss-baseline.json','b2-a-e-results.json','b3-s-results.json','b2-b3-results.json','b2-c2-results.json','benchmark-report-v0.2.md']
+          manifest={f:hashlib.sha256((p/f).read_bytes()).hexdigest() for f in files}
+          report=(p/files[-1]).read_text()
+          rows=[]
+          for line in report.splitlines():
+              if line.startswith(('| RTK-SLAM |','| MSN-DE |','| i2Nav |')):
+                  v=[x.strip() for x in line.strip('|').split('|')]
+                  if len(v)==13 and v[2].isdigit():
+                      rows.append(dict(dataset=v[0],sequence=v[1],n=int(v[2]),lio=float(v[3]),hf=float(v[4])))
+          assert len(rows)==17 and len({r['sequence'] for r in rows})==17,rows
+          assert all(r['lio']>r['hf']>0 for r in rows)
+          for f,n in [('b2-a-e-results.json',4),('b3-s-results.json',5),('b2-b3-results.json',4),('b2-c2-results.json',2)]:
+              q=json.loads((p/f).read_text());assert q['promotion'] is False and len(q['cases'])==n,f
+          out=dict(rows=rows,manifest=manifest,promotion=False,decision='retain frozen default; close local tilt tuning',scope='historical evidence audit only, not fresh replay or independent reference certification')
+          pathlib.Path('evidence/gate.json').write_text(json.dumps(out,indent=2))
+          print('B4A_GATE',json.dumps(out))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c3-b4-a-gate
+          path: evidence/
