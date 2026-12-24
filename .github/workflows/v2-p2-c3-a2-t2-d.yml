@@ -1,0 +1,103 @@
+name: V2 P2 C3-A2-T2-D Transition locked raw cache and point schema
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/v2-p2-c3-a2-t2-d.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        sequence: [02_0521_indoor_transition, 03_0521_indoor_transition]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 042ed37914c387ba1b189786db3a2f1afbf44b94
+      - uses: actions/checkout@v4
+        with:
+          path: control
+          ref: a939bb53751635452a8ae88737cdc3c67c12ef97
+      - run: python3 -m venv .venv && .venv/bin/pip install requests==2.32.5 numpy==2.2.6 rosbags==0.11.11
+      - name: Discover Transition archive and sidecars
+        env:
+          SEQUENCE: ${{ matrix.sequence }}
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          PYTHONPATH=experiments/run13c:experiments/run13a .venv/bin/python - <<'PY'
+          import pathlib,json,hashlib,os,struct,bisect,shutil
+          import numpy as np
+          import download as d
+          from remote_split import RemoteSplit
+          from rtk_input import parse
+          from rosbags.rosbag1 import Reader
+          p=pathlib.Path('transition-evidence');p.mkdir()
+          s=os.environ['SEQUENCE']
+          lock=json.loads(pathlib.Path('control/v2/benchmark_pair/c3/msn-transition-lock.json').read_text())
+          slug='msn-de-transition'
+          rows=[dict(slug=slug,name=x['name'],totalBytes=d.size(x),creationDate=x.get('creationDate')) for x in d.list_files(slug)]
+          assert rows==lock['manifest']
+          rows.sort(key=lambda x:int(x['name'][-2:]) or 100)
+          receipts={}
+          with RemoteSplit(rows,p,mode='full') as z:
+              entries=z.directory();assert entries==lock['members']
+              bag=next(x for x in entries if x['name'].startswith(s+'/') and x['name'].endswith('.bag'))
+              assert shutil.disk_usage(p).free>bag['bytes']+12*1024**3
+              for x in lock['sidecars']:
+                  if not x['member'].startswith(s+'/'):continue
+                  f=p/pathlib.Path(x['member']).name
+                  z.extract(next(e for e in entries if e['name']==x['member']),f)
+                  assert hashlib.sha256(f.read_bytes()).hexdigest()==x['sha256']
+              z.extract(bag,p/'sensor.bag')
+          with (p/'sensor.bag').open('rb') as f: digest=hashlib.file_digest(f,'sha256').hexdigest()
+          audit=json.loads(pathlib.Path('control/v2/benchmark_pair/c3/msn-transition-t2b-audit.json').read_text())['cases'][s]
+          assert digest==audit['bag_sha256']
+          topics={};stamps={};offsets={};schemas={}
+          with Reader(p/'sensor.bag') as reader:
+              for c,t,raw in reader.messages():
+                  if c.topic not in schemas:schemas[c.topic]=dict(type=c.msgtype,definition=str(c.msgdef),sample_hex=bytes(raw[:160]).hex())
+                  q=topics.setdefault(c.topic,dict(type=c.msgtype,count=0,first_ns=str(t),last_ns=str(t)))
+                  q['count']+=1;q['last_ns']=str(t)
+                  if c.msgtype.endswith(('/Imu','/PointCloud2','/CustomMsg','/NavSatFix','/uav_gps')) and len(raw)>=12:
+                      _,sec,ns=struct.unpack_from('<III',raw)
+                      if sec>1000000000 and ns<1000000000:
+                          h=sec*1000000000+ns
+                          stamps.setdefault(c.topic,[]).append(h/1e9);offsets.setdefault(c.topic,[]).append((t-h)/1e9)
+          for k,v in stamps.items():
+              q=topics[k];dd=np.diff(v);q.update(header_count=len(v),header_first=v[0],header_last=v[-1],reverse=int(sum(dd<0)),duplicates=int(sum(dd==0)),offset_quantiles=np.quantile(offsets[k],[0,.5,1]).tolist())
+          sensor=[q for q in topics.values() if q['type'].endswith(('/Imu','/PointCloud2','/CustomMsg')) and 'header_first' in q]
+          assert sensor
+          lo=max(q['header_first'] for q in sensor);hi=min(q['header_last'] for q in sensor);assert hi>lo
+          rr,scale=parse(next(p.glob('*.pos')))
+          fixed=[r for r in rr if r['q']==1 and r['cov_valid'] and lo<=r['t']<=hi]
+          gps=sorted(stamps.get('/byh_uav/ZEDF9P',[]))
+          dt=[gps[i]-r['t'] for r in fixed if (i:=bisect.bisect_left(gps,r['t']))<len(gps)]
+          gt=next(p.glob('GroundTruth.TXT'));lines=gt.read_text(errors='replace').splitlines()
+          print('T2B_GT_HEAD',json.dumps(lines[:45]))
+          print('T2B_GT_MIDDLE',json.dumps(lines[len(lines)//2:len(lines)//2+5]))
+          print('T2B_GT_TAIL',json.dumps(lines[-45:]))
+          print('T2B_FIXED',json.dumps(dict(first=fixed[0]['t'] if fixed else None,last=fixed[-1]['t'] if fixed else None,tail_gap=hi-fixed[-1]['t'] if fixed else None,head_gap=fixed[0]['t']-lo if fixed else None,gps_topic_present=bool(gps))))
+          q=dict(sequence=s,bag_sha256=digest,bag_member=bag,topics=topics,common_header=[lo,hi],fixed_overlap=len(fixed),fixed_first120=sum(r['t']<=lo+120 for r in fixed),fixed_max_gap=float(max(np.diff([r['t'] for r in fixed]))) if len(fixed)>1 else None,causal_matches=sum(0<=x<=.25 for x in dt),gt_lines=len(lines),gt_head=lines[:5],gt_tail=lines[-3:],config=(p/'config.yaml').read_text(),admission=False,promotion=False)
+          (p/'audit.json').write_text(json.dumps(q,indent=2));print('T2B_AUDIT',json.dumps(q))
+          (p/'schemas.json').write_text(json.dumps(schemas,indent=2));print('T2D_SCHEMAS',json.dumps(schemas))
+          print('T2D_CACHE_READY',s,digest)
+          PY
+      - uses: actions/cache/save@v4
+        with:
+          path: |
+            transition-evidence/*.json
+            transition-evidence/*.pos
+            transition-evidence/*.TXT
+            transition-evidence/*.yamlsensor.bag
+          key: msn-transition-raw-${{ matrix.sequence }}-255cb592
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c3-a2-t2-d-${{ matrix.sequence }}
+          path: transition-evidence/
+          retention-days: 90
