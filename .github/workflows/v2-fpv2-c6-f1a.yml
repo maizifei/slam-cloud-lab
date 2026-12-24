@@ -1,0 +1,53 @@
+name: V2-06-C6 F1-A GNSS qualification evidence
+on:
+  push:
+    branches: [feature/v2-06-c6-a-fpv2-inventory]
+    paths: ['.github/workflows/v2-fpv2-c6-f1a.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 51545022225
+          github-token: ${{ github.token }}
+          pattern: v2-c6-d2ar1-ugv_parking03
+          path: prior/parking
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 51546689922
+          github-token: ${{ github.token }}
+          pattern: v2-c6-d2ar2-ugv_transition00
+          path: prior/transition
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 51529190517
+          github-token: ${{ github.token }}
+          path: prior/calibration
+      - name: Extract GNSS and calibration evidence
+        run: |
+          python3 - <<'PY'
+          import pathlib,json
+          out={}
+          for p in pathlib.Path('prior').rglob('qualification.json'):
+              q=json.loads(p.read_text())
+              if q.get('sequence') in ('ugv_parking03','ugv_transition00'):
+                  a=q['bags'][0]['audit']
+                  r={k:v for k,v in a['topics'].items() if 'gnss' in k or 'dual_antenna' in k or k=='/tf_static'}
+                  out[q['sequence']]={'topics':r,'pair':a['gnss_pair_diagnostic'],'admitted':False}
+                  print(json.dumps({q['sequence']:out[q['sequence']]}))
+              elif q.get('task')=='B2':
+                  files=[f for f in q['files'] if 'dataset_info' in f['path'] or 'dataset_sensor_calibration' in f['path'] or any(x in f['path'].lower() for x in ('gnss','gps','3dm','antenna'))]
+                  out['calibration']=files
+                  print(json.dumps({'calibration':files}))
+          assert all(k in out for k in ('ugv_parking03','ugv_transition00','calibration'))
+          pathlib.Path('f1a.json').write_text(json.dumps(out,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v2-c6-f1a-evidence
+          path: f1a.json
