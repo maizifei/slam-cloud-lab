@@ -1,0 +1,92 @@
+name: V2-MAG4D-M7-A3
+on:
+  push:
+    branches: [experiment/v2-benchmark-mag4d]
+    paths: [.github/workflows/v2-mag4d-m7a3.yml]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - sequence: circle_day_fwd_rev_06
+            scans: 7631
+            imu: 152603
+          - sequence: campus_day_fwd_01
+            scans: 12039
+            imu: 240805
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base
+    timeout-minutes: 150
+    defaults:
+      run:
+        shell: bash
+    env:
+      SEQUENCE: ${{ matrix.sequence }}
+      SCANS: ${{ matrix.scans }}
+      IMU: ${{ matrix.imu }}
+      CMAKE_BUILD_PARALLEL_LEVEL: '2'
+      MAKEFLAGS: '-j2'
+      ROS_DOMAIN_ID: '74'
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build pinned runtime
+        run: |
+          set -eo pipefail
+          bash i2nav/prepare_lio_ws.sh
+          source /opt/ros/jazzy/setup.bash
+          cd lio_ws
+          colcon build --base-paths src --packages-up-to super_lio --executor sequential --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+      - name: Prepare locked sensor-only bag
+        env:
+          RCLONE_SECRET: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+        run: |
+          set -eo pipefail
+          apt-get install -y --no-install-recommends rclone python3-venv
+          python3 -m venv /tmp/mag4d-venv
+          /tmp/mag4d-venv/bin/pip install rosbags==0.10.11
+          /tmp/mag4d-venv/bin/python - <<'PY'
+          import sys,os,json,tempfile
+          from pathlib import Path
+          sys.path[:0]=['v2/data/plugins','v2/data/mag4d']
+          import gdrive,expansion_normalizer
+          r=json.loads(Path('v2/data/mag4d/expansion-lock.json').read_text())
+          with tempfile.TemporaryDirectory() as d:
+              paths=gdrive.acquire(r['source'],r['sequences'][os.environ['SEQUENCE']],Path(d)/'download',os.environ.pop('RCLONE_SECRET'),lambda _:None)
+              n=os.environ['SEQUENCE']
+              print(expansion_normalizer.convert(paths[f'bags/{n}/{n}_0.db3'],Path('/tmp/mag4d-sensors')))
+          PY
+      - name: Full sequence replay
+        run: |
+          set -eo pipefail
+          source /opt/ros/jazzy/setup.bash
+          source lio_ws/install/setup.bash
+          python3 v2/data/mag4d/long_replay.py /tmp/mag4d-sensors evidence07 "$SCANS" "$IMU"
+      - name: Offline evaluation after estimator shutdown
+        env:
+          RCLONE_SECRET: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+        run: |
+          set -eo pipefail
+          python3 - <<'PY'
+          import sys,os,json,tempfile,subprocess
+          from pathlib import Path
+          sys.path.insert(0,'v2/data/plugins')
+          import gdrive
+          r=json.loads(Path('v2/data/mag4d/reference-map-lock.json').read_text())
+          key='poses/'+os.environ['SEQUENCE']+'.csv'
+          if os.environ['SEQUENCE']=='campus_day_fwd_01':r['files'].append(dict(path=key,bytes=1814259,md5='49171e01601a391cb6e8fb543cb4d132',sha256='b2c57ada9924ad3a58643b8cce9fd22608ec2c336fdf6a7579ac61b648ccbcf2'))
+          with tempfile.TemporaryDirectory() as d:
+              paths=gdrive.acquire(r['source'],[x for x in r['files'] if x['path']==key],Path(d)/'download',os.environ.pop('RCLONE_SECRET'),lambda _:None)
+              subprocess.run(['python3','v2/data/mag4d/evaluate_long.py',str(paths[key]),os.environ['SCANS']],check=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mag4d-m7a3-${{ matrix.sequence }}
+          path: evidence07/
+          retention-days: 14
