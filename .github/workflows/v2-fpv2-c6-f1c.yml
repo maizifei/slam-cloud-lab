@@ -1,4 +1,4 @@
-name: V2-06-C6 F1-C lever observability
+name: V2-06-C6 F1-C-R1 lever observability
 on:
   push:
     branches: [feature/v2-06-c6-a-fpv2-inventory]
@@ -21,19 +21,26 @@ jobs:
         with:
           run-id: 51570795826
           github-token: ${{ github.token }}
-          pattern: v2-c6-e1r1-*
-          path: lio
+          name: v2-c6-e1r1-ugv_parking03
+          path: lio/ugv_parking03
       - uses: actions/download-artifact@v4
         with:
           run-id: 51573906357
           github-token: ${{ github.token }}
-          pattern: v2-c6-e1r2-ugv_transition00
-          path: lio
+          name: v2-c6-e1r2-ugv_transition00
+          path: lio/ugv_transition00
+      - name: Verify artifact layout before optimization
+        run: |
+          find lio gnss -name qualification.json -o -name trajectory.tum
+          for seq in ugv_parking03 ugv_transition00; do
+            test -d lio/$seq
+            test "$(find lio/$seq -path '*/max_end/trajectory.tum' | wc -l)" -eq 1
+          done
       - run: |
           sudo apt-get update -qq
           sudo apt-get install -y python3-numpy python3-scipy
           /usr/bin/python3 v2/data/fpv2/c6_lever_diagnostic.py
       - uses: actions/upload-artifact@v4
         with:
-          name: v2-c6-f1c-diagnostic
+          name: v2-c6-f1cr1-diagnostic
           path: c6-f1c.json
