@@ -1,0 +1,73 @@
+name: V2-MAG4D-M2-A
+on:
+  push:
+    branches: [experiment/v2-benchmark-mag4d]
+    paths: [.github/workflows/v2-mag4d-m2a.yml]
+permissions:
+  contents: read
+jobs:
+  access:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Scoped authentication and metadata probe
+        env:
+          RCLONE_SECRET: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v rclone >/dev/null || { echo 'rclone unavailable'; exit 1; }
+          mkdir -p evidence
+          python3 - <<'PY'
+          import os, tempfile, pathlib, subprocess, json, hashlib, base64, configparser
+          out=pathlib.Path('evidence/qualification.json')
+          result=dict(experiment_id='V2-MAG4D-M2-A',auth_pass=False,inventory_pass=False,small_file_pass=False,promotion=False,executable_catalog=False)
+          def save(): out.write_text(json.dumps(result,indent=2))
+          save()
+          raw=os.environ.pop('RCLONE_SECRET','')
+          cfg=None
+          candidates=[raw]
+          try: candidates.append(base64.b64decode(raw.strip(),validate=True).decode())
+          except (ValueError,UnicodeError): pass
+          for candidate in candidates:
+              c=configparser.ConfigParser(interpolation=None)
+              try: c.read_string(candidate)
+              except configparser.Error: continue
+              if c.has_section('gdrive') and c.get('gdrive','type',fallback='')=='drive':
+                  cfg=candidate
+                  break
+          if cfg is None: raise SystemExit('missing or unsupported rclone configuration')
+          with tempfile.TemporaryDirectory() as d:
+              p=pathlib.Path(d)/'config'
+              p.touch(mode=0o600)
+              p.write_text(cfg)
+              def run(args):
+                  r=subprocess.run(['rclone','--config',str(p),'--log-level','ERROR','--retries','1','--low-level-retries','2','--contimeout','15s','--timeout','60s']+args,capture_output=True,timeout=180)
+                  if r.returncode: raise SystemExit('scoped rclone operation failed')
+                  return r.stdout
+              root='gdrive:IROS26_Mag4D/bags/library_day_fwd_03'
+              files=json.loads(run(['lsjson',root,'--files-only','--hash']))
+              result['auth_pass']=True
+              save()
+              expected={'metadata.yaml':2467,'library_day_fwd_03_0.db3':1942474752}
+              if {f['Name']:f['Size'] for f in files}!=expected: raise SystemExit('inventory mismatch')
+              result['inventory_pass']=True
+              result['files']=[dict(path=f['Name'],bytes=f['Size'],md5=f.get('Hashes',{}).get('MD5')) for f in files]
+              save()
+              dst=pathlib.Path(d)/'metadata.yaml'
+              run(['copyto',root+'/metadata.yaml',str(dst)])
+              data=dst.read_bytes()
+              md5=hashlib.md5(data).hexdigest()
+              expected_md5=next(f['md5'] for f in result['files'] if f['path']=='metadata.yaml')
+              if len(data)!=2467 or not expected_md5 or md5!=expected_md5: raise SystemExit('metadata lock mismatch')
+              result.update(small_file_pass=True,metadata_sha256=hashlib.sha256(data).hexdigest())
+              save()
+          PY
+      - name: Upload compact evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mag4d-m2a-qualification
+          path: evidence/qualification.json
+          if-no-files-found: warn
+          retention-days: 14
