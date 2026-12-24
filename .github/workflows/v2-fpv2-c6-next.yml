@@ -1,0 +1,32 @@
+name: V2-06-C6 B C A4 inventory
+on:
+  push:
+    branches: [feature/v2-06-c6-a-fpv2-inventory]
+    paths: ['.github/workflows/v2-fpv2-c6-next.yml']
+permissions:
+  contents: read
+jobs:
+  inventory:
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [B, C, A4]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - if: matrix.task != 'A4'
+        run: sudo apt-get update -qq && sudo apt-get install -y rclone
+      - name: Scoped inventory
+        if: matrix.task != 'A4'
+        env:
+          DRIVE_CONFIG: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+        run: python3 v2/data/fpv2/c6_next_inventory.py ${{ matrix.task }}
+      - name: Disk budget
+        if: matrix.task == 'A4'
+        run: python3 v2/data/fpv2/c6_next_inventory.py A4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-c6-${{ matrix.task }}-inventory
+          path: c6-evidence/qualification.json
