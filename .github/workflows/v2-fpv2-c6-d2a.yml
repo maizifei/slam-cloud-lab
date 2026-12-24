@@ -1,0 +1,32 @@
+name: V2-06-C6 D2A sensor semantics
+on:
+  push:
+    branches: [feature/v2-06-c6-a-fpv2-inventory]
+    paths: ['.github/workflows/v2-fpv2-c6-d2a.yml']
+permissions:
+  contents: read
+jobs:
+  discovery:
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        sequence: [ugv_parking03, legged_grass01, handheld_room00, legged_transition00, legged_underground00, ugv_transition00]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y rclone p7zip-full python3-lz4
+      - name: Smoke test existing helper interfaces
+        run: |
+          PYTHONPATH=v2/data/fpv2 python3 -c "from probe import digest; from pathlib import Path; import hashlib; p=Path('v2/data/fpv2/c6_semantic_audit.py'); assert digest(p,'sha256')==hashlib.sha256(p.read_bytes()).hexdigest()"
+          python3 -m py_compile v2/data/fpv2/c6_semantic_audit.py
+      - name: Verify archive and inspect native topics
+        env:
+          DRIVE_CONFIG: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+        run: python3 v2/data/fpv2/c6_semantic_audit.py ${{ matrix.sequence }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-c6-d2a-${{ matrix.sequence }}
+          path: c6-evidence/qualification.json
