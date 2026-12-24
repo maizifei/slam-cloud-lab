@@ -1,0 +1,37 @@
+name: V2-06-C6 F2-A1-B HF source interface audit
+on:
+  push:
+    branches: [feature/v2-06-c6-a-fpv2-inventory]
+    paths: ['.github/workflows/v2-fpv2-c6-f2a1b.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect pinned frontend and existing native HF integration
+        run: |
+          mkdir -p f2a1b
+          git clone --branch ros2 --single-branch https://github.com/Liansheng-Wang/Super-LIO.git frontend
+          git -C frontend checkout --detach c13c5de2b7c714f1a7242fb9867d41a9ead53c74
+          git -C frontend rev-parse HEAD > f2a1b/frontend-revision.txt
+          git -C frontend grep -n -E 'child_frame_id|header.frame_id|publishOdom|publish_odom|lio/odom|T_I_L|lidar_imu' -- '*.cpp' '*.h' '*.hpp' '*.yaml' > f2a1b/frontend-interfaces.txt || true
+          git ls-files > f2a1b/repository-files.txt
+          git grep -n -i -E 'addGnss|addGps|gnssPosition|gnss.*lever|lever.*gnss|initialize.*heading|initYaw|holistic_fusion.git|HF_SHA|HF_COMMIT' -- '*.cpp' '*.h' '*.hpp' '*.sh' '*.yml' '*.py' > f2a1b/hf-interfaces.txt || true
+          git grep -n -E 'Native10Hz|Msn1HzLegacy|I2nav1HzLegacy|selectProfile' -- v2/algorithm > f2a1b/quality-profiles.txt
+          test -s f2a1b/frontend-interfaces.txt
+          test -s f2a1b/hf-interfaces.txt
+          python3 - <<'PY'
+          import pathlib,json,hashlib
+          p=pathlib.Path('f2a1b')
+          r={'source_audit_only':True,'hf_runtime':False,'pose_frame_verified':False,'gnss_rate_hz':2,'existing_quality_profiles_hz':[1,10],'reuse_existing_recovery_profile':False,'files':{f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in p.iterdir()}}
+          (p/'qualification.json').write_text(json.dumps(r,indent=2))
+          print(json.dumps(r))
+          PY
+          head -100 f2a1b/frontend-interfaces.txt
+          head -100 f2a1b/hf-interfaces.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v2-c6-f2a1b-source-audit
+          path: f2a1b/
