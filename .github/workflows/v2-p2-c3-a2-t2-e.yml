@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   inventory:
     runs-on: ubuntu-24.04
@@ -23,10 +24,12 @@ jobs:
           path: control
           ref: 4a53a87ff51292c80a3a68ad9934aa293bc5aa00
       - run: python3 -m venv .venv && .venv/bin/pip install requests==2.32.5 numpy==2.2.6 rosbags==0.11.11
-      - uses: actions/cache/restore@v4
+      - uses: actions/download-artifact@v4
         with:
-          path: transition-evidence/sensor.bag
-          key: msn-transition-raw-${{ matrix.sequence }}-255cb592
+          github-token: ${{ github.token }}
+          run-id: 51552509065
+          name: c3-a2-t2-d-${{ matrix.sequence }}
+          path: transition-evidence
       - name: Convert locked Transition sensors
         env:
           SEQUENCE: ${{ matrix.sequence }}
@@ -36,28 +39,18 @@ jobs:
           PYTHONPATH=experiments/run13c:experiments/run13a .venv/bin/python - <<'PY'
           import pathlib,json,hashlib,os,struct,bisect,shutil
           import numpy as np
-          import download as d
-          from remote_split import RemoteSplit
           from rtk_input import parse
           from rosbags.rosbag1 import Reader
           p=pathlib.Path('transition-evidence');p.mkdir(exist_ok=True)
           s=os.environ['SEQUENCE']
           lock=json.loads(pathlib.Path('control/v2/benchmark_pair/c3/msn-transition-lock.json').read_text())
-          slug='msn-de-transition'
-          rows=[dict(slug=slug,name=x['name'],totalBytes=d.size(x),creationDate=x.get('creationDate')) for x in d.list_files(slug)]
-          assert rows==lock['manifest']
-          rows.sort(key=lambda x:int(x['name'][-2:]) or 100)
-          receipts={}
-          with RemoteSplit(rows,p) as z:
-              entries=z.directory();assert entries==lock['members']
-              bag=next(x for x in entries if x['name'].startswith(s+'/') and x['name'].endswith('.bag'))
-              assert shutil.disk_usage(p).free>bag['bytes']+12*1024**3
-              for x in lock['sidecars']:
-                  if not x['member'].startswith(s+'/'):continue
-                  f=p/pathlib.Path(x['member']).name
-                  z.extract(next(e for e in entries if e['name']==x['member']),f)
-                  assert hashlib.sha256(f.read_bytes()).hexdigest()==x['sha256']
-              if not (p/'sensor.bag').exists(): z.extract(bag,p/'sensor.bag')
+          assert (p/'sensor.bag').is_file(), 'T2-D artifact missing raw bag'
+          for x in lock['sidecars']:
+              if not x['member'].startswith(s+'/'):continue
+              f=p/pathlib.Path(x['member']).name
+              assert f.is_file(),str(f)
+              assert hashlib.sha256(f.read_bytes()).hexdigest()==x['sha256'],str(f)
+          assert shutil.disk_usage(p).free>12*1024**3
           with (p/'sensor.bag').open('rb') as f: digest=hashlib.file_digest(f,'sha256').hexdigest()
           audit=json.loads(pathlib.Path('control/v2/benchmark_pair/c3/msn-transition-t2b-audit.json').read_text())['cases'][s]
           assert digest==audit['bag_sha256']
@@ -117,16 +110,13 @@ jobs:
           PY
       - uses: actions/cache/save@v4
         with:
-          path: |
-            transition-evidence/*.json
-            transition-evidence/*.pos
-            transition-evidence/*.TXT
-            transition-evidence/*.yaml
-            transition-evidence/ros2/conversion.jsonsensor.bag
-          key: msn-transition-raw-${{ matrix.sequence }}-255cb592
+          path: transition-evidence/ros2
+          key: msn-transition-ros2-${{ matrix.sequence }}-4a53a87-r1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: c3-a2-t2-e-${{ matrix.sequence }}
-          path: transition-evidence/
+          name: c3-a2-t2-e-r-${{ matrix.sequence }}
+          path: |
+            transition-evidence/ros2/conversion.json
+            transition-evidence/ros2/bag/metadata.yaml
           retention-days: 90
