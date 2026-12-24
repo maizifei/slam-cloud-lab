@@ -32,6 +32,7 @@ def audit(p):
     reports={k:dict(meta[k],**a.result()) for k,a in agg.items()}
     cross={k:nearest_deltas(agg['/os_cloud_node/points'].stamps,a.stamps) for k,a in agg.items() if k.endswith('/imu/data_raw')}
     left='/3dm_ins/gnss_left/fix';right='/3dm_ins/gnss_right/fix'
+    print(json.dumps({'semantic_summary':seq,'cloud':reports['/os_cloud_node/points'].get('point_layouts'),'point_time':reports['/os_cloud_node/points'].get('sampled_point_time_fields'),'static_tf':reports['/tf_static'].get('static_tf_edges'),'imu_timing':cross,'gnss_quality':{k:v['integer_histograms'] for k,v in reports.items() if k.endswith(('/fix_info','/dual_antenna_status'))}}))
     return {'topics':reports,'lidar_nearest_imu_header_abs_ns':cross,'gnss_pair_diagnostic':pair_fixes(agg[left].fixes,agg[right].fixes) if left in agg and right in agg else None,'semantic_admission':False}
 out=P('c6-evidence');out.mkdir(exist_ok=True)
 r={'sequence':seq,'discovery_pass':False,'executable':False,'source_lock':a}
