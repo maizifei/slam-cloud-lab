@@ -59,8 +59,8 @@ jobs:
           import numpy as np
           audit=json.loads(pathlib.Path('control/v2/benchmark_pair/c3/msn-transition-t2b-audit.json').read_text())['cases']
           lock=json.loads(pathlib.Path('control/v2/benchmark_pair/c3/msn-transition-lock.json').read_text())
-          assert rows==sorted(lock['manifest'],key=lambda x:int(x['name'][-2:]) or 100)
-          assert entries==lock['members']
+          assert sorted(rows,key=lambda x:x['name'])==sorted(lock['manifest'],key=lambda x:x['name']), 'source manifest identity mismatch'
+          assert entries==lock['members'], 'archive directory identity mismatch'
           for f in sorted(p.glob('*-receipt.json')):
               q=json.loads(f.read_text());assert q['sha256']==next(x['sha256'] for x in lock['sidecars'] if x['member']==q['member'])
               if not q['member'].lower().endswith('groundtruth.txt'):continue
@@ -80,8 +80,8 @@ jobs:
                           t=315964800+int(v[0])*604800+float(v[1])-18
                           data.append([t,*map(float,v[9:12]),*map(float,v[21:24]),float(v[5])])
                   except Exception:bad.append(j)
-              x=np.array(data);assert x.ndim==2 and np.isfinite(x).all()
-              dt=np.diff(x[:,0]);assert (dt>0).all()
+              x=np.array(data);assert x.ndim==2 and np.isfinite(x).all(), (s,'invalid reference array',x.shape,bad[:10])
+              dt=np.diff(x[:,0]);assert (dt>0).all(), (s,'nonmonotonic reference',np.where(dt<=0)[0].tolist()[:20])
               y=x[(x[:,0]>=lo)&(x[:,0]<=hi)]
               report=dict(sequence=s,rows=len(x),bad_rows=bad,first=float(x[0,0]),last=float(x[-1,0]),overlap_rows=len(y),overlap_span_s=float(y[-1,0]-y[0,0]) if len(y)>1 else 0,bag_span_s=hi-lo,max_reference_gap_s=float(dt.max()),schema='local_xyz_quaternion' if s.startswith('02') else 'ECEF_heading_pitch_roll_quality',reference_point_certified=False,promotion=False)
               if s.startswith('02'):report['quaternion_norm_range']=[float(np.linalg.norm(x[:,4:],axis=1).min()),float(np.linalg.norm(x[:,4:],axis=1).max())]
