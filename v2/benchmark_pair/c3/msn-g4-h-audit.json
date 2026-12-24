@@ -1,0 +1,809 @@
+{
+  "run_id": 51535376101,
+  "cases": {
+    "09_1225_outdoor_campus": {
+      "header_audit": {
+        "/livox/imu": {
+          "count": 116310,
+          "invalid": 0,
+          "reverse": 0,
+          "duplicates": 0,
+          "first": 1735116628.3157678,
+          "last": 1735117209.860521,
+          "bag_minus_header_quantiles_s": [
+            -0.110457366,
+            -0.10973527824,
+            -0.0931908625,
+            -0.07756416671,
+            -0.055506244
+          ]
+        },
+        "/livox/lidar": {
+          "count": 5814,
+          "invalid": 0,
+          "reverse": 0,
+          "duplicates": 0,
+          "first": 1735116628.4001617,
+          "last": 1735117209.7002966,
+          "bag_minus_header_quantiles_s": [
+            -0.00821434,
+            -0.00722308569,
+            0.010648508,
+            0.026362913829999998,
+            0.030195079
+          ]
+        },
+        "/byh_uav/ZEDF9P": {
+          "count": 581,
+          "invalid": 0,
+          "reverse": 0,
+          "duplicates": 0,
+          "first": 1735116629.000694,
+          "last": 1735117208.9839816,
+          "bag_minus_header_quantiles_s": [
+            0.000098632,
+            0.0001324576,
+            0.000360504,
+            0.005257920800000026,
+            0.012086611
+          ]
+        }
+      },
+      "sequence": "09_1225_outdoor_campus",
+      "bag_member": {
+        "name": "09_1225_outdoor_campus/2024-12-25-16-50-28.bag",
+        "bytes": 6968660591,
+        "compressed_bytes": 4886473200,
+        "crc32": 2261018401,
+        "method": 8,
+        "flags": 0,
+        "header": 64597609510,
+        "disk": 30,
+        "offset": 1683049510,
+        "limit": 69484082834
+      },
+      "topics": {
+        "/byh_uav/ADIS16470": {
+          "type": "byh_uav/msg/uav_imu",
+          "count": 116532,
+          "first_ns": 1735116628191580200,
+          "last_ns": 1735117209749289000,
+          "reverse": 0
+        },
+        "/byh_uav/BMI088": {
+          "type": "byh_uav/msg/uav_imu",
+          "count": 116559,
+          "first_ns": 1735116628205350000,
+          "last_ns": 1735117209750774300,
+          "reverse": 0
+        },
+        "/byh_uav/AK8975": {
+          "type": "byh_uav/msg/uav_magnet",
+          "count": 77649,
+          "first_ns": 1735116628205484800,
+          "last_ns": 1735117209752322800,
+          "reverse": 0
+        },
+        "/byh_uav/D435i": {
+          "type": "byh_uav/msg/uav_frequence",
+          "count": 11631,
+          "first_ns": 1735116628209283800,
+          "last_ns": 1735117209724298500,
+          "reverse": 0
+        },
+        "/livox/imu": {
+          "type": "sensor_msgs/msg/Imu",
+          "count": 116310,
+          "first_ns": 1735116628209579800,
+          "last_ns": 1735117209750275800,
+          "reverse": 0
+        },
+        "/byh_uav/RM3100": {
+          "type": "byh_uav/msg/uav_magnet",
+          "count": 96903,
+          "first_ns": 1735116628209887200,
+          "last_ns": 1735117209750799400,
+          "reverse": 0
+        },
+        "/sensor/cam0": {
+          "type": "sensor_msgs/msg/Image",
+          "count": 11628,
+          "first_ns": 1735116628355011600,
+          "last_ns": 1735117209715071700,
+          "reverse": 0
+        },
+        "/sensor/cam1": {
+          "type": "sensor_msgs/msg/Image",
+          "count": 11628,
+          "first_ns": 1735116628356396500,
+          "last_ns": 1735117209715794000,
+          "reverse": 0
+        },
+        "/livox/lidar": {
+          "type": "livox_ros_driver2/msg/CustomMsg",
+          "count": 5814,
+          "first_ns": 1735116628400758000,
+          "last_ns": 1735117209696348000,
+          "reverse": 0
+        },
+        "/byh_uav/ZEDF9P": {
+          "type": "byh_uav/msg/uav_gps",
+          "count": 581,
+          "first_ns": 1735116629002140200,
+          "last_ns": 1735117208984393200,
+          "reverse": 0
+        }
+      },
+      "common_sensor_start_utc": 1735116628.400758,
+      "common_sensor_end_utc": 1735117209.696348,
+      "rinex_headers": {
+        "alloy.24o": {
+          "MARKER NAME": "CREF0001",
+          "MARKER NUMBER": "A",
+          "REC # / TYPE / VERS": "5829R40052          TRIMBLE ALLOY       6.20",
+          "ANT # / TYPE": "TRM55971.00     NONE",
+          "APPROX POSITION XYZ": "-2267822.0915  5009409.3582  3220955.6053",
+          "TIME OF FIRST OBS": "2024    12    25     7    15    2.0000000     GPS"
+        },
+        "base.24o": {
+          "MARKER NAME": "0000",
+          "MARKER NUMBER": "",
+          "REC # / TYPE / VERS": "5948R40025          Trimble Alloy       6.12,21/JUL/2021",
+          "ANT # / TYPE": "",
+          "APPROX POSITION XYZ": "-2267808.6227  5009324.7699  3221016.8927",
+          "TIME OF FIRST OBS": "2024    12    25    08    50   15.0000000     GPS",
+          "TIME OF LAST OBS": "2024    12    25    09    09   38.0000000     GPS"
+        },
+        "ublox.24o": {
+          "MARKER NAME": "",
+          "MARKER NUMBER": "",
+          "REC # / TYPE / VERS": "",
+          "ANT # / TYPE": "",
+          "APPROX POSITION XYZ": "-2267687.6115  5009382.0970  3220956.5182",
+          "TIME OF FIRST OBS": "2024    12    25    08    50   15.0010000     GPS",
+          "TIME OF LAST OBS": "2024    12    25    09    09   38.0020000     GPS"
+        }
+      },
+      "solutions": {
+        "dual-header.pos": {
+          "scale": "GPST",
+          "rows": 513,
+          "overlap_fixed": 11,
+          "first_fixed_offset_s": 23.599241971969604,
+          "span_s": 51,
+          "max_gap_s": 14,
+          "first120_fixed": 11,
+          "max_cov_eigenvalue": 0.00034445637402212375,
+          "sha256": "f28034e29b3537daa1f27c0455b8b97b1fa8e2d9a00eed4943604d33a7ffd352",
+          "causal_header_matches_025s": 7,
+          "causal_header_dt_quantiles_s": [
+            0.0012052059173583984,
+            0.00954294204711914,
+            1.0053740739822388,
+            1.0095429420471191
+          ]
+        },
+        "forward.pos": {
+          "scale": "GPST",
+          "rows": 513,
+          "overlap_fixed": 55,
+          "first_fixed_offset_s": 0.5992419719696045,
+          "span_s": 201,
+          "max_gap_s": 69,
+          "first120_fixed": 52,
+          "max_cov_eigenvalue": 0.31949906987119514,
+          "sha256": "2903ad29d8224ca71f0bd3f779274b255272dc2375ca205af7d7206c58dbc25f",
+          "causal_header_matches_025s": 37,
+          "causal_header_dt_quantiles_s": [
+            0.00031304359436035156,
+            0.009354829788208008,
+            1.009804368019104,
+            1.0179169178009033
+          ]
+        },
+        "single-default.pos": {
+          "scale": "GPST",
+          "rows": 513,
+          "overlap_fixed": 55,
+          "first_fixed_offset_s": 0.5992419719696045,
+          "span_s": 201,
+          "max_gap_s": 69,
+          "first120_fixed": 52,
+          "max_cov_eigenvalue": 0.31949906987119514,
+          "sha256": "2903ad29d8224ca71f0bd3f779274b255272dc2375ca205af7d7206c58dbc25f",
+          "causal_header_matches_025s": 37,
+          "causal_header_dt_quantiles_s": [
+            0.00031304359436035156,
+            0.009354829788208008,
+            1.009804368019104,
+            1.0179169178009033
+          ]
+        },
+        "single-header-hold.pos": {
+          "scale": "GPST",
+          "rows": 513,
+          "overlap_fixed": 79,
+          "first_fixed_offset_s": 0.5992419719696045,
+          "span_s": 201,
+          "max_gap_s": 69,
+          "first120_fixed": 77,
+          "max_cov_eigenvalue": 0.31949906987119514,
+          "sha256": "1104c51974d9a567281cea9cd4739da25af955cb1e867b7c3dcd98d39e2026eb",
+          "causal_header_matches_025s": 50,
+          "causal_header_dt_quantiles_s": [
+            0.00031304359436035156,
+            0.01183772087097168,
+            1.010495162010193,
+            1.0179169178009033
+          ]
+        },
+        "single-header.pos": {
+          "scale": "GPST",
+          "rows": 513,
+          "overlap_fixed": 54,
+          "first_fixed_offset_s": 0.5992419719696045,
+          "span_s": 201,
+          "max_gap_s": 69,
+          "first120_fixed": 52,
+          "max_cov_eigenvalue": 0.31949906987119514,
+          "sha256": "0f8d8c2116eb104848208aaa0d313d24c5e488fe1c889203ce18702359f5de74",
+          "causal_header_matches_025s": 37,
+          "causal_header_dt_quantiles_s": [
+            0.00031304359436035156,
+            0.009233236312866211,
+            1.0098479390144348,
+            1.0179169178009033
+          ]
+        }
+      },
+      "base_certified": false,
+      "header_stamp_audit_pending": false,
+      "admission": false,
+      "promotion": false
+    },
+    "07_1128_outdoor_campus": {
+      "header_audit": {
+        "/livox/imu": {
+          "count": 118266,
+          "invalid": 0,
+          "reverse": 0,
+          "duplicates": 0,
+          "first": 1732782961.206354,
+          "last": 1732783552.5325665,
+          "bag_minus_header_quantiles_s": [
+            0.019818818,
+            0.02037026395,
+            0.035845484,
+            0.05359430405,
+            0.084142719
+          ]
+        },
+        "/livox/lidar": {
+          "count": 5913,
+          "invalid": 0,
+          "reverse": 0,
+          "duplicates": 0,
+          "first": 1732782961.200299,
+          "last": 1732783552.4004576,
+          "bag_minus_header_quantiles_s": [
+            0.121107312,
+            0.12202201028,
+            0.138553868,
+            0.15534303176,
+            0.180658453
+          ]
+        },
+        "/byh_uav/ZEDF9P": {
+          "count": 591,
+          "invalid": 0,
+          "reverse": 0,
+          "duplicates": 0,
+          "first": 1732782962.135949,
+          "last": 1732783552.132408,
+          "bag_minus_header_quantiles_s": [
+            0.00010823,
+            0.000152024,
+            0.000442601,
+            0.005687986000000017,
+            0.00827349
+          ]
+        }
+      },
+      "sequence": "07_1128_outdoor_campus",
+      "bag_member": {
+        "name": "07_1128_outdoor_campus/2024-11-28-16-36-01.bag",
+        "bytes": 7088016151,
+        "compressed_bytes": 4493197550,
+        "crc32": 3189131430,
+        "method": 8,
+        "flags": 0,
+        "header": 54947475226,
+        "disk": 26,
+        "offset": 421523226,
+        "limit": 59440672900
+      },
+      "topics": {
+        "/byh_uav/ADIS16470": {
+          "type": "byh_uav/msg/uav_imu",
+          "count": 118475,
+          "first_ns": 1732782961251048400,
+          "last_ns": 1732783552553437400,
+          "reverse": 0
+        },
+        "/livox/imu": {
+          "type": "sensor_msgs/msg/Imu",
+          "count": 118266,
+          "first_ns": 1732782961256306200,
+          "last_ns": 1732783552552581400,
+          "reverse": 0
+        },
+        "/sensor/cam0": {
+          "type": "sensor_msgs/msg/Image",
+          "count": 11827,
+          "first_ns": 1732782961258468600,
+          "last_ns": 1732783552550590700,
+          "reverse": 0
+        },
+        "/sensor/cam1": {
+          "type": "sensor_msgs/msg/Image",
+          "count": 11827,
+          "first_ns": 1732782961258643500,
+          "last_ns": 1732783552551290600,
+          "reverse": 0
+        },
+        "/byh_uav/BMI088": {
+          "type": "byh_uav/msg/uav_imu",
+          "count": 118509,
+          "first_ns": 1732782961266802200,
+          "last_ns": 1732783552553573600,
+          "reverse": 0
+        },
+        "/byh_uav/AK8975": {
+          "type": "byh_uav/msg/uav_magnet",
+          "count": 78919,
+          "first_ns": 1732782961267625000,
+          "last_ns": 1732783552551408000,
+          "reverse": 0
+        },
+        "/byh_uav/RM3100": {
+          "type": "byh_uav/msg/uav_magnet",
+          "count": 99237,
+          "first_ns": 1732782961274425600,
+          "last_ns": 1732783552548682000,
+          "reverse": 0
+        },
+        "/byh_uav/D435i": {
+          "type": "byh_uav/msg/uav_frequence",
+          "count": 11826,
+          "first_ns": 1732782961284169700,
+          "last_ns": 1732783552525178600,
+          "reverse": 0
+        },
+        "/livox/lidar": {
+          "type": "livox_ros_driver2/msg/CustomMsg",
+          "count": 5913,
+          "first_ns": 1732782961361656800,
+          "last_ns": 1732783552522514400,
+          "reverse": 0
+        },
+        "/byh_uav/ZEDF9P": {
+          "type": "byh_uav/msg/uav_gps",
+          "count": 591,
+          "first_ns": 1732782962137641200,
+          "last_ns": 1732783552132643600,
+          "reverse": 0
+        }
+      },
+      "common_sensor_start_utc": 1732782961.361657,
+      "common_sensor_end_utc": 1732783552.5225143,
+      "rinex_headers": {
+        "alloy.24o": {
+          "MARKER NAME": "CREF0001",
+          "MARKER NUMBER": "A",
+          "REC # / TYPE / VERS": "5829R40052          TRIMBLE ALLOY       6.20",
+          "ANT # / TYPE": "TRM55971.00     NONE",
+          "APPROX POSITION XYZ": "-2267822.0915  5009409.3582  3220955.6053",
+          "TIME OF FIRST OBS": "2024    11    28     7    15   51.0000000     GPS"
+        },
+        "base.24o": {
+          "MARKER NAME": "0000",
+          "MARKER NUMBER": "",
+          "REC # / TYPE / VERS": "5948R40025          Trimble Alloy       6.12,21/JUL/2021",
+          "ANT # / TYPE": "",
+          "APPROX POSITION XYZ": "-2267808.6227  5009324.7699  3221016.8927",
+          "TIME OF FIRST OBS": "2024    11    28    08    35   47.0000000     GPS",
+          "TIME OF LAST OBS": "2024    11    28    08    49   56.0000000     GPS"
+        },
+        "ublox.24o": {
+          "MARKER NAME": "",
+          "MARKER NUMBER": "",
+          "REC # / TYPE / VERS": "",
+          "ANT # / TYPE": "",
+          "APPROX POSITION XYZ": "-2267690.5618  5009388.7028  3220957.4179",
+          "TIME OF FIRST OBS": "2024    11    28    08    35   47.0020000     GPS",
+          "TIME OF LAST OBS": "2024    11    28    08    49   57.0030000     GPS"
+        }
+      },
+      "solutions": {
+        "dual-header.pos": {
+          "scale": "GPST",
+          "rows": 775,
+          "overlap_fixed": 20,
+          "first_fixed_offset_s": 0.638343095779419,
+          "span_s": 545,
+          "max_gap_s": 135,
+          "first120_fixed": 8,
+          "max_cov_eigenvalue": 0.0010166809368327516,
+          "sha256": "caede26eec0f2417e1c2a4eeadb93d0309ccbd9bdb11214bbf39b7e44e714573",
+          "causal_header_matches_025s": 20,
+          "causal_header_dt_quantiles_s": [
+            0.1007835865020752,
+            0.1358252763748169,
+            0.14890518188476562,
+            0.15520000457763672
+          ]
+        },
+        "forward.pos": {
+          "scale": "GPST",
+          "rows": 775,
+          "overlap_fixed": 70,
+          "first_fixed_offset_s": 0.638343095779419,
+          "span_s": 589,
+          "max_gap_s": 114,
+          "first120_fixed": 43,
+          "max_cov_eigenvalue": 13.339684774631648,
+          "sha256": "01b20c0544d88dd4945deb8a36e9cb7e684ae597b76d69b8612cc727a5f4e6d8",
+          "causal_header_matches_025s": 70,
+          "causal_header_dt_quantiles_s": [
+            0.10014820098876953,
+            0.14369213581085205,
+            0.15640240907669067,
+            0.16162395477294922
+          ]
+        },
+        "result_2024_10_28_16_35.pos": {
+          "scale": "GPST",
+          "rows": 821,
+          "overlap_fixed": 346,
+          "first_fixed_offset_s": 0.638343095779419,
+          "span_s": 590,
+          "max_gap_s": 178,
+          "first120_fixed": 90,
+          "max_cov_eigenvalue": 0.02318281956325519,
+          "sha256": "6d9dc580b4927eba0413115a18e3373c3fbc4a3627484566b7e66403f8586b29",
+          "causal_header_matches_025s": 346,
+          "causal_header_dt_quantiles_s": [
+            0.10014820098876953,
+            0.13690292835235596,
+            0.15431565046310425,
+            0.16436505317687988
+          ]
+        },
+        "single-default.pos": {
+          "scale": "GPST",
+          "rows": 775,
+          "overlap_fixed": 70,
+          "first_fixed_offset_s": 0.638343095779419,
+          "span_s": 589,
+          "max_gap_s": 114,
+          "first120_fixed": 43,
+          "max_cov_eigenvalue": 13.339684774631648,
+          "sha256": "01b20c0544d88dd4945deb8a36e9cb7e684ae597b76d69b8612cc727a5f4e6d8",
+          "causal_header_matches_025s": 70,
+          "causal_header_dt_quantiles_s": [
+            0.10014820098876953,
+            0.14369213581085205,
+            0.15640240907669067,
+            0.16162395477294922
+          ]
+        },
+        "single-header-hold.pos": {
+          "scale": "GPST",
+          "rows": 775,
+          "overlap_fixed": 90,
+          "first_fixed_offset_s": 0.638343095779419,
+          "span_s": 589,
+          "max_gap_s": 114,
+          "first120_fixed": 64,
+          "max_cov_eigenvalue": 13.339684774631648,
+          "sha256": "0a82ed7063b74dd1cae89b9a306f1c96ab4e86e781cebe2428f8c794bba12553",
+          "causal_header_matches_025s": 90,
+          "causal_header_dt_quantiles_s": [
+            0.10014820098876953,
+            0.1444242000579834,
+            0.15640240907669067,
+            0.16162395477294922
+          ]
+        },
+        "single-header.pos": {
+          "scale": "GPST",
+          "rows": 775,
+          "overlap_fixed": 68,
+          "first_fixed_offset_s": 0.638343095779419,
+          "span_s": 589,
+          "max_gap_s": 114,
+          "first120_fixed": 42,
+          "max_cov_eigenvalue": 13.339684774631648,
+          "sha256": "4cbddb54866ff85bc1b4b55a60197dd215704513e8457d9dfa877b35919a0e98",
+          "causal_header_matches_025s": 68,
+          "causal_header_dt_quantiles_s": [
+            0.10014820098876953,
+            0.14418566226959229,
+            0.15643566846847534,
+            0.16162395477294922
+          ]
+        }
+      },
+      "base_certified": false,
+      "header_stamp_audit_pending": false,
+      "admission": false,
+      "promotion": false
+    },
+    "08_1225_outdoor_campus": {
+      "header_audit": {
+        "/livox/imu": {
+          "count": 131239,
+          "invalid": 0,
+          "reverse": 0,
+          "duplicates": 0,
+          "first": 1735114621.9284477,
+          "last": 1735115278.1192534,
+          "bag_minus_header_quantiles_s": [
+            -0.098048063,
+            -0.0978068209,
+            -0.044562748,
+            0.026088705539999986,
+            0.047269516
+          ]
+        },
+        "/livox/lidar": {
+          "count": 6562,
+          "invalid": 0,
+          "reverse": 0,
+          "duplicates": 0,
+          "first": 1735114621.9000118,
+          "last": 1735115278.000245,
+          "bag_minus_header_quantiles_s": [
+            0.003901213,
+            0.00464986415,
+            0.058990329,
+            0.12883519907000002,
+            0.137268549
+          ]
+        },
+        "/byh_uav/ZEDF9P": {
+          "count": 657,
+          "invalid": 0,
+          "reverse": 0,
+          "duplicates": 0,
+          "first": 1735114622.0193388,
+          "last": 1735115278.108969,
+          "bag_minus_header_quantiles_s": [
+            0.000097634,
+            0.00012147932,
+            0.000366407,
+            0.006654971639999993,
+            0.012428899
+          ]
+        }
+      },
+      "sequence": "08_1225_outdoor_campus",
+      "bag_member": {
+        "name": "08_1225_outdoor_campus/2024-12-25-16-17-01.bag",
+        "bytes": 7864612813,
+        "compressed_bytes": 5081109651,
+        "crc32": 3836376054,
+        "method": 8,
+        "flags": 0,
+        "header": 59515579683,
+        "disk": 28,
+        "offset": 795323683,
+        "limit": 64596689458
+      },
+      "topics": {
+        "/byh_uav/BMI088": {
+          "type": "byh_uav/msg/uav_imu",
+          "count": 131531,
+          "first_ns": 1735114621741624300,
+          "last_ns": 1735115278139734800,
+          "reverse": 0
+        },
+        "/byh_uav/ADIS16470": {
+          "type": "byh_uav/msg/uav_imu",
+          "count": 131507,
+          "first_ns": 1735114621741624600,
+          "last_ns": 1735115278139698000,
+          "reverse": 0
+        },
+        "/byh_uav/AK8975": {
+          "type": "byh_uav/msg/uav_magnet",
+          "count": 87586,
+          "first_ns": 1735114621741662500,
+          "last_ns": 1735115278143125200,
+          "reverse": 0
+        },
+        "/byh_uav/D435i": {
+          "type": "byh_uav/msg/uav_frequence",
+          "count": 13125,
+          "first_ns": 1735114621764330200,
+          "last_ns": 1735115278102081300,
+          "reverse": 0
+        },
+        "/byh_uav/RM3100": {
+          "type": "byh_uav/msg/uav_magnet",
+          "count": 110135,
+          "first_ns": 1735114621836485600,
+          "last_ns": 1735115278140200000,
+          "reverse": 0
+        },
+        "/livox/imu": {
+          "type": "sensor_msgs/msg/Imu",
+          "count": 131239,
+          "first_ns": 1735114621838155500,
+          "last_ns": 1735115278145352000,
+          "reverse": 0
+        },
+        "/livox/lidar": {
+          "type": "livox_ros_driver2/msg/CustomMsg",
+          "count": 6562,
+          "first_ns": 1735114621913282300,
+          "last_ns": 1735115278127950000,
+          "reverse": 0
+        },
+        "/sensor/cam0": {
+          "type": "sensor_msgs/msg/Image",
+          "count": 13122,
+          "first_ns": 1735114621941525200,
+          "last_ns": 1735115278130428700,
+          "reverse": 0
+        },
+        "/sensor/cam1": {
+          "type": "sensor_msgs/msg/Image",
+          "count": 13122,
+          "first_ns": 1735114621947359000,
+          "last_ns": 1735115278131604700,
+          "reverse": 0
+        },
+        "/byh_uav/ZEDF9P": {
+          "type": "byh_uav/msg/uav_gps",
+          "count": 657,
+          "first_ns": 1735114622019904500,
+          "last_ns": 1735115278109250300,
+          "reverse": 0
+        }
+      },
+      "common_sensor_start_utc": 1735114621.9132824,
+      "common_sensor_end_utc": 1735115278.1279502,
+      "rinex_headers": {
+        "alloy.24o": {
+          "MARKER NAME": "CREF0001",
+          "MARKER NUMBER": "A",
+          "REC # / TYPE / VERS": "5829R40052          TRIMBLE ALLOY       6.20",
+          "ANT # / TYPE": "TRM55971.00     NONE",
+          "APPROX POSITION XYZ": "-2267822.0915  5009409.3582  3220955.6053",
+          "TIME OF FIRST OBS": "2024    12    25     7    15    2.0000000     GPS"
+        },
+        "base.24o": {
+          "MARKER NAME": "0000",
+          "MARKER NUMBER": "",
+          "REC # / TYPE / VERS": "5948R40025          Trimble Alloy       6.12,21/JUL/2021",
+          "ANT # / TYPE": "",
+          "APPROX POSITION XYZ": "-2267808.6227  5009324.7699  3221016.8927",
+          "TIME OF FIRST OBS": "2024    12    25    08    17   01.0000000     GPS",
+          "TIME OF LAST OBS": "2024    12    25    08    28   40.0000000     GPS"
+        },
+        "ublox.24o": {
+          "MARKER NAME": "",
+          "MARKER NUMBER": "",
+          "REC # / TYPE / VERS": "",
+          "ANT # / TYPE": "",
+          "APPROX POSITION XYZ": "-2267683.7704  5009366.1140  3220948.6065",
+          "TIME OF FIRST OBS": "2024    12    25    08    17   00.9960000     GPS",
+          "TIME OF LAST OBS": "2024    12    25    08    28   39.9970000     GPS"
+        }
+      },
+      "solutions": {
+        "dual-header.pos": {
+          "scale": "GPST",
+          "rows": 670,
+          "overlap_fixed": 31,
+          "first_fixed_offset_s": 0.08671760559082031,
+          "span_s": 435,
+          "max_gap_s": 202.99900007247925,
+          "first120_fixed": 22,
+          "max_cov_eigenvalue": 0.0003455044355417995,
+          "sha256": "0caead94fb78d6b4141adb97ec3870d8f0da4bf24ce77faac6ed69d1e9928d46",
+          "causal_header_matches_025s": 27,
+          "causal_header_dt_quantiles_s": [
+            0.007258415222167969,
+            0.01933884620666504,
+            1.0147660970687866,
+            1.020679235458374
+          ]
+        },
+        "forward.pos": {
+          "scale": "GPST",
+          "rows": 670,
+          "overlap_fixed": 44,
+          "first_fixed_offset_s": 0.08671760559082031,
+          "span_s": 450,
+          "max_gap_s": 167,
+          "first120_fixed": 35,
+          "max_cov_eigenvalue": 1.2413681885905932,
+          "sha256": "95147afba58cfe01136cb2e3498819ee6faaec01ec8c419486968f7338491f05",
+          "causal_header_matches_025s": 34,
+          "causal_header_dt_quantiles_s": [
+            0.007139682769775391,
+            0.02065408229827881,
+            1.01690114736557,
+            1.0218889713287354
+          ]
+        },
+        "single-default.pos": {
+          "scale": "GPST",
+          "rows": 670,
+          "overlap_fixed": 44,
+          "first_fixed_offset_s": 0.08671760559082031,
+          "span_s": 450,
+          "max_gap_s": 167,
+          "first120_fixed": 35,
+          "max_cov_eigenvalue": 1.2413681885905932,
+          "sha256": "95147afba58cfe01136cb2e3498819ee6faaec01ec8c419486968f7338491f05",
+          "causal_header_matches_025s": 34,
+          "causal_header_dt_quantiles_s": [
+            0.007139682769775391,
+            0.02065408229827881,
+            1.01690114736557,
+            1.0218889713287354
+          ]
+        },
+        "single-header-hold.pos": {
+          "scale": "GPST",
+          "rows": 670,
+          "overlap_fixed": 68,
+          "first_fixed_offset_s": 0.08671760559082031,
+          "span_s": 450,
+          "max_gap_s": 176,
+          "first120_fixed": 59,
+          "max_cov_eigenvalue": 1.2392687117402093,
+          "sha256": "d42bf53d862e86f712054e85c1e0c9b4b74b9d5cfd08f38065a55cf7609a009b",
+          "causal_header_matches_025s": 55,
+          "causal_header_dt_quantiles_s": [
+            0.002744913101196289,
+            0.018192410469055176,
+            1.0170708060264588,
+            1.0218889713287354
+          ]
+        },
+        "single-header.pos": {
+          "scale": "GPST",
+          "rows": 670,
+          "overlap_fixed": 46,
+          "first_fixed_offset_s": 0.08671760559082031,
+          "span_s": 450,
+          "max_gap_s": 167,
+          "first120_fixed": 35,
+          "max_cov_eigenvalue": 1.2413681885905932,
+          "sha256": "35f534b875f5c5577c9fe64c7e3d9f5dbace71d74107b1d9d9ba74707a25652b",
+          "causal_header_matches_025s": 36,
+          "causal_header_dt_quantiles_s": [
+            0.007139682769775391,
+            0.020888805389404297,
+            1.0161810517311096,
+            1.0218889713287354
+          ]
+        }
+      },
+      "base_certified": false,
+      "header_stamp_audit_pending": false,
+      "admission": false,
+      "promotion": false
+    }
+  },
+  "deferred": [
+    "08_1225_outdoor_campus",
+    "09_1225_outdoor_campus"
+  ],
+  "promotion": false,
+  "note": "Summary epoch ns may round; original artifacts authoritative."
+}
