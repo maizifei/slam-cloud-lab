@@ -1,4 +1,4 @@
-name: V2-06-C6 D2B LIO conversion
+name: V2-06-C6 D2B-R2 full LIO conversion
 on:
   push:
     branches: [feature/v2-06-c6-a-fpv2-inventory]
@@ -11,7 +11,7 @@ jobs:
       fail-fast: false
       max-parallel: 3
       matrix:
-        sequence: [ugv_parking03, legged_grass01, handheld_room00]
+        sequence: [legged_transition00, legged_underground00, ugv_transition00]
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     steps:
@@ -34,5 +34,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v2-c6-d2b-${{ matrix.sequence }}
+          name: v2-c6-d2br2-${{ matrix.sequence }}
           path: c6-evidence/qualification.json
