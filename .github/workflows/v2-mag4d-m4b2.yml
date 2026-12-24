@@ -1,0 +1,35 @@
+name: V2-MAG4D-M4-B2
+on:
+  push:
+    branches: [experiment/v2-benchmark-mag4d]
+    paths: [.github/workflows/v2-mag4d-m4b2.yml]
+permissions:
+  contents: read
+jobs:
+  source-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect pinned algorithm input implementation
+        run: |
+          mkdir -p evidence
+          git clone --filter=blob:none https://github.com/Liansheng-Wang/Super-LIO.git /tmp/super-lio
+          cd /tmp/super-lio
+          git rev-parse HEAD > "$GITHUB_WORKSPACE/evidence/upstream-revision.txt"
+          git grep -n -E 'imu_type|lidar_type|offset_time|CustomMsg|PointCloud2|lidar_imu|gravity_norm|timebase' -- '*.cpp' '*.hpp' '*.h' '*.yaml' > "$GITHUB_WORKSPACE/evidence/input-source.txt"
+          cd "$GITHUB_WORKSPACE"
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          c=json.loads(Path('v2/data/mag4d/calibration-source.json').read_text())
+          a,b=c['T_lidar_imu'],c['T_imu_lidar']
+          assert all(abs(sum(a[i*4+k]*b[k*4+j] for k in range(4))-(i==j))<1e-12 for i in range(4) for j in range(4))
+          Path('evidence/calibration-check.json').write_text(json.dumps(dict(inverse_pass=True,source=c['source'],algorithm_revision=Path('evidence/upstream-revision.txt').read_text().strip(),algorithm_compatibility_verified=False,promotion=False),indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mag4d-m4b2-source-audit
+          path: evidence/
+          retention-days: 14
