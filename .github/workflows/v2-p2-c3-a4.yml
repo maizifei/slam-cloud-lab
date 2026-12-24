@@ -1,0 +1,82 @@
+name: V2 P2 C3-A4 unified baseline and B1 diagnostic
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/v2-p2-c3-a4.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  baseline:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import pathlib,json,hashlib
+          p=pathlib.Path('v2/benchmark_pair/c3')
+          names=['rtk-summary.json','msn-summary.json','i2nav-gnss-baseline.json','msn-transition-paired.json','benchmark-report-v0.2.md','catalog.json']
+          out={}
+          for n in names:
+              f=p/n;out[n]=dict(sha256=hashlib.sha256(f.read_bytes()).hexdigest(),bytes=f.stat().st_size)
+          t=json.loads((p/'msn-transition-paired.json').read_text())
+          assert t['promotion']==False and len(t['cases'])==2
+          report=dict(sources=out,existing_baseline_count=17,conditional_negative_count=2,conditional=t['cases'],promotion=False,policy='No pooled cross-dataset RMSE; no parameter tuning; preserve negative cases')
+          pathlib.Path('baseline-lock.json').write_text(json.dumps(report,indent=2));print('A4_LOCK',json.dumps(report))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c3-a4-baseline-lock
+          path: baseline-lock.json
+  diagnostic:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        sequence: [02_0521_indoor_transition, 03_0521_indoor_transition]
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51559406233
+          name: c3-a2-t3-native-${{ matrix.sequence }}
+          path: replay
+      - run: pip install numpy==2.2.6
+      - name: Reference-free LIO HF relative motion diagnostic
+        env:
+          SEQUENCE: ${{ matrix.sequence }}
+        run: |
+          python - <<'PY'
+          import pathlib,numpy as np,json,os
+          p=pathlib.Path('replay');s=os.environ['SEQUENCE']
+          def load(n):
+              f=list(p.rglob(n));assert len(f)==1,(n,f)
+              x=np.loadtxt(f[0]);assert x.ndim==2 and x.shape[1]==8 and np.isfinite(x).all() and (np.diff(x[:,0])>0).all()
+              return x
+          l=load('lio_local.tum');h=load('traj_online.txt')
+          t=l[:,0];i=np.clip(np.searchsorted(h[:,0],t),1,len(h)-1)
+          ok=(t>=h[0,0])&(t<=h[-1,0])&(h[i,0]-h[i-1,0]<=.15)
+          t=t[ok];a=l[ok,1:4];b=np.column_stack([np.interp(t,h[:,0],h[:,j]) for j in range(1,4)])
+          last=1747800545 if s.startswith('02') else 1747802160
+          fit=(t>=last-30)&(t<last);assert fit.sum()>20
+          u=a[fit]-a[fit].mean(0);v=b[fit]-b[fit].mean(0)
+          assert np.linalg.norm(np.ptp(u[:,:2],axis=0))>.5
+          yaw=np.arctan2(np.sum(u[:,0]*v[:,1]-u[:,1]*v[:,0]),np.sum(u[:,:2]*v[:,:2]))
+          c,d=np.cos(yaw),np.sin(yaw);R=np.array([[c,-d,0],[d,c,0],[0,0,1]])
+          y=a@R.T;y+=b[fit].mean(0)-y[fit].mean(0)
+          U,S,V=np.linalg.svd(u.T@v);D=np.diag([1,1,np.linalg.det(U@V)]);Q=U@D@V
+          z=a@Q;z+=b[fit].mean(0)-z[fit].mean(0)
+          def stats(e):
+              return dict(n=len(e),rms3d=float(np.sqrt(np.mean(np.sum(e*e,axis=1)))),rmsxy=float(np.sqrt(np.mean(np.sum(e[:,:2]**2,axis=1)))),rmsz=float(np.sqrt(np.mean(e[:,2]**2))))
+          out=dict(sequence=s,fit_count=int(fit.sum()),yaw_rad=float(yaw),fit_singular_values=S.tolist(),rigid_rotation=Q.T.tolist(),tilt_deg=float(np.rad2deg(np.arccos(np.clip(Q[2,2],-1,1)))),yaw_fit=stats((b-y)[fit]),rigid_fit=stats((b-z)[fit]),windows={},files=[str(f.relative_to(p)) for f in p.rglob('*') if f.is_file()],promotion=False)
+          for start,end in [(0,60),(60,120),(120,180),(180,300),(300,400)]:
+              m=(t>=last+start)&(t<last+end)
+              if m.any():out['windows'][str(start)]=dict(yaw=stats((b-y)[m]),rigid=stats((b-z)[m]))
+          pathlib.Path('diagnostic.json').write_text(json.dumps(out,indent=2));print('B1_DIAG',json.dumps(out))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c3-b1-transition-${{ matrix.sequence }}
+          path: diagnostic.json
