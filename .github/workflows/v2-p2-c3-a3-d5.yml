@@ -1,0 +1,90 @@
+name: V2 P2 C3-A3-D5 i2Nav parking GNSS availability audit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/v2-p2-c3-a3-d5.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        sequence: [parking01, parking02]
+    env:
+      SEQUENCE: ${{ matrix.sequence }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate embedded Python before acquisition
+        run: |
+          python3 - <<'PY'
+          import pathlib,re
+          t=pathlib.Path('.github/workflows/v2-p2-c3-a3-d5.yml').read_text()
+          blocks=re.findall(r"^          (?:python3|\.venv/bin/python) - <<'PY'\n(.*?)^          PY$",t,re.M|re.S)
+          assert len(blocks)>=3
+          for i,b in enumerate(blocks):
+              compile('\n'.join(x[10:] for x in b.splitlines()),f'workflow-block-{i}','exec')
+          print('All embedded Python blocks compile')
+          PY
+      - run: sudo apt-get update && sudo apt-get install -y rclone
+      - name: Acquire manifest-locked full sequence
+        env:
+          RCLONE_CONFIG_TEXT: ${{ secrets.ONEDRIVE_RCLONE_CONFIG }}
+        run: |
+          python3 - <<'PY'
+          import os,json,pathlib,tempfile,subprocess,hashlib
+          s=os.environ['SEQUENCE'];p=pathlib.Path('evidence');p.mkdir(exist_ok=True)
+          lock=json.loads(pathlib.Path('v2/data/catalog.json').read_text())['datasets']['i2nav-robot']['source']
+          case=json.loads(pathlib.Path('v2/benchmark_pair/c3/i2nav-source-lock.json').read_text())['cases'][s]
+          secret=os.environ.pop('RCLONE_CONFIG_TEXT','');assert secret
+          with tempfile.TemporaryDirectory() as td:
+              cfg=pathlib.Path(td)/'rclone.conf';cfg.write_text(secret);cfg.chmod(0o600)
+              args=['rclone','--config',str(cfg)]
+              flags=['--onedrive-drive-id',lock['drive_id'],'--onedrive-root-folder-id',lock['root_folder_id']]
+              rows=json.loads(subprocess.check_output(args+['lsjson',lock['remote']+':',*flags,'--recursive']))
+              rows=sorted([x for x in rows if not x['IsDir'] and (x['Path'].startswith(s+'/') or x['Path']=='calibration.yaml')],key=lambda x:x['Path'])
+              assert hashlib.sha256(json.dumps(rows,sort_keys=True).encode()).hexdigest()==case['source_manifest_sha256']
+              files=rows
+              import shutil
+              assert shutil.disk_usage('.').free>sum(x['Size'] for x in files)+12*1024**3
+              pathlib.Path('selected.txt').write_text(''.join(x['Path']+'\n' for x in files))
+              subprocess.run(args+['copy',lock['remote']+':','sidecars',*flags,'--files-from','selected.txt','--transfers','2','--stats','30s','--stats-one-line','--log-level','INFO','--contimeout','30s','--timeout','5m','--retries','3'],check=True)
+          result={}
+          for x in files:
+              f=pathlib.Path('sidecars')/x['Path'];assert f.stat().st_size==x['Size']
+              result[x['Path']]=dict(bytes=x['Size'],sha256=hashlib.file_digest(f.open('rb'),'sha256').hexdigest())
+          (p/'source.json').write_text(json.dumps(result,indent=2))
+          PY
+      - name: Inspect ROS1 bag index and GNSS message semantics
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install rosbags==0.11.11
+          .venv/bin/python - <<'PY'
+          import pathlib,os,json,collections,math
+          from rosbags.highlevel import AnyReader
+          s=os.environ['SEQUENCE'];bag=pathlib.Path('sidecars')/s/(s+'.bag')
+          with AnyReader([bag]) as r:
+              topics=[dict(topic=c.topic,type=c.msgtype,count=c.msgcount) for c in r.connections]
+              wanted=[c for c in r.connections if c.msgtype=='sensor_msgs/msg/NavSatFix']
+              stats={}
+              for c,t,raw in r.messages(connections=wanted) if wanted else []:
+                  m=r.deserialize(raw,c.msgtype)
+                  q=stats.setdefault(c.topic,dict(count=0,status={},finite=0,positive_cov=0,first_ns=t,last_ns=t))
+                  q['count']+=1;q['last_ns']=t
+                  key=str(m.status.status);q['status'][key]=q['status'].get(key,0)+1
+                  q['finite']+=int(all(math.isfinite(x) for x in [m.latitude,m.longitude,m.altitude]))
+                  q['positive_cov']+=int(all(math.isfinite(m.position_covariance[i]) and m.position_covariance[i]>0 for i in [0,4,8]))
+              out=dict(sequence=s,topics=topics,start_ns=r.start_time,end_ns=r.end_time,duration_ns=r.duration,gnss=stats,promotion=False)
+          pathlib.Path('evidence/bag-audit.json').write_text(json.dumps(out,indent=2))
+          print(json.dumps(out))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c3-a3-d5-${{ matrix.sequence }}
+          path: evidence/
+          retention-days: 90
