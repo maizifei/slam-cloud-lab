@@ -1,0 +1,86 @@
+name: V2-MAG4D-M4-A
+on:
+  push:
+    branches: [experiment/v2-benchmark-mag4d]
+    paths: [.github/workflows/v2-mag4d-m4a.yml]
+permissions:
+  contents: read
+jobs:
+  acquire:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+      - name: Initialize evidence
+        run: |
+          mkdir -p evidence
+          echo '{"experiment_id":"V2-MAG4D-M4-A","source_pass":false,"promotion":false}' > evidence/qualification.json
+      - name: Install rclone python3-yaml
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends rclone
+          rclone version
+      - name: Install CDR reader
+        run: |
+          python3 -m venv /tmp/mag4d-probe-venv
+          sudo useradd --system --no-create-home mag4d-check
+          /tmp/mag4d-probe-venv/bin/pip install 'rosbags==0.10.11' pyyaml
+      - name: Acquire locked source
+        env:
+          RCLONE_SECRET: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+        run: |
+          sudo --preserve-env=RCLONE_SECRET /tmp/mag4d-probe-venv/bin/python - <<'PY'
+          import sys,os,json,pathlib,tempfile,time,hashlib
+          sys.path.insert(0,'v2/data/plugins')
+          import gdrive
+          sys.path.insert(0,'v2/data/mag4d')
+          import sqlite_candidate, yaml, isolation_candidate
+          r=json.loads(pathlib.Path('v2/data/mag4d/m2b-request.json').read_text())
+          r['files'] += [x for x in json.loads(pathlib.Path('v2/data/mag4d/reference-map-lock.json').read_text())['files'] if x['path'] in ('poses/library_day_fwd_03.csv',)]
+          out=pathlib.Path('evidence/qualification.json')
+          result=dict(experiment_id='V2-MAG4D-M4-A',source_run=51583254526,source_artifact=17767217073,provider_sha256=hashlib.sha256(pathlib.Path(gdrive.__file__).read_bytes()).hexdigest(),source_pass=False,promotion=False,executable_catalog=False,files=[])
+          def save(): out.write_text(json.dumps(result,indent=2))
+          def report(files):
+              result['files']=list(files)
+              save()
+          save()
+          start=time.monotonic()
+          with tempfile.TemporaryDirectory(prefix='mag4d-private-') as d:
+              paths=gdrive.acquire(r['source'],r['files'],pathlib.Path(d)/'download',os.environ.pop('RCLONE_SECRET',''),report)
+              if len(paths)!=len(r['files']): raise ValueError('incomplete source')
+              result.update(source_pass=True,elapsed_seconds=time.monotonic()-start,structure_pass=False)
+              save()
+              expected_paths={x['path'] for x in r['files']}
+              if set(paths)!=expected_paths or not all(p.is_file() for p in paths.values()):
+                  raise ValueError('provider path mapping incomplete')
+              db_path=paths['bags/library_day_fwd_03/library_day_fwd_03_0.db3']
+              meta_path=paths['bags/library_day_fwd_03/metadata.yaml']
+              result['provider_mapping_pass']=True
+              save()
+              with db_path.open('rb') as stream:
+                  if stream.read(16)!=b'SQLite format 3\x00': raise ValueError('invalid SQLite header')
+              info=sqlite_candidate.inspect(db_path)
+              result['sqlite']=info
+              save()
+              meta=yaml.safe_load(meta_path.read_text())['rosbag2_bagfile_information']
+              expected={x['topic_metadata']['name']:(x['topic_metadata']['type'],x['message_count']) for x in meta['topics_with_message_count']}
+              actual={x['name']:(x['type'],x['count']) for x in info['topics']}
+              result['metadata_comparison']={'storage':meta['storage_identifier'],'expected_count':meta['message_count'],'actual_count':info['message_count'],'topic_match':expected==actual}
+              save()
+              if meta['storage_identifier']!='sqlite3' or meta['message_count']!=info['message_count'] or expected!=actual:
+                  raise ValueError('metadata and SQLite mismatch')
+              result.update(structure_pass=True,storage_identifier=meta['storage_identifier'],metadata_version=meta['version'])
+              save()
+              result['conversion']=isolation_candidate.build(db_path,paths['poses/library_day_fwd_03.csv'],pathlib.Path(d)/'bundle',result['files'])
+              result['conversion_pass']=True
+              save()
+              print(json.dumps(result['conversion'],indent=2))
+          PY
+      - name: Upload evidence only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mag4d-m4a-qualification
+          path: evidence/qualification.json
+          if-no-files-found: warn
+          retention-days: 14
