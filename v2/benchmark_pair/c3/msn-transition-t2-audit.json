@@ -1,0 +1,385 @@
+{
+  "run_id": 51544945023,
+  "cases": {
+    "01_0521_indoor_transition": {
+      "sequence": "01_0521_indoor_transition",
+      "bag_sha256": "438216c7dce8ad43269762576ff7ccd2df6b8caa64afa5a62801d845b95a639c",
+      "bag_member": {
+        "name": "01_0521_indoor_transition/2025-05-21-10-42-54.bag",
+        "bytes": 6002824358,
+        "compressed_bytes": 4030560907,
+        "crc32": 3692174597,
+        "method": 8,
+        "flags": 0,
+        "header": 8271157,
+        "disk": 0,
+        "offset": 8271157,
+        "limit": 4038832191
+      },
+      "topics": {
+        "/livox/imu": {
+          "type": "sensor_msgs/msg/Imu",
+          "count": 103500,
+          "first_ns": "1747795375080687238",
+          "last_ns": "1747795892582798251",
+          "header_count": 103500,
+          "header_first": 1747795375.0780196,
+          "header_last": 1747795892.578296,
+          "reverse": 0,
+          "duplicates": 0,
+          "offset_quantiles": [
+            0.00184215,
+            0.0034583295,
+            0.04916521
+          ]
+        },
+        "/byh_uav/BMI088": {
+          "type": "byh_uav/msg/uav_imu",
+          "count": 103701,
+          "first_ns": "1747795375081716581",
+          "last_ns": "1747795892576462597"
+        },
+        "/byh_uav/ADIS16470": {
+          "type": "byh_uav/msg/uav_imu",
+          "count": 103578,
+          "first_ns": "1747795375085095627",
+          "last_ns": "1747795892575942195"
+        },
+        "/byh_uav/AK8975": {
+          "type": "byh_uav/msg/uav_magnet",
+          "count": 68733,
+          "first_ns": "1747795375085145805",
+          "last_ns": "1747795892572709278"
+        },
+        "/byh_uav/RM3100": {
+          "type": "byh_uav/msg/uav_magnet",
+          "count": 89738,
+          "first_ns": "1747795375087016709",
+          "last_ns": "1747795892576285375"
+        },
+        "/byh_uav/D435i": {
+          "type": "byh_uav/msg/uav_frequence",
+          "count": 9910,
+          "first_ns": "1747795375087348367",
+          "last_ns": "1747795892548176581"
+        },
+        "/nlink_linktrack_tagframe0": {
+          "type": "nlink_parser/msg/LinktrackTagframe0",
+          "count": 76501,
+          "first_ns": "1747795375092487401",
+          "last_ns": "1747795892580891750"
+        },
+        "/sensor/cam0": {
+          "type": "sensor_msgs/msg/Image",
+          "count": 9805,
+          "first_ns": "1747795375094512806",
+          "last_ns": "1747795892548674167"
+        },
+        "/sensor/cam1": {
+          "type": "sensor_msgs/msg/Image",
+          "count": 9805,
+          "first_ns": "1747795375095415458",
+          "last_ns": "1747795892549395217"
+        },
+        "/livox/lidar": {
+          "type": "livox_ros_driver2/msg/CustomMsg",
+          "count": 5175,
+          "first_ns": "1747795375106761495",
+          "last_ns": "1747795892512135340",
+          "header_count": 5175,
+          "header_first": 1747795375.000136,
+          "header_last": 1747795892.4002988,
+          "reverse": 0,
+          "duplicates": 0,
+          "offset_quantiles": [
+            0.10346426,
+            0.111245275,
+            0.144669258
+          ]
+        },
+        "/byh_uav/ZEDF9P": {
+          "type": "byh_uav/msg/uav_gps",
+          "count": 518,
+          "first_ns": "1747795375132998572",
+          "last_ns": "1747795892071027139"
+        }
+      },
+      "common_header": [
+        1747795375.0780196,
+        1747795892.4002988
+      ],
+      "fixed_overlap": 178,
+      "fixed_first120": 120,
+      "fixed_max_gap": 2,
+      "causal_matches": 0,
+      "gt_lines": 4902,
+      "gt_head": [
+        "",
+        "Project:     IE",
+        "Program:     Inertial Explorer Version 8.90.8304",
+        "Profile:     Dataset_IPS",
+        "Source:      GNSS/INS Epochs(Smoothed TC Combined)"
+      ],
+      "gt_tail": [
+        "W102: Number of numerical digits larger than allowed width (2217 occurances)",
+        "E228: No previous position available for relative vector computations (1 occurances)",
+        ""
+      ],
+      "config": "%YAML:1.0\n---\nmodel_type: KANNALA_BRANDT\ncamera_name: camera\nimage_width: 512\nimage_height: 384\ncam0_distortion_parameters:\n  k2: 0.02007511588785836\n  k3: 0.00045294216439039123\n  k4: 0.00039240098775989433\n  k5: -0.0002451160948994932\ncam0_projection_parameters:\n  mu: 206.69757882677166\n  mv: 206.6734188272458\n  u0: 251.45416965485194\n  v0: 189.52235805654317\n\ncam1_distortion_parameters:\n  k2: 0.017410783306916547\n  k3: 0.0035182949858504867\n  k4: -0.0012103290579764418\n  k5: -2.011110750321055e-05\ncam1_projection_parameters:\n  mu: 206.0880594736037\n  mv: 205.97226200419203\n  u0: 249.24066905575256\n  v0: 188.8417360850959\n\nbody_T_cam0: [\n  0.01423926, -0.00527072,  0.99988472,  0.28195979, \n  0.99983308,  0.01152409, -0.01417778,  0.08149144, \n  -0.01144803,  0.9999197,  0.00543394, -0.02714311, \n  0.00000000, 0.00000000, 0.000000000, 1.00000000]\nbody_T_cam1: [\n  0.03525407, -0.00624176,  0.99935889,  0.27710362,\n  0.99928606,  0.0138122,  -0.03516523, -0.19522745,\n  -0.01358386,  0.99988513,  0.00672424, -0.02518778,\n  0.00000000,  0.00000000,  0.00000000,  1.00000000]\n\n# imu parameters       The more accurate parameters you provide, the better performance\nacc_n: 0.08485281374238571          # accelerometer measurement noise standard deviation. #0.2   0.04\ngyr_n: 0.00565685424949238          # gyroscope measurement noise standard deviation.     #0.05  0.004\nacc_w: 0.002         # accelerometer bias random work noise standard deviation.  #0.002\ngyr_w: 0.00004       # gyroscope bias random work noise standard deviation.     #4.0e-5\ng_norm: 9.805        # gravity magnitude\n\n# lidar parameter\nbody_T_lidar: [\n  0.998750142307862, -0.0357912942375970, -0.0348874833833526, 0.159,\n  -0.0348875904609427\t, -0.999048358905858, 0.0261769478614446, 0.075,\n  -0.0357911898636451, -0.0249270901693119,-0.999048362645090, -0.453,\n  0.0, 0.0, 0.0, 1.0]\n\n# GNSS parameter\nantlever: [0.247, -0.053, -0.568] # The position of the antenna phase center in the body frame\n\n# UWB parameter\nuwblever: [0.1037, -0.0525, -0.2778]\ntag0: [0.2605,-0.2485,-0.2789]\ntag1: [0.2604, 0.1435,-0.2769]\ntag2: [-0.0525,-0.2465,-0.2774]\ntag3: [-0.0535,0.1415,-0.2780]\n",
+      "admission": false,
+      "promotion": false
+    },
+    "03_0521_indoor_transition": {
+      "sequence": "03_0521_indoor_transition",
+      "bag_sha256": "cb0c5039f9627775282a10ae9278d811cc5dc15830bbd334d5c31b352e0aad78",
+      "bag_member": {
+        "name": "03_0521_indoor_transition/2025-05-21-12-33-37.bag",
+        "bytes": 5882544251,
+        "compressed_bytes": 4085942896,
+        "crc32": 1777173295,
+        "method": 8,
+        "flags": 0,
+        "header": 7999853564,
+        "disk": 3,
+        "offset": 1708397564,
+        "limit": 12085796587
+      },
+      "topics": {
+        "/byh_uav/ADIS16470": {
+          "type": "byh_uav/msg/uav_imu",
+          "count": 97901,
+          "first_ns": "1747802017776260460",
+          "last_ns": "1747802507133430320"
+        },
+        "/byh_uav/RM3100": {
+          "type": "byh_uav/msg/uav_magnet",
+          "count": 87756,
+          "first_ns": "1747802017779476670",
+          "last_ns": "1747802507136620612"
+        },
+        "/livox/imu": {
+          "type": "sensor_msgs/msg/Imu",
+          "count": 97872,
+          "first_ns": "1747802017783739200",
+          "last_ns": "1747802507131612435",
+          "header_count": 97872,
+          "header_first": 1747802017.8070319,
+          "header_last": 1747802507.1656709,
+          "reverse": 0,
+          "duplicates": 0,
+          "offset_quantiles": [
+            -0.034220429,
+            -0.0302501195,
+            0.017796021
+          ]
+        },
+        "/byh_uav/BMI088": {
+          "type": "byh_uav/msg/uav_imu",
+          "count": 98028,
+          "first_ns": "1747802017789486746",
+          "last_ns": "1747802507133456561"
+        },
+        "/byh_uav/AK8975": {
+          "type": "byh_uav/msg/uav_magnet",
+          "count": 61944,
+          "first_ns": "1747802017789511290",
+          "last_ns": "1747802507131198636"
+        },
+        "/sensor/cam0": {
+          "type": "sensor_msgs/msg/Image",
+          "count": 9787,
+          "first_ns": "1747802017791314422",
+          "last_ns": "1747802507097257376"
+        },
+        "/sensor/cam1": {
+          "type": "sensor_msgs/msg/Image",
+          "count": 9787,
+          "first_ns": "1747802017791781438",
+          "last_ns": "1747802507098339538"
+        },
+        "/nlink_linktrack_tagframe0": {
+          "type": "nlink_parser/msg/LinktrackTagframe0",
+          "count": 90660,
+          "first_ns": "1747802017801751033",
+          "last_ns": "1747802507123959957"
+        },
+        "/byh_uav/D435i": {
+          "type": "byh_uav/msg/uav_frequence",
+          "count": 9787,
+          "first_ns": "1747802017815355629",
+          "last_ns": "1747802507126062200"
+        },
+        "/livox/lidar": {
+          "type": "livox_ros_driver2/msg/CustomMsg",
+          "count": 4893,
+          "first_ns": "1747802017875057550",
+          "last_ns": "1747802507075212376",
+          "header_count": 4893,
+          "header_first": 1747802017.8003173,
+          "header_last": 1747802507.0003638,
+          "reverse": 0,
+          "duplicates": 0,
+          "offset_quantiles": [
+            0.071064251,
+            0.075345908,
+            0.098967938
+          ]
+        }
+      },
+      "common_header": [
+        1747802017.8070319,
+        1747802507.0003638
+      ],
+      "fixed_overlap": 143,
+      "fixed_first120": 120,
+      "fixed_max_gap": 1,
+      "causal_matches": 0,
+      "gt_lines": 6682,
+      "gt_head": [
+        "",
+        "Project:     IE",
+        "Program:     Inertial Explorer Version 8.90.8304",
+        "Profile:     Dataset_IPS",
+        "Source:      GNSS/INS Epochs(Smoothed TC Combined)"
+      ],
+      "gt_tail": [
+        "W102: Number of numerical digits larger than allowed width (3746 occurances)",
+        "E228: No previous position available for relative vector computations (1 occurances)",
+        ""
+      ],
+      "config": "%YAML:1.0\n---\nmodel_type: KANNALA_BRANDT\ncamera_name: camera\nimage_width: 512\nimage_height: 384\ncam0_distortion_parameters:\n  k2: 0.02007511588785836\n  k3: 0.00045294216439039123\n  k4: 0.00039240098775989433\n  k5: -0.0002451160948994932\ncam0_projection_parameters:\n  mu: 206.69757882677166\n  mv: 206.6734188272458\n  u0: 251.45416965485194\n  v0: 189.52235805654317\n\ncam1_distortion_parameters:\n  k2: 0.017410783306916547\n  k3: 0.0035182949858504867\n  k4: -0.0012103290579764418\n  k5: -2.011110750321055e-05\ncam1_projection_parameters:\n  mu: 206.0880594736037\n  mv: 205.97226200419203\n  u0: 249.24066905575256\n  v0: 188.8417360850959\n\nbody_T_cam0: [\n  0.01423926, -0.00527072,  0.99988472,  0.28195979, \n  0.99983308,  0.01152409, -0.01417778,  0.08149144, \n  -0.01144803,  0.9999197,  0.00543394, -0.02714311, \n  0.00000000, 0.00000000, 0.000000000, 1.00000000]\nbody_T_cam1: [\n  0.03525407, -0.00624176,  0.99935889,  0.27710362,\n  0.99928606,  0.0138122,  -0.03516523, -0.19522745,\n  -0.01358386,  0.99988513,  0.00672424, -0.02518778,\n  0.00000000,  0.00000000,  0.00000000,  1.00000000]\n\n# imu parameters       The more accurate parameters you provide, the better performance\nacc_n: 0.08485281374238571          # accelerometer measurement noise standard deviation. #0.2   0.04\ngyr_n: 0.00565685424949238          # gyroscope measurement noise standard deviation.     #0.05  0.004\nacc_w: 0.002         # accelerometer bias random work noise standard deviation.  #0.002\ngyr_w: 0.00004       # gyroscope bias random work noise standard deviation.     #4.0e-5\ng_norm: 9.805        # gravity magnitude\n\n# lidar parameter\nbody_T_lidar: [\n  0.998750142307862, -0.0357912942375970, -0.0348874833833526, 0.159,\n  -0.0348875904609427\t, -0.999048358905858, 0.0261769478614446, 0.075,\n  -0.0357911898636451, -0.0249270901693119,-0.999048362645090, -0.453,\n  0.0, 0.0, 0.0, 1.0]\n\n# GNSS parameter\nantlever: [0.247, -0.053, -0.568] # The position of the antenna phase center in the body frame\n\n# UWB parameter\nuwblever: [0.1037, -0.0525, -0.2778]\ntag0: [0.2605,-0.2485,-0.2789]\ntag1: [0.2604, 0.1435,-0.2769]\ntag2: [-0.0525,-0.2465,-0.2774]\ntag3: [-0.0535,0.1415,-0.2780]\n",
+      "admission": false,
+      "promotion": false
+    },
+    "02_0521_indoor_transition": {
+      "sequence": "02_0521_indoor_transition",
+      "bag_sha256": "c6bae2d914272645835aa1ba4264ca5dde473ac0eee9f983d4f3807fe6e5fadc",
+      "bag_member": {
+        "name": "02_0521_indoor_transition/2025-05-21-12-06-50.bag",
+        "bytes": 5681520935,
+        "compressed_bytes": 3943264242,
+        "crc32": 318173794,
+        "method": 8,
+        "flags": 0,
+        "header": 4048057794,
+        "disk": 1,
+        "offset": 1950905794,
+        "limit": 7991322163
+      },
+      "topics": {
+        "/livox/imu": {
+          "type": "sensor_msgs/msg/Imu",
+          "count": 94545,
+          "first_ns": "1747800411010511571",
+          "last_ns": "1747800883720732939",
+          "header_count": 94545,
+          "header_first": 1747800411.0023155,
+          "header_last": 1747800883.726431,
+          "reverse": 0,
+          "duplicates": 0,
+          "offset_quantiles": [
+            -0.007956916,
+            -0.000021038,
+            0.059271584
+          ]
+        },
+        "/byh_uav/BMI088": {
+          "type": "byh_uav/msg/uav_imu",
+          "count": 94699,
+          "first_ns": "1747800411025487184",
+          "last_ns": "1747800883713893033"
+        },
+        "/byh_uav/ADIS16470": {
+          "type": "byh_uav/msg/uav_imu",
+          "count": 94583,
+          "first_ns": "1747800411027376759",
+          "last_ns": "1747800883715348592"
+        },
+        "/byh_uav/AK8975": {
+          "type": "byh_uav/msg/uav_magnet",
+          "count": 60832,
+          "first_ns": "1747800411027534549",
+          "last_ns": "1747800883715369424"
+        },
+        "/byh_uav/RM3100": {
+          "type": "byh_uav/msg/uav_magnet",
+          "count": 84417,
+          "first_ns": "1747800411027945551",
+          "last_ns": "1747800883715412336"
+        },
+        "/byh_uav/D435i": {
+          "type": "byh_uav/msg/uav_frequence",
+          "count": 9455,
+          "first_ns": "1747800411027985519",
+          "last_ns": "1747800883714171274"
+        },
+        "/nlink_linktrack_tagframe0": {
+          "type": "nlink_parser/msg/LinktrackTagframe0",
+          "count": 86773,
+          "first_ns": "1747800411118110613",
+          "last_ns": "1747800883706438692"
+        },
+        "/sensor/cam0": {
+          "type": "sensor_msgs/msg/Image",
+          "count": 9452,
+          "first_ns": "1747800411129299843",
+          "last_ns": "1747800883682848878"
+        },
+        "/sensor/cam1": {
+          "type": "sensor_msgs/msg/Image",
+          "count": 9452,
+          "first_ns": "1747800411129527744",
+          "last_ns": "1747800883682891631"
+        },
+        "/byh_uav/ZEDF9P": {
+          "type": "byh_uav/msg/uav_gps",
+          "count": 339,
+          "first_ns": "1747800411153178219",
+          "last_ns": "1747800749072733695"
+        },
+        "/livox/lidar": {
+          "type": "livox_ros_driver2/msg/CustomMsg",
+          "count": 4726,
+          "first_ns": "1747800411210255937",
+          "last_ns": "1747800883699961795",
+          "header_count": 4726,
+          "header_first": 1747800411.1002922,
+          "header_last": 1747800883.6002162,
+          "reverse": 0,
+          "duplicates": 0,
+          "offset_quantiles": [
+            0.094700831,
+            0.106741608,
+            0.166578532
+          ]
+        }
+      },
+      "common_header": [
+        1747800411.1002922,
+        1747800883.6002162
+      ],
+      "fixed_overlap": 118,
+      "fixed_first120": 104,
+      "fixed_max_gap": 17,
+      "causal_matches": 0,
+      "gt_lines": 814,
+      "gt_head": [
+        "273704.0 0.0002653092321400328 -0.00027573783409409736 -0.0003364413077879426 0.0023184681275549746 -0.001478256622150056 0.006178634084364395 0.9999771317103967",
+        "273705.0 0.0002653092321400328 -0.00027573783409409736 -0.0003364413077879426 0.002317148021544493 -0.0014744595277256726 0.006180873375871263 0.9999771265376318",
+        "273706.0 0.0002653092321400328 -0.00027573783409409736 -0.0003364413077879426 0.0023202736033103404 -0.0014693793837919637 0.0061855162888314235 0.999977098059187",
+        "273707.0 0.0002653092321400328 -0.00027573783409409736 -0.0003364413077879426 0.0023164715379454417 -0.0014685985061401478 0.006187408823465684 0.999977096312757",
+        "273708.0 0.0002653092321400328 -0.00027573783409409736 -0.0003364413077879426 0.002315185641988609 -0.0014727241673196767 0.006179766506526252 0.9999771404811688"
+      ],
+      "gt_tail": [
+        "274515.0 -5.9659717903538 -32.699085197953444 0.2199991934644263 -0.0029101331830238553 -0.001826068392828467 0.9996519732789708 -0.026155858206941794",
+        "274516.0 -5.9659717903538 -32.699085197953444 0.2199991934644263 -0.0029232830974116504 -0.0018244560228994698 0.9996519871258539 -0.02615397506086735",
+        "274517.0 -5.9659717903538 -32.699085197953444 0.2199991934644263 -0.002925968551248409 -0.0018208898971847397 0.9996518551548035 -0.026158966982270365"
+      ],
+      "config": "%YAML:1.0\n---\nmodel_type: KANNALA_BRANDT\ncamera_name: camera\nimage_width: 512\nimage_height: 384\ncam0_distortion_parameters:\n  k2: 0.02007511588785836\n  k3: 0.00045294216439039123\n  k4: 0.00039240098775989433\n  k5: -0.0002451160948994932\ncam0_projection_parameters:\n  mu: 206.69757882677166\n  mv: 206.6734188272458\n  u0: 251.45416965485194\n  v0: 189.52235805654317\n\ncam1_distortion_parameters:\n  k2: 0.017410783306916547\n  k3: 0.0035182949858504867\n  k4: -0.0012103290579764418\n  k5: -2.011110750321055e-05\ncam1_projection_parameters:\n  mu: 206.0880594736037\n  mv: 205.97226200419203\n  u0: 249.24066905575256\n  v0: 188.8417360850959\n\nbody_T_cam0: [\n  0.01423926, -0.00527072,  0.99988472,  0.28195979, \n  0.99983308,  0.01152409, -0.01417778,  0.08149144, \n  -0.01144803,  0.9999197,  0.00543394, -0.02714311, \n  0.00000000, 0.00000000, 0.000000000, 1.00000000]\nbody_T_cam1: [\n  0.03525407, -0.00624176,  0.99935889,  0.27710362,\n  0.99928606,  0.0138122,  -0.03516523, -0.19522745,\n  -0.01358386,  0.99988513,  0.00672424, -0.02518778,\n  0.00000000,  0.00000000,  0.00000000,  1.00000000]\n\n# imu parameters       The more accurate parameters you provide, the better performance\nacc_n: 0.08485281374238571          # accelerometer measurement noise standard deviation. #0.2   0.04\ngyr_n: 0.00565685424949238          # gyroscope measurement noise standard deviation.     #0.05  0.004\nacc_w: 0.002         # accelerometer bias random work noise standard deviation.  #0.002\ngyr_w: 0.00004       # gyroscope bias random work noise standard deviation.     #4.0e-5\ng_norm: 9.805        # gravity magnitude\n\n# lidar parameter\nbody_T_lidar: [\n  0.998750142307862, -0.0357912942375970, -0.0348874833833526, 0.159,\n  -0.0348875904609427\t, -0.999048358905858, 0.0261769478614446, 0.075,\n  -0.0357911898636451, -0.0249270901693119,-0.999048362645090, -0.453,\n  0.0, 0.0, 0.0, 1.0]\n\n# GNSS parameter\nantlever: [0.247, -0.053, -0.568] # The position of the antenna phase center in the body frame\n\n# UWB parameter\nuwblever: [0.1037, -0.0525, -0.2778]\ntag0: [0.2605,-0.2485,-0.2789]\ntag1: [0.2604, 0.1435,-0.2769]\ntag2: [-0.0525,-0.2465,-0.2774]\ntag3: [-0.0535,0.1415,-0.2780]\n",
+      "admission": false,
+      "promotion": false
+    }
+  },
+  "causal_matches_valid": false,
+  "promotion": false
+}
