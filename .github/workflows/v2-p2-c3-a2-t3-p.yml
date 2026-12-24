@@ -1,0 +1,75 @@
+name: V2 P2 C3-A2-T3-P Transition replay readiness
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/v2-p2-c3-a2-t3-p.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        sequence: [02_0521_indoor_transition, 03_0521_indoor_transition]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 042ed37914c387ba1b189786db3a2f1afbf44b94
+      - uses: actions/checkout@v4
+        with:
+          path: control
+          ref: d1a29f9327c334e7750296d912856856867d664b
+      - run: python3 -m venv .venv && .venv/bin/pip install requests==2.32.5 numpy==2.2.6 rosbags==0.11.11
+      - uses: actions/cache/restore@v4
+        with:
+          path: transition-evidence/ros2
+          key: msn-transition-ros2-${{ matrix.sequence }}-4a53a87-r1
+          fail-on-cache-miss: true
+      - name: Verify replay readiness and causal record ordering
+        env:
+          SEQUENCE: ${{ matrix.sequence }}
+        run: |
+          .venv/bin/python - <<'PY'
+          import pathlib,json,os,numpy as np
+          from rosbags.rosbag2 import Reader
+          from rosbags.typesys import Stores,get_typestore
+          p=pathlib.Path('transition-evidence/ros2')
+          s=os.environ['SEQUENCE']
+          lock=json.loads(pathlib.Path('control/v2/benchmark_pair/c3/msn-transition-conversion-lock.json').read_text())['cases'][s]
+          q=json.loads((p/'conversion.json').read_text())
+          assert q=={k:v for k,v in lock.items() if k!='cache_key'}
+          store=get_typestore(Stores.ROS2_JAZZY)
+          imu=[];gps=[];first={};last={};counts={}
+          with Reader(p/'bag') as r:
+              for c,t,raw in r.messages():
+                  first.setdefault(c.topic,t);last[c.topic]=t
+                  counts[c.topic]=counts.get(c.topic,0)+1
+                  if c.topic=='/livox/imu' and t-first[c.topic]<=10000000000:
+                      m=store.deserialize_cdr(raw,c.msgtype)
+                      a=m.linear_acceleration;g=m.angular_velocity
+                      imu.append([t-first[c.topic],a.x,a.y,a.z,g.x,g.y,g.z])
+                  if c.topic=='/rtk/fixed':
+                      m=store.deserialize_cdr(raw,c.msgtype)
+                      h=m.header.stamp.sec*10**9+m.header.stamp.nanosec
+                      gps.append([t-h,m.latitude,m.longitude,m.altitude])
+          assert counts==q['counts']
+          x=np.array(imu);y=np.array(gps)
+          assert np.isfinite(x).all() and np.isfinite(y).all()
+          windows=[]
+          for sec in range(9):
+              z=x[(x[:,0]>=sec*1e9)&(x[:,0]<(sec+2)*1e9)]
+              if len(z)<350:continue
+              a=z[:,1:4];g=z[:,4:7]
+              windows.append(dict(start_s=sec,n=len(z),acc_mean=a.mean(0).tolist(),acc_std=a.std(0).tolist(),gravity=float(np.linalg.norm(a.mean(0))),gyro_rms=float(np.sqrt(np.mean(np.sum(g*g,axis=1))))))
+          report=dict(sequence=s,counts=counts,first_ns={k:str(v) for k,v in first.items()},last_ns={k:str(v) for k,v in last.items()},initial_windows=windows,gnss_record_minus_header_ns=[int(y[:,0].min()),int(y[:,0].max())],gnss_initial_llh=y[:20,1:].tolist(),reference_point_certified=False,promotion=False)
+          (p/'readiness.json').write_text(json.dumps(report,indent=2));print('T3P_READY',json.dumps(report))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c3-a2-t3-p-${{ matrix.sequence }}
+          path: transition-evidence/ros2/readiness.json
