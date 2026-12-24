@@ -1,0 +1,120 @@
+name: V2 P2 C3-B2-C2 posterior anchor evaluation
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/v2-p2-c3-b2-c2.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diagnostic:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        sequence: [02_0521_indoor_transition, 03_0521_indoor_transition]
+        variant: [posterior_anchor]
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51581519828
+          name: c3-b2-c1-${{ matrix.variant }}-${{ matrix.sequence }}
+          path: replay
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51550392876
+          name: c3-a2-t2-c-inventory
+          path: reference
+      - run: pip install numpy==2.2.6 scipy==1.15.3 pyproj==3.7.0 pyyaml==6.0.2
+      - name: Compare identical IMU and base points and inspect actual alignment
+        env:
+          SEQUENCE: ${{ matrix.sequence }}
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          python - <<'PY'
+          import pathlib,numpy as np,json,os,yaml
+          from scipy.spatial.transform import Rotation,Slerp
+          from pyproj import Transformer
+          p=pathlib.Path('replay');s=os.environ['SEQUENCE']
+          def file(n):
+              f=list(p.rglob(n));assert len(f)==1,(n,f);return f[0]
+          def load(n):
+              x=np.loadtxt(file(n));assert x.ndim==2 and x.shape[1]==8 and np.isfinite(x).all() and (np.diff(x[:,0])>0).all();return x
+          l=load('lio_local.tum');h=load('hf_local.tum');g=load('traj_online.txt')
+          lever=np.array(yaml.safe_load(file('experiment.yaml').read_text())['frames']['t_imu_base_m'])
+          def shift(x,v):
+              y=x.copy();y[:,1:4]+=Rotation.from_quat(y[:,4:8]).apply(v);return y
+          def interp(x,t):
+              i=np.clip(np.searchsorted(x[:,0],t),1,len(x)-1)
+              ok=(t>=x[0,0])&(t<=x[-1,0])&(x[i,0]-x[i-1,0]<=.15)
+              return np.column_stack([np.interp(t,x[:,0],x[:,j]) for j in range(1,4)]),ok
+          last=1747800545 if s.startswith('02') else 1747802160
+          def stats(e):
+              return dict(n=len(e),rms3d=float(np.sqrt(np.mean(np.sum(e*e,axis=1)))),rmsxy=float(np.sqrt(np.mean(np.sum(e[:,:2]**2,axis=1)))),rmsz=float(np.sqrt(np.mean(e[:,2]**2))))
+          def compare(x,y):
+              t=x[:,0];b,ok=interp(y,t);a=x[ok,1:4];b=b[ok];t=t[ok]
+              f=(t>=last-30)&(t<last);assert f.sum()>20
+              u=a[f]-a[f].mean(0);v=b[f]-b[f].mean(0)
+              angle=np.arctan2(np.sum(u[:,0]*v[:,1]-u[:,1]*v[:,0]),np.sum(u[:,:2]*v[:,:2]))
+              c,d=np.cos(angle),np.sin(angle);R=np.array([[c,-d,0],[d,c,0],[0,0,1]])
+              U,S,V=np.linalg.svd(u.T@v);Q=U@np.diag([1,1,np.linalg.det(U@V)])@V
+              out={}
+              for name,M in [('yaw',R.T),('rigid',Q)]:
+                  e=b-(a@M+b[f].mean(0)-(a[f]@M).mean(0))
+                  out[name]={str(k):stats(e[(t>=last+k)&(t<last+j)]) for k,j in [(0,60),(60,120),(120,180),(180,300),(300,400)]}
+              return out
+          out=dict(variant=os.environ['VARIANT'],sequence=s,lever=lever.tolist(),mixed_point=compare(l,g),same_imu=compare(l,h),same_base=compare(shift(l,lever),g),promotion=False)
+          a=np.genfromtxt(file('reference_alignment.csv'),delimiter=',',names=True)
+          assert len(a)>0
+          names=a.dtype.names
+          out['alignment_columns']=list(names)
+          q=np.column_stack([a[k] for k in ['qx','qy','qz','qw']]);ok=np.isfinite(q).all(1)&(np.linalg.norm(q,axis=1)>.5)
+          a=a[ok];q=q[ok];R=Rotation.from_quat(q);mat=R.as_matrix()
+          out['alignment_windows']={}
+          for k,j in [(-30,0),(0,60),(60,120),(120,180),(180,300),(300,400)]:
+              m=(a['report_timestamp']>=last+k)&(a['report_timestamp']<last+j)
+              if not m.any():continue
+              tilt=np.rad2deg(np.arccos(np.clip(mat[m,2,2],-1,1)))
+              yaw=np.unwrap(np.arctan2(mat[m,1,0],mat[m,0,0]))*180/np.pi
+              out['alignment_windows'][str(k)]=dict(n=int(m.sum()),tilt_deg=[float(tilt.min()),float(np.median(tilt)),float(tilt.max())],yaw_deg=[float(yaw[0]),float(yaw[-1])],translation_first=[float(a[n][m][0]) for n in ['tx','ty','tz']],translation_last=[float(a[n][m][-1]) for n in ['tx','ty','tz']])
+          for n in ['heading_alignment.txt','hold_decisions.csv','anchor_events.csv','adapter_summary.json','startup_gate.json']:
+              out[n]=file(n).read_text()[:2500]
+          # Same physical point for both estimators; reference point remains uncertified.
+          ref=list(pathlib.Path('reference').rglob(s+'-reference-candidate.txt'));assert len(ref)==1
+          gt=np.loadtxt(ref[0]);assert np.isfinite(gt).all() and (np.diff(gt[:,0])>0).all()
+          if s.startswith('03'):
+              xyz=gt[:,1:4].copy();o=xyz[0];lon,lat,_=Transformer.from_crs(4978,4979,always_xy=True).transform(*o)
+              a,b=np.deg2rad([lon,lat]);M=np.array([[-np.sin(a),np.cos(a),0],[-np.sin(b)*np.cos(a),-np.sin(b)*np.sin(a),np.cos(b)],[np.cos(b)*np.cos(a),np.cos(b)*np.sin(a),np.sin(b)]])
+              gt[:,1:4]=(xyz-o)@M.T
+          def score_pair(x,y):
+              t=gt[:,0];a,ok=interp(x,t);b,ok2=interp(y,t);m=ok&ok2;t=t[m];a=a[m];b=b[m];z=gt[m,1:4]
+              f=(t<=t[0]+20)&(t<last);assert f.sum()>=10 and np.linalg.norm(np.ptp(z[f,:2],axis=0))>=1
+              result=dict(common_count=len(t),fit_count=int(f.sum()),first=float(t[0]),last=float(t[-1]))
+              for name,x in [('lio',a),('hf',b)]:
+                  u=x[f]-x[f].mean(0);v=z[f]-z[f].mean(0)
+                  angle=np.arctan2(np.sum(u[:,0]*v[:,1]-u[:,1]*v[:,0]),np.sum(u[:,:2]*v[:,:2]))
+                  c,d=np.cos(angle),np.sin(angle);M=np.array([[c,-d,0],[d,c,0],[0,0,1]])
+                  e=x@M.T+z[f].mean(0)-(x[f]@M.T).mean(0)-z
+                  result[name]=dict(heldout=stats(e[t>t[0]+20]),outage=stats(e[t>=last]),end=float(np.linalg.norm(e[-1])))
+              return result
+          out['conditional_reference']=dict(imu=score_pair(l,h),base=score_pair(shift(l,lever),g),reference_point_certified=False)
+          out['max_adjacent_step_m']=dict(lio=float(np.linalg.norm(np.diff(l[:,1:4],axis=0),axis=1).max()),hf=float(np.linalg.norm(np.diff(g[:,1:4],axis=0),axis=1).max()))
+          from collections import Counter
+          log=file('hf.log').read_text(errors='replace').splitlines()
+          edges=[]; switches=[]; axes=[]
+          for line in log:
+              for marker, dest in [('HF_C3B_BETWEEN,',edges),('B2B2_WALK,',switches),('HF_E2D_WALK_AXIS,',axes)]:
+                  if marker in line:
+                      dest.append(line.split(marker,1)[1].split(','))
+          out['factor_audit']=dict(edge_count=len(edges),edge_sigmas=dict(Counter(','.join(x[4:10]) for x in edges if len(x)>=10)),switches=switches,gravity_axes_count=len(axes),diagnostic_exceptions=sum('HF_C3B_DIAG_EXCEPTION' in x for x in log),boundary_events=[x for x in file('hold_decisions.csv').read_text().splitlines()[1:] if x.split(',')[-1].strip()=='1'])
+          out['anchor_audit']=dict(priors=[line.split('HF_TILT_PRIOR,',1)[1] for line in log if 'HF_TILT_PRIOR,' in line],keys=[line.split('HF_ALIGN_KEY,',1)[1] for line in log if 'HF_ALIGN_KEY,' in line],events=file('anchor_events.csv').read_text())
+          pathlib.Path('diagnostic.json').write_text(json.dumps(out,indent=2));print('B2C2_RESULT',json.dumps(out))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c3-b2-c2-${{ matrix.variant }}-${{ matrix.sequence }}
+          path: diagnostic.json
