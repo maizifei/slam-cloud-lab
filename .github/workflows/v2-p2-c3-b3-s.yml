@@ -1,0 +1,71 @@
+name: V2 P2 C3-B3-S controlled regression summary
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/v2-p2-c3-b3-s.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  aggregate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51570766576
+          pattern: v2-c3-b3-rtk-paired-*
+          path: inputs/rtk
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51570777234
+          pattern: v2-c3-b3-campus-paired-*
+          path: inputs/campus
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51570784916
+          pattern: v2-c3-b3-open-paired-*
+          path: inputs/open
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51570836956
+          pattern: c3-b3-i2nav-paired-*
+          path: inputs/i2nav
+      - name: Compare identical benchmark protocols
+        run: |
+          mkdir -p evidence
+          python3 - <<'PY'
+          import json,pathlib,hashlib
+          p=pathlib.Path('v2/benchmark_pair/c3')
+          baseline={}
+          for f in ['rtk-summary.json','msn-summary.json','i2nav-summary.json']:
+              q=json.loads((p/f).read_text())
+              for s,v in q['cases'].items():
+                  baseline[s]=v.get('result',v)
+          rows={}
+          for f in pathlib.Path('inputs').rglob('result.json'):
+              q=json.loads(f.read_text());s=q['sequence']
+              assert s not in rows and s in baseline,(s,list(baseline))
+              b=baseline[s]
+              assert q['runtime_rate']==1 and not q['map_enabled'] and q['native_receipt']['association_pass']
+              def compare(a,b):
+                  return {k:{'default':b[k],'tilt':a[k],'delta_pct':100*(a[k]/b[k]-1) if b[k] else None} for k in ('rmse_3d_m','rmse_horizontal_m','rmse_vertical_m')}
+              if 'metrics_by_height' in q:
+                  metrics={h:compare(v['all']['hf'],b['metrics_by_height'][h]['all']['hf']) for h,v in q['metrics_by_height'].items()}
+              else:metrics={'primary':compare(q['primary']['hf'],b['primary']['hf'])}
+              row=dict(metrics=metrics,coverage_equal=q['coverage']==b['coverage'],lio_sha_equal=q.get('lio_sha256')==b.get('lio_sha256'),reference_sha_equal=q.get('reference_sha256')==b.get('reference_sha256'),continuity={'default':b['continuity'],'tilt':q['continuity']},result=q)
+              rows[s]=row
+              print('B3_COMPARE',s,json.dumps({k:v for k,v in row.items() if k!='result'},allow_nan=False))
+          assert len(rows)==5,list(rows)
+          pathlib.Path('evidence/summary.json').write_text(json.dumps(dict(cases=rows,promotion=False,source_runs=[51570766576,51570777234,51570784916,51570836956]),indent=2,allow_nan=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c3-b3-s-summary
+          path: evidence/
+          retention-days: 90
