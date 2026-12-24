@@ -1,0 +1,132 @@
+name: V2 P2 C3-A2-T2-E Transition ROS2 conversion
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/v2-p2-c3-a2-t2-e.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        sequence: [02_0521_indoor_transition, 03_0521_indoor_transition]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 042ed37914c387ba1b189786db3a2f1afbf44b94
+      - uses: actions/checkout@v4
+        with:
+          path: control
+          ref: 4a53a87ff51292c80a3a68ad9934aa293bc5aa00
+      - run: python3 -m venv .venv && .venv/bin/pip install requests==2.32.5 numpy==2.2.6 rosbags==0.11.11
+      - uses: actions/cache/restore@v4
+        with:
+          path: transition-evidence/sensor.bag
+          key: msn-transition-raw-${{ matrix.sequence }}-255cb592
+      - name: Convert locked Transition sensors
+        env:
+          SEQUENCE: ${{ matrix.sequence }}
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          PYTHONPATH=experiments/run13c:experiments/run13a .venv/bin/python - <<'PY'
+          import pathlib,json,hashlib,os,struct,bisect,shutil
+          import numpy as np
+          import download as d
+          from remote_split import RemoteSplit
+          from rtk_input import parse
+          from rosbags.rosbag1 import Reader
+          p=pathlib.Path('transition-evidence');p.mkdir(exist_ok=True)
+          s=os.environ['SEQUENCE']
+          lock=json.loads(pathlib.Path('control/v2/benchmark_pair/c3/msn-transition-lock.json').read_text())
+          slug='msn-de-transition'
+          rows=[dict(slug=slug,name=x['name'],totalBytes=d.size(x),creationDate=x.get('creationDate')) for x in d.list_files(slug)]
+          assert rows==lock['manifest']
+          rows.sort(key=lambda x:int(x['name'][-2:]) or 100)
+          receipts={}
+          with RemoteSplit(rows,p) as z:
+              entries=z.directory();assert entries==lock['members']
+              bag=next(x for x in entries if x['name'].startswith(s+'/') and x['name'].endswith('.bag'))
+              assert shutil.disk_usage(p).free>bag['bytes']+12*1024**3
+              for x in lock['sidecars']:
+                  if not x['member'].startswith(s+'/'):continue
+                  f=p/pathlib.Path(x['member']).name
+                  z.extract(next(e for e in entries if e['name']==x['member']),f)
+                  assert hashlib.sha256(f.read_bytes()).hexdigest()==x['sha256']
+              if not (p/'sensor.bag').exists(): z.extract(bag,p/'sensor.bag')
+          with (p/'sensor.bag').open('rb') as f: digest=hashlib.file_digest(f,'sha256').hexdigest()
+          audit=json.loads(pathlib.Path('control/v2/benchmark_pair/c3/msn-transition-t2b-audit.json').read_text())['cases'][s]
+          assert digest==audit['bag_sha256']
+          import sys
+          sys.path.insert(0,'control/v2/benchmark_pair/c3')
+          from rosbags.typesys import Stores,get_typestore,get_types_from_msg
+          from rosbags.rosbag2 import Writer,Reader as R2
+          from collections import Counter
+          store=get_typestore(Stores.ROS2_JAZZY)
+          pt='livox_ros_driver2/msg/CustomPoint';ct='livox_ros_driver2/msg/CustomMsg'
+          store.register(get_types_from_msg('uint32 offset_time\nfloat32 x\nfloat32 y\nfloat32 z\nuint8 reflectivity\nuint8 tag\nuint8 line\n',pt))
+          store.register(get_types_from_msg('std_msgs/Header header\nuint64 timebase\nuint32 point_num\nuint8 lidar_id\nuint8[3] rsvd\nlivox_ros_driver2/CustomPoint[] points\n',ct))
+          lo,hi=audit['common_header'];rr,scale=parse(next(p.glob('*.pos')))
+          fixed=[r for r in rr if r['q']==1 and r['cov_valid'] and lo<=r['t']<=hi]
+          counts=Counter();deltas=[];spans=[];gps=[];last={}
+          out=p/'ros2';out.mkdir()
+          with Reader(p/'sensor.bag') as reader, Writer(out/'bag',version=9) as writer:
+              selected=[c for c in reader.connections if c.topic in ('/livox/imu','/livox/lidar','/byh_uav/ZEDF9P')]
+              mapping={c.id:writer.add_connection('/rtk/livox_lidar' if c.topic=='/livox/lidar' else c.topic,c.msgtype,typestore=store) for c in selected if c.topic!='/byh_uav/ZEDF9P'}
+              gc=writer.add_connection('/rtk/fixed','sensor_msgs/msg/NavSatFix',typestore=store)
+              for c,t,raw in reader.messages(connections=selected):
+                  _,sec,ns=struct.unpack_from('<III',raw);h=sec*10**9+ns
+                  assert h>last.get(c.topic,0);last[c.topic]=h
+                  if c.topic=='/byh_uav/ZEDF9P':
+                      gps.append((h,t));continue
+                  encoded=store.ros1_to_cdr(raw,c.msgtype)
+                  if c.topic=='/livox/lidar':
+                      m=store.deserialize_cdr(encoded,ct)
+                      delta=int(m.timebase)-h;deltas.append(delta)
+                      assert abs(delta)<1000,(s,delta)
+                      assert m.point_num==len(m.points) and m.point_num>0
+                      span=max(int(x.offset_time) for x in m.points);spans.append(span)
+                      assert 0<span<200000000,(s,span)
+                  writer.write(mapping[c.id],t,encoded);counts[c.topic]+=1
+              headers=[h for h,t in gps]
+              for r in fixed:
+                  h=round(r['t']*1e9)
+                  if s.startswith('02'):
+                      i=bisect.bisect_left(headers,h)
+                      assert i<len(gps) and 0<=headers[i]-h<=250000000
+                      record=max(h,gps[i][1])
+                  else:record=h
+                  T=store.types
+                  stamp=T['builtin_interfaces/msg/Time'](h//10**9,h%10**9)
+                  header=T['std_msgs/msg/Header'](stamp,'gnss')
+                  status=T['sensor_msgs/msg/NavSatStatus'](2,1)
+                  msg=T['sensor_msgs/msg/NavSatFix'](header,status,r['lat'],r['lon'],r['h'],np.array(r['cov'],dtype=np.float64).reshape(9),3)
+                  writer.write(gc,record,store.serialize_cdr(msg,gc.msgtype));counts['/rtk/fixed']+=1
+          assert counts['/livox/lidar']==audit['topics']['/livox/lidar']['count']
+          assert counts['/livox/imu']==audit['topics']['/livox/imu']['count']
+          assert counts['/rtk/fixed']==audit['fixed_overlap']
+          with R2(out/'bag') as reader:
+              actual={c.topic:c.msgcount for c in reader.connections}
+          assert actual=={'/rtk/livox_lidar':counts['/livox/lidar'],'/livox/imu':counts['/livox/imu'],'/rtk/fixed':counts['/rtk/fixed']},actual
+          q=dict(sequence=s,counts=actual,timebase_delta_ns=[min(deltas),max(deltas)],scan_span_ns=[min(spans),max(spans)],gnss_protocol='raw_topic_causal' if gps else 'sidecar_epoch',imu_axes='unchanged source',reference_point_certified=False,promotion=False)
+          (out/'conversion.json').write_text(json.dumps(q,indent=2));print('T2E_CONVERSION',json.dumps(q))
+          PY
+      - uses: actions/cache/save@v4
+        with:
+          path: |
+            transition-evidence/*.json
+            transition-evidence/*.pos
+            transition-evidence/*.TXT
+            transition-evidence/*.yaml
+            transition-evidence/ros2/conversion.jsonsensor.bag
+          key: msn-transition-raw-${{ matrix.sequence }}-255cb592
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c3-a2-t2-e-${{ matrix.sequence }}
+          path: transition-evidence/
+          retention-days: 90
