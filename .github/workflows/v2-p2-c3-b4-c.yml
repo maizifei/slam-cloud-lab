@@ -1,0 +1,43 @@
+name: V2 P2 C3-B4-C replay evidence inventory
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/v2-p2-c3-b4-c.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect replay evidence and factor exceptions
+        run: |
+          mkdir -p evidence
+          python3 - <<'PY'
+          import subprocess,json,pathlib
+          runs=[51584700169,51584708415,51584782815,51584720205,51584729192,51584800881,51690597015,51690605541,51690591621,51690688707,51704756994]
+          out=[]
+          for run in runs:
+              def api(path):
+                  return json.loads(subprocess.check_output(['gh','api',f'repos/{__import__("os").environ["GITHUB_REPOSITORY"]}/actions/runs/{run}/{path}?per_page=100']))
+              jobs=api('jobs')['jobs']; artifacts=api('artifacts')['artifacts']
+              out.append(dict(run=run,jobs=[dict(name=j['name'],conclusion=j['conclusion']) for j in jobs],artifacts=[dict(name=a['name'],id=a['id'],expired=a['expired'],digest=a.get('digest')) for a in artifacts]))
+              for a in artifacts:
+                  if a['expired'] or not ('paired' in a['name'] or 'compact' in a['name'] or run==51704756994):continue
+                  subprocess.run(['gh','run','download',str(run),'-n',a['name'],'-D',f'evidence/{run}/{a["name"]}'],check=True)
+          pathlib.Path('evidence/inventory.json').write_text(json.dumps(out,indent=2))
+          files=[]
+          for p in pathlib.Path('evidence').rglob('*.json'):
+              if p.name in ('result.json','accuracy.json','association_audit.json','audit.json','paired.json','summary.json'):
+                  files.append(dict(path=str(p),data=json.loads(p.read_text())))
+          pathlib.Path('evidence/metrics.json').write_text(json.dumps(files,indent=2))
+          print('C4_INVENTORY',json.dumps([dict(path=x['path'],keys=list(x['data']) if isinstance(x['data'],dict) else None) for x in files]))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c3-b4-c-evidence
+          path: evidence/
