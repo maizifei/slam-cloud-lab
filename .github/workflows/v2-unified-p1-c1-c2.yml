@@ -1,0 +1,69 @@
+name: V2 Unified P1-C1-C2
+on:
+  push:
+    branches: [feature/v2-unified-fusion-baseline]
+    paths: ['.github/workflows/v2-unified-p1-c1-c2.yml']
+permissions:
+  contents: read
+jobs:
+  data:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - dataset: fpv2
+            directory: FusionPortableV2_dataset_release
+            ref: e2d34052d1635bdd85e3ab56ee057765920c01b7
+          - dataset: mag4d
+            directory: IROS26_Mag4D
+            ref: 952f537ce5113e52831050d87b30f15d50e5c0fe
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      DS: ${{ matrix.dataset }}
+      SOURCE_DIR: ${{ matrix.directory }}
+      REF: ${{ matrix.ref }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install data tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y rclone
+      - name: Real source access and bounded payload read
+        env:
+          DRIVE_CONFIG: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          git fetch origin "$REF"
+          export PYTHONPATH="$PWD/v2/data/plugins:$PWD/v2/data:$PWD/v2"
+          python3 - <<'PY'
+          import os,json,pathlib,tempfile,subprocess as s,hashlib
+          from gdrive import config
+          ds=os.environ['DS']; remote='gdrive:'+os.environ['SOURCE_DIR']
+          assert os.environ.get('DRIVE_CONFIG'),'missing drive configuration'
+          with tempfile.TemporaryDirectory() as td:
+              conf=pathlib.Path(td)/'rclone.conf'
+              conf.touch(mode=0o600);conf.write_text(config(os.environ.pop('DRIVE_CONFIG'),'gdrive'))
+              def call(*args):return s.check_output(['rclone','--config',str(conf),'--log-level','ERROR','--retries','1',*args],timeout=600)
+              rows=json.loads(call('lsjson',remote,'--recursive','--files-only'))
+              assert rows,'empty dataset source'
+              eligible=[x for x in rows if x.get('Size',0)>0 and x['Path'].lower().endswith(('.bag','.db3','.7z','.zip','.csv','.txt','.tum','.yaml','.json'))]
+              assert eligible,'no recognized payload'
+              preferred=[x for x in eligible if x['Path'].lower().endswith(('.bag','.db3','.7z','.zip'))]
+              chosen=min(preferred or eligible,key=lambda x:x['Size'])
+              n=min(chosen['Size'],1048576)
+              raw=call('cat',remote+'/'+chosen['Path'],'--head',str(n))
+              assert len(raw)==n,(len(raw),n)
+              report={'dataset':ds,'source_commit':os.environ['REF'],'file_count':len(rows),'sample':chosen['Path'],'remote_size':chosen['Size'],'bytes_read':len(raw),'prefix_sha256':hashlib.sha256(raw).hexdigest(),'source_access_pass':True,'full_payload_verified':False,'conversion_pass':False,'replay_pass':False}
+              pathlib.Path('evidence/access.json').write_text(json.dumps(report,indent=2))
+              print(json.dumps(report))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p1-c-${{ matrix.dataset }}-access
+          path: evidence/
