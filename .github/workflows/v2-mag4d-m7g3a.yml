@@ -1,0 +1,56 @@
+name: V2-MAG4D-M7-G3-A
+on:
+  push:
+    branches: [experiment/v2-benchmark-mag4d]
+    paths: [.github/workflows/v2-mag4d-m7g3a.yml]
+permissions:
+  contents: read
+jobs:
+  qualify:
+    strategy:
+      fail-fast: false
+      matrix:
+        sequence: [circle_day_fwd_rev_06, campus_day_fwd_01]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y rclone python3-venv
+      - run: python3 -m venv /tmp/mag4d-venv && /tmp/mag4d-venv/bin/pip install rosbags==0.10.11
+      - name: Sensor semantics and GNSS qualification
+        env:
+          RCLONE_SECRET: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+          SEQUENCE: ${{ matrix.sequence }}
+        run: |
+          mkdir -p evidence
+          /tmp/mag4d-venv/bin/python - <<'PY'
+          import sys,os,json,tempfile,sqlite3,collections,numpy as np
+          from pathlib import Path
+          from rosbags.typesys import Stores,get_typestore
+          sys.path[:0]=['v2/data/plugins','v2/data/mag4d']
+          import gdrive,expansion_normalizer
+          r=json.loads(Path('v2/data/mag4d/expansion-lock.json').read_text())
+          n=os.environ['SEQUENCE'];store=get_typestore(Stores.ROS2_JAZZY)
+          with tempfile.TemporaryDirectory() as d:
+              paths=gdrive.acquire(r['source'],r['sequences'][n],Path(d)/'download',os.environ.pop('RCLONE_SECRET'),lambda _:None)
+              p=paths[f'bags/{n}/{n}_0.db3']
+              from gnss_adapter import observation
+              counts={str(k):0 for k in (None,5,10,20,50)}
+              with sqlite3.connect(p.resolve().as_uri()+'?mode=ro&immutable=1',uri=True) as c:
+                  for typ,raw in c.execute("SELECT t.type,m.data FROM messages m JOIN topics t ON m.topic_id=t.id WHERE t.name='/ublox_gps_node/fix' ORDER BY m.timestamp,m.id"):
+                      m=store.deserialize_cdr(raw,typ)
+                      for k in (None,5,10,20,50):
+                          o=observation(m,k)
+                          if o is not None:
+                              assert o['heading'] is None and not o['rtk']
+                              counts[str(k)]+=1
+              expected={'circle_day_fwd_rev_06':[224,0,0,104,170],'campus_day_fwd_01':[1203,659,1151,1200,1203]}[n]
+              assert list(counts.values())==expected
+              result=dict(sequence=n,counts=counts,policy_parity=True,hf_runtime_verified=False,lever_arm_verified=False,promotion=False)
+              Path('evidence/adapter.json').write_text(json.dumps(result,indent=2));print(json.dumps(result))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mag4d-m7g3a-${{ matrix.sequence }}
+          path: evidence/
