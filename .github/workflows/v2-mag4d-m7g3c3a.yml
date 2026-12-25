@@ -1,0 +1,31 @@
+name: V2-MAG4D-M7-G3-C3-A
+on:
+  push:
+    branches: [experiment/v2-benchmark-mag4d]
+    paths: [.github/workflows/v2-mag4d-m7g3c3a.yml]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Audit existing HF adapter and runtime entrypoints
+        run: |
+          mkdir -p evidence
+          git ls-files | grep -Ei '(hf|fusion|adapter|run13rp1|i2nav)' > evidence/paths.txt
+          git grep -n -I -E 'minimum_fixed_samples|accepted_quality_codes|NavSatFix|UnaryPose3Absolute|reuse_initialization_fixes_as_factors|heading_locked|isImuAccInG' -- '*.cpp' '*.hpp' '*.h' '*.py' '*.yaml' '*.sh' > evidence/interfaces.txt || test "$?" = 1
+          git grep -n -I -E 'holistic_fusion|graph_msf|colcon build' -- '*.sh' '.github/workflows/*.yml' > evidence/runtime.txt || test "$?" = 1
+          test -s evidence/interfaces.txt
+          test -s evidence/runtime.txt
+          wc -l evidence/*.txt
+          cat evidence/paths.txt
+          grep -E 'minimum_fixed_samples|accepted_quality_codes|NavSatFix|heading_locked' evidence/interfaces.txt | head -n 150
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mag4d-hf-interface-audit
+          path: evidence/
+          retention-days: 14
