@@ -1,0 +1,36 @@
+name: V2-MAG4D-M8-D2
+on:
+  push:
+    branches: [experiment/v2-benchmark-mag4d]
+    paths: [v2/data/mag4d/m8d2-trigger.json]
+permissions:
+  contents: read
+jobs:
+  handoff:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p evidence
+          python3 - <<'PY'
+          import json,sys
+          from pathlib import Path
+          p=Path('v2/data/mag4d')
+          sys.path.insert(0,str(p))
+          import contract_loader
+          _,d=contract_loader.load(p)
+          c=json.loads((p/'closeout.json').read_text())
+          q=json.loads((p/'final-qualification.json').read_text())
+          assert len(d['sequence-catalog.json']['sequences'])==c['inventory_count']==14
+          assert len(q['lio'])==c['lio_cases']==3
+          assert c['promotion'] is False and c['public_dispatch'] is False
+          for name in ('README.md','track-registration.json','fusion-baseline.json','qualification-ledger.json','resolve_tracks.py','resolve_execute.py','resolve_lio_execution.py'):
+              assert (p/name).is_file(),name
+          for name in ('V2-MAG4D-M8-C3-B','V2-MAG4D-M8-C2-R1','V2-MAG4D-M8-C3-A'):
+              assert (Path('v2/requests')/(name+'.json')).is_file()
+          json.dump(dict(closeout=c,qualification=q,semantic_fingerprint=contract_loader.fingerprint(p)),open('evidence/handoff.json','w'),indent=2)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mag4d-m8d2-handoff
+          path: evidence/
