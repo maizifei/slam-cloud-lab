@@ -1,0 +1,68 @@
+name: V2 Unified P1-A
+on:
+  push:
+    branches: [feature/v2-unified-fusion-baseline]
+    paths: ['.github/workflows/v2-unified-p1-a.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  stage:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - dataset: fpv2
+            commit: e2d34052d1635bdd85e3ab56ee057765920c01b7
+          - dataset: mag4d
+            commit: 952f537ce5113e52831050d87b30f15d50e5c0fe
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      DATASET: ${{ matrix.dataset }}
+      SOURCE_SHA: ${{ matrix.commit }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check gate and inventory pinned dataset tree
+        run: |
+          set -euo pipefail
+          mkdir -p gate evidence/staging
+          gh run download 51774731569 -n p0-d-freeze-gate -D gate
+          git fetch origin "$SOURCE_SHA"
+          python3 - <<'PY'
+          import os,json,pathlib,subprocess as s,hashlib,re,ast
+          ds=os.environ['DATASET']; sha=os.environ['SOURCE_SHA']
+          gate=json.loads(pathlib.Path('gate/freeze-gate.json').read_text())
+          assert gate['p1_inventory_and_staging_allowed'] and not gate['algorithm_promotion_allowed']
+          assert gate['source_commits'][ds]==sha
+          def git(*a):return s.check_output(['git',*a])
+          paths=git('ls-tree','-r','--name-only',sha).decode().splitlines()
+          rows=[]
+          for path in paths:
+              if not (path.startswith('v2/data/'+ds+'/') or (path.startswith(('.github/workflows/','v2/requests/')) and ds in path.lower())):continue
+              raw=git('show',sha+':'+path)
+              name=pathlib.PurePosixPath(path).name
+              risk=bool(re.search(r'fusion|(^|[_-])hf([_.-]|$)|overlay|patch|estimator|gnss|rtk|heading|yaw|factor|replay|launch',name,re.I) or re.search(rb'estimator\.cpp|patch_alignment|patch_gravity|colcon build|ros2 run.*estimator',raw,re.I))
+              category='quarantine_runtime_or_review' if risk or not path.startswith('v2/data/'+ds+'/') else 'data_candidate_review'
+              row={'path':path,'sha256':hashlib.sha256(raw).hexdigest(),'bytes':len(raw),'category':category}
+              if path.endswith('.py'):
+                  try:
+                      tree=ast.parse(raw)
+                      row['imports']=[ast.unparse(n) for n in ast.walk(tree) if isinstance(n,(ast.Import,ast.ImportFrom))]
+                  except Exception as e:row['parse_error']=str(e)
+              rows.append(row)
+              if category=='data_candidate_review' and len(raw)<5000000:
+                  dest=pathlib.Path('evidence/staging')/path
+                  dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(raw)
+          assert rows
+          pathlib.Path('evidence/inventory.json').write_text(json.dumps({'dataset':ds,'source_commit':sha,'files':rows,'admission':'review_only_no_repository_import'},indent=2))
+          from collections import Counter
+          print(ds,len(rows),dict(Counter(r['category'] for r in rows)))
+          for r in rows:print(r['category'],r['path'])
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: p1-a-${{ matrix.dataset }}-staging
+          path: evidence/
