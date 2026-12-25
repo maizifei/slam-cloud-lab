@@ -1,0 +1,49 @@
+name: V2-06-C6 F2-B2 full sequence and GNSS outage accuracy
+on:
+  push:
+    branches: [feature/v2-06-c6-a-fpv2-inventory]
+    paths: ['.github/workflows/v2-fpv2-c6-f2b2.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 51573906357
+          github-token: ${{ github.token }}
+          pattern: v2-c6-e1r2-*ugv_transition00*
+          path: lio
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 51754956709
+          github-token: ${{ github.token }}
+          name: v2-c6-f2b1-B
+          path: baseline
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 51754956709
+          github-token: ${{ github.token }}
+          name: v2-c6-f2b1-C1
+          path: fusion1
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 51754956709
+          github-token: ${{ github.token }}
+          name: v2-c6-f2b1-C2
+          path: fusion2
+      - env:
+          DRIVE_CONFIG: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y python3-numpy rclone
+          find lio baseline fusion1 fusion2 -type f | sort
+          /usr/bin/python3 v2/data/fpv2/c6_hf_full_compare.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v2-c6-f2b2-accuracy
+          path: f2a2-e.json
