@@ -1,0 +1,79 @@
+name: V2 Unified P1-C-Convert
+on:
+  push:
+    branches: [feature/v2-unified-fusion-baseline]
+    paths: ['.github/workflows/v2-unified-p1-c-convert.yml']
+permissions:
+  contents: read
+jobs:
+  convert:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ds: fpv2
+            ref: e2d34052d1635bdd85e3ab56ee057765920c01b7
+          - ds: mag4d
+            ref: 952f537ce5113e52831050d87b30f15d50e5c0fe
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      DS: ${{ matrix.ds }}
+      REF: ${{ matrix.ref }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Prepare isolated data assets and environment
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y rclone p7zip-full python3-venv
+          python3 -m venv "$RUNNER_TEMP/data-venv"
+          "$RUNNER_TEMP/data-venv/bin/pip" install 'rosbags==0.10.11' numpy scipy lz4 pyyaml
+          git fetch origin "$REF"
+          mkdir -p evidence
+          git archive "$REF" "v2/data/$DS" | tar -x
+          for f in v2/unified_fusion/datasets/"$DS"/*.py; do cmp "$f" "v2/data/$DS/$(basename "$f")"; done
+          df -h .
+      - name: Download and convert locked sensor payload
+        env:
+          DRIVE_CONFIG: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+        run: |
+          set -euo pipefail
+          export PATH="$RUNNER_TEMP/data-venv/bin:$PATH"
+          export PYTHONPATH="$PWD/v2/data/$DS:$PWD/v2/data/plugins:$PWD/v2/data:$PWD/v2:$PWD/v2/runner"
+          if [ "$DS" = fpv2 ]; then
+            python v2/data/fpv2/c6_lio_convert.py ugv_transition00
+            cp c6-evidence/qualification.json evidence/
+          else
+            python - <<'PY'
+          import os,json,pathlib,tempfile,subprocess as s,hashlib
+          from gdrive import config
+          from contract_normalizer import convert
+          req=json.loads(pathlib.Path('v2/data/mag4d/m2b-request.json').read_text())
+          with tempfile.TemporaryDirectory(dir='.') as td:
+              root=pathlib.Path(td).resolve();conf=root/'rclone.conf'
+              conf.touch(mode=0o600);conf.write_text(config(os.environ.pop('DRIVE_CONFIG'),'gdrive'))
+              receipts=[]
+              for f in req['files']:
+                  dest=root/pathlib.Path(f['path']).name
+                  s.run(['rclone','--config',str(conf),'--log-level','ERROR','--retries','1','copyto','gdrive:IROS26_Mag4D/'+f['path'],str(dest)],check=True,timeout=3000)
+                  assert dest.stat().st_size==f['bytes']
+                  with dest.open('rb') as stream: sha=hashlib.file_digest(stream,'sha256').hexdigest()
+                  assert sha==f['sha256'],f['path']
+                  receipts.append({'path':f['path'],'sha256':sha,'bytes':f['bytes']})
+              conf.unlink()
+              result=convert(next(root.glob('*.db3')),root/'normalized')
+              report={'sequence':'library_day_fwd_03','payload_verified':True,'receipts':receipts,'conversion':result,'replay_pass':False,'promotion':False}
+              pathlib.Path('evidence/qualification.json').write_text(json.dumps(report,indent=2))
+              print(json.dumps(report))
+          PY
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p1-c-${{ matrix.ds }}-conversion
+          path: |
+            evidence/
+            c6-evidence/
