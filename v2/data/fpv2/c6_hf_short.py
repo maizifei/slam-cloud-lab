@@ -49,12 +49,14 @@ core=yaml.safe_load(P('config/rtk_slam/hf_core.yaml').read_text());core['/rtk_hf
 results={}
 for arm,lever,use in [('B',[0.,0.,0.],False),('C1',[0.,0.,0.],True),('C2',lock['gnss_candidate']['right'],True)]:
     if os.environ.get('FPV2_LOCAL_ONLY')=='1' and use: continue
+    if arm not in os.environ.get('FPV2_ARMS','B,C1,C2').split(','): continue
     d=(out/arm).resolve();d.mkdir()
+    trace=d/'r2r2-trace';trace.mkdir()
     cfg=yaml.safe_load(P('config/rtk_slam/experiment.yaml').read_text());cfg['frames'].update(t_imu_antenna_m=lever,t_imu_base_m=[0.,0.,0.]);cfg['gnss']['rate_hz']=2.;cfg['initialize'].update(max_pair_time_difference_s=.06,max_horizontal_fit_rmse_m=.6,max_subwindow_yaw_difference_deg=12.)
     (d/'experiment.yaml').write_text(yaml.safe_dump(cfg))
     subprocess.run(['python3','scripts/render_params.py',str(d/'experiment.yaml'),str(d/'params.yaml'),str(d),'baseline'],check=True)
     with (d/'hf.log').open('w') as h,(d/'player.log').open('w') as l:
-        p=subprocess.Popen(['ros2','run','rtk_hf_adapter','rtk_hf_estimator','--ros-args','--params-file',str(out/'core.yaml'),'--params-file',str(d/'params.yaml'),'-p','use_sim_time:=true','-r','/imu_topic:='+imu],stdout=h,stderr=subprocess.STDOUT,env={**os.environ,'HF_E2CR2_IMU_TRACE':str(d/'imu-receipt.txt')},start_new_session=True)
+        p=subprocess.Popen(['ros2','run','rtk_hf_adapter','rtk_hf_estimator','--ros-args','--params-file',str(out/'core.yaml'),'--params-file',str(d/'params.yaml'),'-p','use_sim_time:=true','-r','/imu_topic:='+imu],stdout=h,stderr=subprocess.STDOUT,env={**os.environ,'HF_E2CR2_IMU_TRACE':str(d/'imu-receipt.txt'),'HF_E2CR2R2_TRACE_DIR':str(trace)},start_new_session=True)
         try:
             time.sleep(8)
             assert p.poll() is None
@@ -76,4 +78,4 @@ for arm,lever,use in [('B',[0.,0.,0.],False),('C1',[0.,0.,0.],True),('C2',lock['
         f=d/n;stats[n]=len(f.read_text().splitlines()) if f.exists() else 0
     results[arm]=dict(summary=summary,imu_receipt_rows=len((d/'imu-receipt.txt').read_text().splitlines()) if (d/'imu-receipt.txt').exists() else 0,rows=stats,player_exit=x.returncode,live=live,exit=p.returncode,pass_runtime=bool(live and x.returncode==0 and stats['hf_local.tum']>100 and summary.get('lio_submitted',0)>duration*7.5 and (not use or (summary.get('heading_locked') and summary.get('gnss_submitted',0)>20))))
     (out/'qualification.json').write_text(json.dumps(dict(counts=counts,arms=results,recorded_lio=True,formal_admission=False),indent=2));print(json.dumps(results[arm]),flush=True)
-assert all(a['pass_runtime'] for a in results.values()),results
+assert results and all(a['pass_runtime'] for a in results.values()),results
