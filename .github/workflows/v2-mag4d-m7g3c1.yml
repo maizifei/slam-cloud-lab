@@ -1,0 +1,61 @@
+name: V2-MAG4D-M7-G3-C1
+on:
+  push:
+    branches: [experiment/v2-benchmark-mag4d]
+    paths: [.github/workflows/v2-mag4d-m7g3c1.yml]
+permissions:
+  contents: read
+jobs:
+  qualify:
+    strategy:
+      fail-fast: false
+      matrix:
+        sequence: [circle_day_fwd_rev_06, campus_day_fwd_01]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y rclone python3-venv
+      - run: python3 -m venv /tmp/mag4d-venv && /tmp/mag4d-venv/bin/pip install rosbags==0.10.11
+      - name: Sensor semantics and GNSS qualification
+        env:
+          RCLONE_SECRET: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+          SEQUENCE: ${{ matrix.sequence }}
+        run: |
+          mkdir -p evidence
+          /tmp/mag4d-venv/bin/python - <<'PY'
+          import sys,os,json,tempfile,sqlite3,collections,numpy as np
+          from pathlib import Path
+          from rosbags.typesys import Stores,get_typestore
+          sys.path[:0]=['v2/data/plugins','v2/data/mag4d']
+          import gdrive,expansion_normalizer
+          r=json.loads(Path('v2/data/mag4d/expansion-lock.json').read_text())
+          n=os.environ['SEQUENCE'];store=get_typestore(Stores.ROS2_JAZZY)
+          with tempfile.TemporaryDirectory() as d:
+              paths=gdrive.acquire(r['source'],r['sequences'][n],Path(d)/'download',os.environ.pop('RCLONE_SECRET'),lambda _:None)
+              p=paths[f'bags/{n}/{n}_0.db3']
+              from gnss_adapter import observation
+              from geodesy import project
+              cfg=json.loads(Path('v2/data/mag4d/hf-candidate.json').read_text())['initialize']
+              origin=None;points=[];sigmas=[];times=[]
+              with sqlite3.connect(p.resolve().as_uri()+'?mode=ro&immutable=1',uri=True) as c:
+                  for typ,raw in c.execute("SELECT t.type,m.data FROM messages m JOIN topics t ON m.topic_id=t.id WHERE t.name='/ublox_gps_node/fix' ORDER BY m.timestamp,m.id"):
+                      o=observation(store.deserialize_cdr(raw,typ))
+                      if o is None:continue
+                      if origin is None:origin=o['lla_deg_m']
+                      xyz,cov=project(o,origin)
+                      points.append(xyz[:2]);sigmas.append(np.sqrt(np.max(np.linalg.eigvalsh(cov[:2,:2]))));times.append(o['stamp_ns'])
+              a=np.asarray(points);sigma=np.asarray(sigmas);first=None
+              for i in range(cfg['minimum_samples'],len(a)+1):
+                  span=float(np.linalg.norm(np.ptp(a[:i],axis=0)))
+                  noise=float(np.median(sigma[:i]))
+                  if span>=cfg['minimum_horizontal_span_m'] and span/noise>=cfg['minimum_span_to_median_sigma']:
+                      first=dict(samples=i,elapsed_from_first_fix_s=(times[i-1]-times[0])/1e9,bbox_diagonal_m=span,median_sigma_m=noise);break
+              result=dict(sequence=n,gnss_geometry_precheck=first,heading_locked=False,lio_pairing_verified=False,hf_runtime_verified=False,promotion=False)
+              Path('evidence/heading-precheck.json').write_text(json.dumps(result,indent=2));print(json.dumps(result))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mag4d-m7g3c1-${{ matrix.sequence }}
+          path: evidence/
