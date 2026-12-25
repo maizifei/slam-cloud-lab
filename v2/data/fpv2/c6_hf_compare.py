@@ -15,7 +15,9 @@ with tempfile.TemporaryDirectory() as tmp:
     raw=subprocess.check_output(['rclone','--config',str(c),'--log-level','ERROR','cat','gdrive:FusionPortableV2_dataset_release/groundtruth/traj/ugv_transition00.txt'],timeout=120)
 assert len(raw)==lock['bytes'] and hashlib.sha256(raw).hexdigest()==lock['sha256']
 tr,ref=parse_tum(raw)
-a=one('lio','c6-replay/max_end/trajectory.tum')
+a=one('lio','v2-c6-e1r2-ugv_transition00/c6-replay/max_end/trajectory.tum')
+qa=json.loads(one('lio','v2-c6-e1r2-ugv_transition00/c6-replay/qualification.json').read_text())
+assert qa['sequence']=='ugv_transition00' and qa['arms']['max_end']['runtime_pass']
 for root,arms in [('baseline',['B']),('fusion',['C1','C2'])]:
     q=json.loads(one(root,'f2a2/qualification.json').read_text())
     for arm in arms: assert q['arms'][arm]['pass_runtime'],(root,arm)
