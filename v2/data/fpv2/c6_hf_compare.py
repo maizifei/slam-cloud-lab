@@ -5,24 +5,27 @@ sys.path.insert(0,'v2/data/plugins')
 from gdrive import config
 P=pathlib.Path
 def one(root,name):
-    a=list(P(root).rglob(name));assert len(a)==1,(root,name,a);return a[0]
+    p=P(root)/name
+    assert p.is_file(),(str(p),[str(x) for x in P(root).rglob(P(name).name)])
+    assert p.stat().st_size>0,str(p)
+    return p
 lock=next(x for x in json.loads(P('v2/data/fpv2/c6-reference-locks.json').read_text())['files'] if x['path']=='ugv_transition00.txt')
 with tempfile.TemporaryDirectory() as tmp:
     c=P(tmp)/'rclone.conf';c.touch(mode=0o600);c.write_text(config(os.environ.pop('DRIVE_CONFIG'),'gdrive'))
     raw=subprocess.check_output(['rclone','--config',str(c),'--log-level','ERROR','cat','gdrive:FusionPortableV2_dataset_release/groundtruth/traj/ugv_transition00.txt'],timeout=120)
 assert len(raw)==lock['bytes'] and hashlib.sha256(raw).hexdigest()==lock['sha256']
 tr,ref=parse_tum(raw)
-a=one('lio','max_end/trajectory.tum')
+a=one('lio','c6-replay/max_end/trajectory.tum')
 for root,arms in [('baseline',['B']),('fusion',['C1','C2'])]:
-    q=json.loads(one(root,'qualification.json').read_text())
+    q=json.loads(one(root,'f2a2/qualification.json').read_text())
     for arm in arms: assert q['arms'][arm]['pass_runtime'],(root,arm)
     print('qualified arms',root,arms,flush=True)
-b=one('baseline','B/hf_local.tum')
-paths={'A':a,'B':b,'C1':one('fusion','C1/traj_online.txt'),'C2':one('fusion','C2/traj_online.txt')}
+b=one('baseline','f2a2/B/hf_local.tum')
+paths={'A':a,'B':b,'C1':one('fusion','f2a2/C1/traj_online.txt'),'C2':one('fusion','f2a2/C2/traj_online.txt')}
 # Verify identical recorded LIO and IMU receipt streams across all three replay arms.
 pair={}
 for name in ('lio_local.tum','imu-receipt.txt'):
-    files=[one('baseline','B/'+name),one('fusion','C1/'+name),one('fusion','C2/'+name)]
+    files=[one('baseline','B/'+name),one('fusion','f2a2/C1/'+name),one('fusion','f2a2/C2/'+name)]
     pair[name]=[hashlib.sha256(p.read_bytes()).hexdigest() for p in files]
 valid=np.ones(len(tr),dtype=bool);interp={}
 for k,p in paths.items():
