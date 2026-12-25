@@ -1,0 +1,72 @@
+name: V2 P2 C3-B4-D baseline reproducibility report
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/v2-p2-c3-b4-d.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  report:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: c3-b4-c-evidence
+          run-id: 51705439882
+          github-token: ${{ github.token }}
+          path: collected
+      - name: Compare frozen baseline without promoting timing exceptions
+        run: |
+          mkdir -p report
+          python3 - <<'PY'
+          import json,pathlib,math
+          P=pathlib.Path
+          base=P('v2/benchmark_pair/c3')
+          old={}
+          for ds,f in [('rtk-slam','rtk-summary.json'),('msn-de','msn-summary.json'),('i2nav-robot','i2nav-gnss-baseline.json')]:
+              for s,q in json.loads((base/f).read_text())['cases'].items():old[ds,s]=q
+          assert len(old)==17
+          items=json.loads(P('collected/metrics.json').read_text())
+          rows=[]
+          keys=['rmse_3d_m','rmse_horizontal_m','rmse_vertical_m']
+          def primary(q,ds):
+              return q['metrics_by_height']['48.22']['all'] if ds=='rtk-slam' else q['primary']
+          def compare(ds,s,q,p,strict,source):
+              o=old[ds,s]; a=primary(o,ds)
+              checks={}
+              for alg in ('lio','hf'):
+                  for k in keys:
+                      x,y=a[alg][k],p[alg][k]
+                      assert math.isfinite(x) and math.isfinite(y)
+                      checks[alg+'_'+k]=dict(old=x,new=y,delta=y-x,pass_threshold=abs(y-x)<=max(.01,.05*x))
+              counts={alg:[a[alg]['n'],p[alg]['n']] for alg in ('lio','hf')}
+              identity={k:(o[k]==q[k] if k in o and k in q else None) for k in ('reference_sha256','canonical_reference_sha256','lio_sha256','hf_sha256','calibration_sha256','adapter_params_sha256','source_manifest_sha256')}
+              rows.append(dict(dataset=ds,sequence=s,strict_association_pass=strict,metrics=checks,counts=counts,coverage_not_reduced=all(y>=x for x,y in counts.values()),metric_pass=all(x['pass_threshold'] for x in checks.values()),identity=identity,source=source,continuity=q.get('continuity'),rpe=q.get('translation_displacement_rpe'),primary=p,old_primary=a,rtk_height_48_5=q.get('metrics_by_height',{}).get('48.5'),promotion=False))
+          for item in items:
+              q=item['data'];path=item['path']
+              if path.endswith('/result.json') and 'dataset' in q:
+                  ds,s=q['dataset'],q['sequence'];compare(ds,s,q,primary(q,ds),True,path)
+              elif path.endswith('/accuracy.json') and ('51690591621/' in path or '51690688707/' in path):
+                  s='street02' if '51690591621/' in path else 'building00'
+                  p={}
+                  for alg,k in [('lio','pure_lio_initial_20s_yaw'),('hf','hf_initial_20s_yaw')]:
+                      v=q[k]['post_fit'];p[alg]=dict(n=q['common_samples']-q[k]['fit_count'],rmse_3d_m=v['rmse_m'],rmse_horizontal_m=v['horizontal_rmse_m'],rmse_vertical_m=v['vertical_rmse_m'],end_3d_m=v['end_m'])
+                  compare('i2nav-robot',s,q,p,False,path)
+          assert len(rows)==17 and {(r['dataset'],r['sequence']) for r in rows}==set(old)
+          rows.sort(key=lambda r:(r['dataset'],r['sequence']))
+          out=dict(rows=rows,metric_pass=sum(r['metric_pass'] for r in rows),strict_pass=sum(r['strict_association_pass'] for r in rows),coverage_pass=sum(r['coverage_not_reduced'] for r in rows),promotion=False,exceptions=[x['data'] for x in items if x['path'].endswith('/audit.json')])
+          P('report/reproducibility.json').write_text(json.dumps(out,indent=2))
+          md=['# LIO + GNSS + HF baseline reproducibility v0.3','',f"Metric pass: {out['metric_pass']}/17; strict association: {out['strict_pass']}/17; coverage: {out['coverage_pass']}/17.",'','No algorithm promotion. Two diagnostic-only rows retain failed association gate. Reference limitations from v0.2 remain.','', '|Dataset|Sequence|LIO old/new 3D (m)|HF old/new 3D (m)|All six RMSE checks|Strict association|','|---|---|---|---|---|---|']
+          for r in rows:
+              l=r['metrics']['lio_rmse_3d_m'];h=r['metrics']['hf_rmse_3d_m']
+              md.append(f"|{r['dataset']}|{r['sequence']}|{l['old']:.6f} / {l['new']:.6f}|{h['old']:.6f} / {h['new']:.6f}|{r['metric_pass']}|{r['strict_association_pass']}|")
+          P('report/benchmark-report-v0.3.md').write_text('\n'.join(md)+'\n')
+          print('B4D_RESULT',json.dumps(dict(metric_pass=out['metric_pass'],strict_pass=out['strict_pass'],coverage_pass=out['coverage_pass'],rows=[{k:r[k] for k in ('dataset','sequence','metrics','counts','identity','metric_pass','strict_association_pass')} for r in rows])))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c3-b4-d-report
+          path: report/
