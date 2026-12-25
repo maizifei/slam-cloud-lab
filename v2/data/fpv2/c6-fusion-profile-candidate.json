@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "experiment_id": "V2-06-C6-F2-C",
+  "dataset": "fpv2",
+  "sequence": "ugv_transition00",
+  "status": "conditional_recorded_lio_fusion_candidate",
+  "executable_catalog": false,
+  "formal_admission": false,
+  "source_pins": {
+    "super_lio": "c13c5de2b7c714f1a7242fb9867d41a9ead53c74",
+    "hf": "6e2b3a8841d022552f83cfa90149ff2044645723",
+    "historical_adapter_checkout": "042ed37914c387ba1b189786db3a2f1afbf44b94"
+  },
+  "configuration": {
+    "imu_rate_hz": 100,
+    "state_stride": 4,
+    "factor_delay_s": 0.08,
+    "gnss_rate_hz": 2,
+    "gnss_side": "right",
+    "fix_type": 6,
+    "minimum_satellites": 4,
+    "quality_association": "record_clock_one_to_one_50ms",
+    "lio_timing": "max_end",
+    "replay_rate": 1,
+    "duration_s": 492,
+    "lever_candidate_m": [
+      -1.5658688987237988,
+      -0.2759858499340761,
+      -0.2892896335764902
+    ],
+    "lever_frame_verified": false,
+    "heading": "motion_initialization",
+    "dual_heading": false
+  },
+  "gates": {
+    "lio_association_min": 0.95,
+    "expected_imu": 49198,
+    "expected_lio": 4911,
+    "expected_associated_lio": 4908,
+    "expected_associated_gnss": 188,
+    "identical_input_receipts": true,
+    "reference_estimator_input": false
+  },
+  "runs": {
+    "ablation": 51741442350,
+    "short_replay": 51748824167,
+    "short_eval": 51754745776,
+    "full_replay": 51754956709,
+    "full_eval": 51762795373
+  },
+  "git_blob_locks": {
+    "c6-extrinsics-lock.json": "eee6b935d3a5f89e27a9d660b08ae3ba5e77067a",
+    "c6-f2a2-d4c-receipt.json": "3c605bb340c4c405a6504ccdfc29872a0ff840bc",
+    "c6-f2a2-e2-receipt.json": "4741683cbec491ba22dd25f26419b7ab428da0ef",
+    "c6-f2b2-receipt.json": "d931cd951f14cbeb8d998410324bfaa223e0a98f",
+    "c6-f1br1-receipt.json": "f63fcc798fd4bf1d01df6052c2b16a1101251928",
+    "c6-f2a1-receipt.json": "ecf17378a274faf0853c9ba17b748f78a2a232bc",
+    "c6_hf_short.py": "f134130d2be6f4cd5c016a6e72923d367559760a",
+    "c6_hf_full_compare.py": "bb082615169c9b3a801da1dec638e9502e34bb25"
+  },
+  "limitations": [
+    "recorded LIO not live frontend",
+    "candidate lever estimated on same sequence, physical frame unverified",
+    "reference point unverified; conditional position only",
+    "quality record association not fully causal verified",
+    "not a formal v2 executable catalog entry",
+    "B excludes GNSS playback but subscription isolation not established"
+  ]
+}
