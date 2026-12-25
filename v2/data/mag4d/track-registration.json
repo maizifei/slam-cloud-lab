@@ -1,0 +1,71 @@
+{
+  "schema_version": 2,
+  "id": "mag4d",
+  "promotion": false,
+  "tracks": {
+    "lio": {
+      "execute_enabled": false,
+      "sequences": {
+        "library_day_fwd_03": {
+          "run": 51587707263,
+          "status": "diagnostic_pass"
+        },
+        "circle_day_fwd_rev_06": {
+          "run": 51690499870,
+          "status": "diagnostic_pass"
+        },
+        "campus_day_fwd_01": {
+          "run": 51690499870,
+          "status": "diagnostic_only_quaternion_gate_failed"
+        }
+      }
+    },
+    "lio_gnss_hf": {
+      "execute_enabled": true,
+      "snapshot": "402bd789ce6c143017d65b5b45aecb211a3d3936",
+      "run": 51741111743,
+      "sequences": [
+        "campus_day_fwd_01",
+        "circle_day_fwd_rev_06"
+      ]
+    }
+  },
+  "repeatability": {
+    "runs": [
+      51724711067,
+      51732653254,
+      51741111743
+    ],
+    "campus": {
+      "lio": [
+        1.126044,
+        1.120733,
+        1.210726
+      ],
+      "hf": [
+        2.601991,
+        1.432213,
+        5.280889
+      ]
+    },
+    "circle": {
+      "lio": [
+        0.100001,
+        0.101735,
+        0.101735
+      ],
+      "hf": [
+        0.636604,
+        0.356143,
+        0.273195
+      ]
+    }
+  },
+  "limitations": [
+    "reference pose origin unverified",
+    "GNSS lever arm unknown",
+    "absolute geographic accuracy unqualified",
+    "HF repeatability unresolved",
+    "LIO standalone native request execution not yet qualified"
+  ]
+}
