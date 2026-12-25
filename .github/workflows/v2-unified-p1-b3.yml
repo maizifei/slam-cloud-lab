@@ -1,0 +1,60 @@
+name: V2 Unified P1-B3
+on:
+  push:
+    branches: [feature/v2-unified-fusion-baseline]
+    paths: ['.github/workflows/v2-unified-p1-b3.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  dependencies:
+    strategy:
+      fail-fast: false
+      matrix:
+        dataset: [fpv2, mag4d]
+    runs-on: ubuntu-24.04
+    env:
+      DS: ${{ matrix.dataset }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify registry and compare dependency provenance
+        run: |
+          set -euo pipefail
+          mkdir -p input evidence/staging
+          gh run download 51780157678 -n "p1-b2-$DS-closure" -D input
+          python3 - <<'PY'
+          import os,json,pathlib,subprocess as s,hashlib
+          ds=os.environ['DS']; base='2d4100b3383decf802b994a4c5e7d66e152797d5'
+          reg=json.loads(pathlib.Path('v2/unified_fusion/dataset-registry.json').read_text())
+          assert {x['id'] for x in reg['datasets']}=={'rtk-slam','msn-de','i2nav-robot','fpv2','mag4d'}
+          track=next(x for x in reg['datasets'] if x['id']==ds)
+          c=json.loads(pathlib.Path('input/closure.json').read_text()); ref=c['source']
+          assert ref==track['source'] and not c['execution_admitted']
+          s.check_call(['git','fetch','origin',ref])
+          def blob(rev,p):
+              r=s.run(['git','show',rev+':'+p],capture_output=True)
+              return r.stdout if r.returncode==0 else None
+          rows=[]
+          for p,v in c['dependency_candidates'].items():
+              raw=blob(ref,p); assert raw is not None and hashlib.sha256(raw).hexdigest()==v['sha256']
+              old=blob(base,p)
+              status='reuse_main' if old==raw else 'new_isolated' if old is None else 'divergent_review'
+              rows.append({'path':p,'status':status,'sha256':v['sha256']})
+              if status!='reuse_main':
+                  dest=pathlib.Path('evidence/staging')/p
+                  dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(raw)
+              print(status,p)
+          changed=s.check_output(['git','diff','--name-only',base,'HEAD']).decode().splitlines()
+          assert all(p.startswith(('v2/unified_fusion/','.github/workflows/v2-unified-')) for p in changed)
+          from collections import Counter
+          counts=dict(Counter(x['status'] for x in rows))
+          print(ds,counts,'unresolved external candidates',c['external'])
+          pathlib.Path('evidence/dependency-resolution.json').write_text(json.dumps({'dataset':ds,'counts':counts,'rows':rows,'external':c['external'],'ambiguous':c['ambiguous'],'execution_admitted':False},indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: p1-b3-${{ matrix.dataset }}-resolution
+          path: evidence/
