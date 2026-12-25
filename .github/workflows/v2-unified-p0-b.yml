@@ -1,0 +1,74 @@
+name: V2 Unified P0-B
+on:
+  push:
+    branches: [feature/v2-unified-fusion-baseline]
+    paths: ['.github/workflows/v2-unified-p0-b.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Collect historical evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/p0a evidence/history
+          gh run download 51772165097 -n p0-a-static-provenance -D evidence/p0a
+          python3 - <<'PY'
+          import json,pathlib,subprocess as s,re,zipfile,io,hashlib
+          root=pathlib.Path('evidence')
+          inv=json.loads((root/'p0a/static-inventory.json').read_text())
+          assert set(inv)=={'main','fpv2','mag4d'}
+          matrix={}
+          for k,v in inv.items():
+              matrix[k]={'commit':v['commit'],'file_count':len(v['files']),'recipes':[x for x in v['files'] if 'recipe_lines' in x and re.search(r'c3-b4|fpv2-c6|mag4d',x['path'])]}
+          (root/'recipe-matrix.json').write_text(json.dumps(matrix,indent=2))
+          runs={'main':[51705994208,51705439882,51704756994],'fpv2':[51741442350,51748824167,51754745776,51754956709,51762795373],'mag4d':[]}
+          def api(path): return json.loads(s.check_output(['gh','api',path]))
+          base='repos/'+__import__('os').environ['GITHUB_REPOSITORY']
+          branch=inv['mag4d']['commit']
+          recent=api(base+'/actions/runs?branch=experiment%2Fv2-benchmark-mag4d&per_page=100')['workflow_runs']
+          runs['mag4d']=[x['id'] for x in recent if re.search(r'M8|M7.G4',x['name']+' '+x.get('display_title',''),re.I) and x['conclusion']=='success'][:12]
+          report={}
+          for group,ids in runs.items():
+              report[group]=[]
+              for rid in ids:
+                  entry={'run':rid,'artifacts':[],'errors':[]}
+                  try:
+                      meta=api(base+'/actions/runs/'+str(rid))
+                      entry.update({k:meta.get(k) for k in ['name','head_sha','conclusion','html_url']})
+                      arts=api(base+'/actions/runs/'+str(rid)+'/artifacts?per_page=100')['artifacts']
+                      for a in arts:
+                          item={k:a.get(k) for k in ['id','name','expired','size_in_bytes','digest']}
+                          item['members']=[]
+                          entry['artifacts'].append(item)
+                          if a['expired'] or a['size_in_bytes']>25000000: continue
+                          try:
+                              raw=s.check_output(['gh','api',base+'/actions/artifacts/'+str(a['id'])+'/zip'])
+                              with zipfile.ZipFile(io.BytesIO(raw)) as z:
+                                  for m in z.infolist():
+                                      if m.is_dir() or m.file_size>2000000 or not re.search(r'sha256|revision|fingerprint|config|contract|receipt|manifest|parameter|summary|profile|audit|gate',m.filename,re.I): continue
+                                      if not re.search(r'\.(json|txt|yaml|yml|csv|md)$',m.filename,re.I): continue
+                                      data=z.read(m)
+                                      out=root/'history'/str(rid)/str(a['id'])/(hashlib.sha256(m.filename.encode()).hexdigest()[:16]+'-'+pathlib.Path(m.filename).name)
+                                      out.parent.mkdir(parents=True,exist_ok=True);out.write_bytes(data)
+                                      item['members'].append({'name':m.filename,'path':str(out),'sha256':hashlib.sha256(data).hexdigest()})
+                          except Exception as e: entry['errors'].append(str(e))
+                  except Exception as e: entry['errors'].append(str(e))
+                  report[group].append(entry)
+          (root/'historical-evidence-index.json').write_text(json.dumps(report,indent=2))
+          for k,v in report.items(): print(k,'runs',len(v),'artifacts',sum(len(x['artifacts']) for x in v),'members',sum(len(a['members']) for x in v for a in x['artifacts']),'errors',sum(len(x['errors']) for x in v))
+          print('Missing or expired evidence is not proof of equivalence. Review required before P0-C.')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p0-b-runtime-evidence
+          path: evidence/
