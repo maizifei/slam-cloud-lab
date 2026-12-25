@@ -1,0 +1,241 @@
+name: V2-06-C6 F2-A2 native HF short replay
+on:
+  push:
+    branches: [feature/v2-06-c6-a-fpv2-inventory]
+    paths: ['.github/workflows/v2-fpv2-c6-f2a2.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native:
+    name: Frozen HF build and self-test
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base
+    timeout-minutes: 330
+    defaults:
+      run:
+        shell: bash
+    env:
+      CMAKE_BUILD_PARALLEL_LEVEL: '2'
+      MAKEFLAGS: '-j2'
+      TRANSPORT_KIND: run13
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '042ed37914c387ba1b189786db3a2f1afbf44b94'
+          persist-credentials: false
+      - name: Apply registered frozen native transport
+        run: |
+          if [[ "$TRANSPORT_KIND" == run13 ]]; then python3 experiments/run13b/patch_rate.py; fi
+          python3 experiments/run13e2c/overlay.py
+      - name: Verify ROS2 environment
+        run: |
+          set -eo pipefail
+          mkdir -p evidence
+          source /opt/ros/jazzy/setup.bash
+          { cat /etc/os-release; nproc; free -h; df -h .; ros2 doctor --report; } 2>&1 | tee evidence/ros-environment.txt
+      - name: Install signed package dependencies
+        run: |
+          set -eo pipefail
+          apt-get update 2>&1 | tee evidence/apt-update.txt
+          apt-get install -y --no-install-recommends build-essential cmake git libeigen3-dev libboost-all-dev libtbb-dev libpcl-dev libgoogle-glog-dev libgflags-dev libyaml-cpp-dev python3-colcon-common-extensions python3-numpy python3-yaml curl zstd ros-jazzy-pcl-conversions ros-jazzy-tf2-eigen ros-jazzy-urdf ros-jazzy-kdl-parser ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-rosidl-default-generators ros-jazzy-visualization-msgs 2>&1 | tee evidence/dependencies.txt
+          df -h . | tee evidence/disk-after-deps.txt
+      - name: Fetch pinned algorithm sources
+        run: |
+          set -eo pipefail
+          mkdir -p deps ws/src
+          git clone --branch 4.3.0 --depth 1 https://github.com/borglab/gtsam.git deps/gtsam
+          git clone --depth 1 https://github.com/Livox-SDK/Livox-SDK2.git deps/livox-sdk2
+          git clone --depth 1 https://github.com/Livox-SDK/livox_ros_driver2.git ws/src/livox_ros_driver2
+          git clone https://github.com/leggedrobotics/holistic_fusion.git ws/src/hf
+          git -C ws/src/hf checkout 6e2b3a8841d022552f83cfa90149ff2044645723
+          git clone --branch ros2 https://github.com/Liansheng-Wang/Super-LIO.git ws/src/super-lio
+          git -C ws/src/super-lio checkout c13c5de2b7c714f1a7242fb9867d41a9ead53c74
+          # C3 uses the exact GTSAM Result interface and compares against C2.
+          # Freeze mutable shallow clones to the hashes observed in C2.
+          pin() {
+            local dir="$1" sha="$2"
+            if [[ "$(git -C "$dir" rev-parse HEAD)" != "$sha" ]]; then
+              git -C "$dir" fetch --depth 1 origin "$sha"
+              git -C "$dir" checkout --detach "$sha"
+            fi
+            test "$(git -C "$dir" rev-parse HEAD)" = "$sha"
+          }
+          pin deps/gtsam 71a25ca36c084cbad1f872e812d6d97fbadfdb05
+          pin deps/livox-sdk2 c0796f04c143143899c87a773d9f6b7136453c0b
+          pin ws/src/livox_ros_driver2 21445540f0d100dc86a7e6df312dd70bbdb4afdf
+          for d in deps/* ws/src/*; do echo "$d $(git -C "$d" rev-parse HEAD)"; done | tee evidence/source-revisions.txt
+          python3 scripts/instrument_hf.py ws/src/hf
+          python3 scripts/patch_alignment.py ws/src/hf
+          python3 scripts/patch_c3_lifecycle.py ws/src/hf
+          python3 scripts/patch_c3b_between.py ws/src/hf
+          python3 scripts/patch_gravity.py ws/src/super-lio
+          python3 experiments/run13e2br/patch_absolute_association.py ws/src/hf
+          python3 experiments/run13e2cr2/audit_imu.py selftest | tee evidence/imu-audit-self-test.txt
+          # R2 (50051167663) stopped here: checkout may not be a usable Git worktree inside the container.
+          # Compare actual before/after bytes; diff=1 is expected, errors and empty patches fail closed.
+          replay_before=$(mktemp)
+          cp scripts/replay.sh "$replay_before"
+          python3 experiments/run13e2cr2/patch_transport.py ws/src/hf
+          python3 experiments/run13e2cr2r2/audit_sensors.py selftest | tee evidence/sensor-audit-self-test.txt
+          python3 experiments/run13e2cr2r2/patch_startup.py ws/src/super-lio
+          python3 experiments/run13rp1r/patch_replay.py scripts/replay.sh
+          python3 experiments/run13e2d/patch_gravity_aligned_walk.py ws/src/hf
+          python3 experiments/run13e3a/patch_audited_yaw.py ws/src/hf
+          python3 -m py_compile experiments/run13e3a/*.py
+          python3 -m py_compile experiments/run13e2d/patch_gravity_aligned_walk.py
+          sha256sum experiments/run13e2d/GravityAlignedReferenceWalk.h ws/src/hf/holistic_fusion/include/holistic_fusion/factors/gmsf_expression/GravityAlignedReferenceWalk.h > evidence/e2d-header-sha256.txt
+          python3 -m py_compile experiments/run13e2cr2r2/*.py
+          bash -n scripts/replay.sh
+          cp experiments/run13e2cr2r2/sensor_qos.yaml evidence/sensor_qos.yaml
+          diff -u --label a/scripts/replay.sh --label b/scripts/replay.sh "$replay_before" scripts/replay.sh > evidence/replay-transport.patch || test "$?" -eq 1
+          test -s evidence/replay-transport.patch
+          rm "$replay_before"
+          cp experiments/run13e2cr2/imu_qos.yaml evidence/imu_qos.yaml
+          git -C ws/src/hf diff > evidence/hf-diagnostic-instrumentation.patch
+          git -C ws/src/super-lio diff > evidence/super-lio-gravity-experiment.patch
+          cat scripts/experiment_stage.txt | tee evidence/experiment_stage.txt
+      - name: Compute cache fingerprints
+        id: fingerprints
+        run: |
+          set -eo pipefail
+          mkdir -p cache
+          # Cache only installed files; key by actual upstream revisions, ABI and build recipe.
+          abi=$( { uname -m; c++ --version; dpkg-query -W -f='${Package}=${Version}\n' | sort; } | sha256sum | cut -d' ' -f1 )
+          native=$( { echo native-v1; echo "$abi"; git -C deps/gtsam rev-parse HEAD; git -C deps/livox-sdk2 rev-parse HEAD; sed -n '/^          cmake -S deps\/gtsam /p; /^          cmake -S deps\/livox-sdk2 /p' .github/workflows/jazzy-build.yml; } | sha256sum | cut -d' ' -f1 )
+          extra=(); if [[ "$TRANSPORT_KIND" == run13 ]]; then extra+=(experiments/run13b/patch_rate.py); fi
+          ros=$( { echo ros-v4-e2br; echo "$native"; cat evidence/source-revisions.txt; sha256sum "${extra[@]}" experiments/run13e3a/patch_audited_yaw.py experiments/run13e2d/GravityAlignedReferenceWalk.h experiments/run13e2d/patch_gravity_aligned_walk.py experiments/run13e2cr2r2/patch_startup.py experiments/run13e2cr2/patch_transport.py experiments/run13e2br/patch_absolute_association.py scripts/instrument_hf.py scripts/patch_alignment.py scripts/patch_c3_lifecycle.py scripts/patch_c3b_between.py scripts/patch_gravity.py; find adapter/rtk_hf_adapter -type f -print0 | sort -z | xargs -0 sha256sum; sed -n '/^          colcon build /p' .github/workflows/jazzy-build.yml; } | sha256sum | cut -d' ' -f1 )
+          data=$( { echo data-v1; git -C ws/src/livox_ros_driver2 rev-parse HEAD; sha256sum scripts/convert_bag.py; echo f2921a58caf5a87c1f4f73b48c6f2a5e35f92924; echo 9e808703a57d7be6afa6a37abb8f5d65c6566f71f4864cd4c24cb01f6ab82af5; } | sha256sum | cut -d' ' -f1 )
+          { echo "native=$native"; echo "ros=$ros"; echo "data=$data"; echo "stage=run13e3a"; } | tee -a "$GITHUB_OUTPUT" evidence/cache-fingerprints.txt
+      - name: Restore native cache
+        id: native_cache
+        uses: actions/cache/restore@v4
+        with:
+          path: cache/native.tar.zst
+          key: jazzy-native-${{ steps.fingerprints.outputs.native }}
+      - name: Restore native installation
+        if: steps.native_cache.outputs.cache-hit == 'true'
+        run: |
+          set -eo pipefail
+          tar -C / -I zstd -xf cache/native.tar.zst
+          ldconfig
+          echo "Native build cache hit" | tee evidence/native-cache.txt
+      - name: Build GTSAM and Livox SDK
+        id: native_build
+        if: steps.native_cache.outputs.cache-hit != 'true'
+        run: |
+          set -eo pipefail
+          cmake -S deps/gtsam -B deps/gtsam/build -DCMAKE_BUILD_TYPE=Release -DGTSAM_BUILD_TESTS=OFF -DGTSAM_BUILD_EXAMPLES_ALWAYS=OFF -DGTSAM_ALLOW_DEPRECATED_SINCE_V43=OFF -DGTSAM_BUILD_WITH_MARCH_NATIVE=OFF -DGTSAM_POSE3_EXPMAP=ON -DGTSAM_ROT3_EXPMAP=ON -DGTSAM_USE_QUATERNIONS=ON -DGTSAM_USE_SYSTEM_EIGEN=ON 2>&1 | tee evidence/gtsam-configure.txt
+          cmake --build deps/gtsam/build --parallel 2 2>&1 | tee evidence/gtsam-build.txt
+          cmake --install deps/gtsam/build
+          cmake -S deps/livox-sdk2 -B deps/livox-sdk2/build -DCMAKE_BUILD_TYPE=Release
+          cmake --build deps/livox-sdk2/build --parallel 2
+          cmake --install deps/livox-sdk2/build
+          ldconfig
+      - name: Package native installation for cache
+        id: native_pack
+        if: steps.native_build.outcome == 'success'
+        continue-on-error: true
+        run: |
+          set -eo pipefail
+          # CMake install manifests may lack a final newline.
+          for f in deps/gtsam/build/install_manifest.txt deps/livox-sdk2/build/install_manifest.txt; do cat "$f"; echo; done | sed '/^$/d' | sort -u > cache/native-manifest.txt
+          if grep -qv '^/usr/local/' cache/native-manifest.txt; then echo "::error::Unexpected native install prefix"; exit 1; fi
+          sed 's|^/||' cache/native-manifest.txt > cache/native-relative.txt
+          tar -C / --no-recursion -I 'zstd -3 -T2' -cf "$PWD/cache/native.tar.zst" -T "$PWD/cache/native-relative.txt"
+          if [ "$(stat -c%s cache/native.tar.zst)" -le 1073741824 ]; then echo "save=true" >> "$GITHUB_OUTPUT"; else echo "::warning::Native cache exceeds 1 GiB budget"; fi
+      - name: Save native cache immediately
+        if: steps.native_pack.outputs.save == 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: cache/native.tar.zst
+          key: jazzy-native-${{ steps.fingerprints.outputs.native }}
+      - name: Verify GTSAM reference-walk geometry
+        run: |
+          set -eo pipefail
+          cmake -S experiments/run13e2d -B /tmp/e2d-geometry -DCMAKE_BUILD_TYPE=Release -DHF_INCLUDE_DIR="$PWD/ws/src/hf/holistic_fusion/include" 2>&1 | tee evidence/e2d-geometry-configure.txt
+          cmake --build /tmp/e2d-geometry --parallel 2 2>&1 | tee evidence/e2d-geometry-build.txt
+          ctest --test-dir /tmp/e2d-geometry --output-on-failure --verbose 2>&1 | tee evidence/e2d-geometry-ctest.txt
+      - name: Restore ros cache
+        id: ros_cache
+        uses: actions/cache/restore@v4
+        with:
+          path: cache/ros.tar.zst
+          key: jazzy-ros-${{ steps.fingerprints.outputs.ros }}
+      - name: Restore ROS workspace installation
+        if: steps.ros_cache.outputs.cache-hit == 'true'
+        run: |
+          set -eo pipefail
+          tar -I zstd -xf cache/ros.tar.zst
+          echo "ROS workspace cache hit" | tee evidence/ros-cache.txt
+      - name: Build HF and Super-LIO ROS2 packages
+        id: ros_build
+        if: steps.ros_cache.outputs.cache-hit != 'true'
+        run: |
+          set -eo pipefail
+          source /opt/ros/jazzy/setup.bash
+          cp ws/src/livox_ros_driver2/package_ROS2.xml ws/src/livox_ros_driver2/package.xml
+          cp -r ws/src/livox_ros_driver2/launch_ROS2 ws/src/livox_ros_driver2/launch
+          cp -r adapter/rtk_hf_adapter ws/src/rtk_hf_adapter
+          cd ws
+          colcon list --base-paths src/hf/holistic_fusion src/hf/ros2 src/super-lio/src src/livox_ros_driver2 src/rtk_hf_adapter | tee ../evidence/packages.txt
+          colcon build --base-paths src/hf/holistic_fusion src/hf/ros2 src/super-lio/src src/livox_ros_driver2 src/rtk_hf_adapter --executor sequential --packages-up-to smb_estimator_graph_ros2 super_lio rtk_hf_adapter --cmake-args -DCMAKE_BUILD_TYPE=Release -DROS_EDITION=ROS2 -DDISTRO_ROS=jazzy -DBUILD_TESTING=OFF 2>&1 | tee ../evidence/colcon-build.txt
+      - name: Package ROS workspace for cache
+        id: ros_pack
+        if: steps.ros_build.outcome == 'success'
+        continue-on-error: true
+        run: |
+          set -eo pipefail
+          tar -I 'zstd -3 -T2' -cf cache/ros.tar.zst ws/install
+          if [ "$(stat -c%s cache/ros.tar.zst)" -le 1073741824 ]; then echo "save=true" >> "$GITHUB_OUTPUT"; else echo "::warning::ROS cache exceeds 1 GiB budget"; fi
+      - name: Validate ROS workspace installation
+        run: |
+          set -eo pipefail
+          source /opt/ros/jazzy/setup.bash
+          source ws/install/setup.bash
+          ros2 pkg executables super_lio | tee evidence/super-lio-executables.txt
+          ros2 run rtk_hf_adapter rtk_hf_estimator --self-test | tee evidence/adapter-self-test.txt
+          df -h . | tee evidence/disk-after-build.txt
+      - name: Save ros cache immediately
+        if: steps.ros_pack.outputs.save == 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: cache/ros.tar.zst
+          key: jazzy-ros-${{ steps.fingerprints.outputs.ros }}
+      - name: Install FPV2 data dependencies
+        run: apt-get install -y --no-install-recommends rclone p7zip-full python3-lz4 ros-jazzy-rosbag2-py ros-jazzy-ros2bag
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51599726428
+          name: v2-c6-f2a1-input
+          path: input
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51573906357
+          name: v2-c6-e1r2-ugv_transition00
+          path: prior
+      - name: Convert locked sensor view
+        env:
+          DRIVE_CONFIG: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+        run: |
+          rm -rf cache deps ws/build ws/log
+          source /opt/ros/jazzy/setup.bash
+          python3 v2/data/fpv2/c6_replay_convert.py ugv_transition00
+      - name: Native HF short replay
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          source ws/install/setup.bash
+          python3 v2/data/fpv2/c6_hf_short.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-c6-f2a2-short
+          path: |
+            f2a2/
+            c6-evidence/qualification.json
+            evidence/source-revisions.txt
+            evidence/adapter-self-test.txt
