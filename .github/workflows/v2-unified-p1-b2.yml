@@ -1,0 +1,73 @@
+name: V2 Unified P1-B2
+on:
+  push:
+    branches: [feature/v2-unified-fusion-baseline]
+    paths: ['.github/workflows/v2-unified-p1-b2.yml']
+permissions:
+  contents: read
+jobs:
+  closure:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - dataset: fpv2
+            ref: e2d34052d1635bdd85e3ab56ee057765920c01b7
+          - dataset: mag4d
+            ref: 952f537ce5113e52831050d87b30f15d50e5c0fe
+    runs-on: ubuntu-24.04
+    env:
+      DS: ${{ matrix.dataset }}
+      REF: ${{ matrix.ref }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify source and discover dependencies without executing candidate code
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          git fetch origin "$REF"
+          python3 - <<'PY'
+          import os,ast,json,pathlib,subprocess as s,sys,hashlib
+          ds=os.environ['DS']; ref=os.environ['REF']
+          def git(*a):return s.check_output(['git',*a])
+          paths=git('ls-tree','-r','--name-only',ref).decode().splitlines()
+          lookup={}
+          for p in paths:
+              if p.endswith('.py'):lookup.setdefault(pathlib.PurePosixPath(p).stem,[]).append(p)
+          root=pathlib.Path('v2/unified_fusion/datasets')/ds
+          queue=[]
+          for p in sorted(root.glob('*.py')):
+              src='v2/data/'+ds+'/'+p.name
+              assert p.read_bytes()==git('show',ref+':'+src)
+              queue.append(src)
+          assert len(queue)==5
+          seen={}; external=set(); ambiguous={}
+          while queue:
+              p=queue.pop()
+              if p in seen:continue
+              raw=git('show',ref+':'+p)
+              tree=ast.parse(raw); compile(tree,p,'exec')
+              imports=set()
+              for n in ast.walk(tree):
+                  if isinstance(n,ast.Import):imports.update(a.name.split('.')[0] for a in n.names)
+                  elif isinstance(n,ast.ImportFrom) and n.module:imports.add(n.module.split('.')[0])
+              seen[p]={'sha256':hashlib.sha256(raw).hexdigest(),'imports':sorted(imports)}
+              for name in imports:
+                  if name in sys.stdlib_module_names:continue
+                  options=lookup.get(name,[])
+                  local=[x for x in options if x.startswith('v2/data/'+ds+'/')]
+                  if len(local)==1:queue+=local
+                  elif len(options)==1:queue+=options
+                  elif options:ambiguous[name]=options
+                  else:external.add(name)
+          report={'dataset':ds,'source':ref,'staged':5,'dependency_candidates':seen,'ambiguous':ambiguous,'external':sorted(external),'execution_admitted':False}
+          pathlib.Path('evidence/closure.json').write_text(json.dumps(report,indent=2))
+          print(ds,'staged',5,'closure',len(seen),'ambiguous',sorted(ambiguous),'external',sorted(external))
+          for p in sorted(seen):print('dependency',p)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: p1-b2-${{ matrix.dataset }}-closure
+          path: evidence/
