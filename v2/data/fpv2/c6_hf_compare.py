@@ -25,7 +25,7 @@ paths={'A':a,'B':b,'C1':one('fusion','f2a2/C1/traj_online.txt'),'C2':one('fusion
 # Verify identical recorded LIO and IMU receipt streams across all three replay arms.
 pair={}
 for name in ('lio_local.tum','imu-receipt.txt'):
-    files=[one('baseline','B/'+name),one('fusion','f2a2/C1/'+name),one('fusion','f2a2/C2/'+name)]
+    files=[one('baseline','f2a2/B/'+name),one('fusion','f2a2/C1/'+name),one('fusion','f2a2/C2/'+name)]
     pair[name]=[hashlib.sha256(p.read_bytes()).hexdigest() for p in files]
 valid=np.ones(len(tr),dtype=bool);interp={}
 for k,p in paths.items():
