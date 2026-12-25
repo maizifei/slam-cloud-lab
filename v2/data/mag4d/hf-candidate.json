@@ -1,0 +1,32 @@
+{
+  "status": "diagnostic_candidate",
+  "gnss": {
+    "topic": "/ublox_gps_node/fix",
+    "quality_source": "navsatfix_status_covariance",
+    "rate_hz_nominal": 1,
+    "heading_factor": false,
+    "lever_arm_m": null,
+    "lever_arm_diagnostic_assumption_m": [
+      0,
+      0,
+      0
+    ],
+    "covariance": "reported_full_enu",
+    "horizontal_limit_m": null
+  },
+  "initialize": {
+    "method": "motion_heading",
+    "minimum_samples": 20,
+    "minimum_horizontal_span_m": 30,
+    "minimum_span_to_median_sigma": 6,
+    "max_subwindow_yaw_difference_deg": 15,
+    "use_reference": false,
+    "reuse_initialization_fixes_as_factors": false,
+    "local_output_before_lock": true
+  },
+  "imu": {
+    "rate_hz": 200,
+    "unit": "m/s^2"
+  },
+  "promotion": false
+}
