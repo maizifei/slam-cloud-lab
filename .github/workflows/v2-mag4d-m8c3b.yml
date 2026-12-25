@@ -1,0 +1,122 @@
+name: V2-MAG4D-M8-C3-B
+on:
+  push:
+    branches: [experiment/v2-benchmark-mag4d]
+    paths: [v2/requests/V2-MAG4D-M8-C3-B.json]
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.resolve.outputs.matrix }}
+      execute: ${{ steps.resolve.outputs.execute }}
+      plan_sha: ${{ steps.resolve.outputs.plan_sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: resolve
+        run: |
+          mkdir -p evidence
+          python3 v2/data/mag4d/resolve_lio_execution.py v2/requests/V2-MAG4D-M8-C3-B.json > evidence/resolved-plan.json
+          python3 - <<'PY'
+          import json,os
+          p=json.load(open('evidence/resolved-plan.json'))
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              f.write('matrix='+json.dumps({'include':p['cases']},separators=(',',':'))+'\n')
+              f.write('execute='+str(p['mode']=='execute').lower()+'\n')
+              f.write('plan_sha='+p['plan_sha256']+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mag4d-m8c3b-plan
+          path: evidence/resolved-plan.json
+  compile:
+    needs: plan
+    if: needs.plan.outputs.execute == 'true'
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base
+    timeout-minutes: 180
+    defaults:
+      run:
+        shell: bash
+    env:
+      CMAKE_BUILD_PARALLEL_LEVEL: '2'
+      MAKEFLAGS: '-j2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - run: |
+          mkdir -p evidence
+          printf '%s\n' '${{ needs.plan.outputs.plan_sha }}' > evidence/plan-sha256.txt
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git rev-parse HEAD > evidence/execution-checkout.txt
+      - name: Prepare pinned LIO runtime
+        run: |
+          bash i2nav/prepare_lio_ws.sh
+          source /opt/ros/jazzy/setup.bash
+          cd lio_ws
+          colcon build --executor sequential --packages-up-to super_lio --cmake-args -DCMAKE_BUILD_TYPE=Release -DROS_EDITION=ROS2 -DDISTRO_ROS=jazzy -DBUILD_TESTING=OFF
+      - name: Build isolated native consumer view
+        env:
+          SEQUENCE: ${{ matrix.sequence }}
+          RCLONE_SECRET: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+        run: |
+          apt-get install -y rclone python3-venv ros-jazzy-rosbag2-py
+          python3 -m venv /tmp/mag4d-venv
+          /tmp/mag4d-venv/bin/pip install rosbags==0.10.11 pyyaml
+          useradd --system --no-create-home mag4d-check
+          mkdir -m 700 /tmp/mag4d-private
+          /tmp/mag4d-venv/bin/python - <<'PY'
+          import sys,os,json
+          from pathlib import Path
+          sys.path[:0]=['v2/data/plugins','v2/data/mag4d']
+          import gdrive,gnss_bundle,contract_bundle
+          r=json.loads(Path('v2/data/mag4d/expansion-lock.json').read_text())
+          n=os.environ['SEQUENCE'];p='poses/'+n+'.csv'
+          refs=[x for x in json.loads(Path('v2/data/mag4d/reference-map-lock.json').read_text())['files'] if x['path']==p]
+          if n=='campus_day_fwd_01':
+              refs=[dict(path=p,bytes=1814259,md5='49171e01601a391cb6e8fb543cb4d132',sha256='b2c57ada9924ad3a58643b8cce9fd22608ec2c336fdf6a7579ac61b648ccbcf2')]
+          locks=(json.loads(Path('v2/data/mag4d/m2b-request.json').read_text())['files'] if n=='library_day_fwd_03' else r['sequences'][n])+refs
+          paths=gdrive.acquire(r['source'],locks,Path('/tmp/mag4d-private/download'),os.environ.pop('RCLONE_SECRET'),lambda _:None)
+          args=(paths[f'bags/{n}/{n}_0.db3'],paths[p],Path('/tmp/mag4d-private/bundle'),locks)
+          q=contract_bundle.build(*args) if n=='library_day_fwd_03' else gnss_bundle.build(*args,n)
+          Path('evidence/bundle.json').write_text(json.dumps(q))
+          PY
+      - name: Run isolated pure LIO
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          source lio_ws/install/setup.bash
+          export ROS_DOMAIN_ID=76 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+          install -d -m 700 -o mag4d-check /tmp/mag4d-lio /tmp/mag4d-home
+          runuser -u mag4d-check -- env HOME=/tmp/mag4d-home ROS_LOG_DIR=/tmp/mag4d-home python3 v2/data/mag4d/native_lio_replay.py /tmp/mag4d-private/bundle/view/sensors /tmp/mag4d-lio ${{ matrix.scans }} ${{ matrix.imu }}
+          cp /tmp/mag4d-lio/smoke.json evidence/
+      - name: Verify input and evaluate privately
+        run: |
+          /tmp/mag4d-venv/bin/python - <<'PY'
+          import sys,json,csv,subprocess,shutil
+          from pathlib import Path
+          sys.path.insert(0,'v2/runner')
+          import native
+          root=Path('/tmp/mag4d-private/bundle')
+          q=json.loads(Path('evidence/bundle.json').read_text())
+          assert native.check_input(root/'view')['files']==q['consumer_files']
+          ref=root/'store'/q['contract_key']/'reference/trajectory.tum'
+          with ref.open() as f,open('/tmp/mag4d-private/reference.csv','w') as g:
+              w=csv.writer(g);w.writerow(['timestamp','x','y','z','qx','qy','qz','qw'])
+              for line in f:w.writerow(line.split())
+          shutil.copyfile('/tmp/mag4d-lio/estimate.npy','/tmp/mag4d-estimate.npy')
+          Path('evidence07').mkdir(exist_ok=True)
+          subprocess.run([sys.executable,'v2/data/mag4d/evaluate_interpolated.py','/tmp/mag4d-private/reference.csv','${{ matrix.scans }}'],check=False)
+          assert Path('evidence07/accuracy.json').is_file()
+          shutil.copyfile('evidence07/accuracy.json','evidence/accuracy.json')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mag4d-m8c3b-${{ matrix.sequence }}
+          path: evidence/
