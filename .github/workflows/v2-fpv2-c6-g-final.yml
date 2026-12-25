@@ -1,4 +1,4 @@
-name: V2-06-C6 G final delivery verification
+name: V2-06-C6 G final delivery verification R1
 on:
   push:
     branches: [feature/v2-06-c6-a-fpv2-inventory]
@@ -16,7 +16,9 @@ jobs:
           set -euo pipefail
           python3 v2/data/fpv2/verify_c6_fusion_profile.py
           python3 v2/data/fpv2/c6_registry.py /tmp/fpv2-registry.json
+          python3 -c 'import json; assert json.load(open("/tmp/fpv2-registry.json")) == json.load(open("v2/data/fpv2/c6-capability-registry-candidate.json")); print("REGISTRY_SEMANTIC_PASS")'
           cmp /tmp/fpv2-registry.json v2/data/fpv2/c6-capability-registry-candidate.json
+          echo REGISTRY_BYTE_PASS
           python3 -m unittest discover -s v2/data -p 'test_*.py' -v
           git diff --name-only "$(git merge-base HEAD origin/main)" HEAD | tee changed-files.txt
           test -z "$(git diff --name-only "$(git merge-base HEAD origin/main)" HEAD -- v2/data/catalog.json v2/requests v2/data/capability_preview.py)"
