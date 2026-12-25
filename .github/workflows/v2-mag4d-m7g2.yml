@@ -1,0 +1,48 @@
+name: V2-MAG4D-M7-G2
+on:
+  push:
+    branches: [experiment/v2-benchmark-mag4d]
+    paths: [.github/workflows/v2-mag4d-m7g2.yml]
+permissions:
+  contents: read
+jobs:
+  qualify:
+    strategy:
+      fail-fast: false
+      matrix:
+        sequence: [circle_day_fwd_rev_06, campus_day_fwd_01]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y rclone python3-venv
+      - run: python3 -m venv /tmp/mag4d-venv && /tmp/mag4d-venv/bin/pip install rosbags==0.10.11
+      - name: Sensor semantics and GNSS qualification
+        env:
+          RCLONE_SECRET: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+          SEQUENCE: ${{ matrix.sequence }}
+        run: |
+          mkdir -p evidence
+          /tmp/mag4d-venv/bin/python - <<'PY'
+          import sys,os,json,tempfile,sqlite3,collections,numpy as np
+          from pathlib import Path
+          from rosbags.typesys import Stores,get_typestore
+          sys.path[:0]=['v2/data/plugins','v2/data/mag4d']
+          import gdrive,expansion_normalizer
+          r=json.loads(Path('v2/data/mag4d/expansion-lock.json').read_text())
+          n=os.environ['SEQUENCE'];store=get_typestore(Stores.ROS2_JAZZY)
+          with tempfile.TemporaryDirectory() as d:
+              paths=gdrive.acquire(r['source'],r['sequences'][n],Path(d)/'download',os.environ.pop('RCLONE_SECRET'),lambda _:None)
+              p=paths[f'bags/{n}/{n}_0.db3']
+              import gnss_normalizer
+              q=gnss_normalizer.convert(p,Path(d)/'sensors')
+              expected={'circle_day_fwd_rev_06':(7631,152603,1288,224),'campus_day_fwd_01':(12039,240805,1204,1203)}[n]
+              assert tuple(q['counts'][k] for k in ('/livox/lidar','/livox/imu','/ublox_gps_node/fix'))==expected[:3]
+              assert q['valid_gnss']==expected[3]
+              Path('evidence/normalization.json').write_text(json.dumps(q,indent=2));print(json.dumps(q))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mag4d-m7g2-${{ matrix.sequence }}
+          path: evidence/
