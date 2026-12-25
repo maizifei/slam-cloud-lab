@@ -1,4 +1,4 @@
-name: V2-06-C6 F2-A2-E paired conditional accuracy
+name: V2-06-C6 F2-A2-E-R1 paired conditional accuracy
 on:
   push:
     branches: [feature/v2-06-c6-a-fpv2-inventory]
@@ -38,5 +38,5 @@ jobs:
           /usr/bin/python3 v2/data/fpv2/c6_hf_compare.py
       - uses: actions/upload-artifact@v4
         with:
-          name: v2-c6-f2a2-e-accuracy
+          name: v2-c6-f2a2-er1-accuracy
           path: f2a2-e.json
