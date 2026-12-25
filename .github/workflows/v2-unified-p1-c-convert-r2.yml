@@ -1,0 +1,64 @@
+name: V2 Unified P1-C-Convert-R2
+on:
+  push:
+    branches: [feature/v2-unified-fusion-baseline]
+    paths: ['.github/workflows/v2-unified-p1-c-convert-r2.yml']
+permissions:
+  contents: read
+jobs:
+  fpv2:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Native ROS2 environment and preflight
+        shell: bash
+        run: |
+          set -eo pipefail
+          apt-get update -qq
+          apt-get install -y rclone p7zip-full python3-lz4 python3-numpy python3-scipy python3-yaml ros-jazzy-rclpy ros-jazzy-sensor-msgs ros-jazzy-rosbag2-py ros-jazzy-rosbag2-storage-default-plugins
+          source /opt/ros/jazzy/setup.bash
+          mkdir -p evidence
+          git config --global --add safe.directory "$PWD"
+          git status --short
+          git fetch origin e2d34052d1635bdd85e3ab56ee057765920c01b7
+          git archive e2d34052d1635bdd85e3ab56ee057765920c01b7 v2/data/fpv2 | tar -x
+          mkdir -p evidence
+          export PYTHONPATH="$PWD/v2/data/fpv2:$PWD/v2/data/plugins:$PWD/v2/data:$PWD/v2:$PWD/v2/runner:${PYTHONPATH:-}"
+          python3 - <<'PY'
+          import tempfile,pathlib,rosbag2_py
+          from rclpy.serialization import serialize_message,deserialize_message
+          from sensor_msgs.msg import Imu,PointCloud2
+          from normalize_candidate import convert
+          import lz4.frame
+          with tempfile.TemporaryDirectory() as d:
+              w=rosbag2_py.SequentialWriter()
+              w.open(rosbag2_py.StorageOptions(uri=str(pathlib.Path(d)/'bag'),storage_id='sqlite3'),rosbag2_py.ConverterOptions('cdr','cdr'))
+              w.create_topic(rosbag2_py.TopicMetadata(id=1,name='/imu',type='sensor_msgs/msg/Imu',serialization_format='cdr'))
+              w.write('/imu',serialize_message(Imu()),1)
+              del w
+              assert list(pathlib.Path(d).rglob('*.db3'))
+          print('native Jazzy import and SQLite writer preflight passed')
+          PY
+          df -h .
+          python3 -c 'import shutil; assert shutil.disk_usage(".").free > 80*1024**3, "insufficient disk for full conversion"'
+          printf '%s\n' 'Git and native ROS2 preflight passed' > evidence/preflight.txt
+      - name: Full locked FPV2 conversion
+        shell: bash
+        env:
+          DRIVE_CONFIG: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+        run: |
+          set -eo pipefail
+          source /opt/ros/jazzy/setup.bash
+          export PYTHONPATH="$PWD/v2/data/fpv2:$PWD/v2/data/plugins:$PWD/v2/data:$PWD/v2:$PWD/v2/runner:${PYTHONPATH:-}"
+          python3 v2/data/fpv2/c6_lio_convert.py ugv_transition00
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p1-c-fpv2-conversion-r2
+          path: |
+            evidence/
+            c6-evidence/
