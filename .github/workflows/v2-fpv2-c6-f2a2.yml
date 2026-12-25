@@ -1,4 +1,4 @@
-name: V2-06-C6 F2-A2-R3 native HF short replay
+name: V2-06-C6 F2-A2-R4 native HF short replay
 on:
   push:
     branches: [feature/v2-06-c6-a-fpv2-inventory]
@@ -223,7 +223,9 @@ jobs:
         run: |
           source /opt/ros/jazzy/setup.bash
           source ws/install/setup.bash
-          PYTHONPATH=v2/data/fpv2:v2/data:v2/data/plugins:v2/runner /usr/bin/python3 -c "import normalize_candidate, inspect_source, gdrive, bundle, native, reference_audit, rclpy, rosbag2_py; from sensor_msgs.msg import Imu, NavSatFix; from nav_msgs.msg import Odometry; from reference_audit import exact_ns; from rclpy.serialization import serialize_message, deserialize_message; import sqlite3; print(rosbag2_py.TopicMetadata(id=0,name='/test',type='sensor_msgs/msg/Imu',serialization_format='cdr'))"
+          export PYTHONPATH="$PWD/v2/data/fpv2:$PWD/v2/data:$PWD/v2/data/plugins:$PWD/v2/runner${PYTHONPATH:+:$PYTHONPATH}"
+          /usr/bin/python3 -c 'import sys,rclpy; print(sys.executable); print(rclpy.__file__); print(sys.path)' | tee evidence/python-runtime.txt
+          /usr/bin/python3 -c "import normalize_candidate, inspect_source, gdrive, bundle, native, reference_audit, rclpy, rosbag2_py; from sensor_msgs.msg import Imu, NavSatFix; from nav_msgs.msg import Odometry; from reference_audit import exact_ns; from rclpy.serialization import serialize_message, deserialize_message; import sqlite3; print(rosbag2_py.TopicMetadata(id=0,name='/test',type='sensor_msgs/msg/Imu',serialization_format='cdr'))"
           test -f config/rtk_slam/hf_core.yaml
           test -f scripts/render_params.py
           ros2 pkg executables rtk_hf_adapter
@@ -255,10 +257,11 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v2-c6-f2a2r3-short
+          name: v2-c6-f2a2r4-short
           path: |
             f2a2/
             c6-evidence/qualification.json
             evidence/source-revisions.txt
             evidence/adapter-self-test.txt
             evidence/fpv2-control-sha256.txt
+            evidence/python-runtime.txt
