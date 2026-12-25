@@ -1,0 +1,64 @@
+name: V2 P2 C3-B4-B-R3 offline factor audit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/v2-p2-c3-b4-b-r3.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - sequence: street02
+            run: 51690591621
+            artifact: c3-b4-b-r2-street-street02-raw-attempt-1
+          - sequence: building00
+            run: 51690688707
+            artifact: c3-b4-b-r2-building00-i2nav-i2nav-raw-attempt-1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          run-id: ${{ matrix.run }}
+          github-token: ${{ github.token }}
+          path: raw
+      - name: Audit exact failed predicate and event context
+        env:
+          SEQUENCE: ${{ matrix.sequence }}
+        run: |
+          mkdir -p evidence
+          python3 - <<'PY'
+          import pathlib,json,collections,math,os
+          p=pathlib.Path('raw')
+          def one(name):
+              a=list(p.rglob(name));assert len(a)==1,(name,a);return a[0]
+          summary=json.loads(one('adapter_summary.json').read_text())
+          lines=one('hf.log').read_text(errors='replace').splitlines()
+          rows=[]
+          for i,line in enumerate(lines):
+              if 'HF_DIAG_FACTOR,' not in line:continue
+              x=line.split('HF_DIAG_FACTOR,',1)[1].strip().split(',')
+              if x[0] not in ('LioAbsolute','OEM7_position'):continue
+              assert len(x)==5,x
+              rows.append((i,x[0],float(x[1]),x[2],float(x[3]),float(x[4])))
+          assert rows
+          counts=dict(collections.Counter(r[1]+':'+r[3] for r in rows))
+          buffered=[r for r in rows if r[3]=='buffered']
+          assert all(math.isfinite(r[4]) and math.isfinite(r[5]) for r in buffered)
+          bad=[r for r in rows if r[3]!='buffered' or abs(r[5])>.0250001]
+          checks=dict(status=set(counts)=={'LioAbsolute:buffered','OEM7_position:buffered'},dt=max(abs(r[5]) for r in buffered)<=.0250001,lio=counts.get('LioAbsolute:buffered')==summary['lio_submitted'],gnss=counts.get('OEM7_position:buffered')==summary['gnss_submitted'])
+          out=dict(sequence=os.environ['SEQUENCE'],counts=counts,submitted={k:summary[k] for k in ('lio_submitted','gnss_submitted')},checks=checks,max_dt=max(abs(r[5]) for r in buffered),bad_count=len(bad),bad_events=[dict(line=r[0],factor=r[1],timestamp=r[2],status=r[3],key=r[4] if math.isfinite(r[4]) else None,dt=r[5] if math.isfinite(r[5]) else None,context=lines[max(0,r[0]-4):r[0]+5]) for r in bad[:30]],promotion=False)
+          pathlib.Path('evidence/audit.json').write_text(json.dumps(out,indent=2,allow_nan=False))
+          print('R3_AUDIT',json.dumps(out,allow_nan=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c3-b4-b-r3-${{ matrix.sequence }}
+          path: evidence/
