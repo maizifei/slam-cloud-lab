@@ -1,0 +1,51 @@
+name: V2-MAG4D-M8-D1
+on:
+  push:
+    branches: [experiment/v2-benchmark-mag4d]
+    paths: [v2/data/mag4d/m8d1-trigger.json]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: |
+          mkdir -p evidence
+          git diff --exit-code 0da00d63e7141377ebd4a9b06ef577702afb87a0 HEAD -- v2/catalog.json v2/resolve.py v2/data/catalog.json v2/data/common.py v2/data/bundle.py v2/data/plugins/gdrive.py v2/runner/native.py
+          python3 -m unittest discover -s v2/tests -v
+          python3 - <<'PY'
+          import sys,json,tempfile,shutil
+          from pathlib import Path
+          sys.path.insert(0,'v2/data/mag4d')
+          import contract_loader as c
+          import resolve_tracks as t
+          import resolve_execute as e
+          root=Path('v2/data/mag4d')
+          key=c.fingerprint(root)
+          with tempfile.TemporaryDirectory() as tmp:
+              p=Path(tmp)/'copy';shutil.copytree(root,p)
+              d=json.loads((p/'benchmark-tracks.json').read_text())
+              d['tracks']['lio']['library']='updated_status'
+              (p/'benchmark-tracks.json').write_text(json.dumps(d))
+              assert c.fingerprint(p)==key
+              d=json.loads((p/'sensor-contract.json').read_text())
+              d['imu']['scale']=9.81
+              (p/'sensor-contract.json').write_text(json.dumps(d))
+              assert c.fingerprint(p)!=key
+          q=json.load(open('v2/requests/V2-MAG4D-M8-C3-A.json'))
+          assert t.resolve(q)['case_count']==3
+          q=json.load(open('v2/requests/V2-MAG4D-M8-C2-R1.json'))
+          assert e.resolve(q)['case_count']==2
+          d=json.load(open(root/'final-qualification.json'))
+          assert d['lio']['campus_day_fwd_01']['quality']=='diagnostic_only_quaternion_gate_failed'
+          assert d['promotion'] is False
+          json.dump(dict(public_core_unchanged=True,legacy_tests_pass=True,semantic_fingerprint=key,status_change_invariant=True,imu_scale_change_sensitive=True,qualification=d),open('evidence/regression.json','w'),indent=2)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mag4d-m8d1-regression
+          path: evidence/
