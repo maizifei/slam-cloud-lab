@@ -1,4 +1,4 @@
-name: V2-06-C6 F2-A2-R5 2Hz native HF short replay
+name: V2-06-C6 F2-A2-R6-A 30s local HF gate
 on:
   push:
     branches: [feature/v2-06-c6-a-fpv2-inventory]
@@ -272,6 +272,9 @@ jobs:
           source /opt/ros/jazzy/setup.bash
           /usr/bin/python3 v2/data/fpv2/c6_replay_convert.py ugv_transition00
       - name: Native HF short replay
+        env:
+          FPV2_DURATION: '30'
+          FPV2_LOCAL_ONLY: '1'
         run: |
           source /opt/ros/jazzy/setup.bash
           source ws/install/setup.bash
@@ -279,7 +282,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v2-c6-f2a2r5-short
+          name: v2-c6-f2a2r6a-local
           path: |
             f2a2/
             c6-evidence/qualification.json
