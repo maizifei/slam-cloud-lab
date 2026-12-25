@@ -1,0 +1,37 @@
+name: V2-MAG4D-M8-C3-A
+on:
+  push:
+    branches: [experiment/v2-benchmark-mag4d]
+    paths: [v2/requests/V2-MAG4D-M8-C3-A.json]
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p evidence
+          python3 v2/data/mag4d/resolve_tracks.py v2/requests/V2-MAG4D-M8-C3-A.json > evidence/lio-plan.json
+          python3 - <<'PY'
+          import json,sys,copy
+          sys.path.insert(0,'v2/data/mag4d')
+          import resolve_tracks as r
+          q=json.load(open('v2/requests/V2-MAG4D-M8-C3-A.json'))
+          assert r.resolve(q)['case_count']==3
+          for k,v in [('mode','execute'),('profile','livo')]:
+              p=copy.deepcopy(q);p[k]=v
+              try:r.resolve(p)
+              except ValueError:pass
+              else:raise AssertionError(k)
+          p=json.load(open('v2/requests/V2-P0-PLAN-A.json'))
+          p['datasets']+=json.load(open('v2/requests/V2-MAG4D-M8-C2-R1.json'))['datasets']
+          assert r.resolve(p)['case_count']==26
+          json.dump(r.resolve(p),open('evidence/mixed-plan.json','w'),indent=2)
+          PY
+          python3 -m unittest discover -s v2/tests -v
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mag4d-m8c3a
+          path: evidence/
