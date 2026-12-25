@@ -1,0 +1,63 @@
+name: V2 Unified P0-C
+on:
+  push:
+    branches: [feature/v2-unified-fusion-baseline]
+    paths: ['.github/workflows/v2-unified-p0-c.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  classify:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Analyze provenance and classify integration risks
+        run: |
+          set -euo pipefail
+          mkdir -p input evidence
+          gh run download 51772891636 -n p0-b-runtime-evidence -D input
+          python3 - <<'PY'
+          import pathlib,json,re,hashlib,collections
+          p=pathlib.Path('input'); out=pathlib.Path('evidence')
+          idx=json.loads((p/'historical-evidence-index.json').read_text())
+          matrix=json.loads((p/'recipe-matrix.json').read_text())
+          assert set(idx)==set(matrix)=={'main','fpv2','mag4d'}
+          groups={}; patches={}
+          for g,runs in idx.items():
+              rows=[]; candidates=collections.defaultdict(list)
+              for run in runs:
+                  for a in run['artifacts']:
+                      for m in a['members']:
+                          f=p/pathlib.Path(m['path']).relative_to('evidence')
+                          raw=f.read_bytes()
+                          assert hashlib.sha256(raw).hexdigest()==m['sha256'],m['path']
+                          name=m['name']
+                          row={'run':run['run'],'artifact':a['id'],'name':name,'sha256':m['sha256']}
+                          rows.append(row)
+                          for kind,pat in {'binary':r'binary|install.*sha','source':r'source.revision|adapter.*sha|estimator.*sha|source.*sha','config':r'config|parameter|profile|yaml','input':r'input|receipt|manifest|contract','factor':r'factor|association|audit'}.items():
+                              if re.search(pat,name,re.I):
+                                  candidates[kind].append(dict(row,excerpt=raw.decode(errors='replace')[:3000]))
+              groups[g]={'commit':matrix[g]['commit'],'verified_members':len(rows),'evidence_candidates':dict(candidates),'missing_categories':[k for k in ['binary','source','config','input','factor'] if not candidates[k]],'run_errors':[r['errors'] for r in runs if r['errors']]}
+              patches[g]=[{'path':x['path'],'sha256':x['sha256'],'lines':[l.strip() for l in x['recipe_lines'] if re.search(r'patch_|overlay|estimator.cpp|checkout|instrument_hf',l)]} for x in matrix[g]['recipes']]
+              print(g,'verified',len(rows),'candidate categories',list(candidates),'missing',groups[g]['missing_categories'])
+          decisions=[
+          {'area':'HF/Super-LIO core','policy':'preserve frozen main per-track recipe; do not promote FPV2 historical patches','status':'review_required'},
+          {'area':'FPV2 2Hz RTK','policy':'explicit dataset profile and tested configurable association/rate; recorded LIO separate','status':'review_required'},
+          {'area':'Mag4D standalone GNSS','policy':'separate quality/covariance and motion-init policy; zero lever diagnostic only','status':'review_required'},
+          {'area':'historical lifecycle/between/transport/startup/gravity-walk/yaw patches','policy':'quarantine until actual activation and regression established','status':'review_required'},
+          {'area':'data access and conversion','policy':'P1 data-only import, preserve original three recipes','status':'review_required'}]
+          (out/'runtime-evidence-matrix.json').write_text(json.dumps(groups,indent=2))
+          (out/'patch-recipe-matrix.json').write_text(json.dumps(patches,indent=2))
+          (out/'decision-candidates.json').write_text(json.dumps({'decisions':decisions,'gate':'manual evidence review required; candidate filename classification does not prove effective runtime equality'},indent=2))
+          lines=['# P0-C evidence review','', '| Branch | Verified files | Missing candidate categories |','|---|---:|---|']
+          for g,v in groups.items(): lines.append('| '+g+' | '+str(v['verified_members'])+' | '+(', '.join(v['missing_categories']) or 'none by filename')+' |')
+          lines+=['','## Proposed policies']+['- '+d['area']+': '+d['policy'] for d in decisions]+['','No algorithm promotion. Candidate evidence requires semantic review; missing historical fingerprints remain unknown.']
+          (out/'review.md').write_text('\n'.join(lines)+'\n')
+          with open(__import__('os').environ['GITHUB_STEP_SUMMARY'],'a') as f:f.write('\n'.join(lines))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: p0-c-decision-evidence
+          path: evidence/
