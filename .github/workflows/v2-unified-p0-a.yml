@@ -1,0 +1,45 @@
+name: V2 Unified P0-A
+on:
+  push:
+    branches: [feature/v2-unified-fusion-baseline]
+    paths: ['.github/workflows/v2-unified-p0-a.yml']
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Inventory frozen recipes and branch variants
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          git fetch origin main feature/v2-06-c6-a-fpv2-inventory experiment/v2-benchmark-mag4d
+          python3 - <<'PY'
+          import subprocess as s, hashlib, json, pathlib, re
+          def git(*args): return s.check_output(['git',*args])
+          refs={'main':'2d4100b3383decf802b994a4c5e7d66e152797d5','fpv2':'origin/feature/v2-06-c6-a-fpv2-inventory','mag4d':'origin/experiment/v2-benchmark-mag4d'}
+          report={}
+          for name,ref in refs.items():
+              sha=git('rev-parse',ref).decode().strip()
+              paths=git('ls-tree','-r','--name-only',sha).decode().splitlines()
+              rows=[]
+              for p in paths:
+                  if not (p.startswith(('.github/workflows/','adapter/','scripts/','experiments/','i2nav/','v2/data/','v2/benchmark_pair/')) and p.endswith(('.yml','.yaml','.py','.sh','.cpp','.h','.hpp','.json','.md','.xml','.txt'))): continue
+                  raw=git('show',sha+':'+p)
+                  row={'path':p,'sha256':hashlib.sha256(raw).hexdigest()}
+                  if p.startswith('.github/workflows/'):
+                      row['recipe_lines']=[l for l in raw.decode(errors='replace').splitlines() if re.search(r'checkout|patch_|overlay|estimator.cpp|sha256|git clone|colcon build|instrument_hf|ref:',l)]
+                  rows.append(row)
+              report[name]={'commit':sha,'files':rows}
+          pathlib.Path('evidence/static-inventory.json').write_text(json.dumps(report,indent=2))
+          pathlib.Path('evidence/limitations.txt').write_text('Static recipe inventory only. Historical effective parameters, generated source and binary fingerprints require run artifacts or reproducible builds. No runtime equivalence or P0 acceptance claimed.\n')
+          for k,v in report.items(): print(k,v['commit'],len(v['files']))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: p0-a-static-provenance
+          path: evidence/
