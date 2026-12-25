@@ -1,0 +1,43 @@
+{
+  "source": "https://mag4d-dataset.github.io/Mag4d-Dataset/",
+  "lidar": {
+    "model": "Livox Mid-360",
+    "rate_hz": 10,
+    "topic": "/livox/lidar",
+    "type": "sensor_msgs/msg/PointCloud2",
+    "header": "scan_start",
+    "point_time": "absolute_epoch_ns_float64",
+    "point_step": 26
+  },
+  "imu": {
+    "topic": "/livox/imu",
+    "rate_hz": 200,
+    "raw_acceleration_unit": "g",
+    "normalized_unit": "m/s^2",
+    "scale": 9.80665,
+    "noise_density": null,
+    "bias_random_walk": null,
+    "additional_time_offset_s": 0,
+    "offset_verified": false
+  },
+  "camera": {
+    "nominal_rate_hz": 30,
+    "library_type": "sensor_msgs/msg/Image",
+    "circle_campus_type": "sensor_msgs/msg/CompressedImage"
+  },
+  "magnetometer": {
+    "topic": "/imu/mag",
+    "rate_hz": 100
+  },
+  "gnss": {
+    "topic": "/ublox_gps_node/fix",
+    "type": "sensor_msgs/msg/NavSatFix",
+    "mode": "standalone",
+    "nominal_rate_hz": 1,
+    "rtk_verified": false,
+    "accept_status_min": 0,
+    "covariance_policy": "validate finite positive covariance and quality; thresholds not qualified"
+  },
+  "record_time": "preserve separately from measurement header",
+  "hard_sync_independently_verified": false
+}
