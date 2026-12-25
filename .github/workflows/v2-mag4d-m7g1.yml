@@ -1,0 +1,60 @@
+name: V2-MAG4D-M7-G1
+on:
+  push:
+    branches: [experiment/v2-benchmark-mag4d]
+    paths: [.github/workflows/v2-mag4d-m7g1.yml]
+permissions:
+  contents: read
+jobs:
+  qualify:
+    strategy:
+      fail-fast: false
+      matrix:
+        sequence: [circle_day_fwd_rev_06, campus_day_fwd_01]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y rclone python3-venv
+      - run: python3 -m venv /tmp/mag4d-venv && /tmp/mag4d-venv/bin/pip install rosbags==0.10.11
+      - name: Sensor semantics and GNSS qualification
+        env:
+          RCLONE_SECRET: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+          SEQUENCE: ${{ matrix.sequence }}
+        run: |
+          mkdir -p evidence
+          /tmp/mag4d-venv/bin/python - <<'PY'
+          import sys,os,json,tempfile,sqlite3,collections,numpy as np
+          from pathlib import Path
+          from rosbags.typesys import Stores,get_typestore
+          sys.path[:0]=['v2/data/plugins','v2/data/mag4d']
+          import gdrive,expansion_normalizer
+          r=json.loads(Path('v2/data/mag4d/expansion-lock.json').read_text())
+          n=os.environ['SEQUENCE'];store=get_typestore(Stores.ROS2_JAZZY)
+          with tempfile.TemporaryDirectory() as d:
+              paths=gdrive.acquire(r['source'],r['sequences'][n],Path(d)/'download',os.environ.pop('RCLONE_SECRET'),lambda _:None)
+              p=paths[f'bags/{n}/{n}_0.db3']
+              rows=[]
+              with sqlite3.connect(p.resolve().as_uri()+'?mode=ro&immutable=1',uri=True) as c:
+                  for typ,t,raw in c.execute("SELECT t.type,m.timestamp,m.data FROM messages m JOIN topics t ON m.topic_id=t.id WHERE t.name='/ublox_gps_node/fix' ORDER BY m.timestamp,m.id"):
+                      m=store.deserialize_cdr(raw,typ)
+                      h=m.header.stamp.sec*10**9+m.header.stamp.nanosec
+                      cov=np.asarray(m.position_covariance).reshape(3,3)
+                      valid=int(m.status.status)>=0 and int(m.position_covariance_type)>0 and np.isfinite([m.latitude,m.longitude,m.altitude]).all() and abs(m.latitude)<=90 and abs(m.longitude)<=180 and np.isfinite(cov).all() and np.allclose(cov,cov.T) and np.min(np.linalg.eigvalsh(cov))>0
+                      rows.append((h,valid,np.sqrt(np.maximum(np.diag(cov),0))))
+              times=np.array([x[0] for x in rows],dtype=np.int64)
+              assert len(times)>0 and np.all(np.diff(times)>0)
+              result={}
+              for threshold in (None,5,10,20,50):
+                  mask=np.array([x[1] and (threshold is None or max(x[2][:2])<=threshold) for x in rows])
+                  accepted=times[mask]
+                  gaps=np.diff(np.r_[times[0],accepted,times[-1]])/1e9
+                  result[str(threshold)]=dict(accepted=int(mask.sum()),fraction=float(mask.mean()),max_gap_s=float(gaps.max()),sigma_percentiles_m=np.percentile([x[2] for x,k in zip(rows,mask) if k],[0,50,95,100],axis=0).tolist() if mask.any() else None)
+              out=dict(sequence=n,observations=len(rows),quality_sweep=result,thresholds_diagnostic_only=True,lever_arm_verified=False,promotion=False)
+              Path('evidence/gnss-quality.json').write_text(json.dumps(out,indent=2));print(json.dumps(out))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mag4d-m7g1-${{ matrix.sequence }}
+          path: evidence/
