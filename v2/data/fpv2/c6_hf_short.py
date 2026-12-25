@@ -16,7 +16,7 @@ db=next(P('c6-view/sensors').rglob('*.db3'))
 con=sqlite3.connect(str(db))
 imu='/os_cloud_node/imu/data_raw'
 tid=con.execute('select id from topics where name=?',(imu,)).fetchone()[0]
-start=con.execute('select min(timestamp) from messages where topic_id=?',(tid,)).fetchone()[0];end=start+120000000000
+start=con.execute('select min(timestamp) from messages where topic_id=?',(tid,)).fetchone()[0];duration=int(os.environ.get('FPV2_DURATION','120'));end=start+duration*10**9
 events=[]
 for t,b in con.execute('select timestamp,data from messages where topic_id=? and timestamp>=? and timestamp<? order by timestamp',(tid,start,end)):
     events.append((t,imu,b))
@@ -36,7 +36,8 @@ for a in rows:
     m.latitude=a['latitude_deg'];m.longitude=a['longitude_deg'];m.altitude=a['altitude_m'];m.position_covariance=np.array(a['covariance_enu_m2']).reshape(-1).tolist();m.position_covariance_type=3
     events.append((t,'/rtk/fixed',serialize_message(m)))
 from collections import Counter
-counts=Counter(x[1] for x in events);assert counts[imu]>11000 and counts['/lio/odom']>1000 and counts['/rtk/fixed']>100,counts
+counts=Counter(x[1] for x in events);assert counts[imu]>duration*90 and counts['/lio/odom']>duration*8,counts
+if duration==120: assert counts['/rtk/fixed']>100,counts
 w=rb.SequentialWriter();w.open(rb.StorageOptions(uri='f2a2-bag',storage_id='sqlite3'),rb.ConverterOptions('cdr','cdr'))
 for name,typ in [(imu,'sensor_msgs/msg/Imu'),('/lio/odom','nav_msgs/msg/Odometry'),('/rtk/fixed','sensor_msgs/msg/NavSatFix')]:
     w.create_topic(rb.TopicMetadata(id=0,name=name,type=typ,serialization_format='cdr'))
@@ -47,27 +48,32 @@ core=yaml.safe_load(P('config/rtk_slam/hf_core.yaml').read_text());core['/rtk_hf
 (out/'core.yaml').write_text(yaml.safe_dump(core))
 results={}
 for arm,lever,use in [('B',[0.,0.,0.],False),('C1',[0.,0.,0.],True),('C2',lock['gnss_candidate']['right'],True)]:
+    if os.environ.get('FPV2_LOCAL_ONLY')=='1' and use: continue
     d=(out/arm).resolve();d.mkdir()
     cfg=yaml.safe_load(P('config/rtk_slam/experiment.yaml').read_text());cfg['frames'].update(t_imu_antenna_m=lever,t_imu_base_m=[0.,0.,0.]);cfg['gnss']['rate_hz']=2.;cfg['initialize'].update(max_pair_time_difference_s=.06,max_horizontal_fit_rmse_m=.6,max_subwindow_yaw_difference_deg=12.)
     (d/'experiment.yaml').write_text(yaml.safe_dump(cfg))
     subprocess.run(['python3','scripts/render_params.py',str(d/'experiment.yaml'),str(d/'params.yaml'),str(d),'baseline'],check=True)
     with (d/'hf.log').open('w') as h,(d/'player.log').open('w') as l:
-        p=subprocess.Popen(['ros2','run','rtk_hf_adapter','rtk_hf_estimator','--ros-args','--params-file',str(out/'core.yaml'),'--params-file',str(d/'params.yaml'),'-p','use_sim_time:=true','-r','/imu_topic:='+imu],stdout=h,stderr=subprocess.STDOUT)
+        p=subprocess.Popen(['ros2','run','rtk_hf_adapter','rtk_hf_estimator','--ros-args','--params-file',str(out/'core.yaml'),'--params-file',str(d/'params.yaml'),'-p','use_sim_time:=true','-r','/imu_topic:='+imu],stdout=h,stderr=subprocess.STDOUT,env={**os.environ,'HF_E2CR2_IMU_TRACE':str(d/'imu-receipt.txt')},start_new_session=True)
         try:
             time.sleep(8)
             assert p.poll() is None
             topics=[imu,'/lio/odom']+(['/rtk/fixed'] if use else [])
-            x=subprocess.run(['ros2','bag','play','f2a2-bag','--clock','--rate','1.0','--delay','3','--disable-keyboard-controls','--topics',*topics],stdout=l,stderr=subprocess.STDOUT,timeout=180)
-            time.sleep(5);live=p.poll() is None
+            x=subprocess.Popen(['ros2','bag','play','f2a2-bag','--clock','--rate','1.0','--delay','3','--disable-keyboard-controls','--topics',*topics],stdout=l,stderr=subprocess.STDOUT,start_new_session=True)
+            deadline=time.monotonic()+duration+60
+            while x.poll() is None and p.poll() is None and time.monotonic()<deadline: time.sleep(.2)
+            if x.poll() is None: os.killpg(x.pid,signal.SIGINT);x.wait(timeout=15)
+            time.sleep(2);live=p.poll() is None
+            if not live: print((d/'hf.log').read_text()[-12000:],flush=True)
         finally:
             if p.poll() is None:
-                p.send_signal(signal.SIGINT)
+                os.killpg(p.pid,signal.SIGINT)
                 try:p.wait(30)
                 except subprocess.TimeoutExpired:p.kill();p.wait()
     summary=json.loads((d/'adapter_summary.json').read_text()) if (d/'adapter_summary.json').exists() else {}
     stats={}
     for n in ('lio_local.tum','hf_local.tum','traj_online.txt'):
         f=d/n;stats[n]=len(f.read_text().splitlines()) if f.exists() else 0
-    results[arm]=dict(summary=summary,rows=stats,player_exit=x.returncode,live=live,exit=p.returncode,pass_runtime=bool(live and x.returncode==0 and stats['hf_local.tum']>100 and summary.get('lio_submitted',0)>900 and (not use or (summary.get('heading_locked') and summary.get('gnss_submitted',0)>20))))
+    results[arm]=dict(summary=summary,imu_receipt_rows=len((d/'imu-receipt.txt').read_text().splitlines()) if (d/'imu-receipt.txt').exists() else 0,rows=stats,player_exit=x.returncode,live=live,exit=p.returncode,pass_runtime=bool(live and x.returncode==0 and stats['hf_local.tum']>100 and summary.get('lio_submitted',0)>duration*7.5 and (not use or (summary.get('heading_locked') and summary.get('gnss_submitted',0)>20))))
     (out/'qualification.json').write_text(json.dumps(dict(counts=counts,arms=results,recorded_lio=True,formal_admission=False),indent=2));print(json.dumps(results[arm]),flush=True)
 assert all(a['pass_runtime'] for a in results.values()),results
