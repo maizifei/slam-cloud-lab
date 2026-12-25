@@ -1,0 +1,43 @@
+name: V2 Unified P0-D
+on:
+  push:
+    branches: [feature/v2-unified-fusion-baseline]
+    paths: ['.github/workflows/v2-unified-p0-d.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  freeze:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Validate freeze and emit conditional gate
+        run: |
+          set -euo pipefail
+          mkdir -p input evidence
+          gh run download 51773259728 -n p0-c-decision-evidence -D input
+          git diff --name-only 2d4100b3383decf802b994a4c5e7d66e152797d5 HEAD > evidence/changed-paths.txt
+          python3 - <<'PY'
+          import json,pathlib,subprocess
+          p=pathlib.Path('evidence')
+          m=json.loads(pathlib.Path('input/runtime-evidence-matrix.json').read_text())
+          assert set(m)=={'main','fpv2','mag4d'}
+          assert m['main']['commit']=='2d4100b3383decf802b994a4c5e7d66e152797d5'
+          assert {k:v['verified_members'] for k,v in m.items()}=={'main':242,'fpv2':60,'mag4d':21}
+          changed=(p/'changed-paths.txt').read_text().splitlines()
+          assert all(x.startswith(('v2/unified_fusion/','.github/workflows/v2-unified-p0-')) for x in changed),changed
+          for v in m.values(): assert not v['run_errors']
+          gate={'status':'conditional_data_only_admission','p1_inventory_and_staging_allowed':True,'runtime_equivalence_accepted':False,'algorithm_promotion_allowed':False,'source_commits':{k:v['commit'] for k,v in m.items()},'historical_candidate_gaps':{k:v['missing_categories'] for k,v in m.items()},'required_fresh_receipts':['effective_config','generated_source','binary','input','factor_association'],'regression':{'sequences':17,'rmse_absolute_floor_m':0.01,'rmse_relative_tolerance':0.05,'sample_counts_match':True,'strict_association':True,'tilt_promotion':False}}
+          (p/'freeze-gate.json').write_text(json.dumps(gate,indent=2))
+          print(json.dumps(gate,indent=2))
+          PY
+          cp v2/unified_fusion/P0_FREEZE.md evidence/
+          cp input/decision-candidates.json evidence/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: p0-d-freeze-gate
+          path: evidence/
