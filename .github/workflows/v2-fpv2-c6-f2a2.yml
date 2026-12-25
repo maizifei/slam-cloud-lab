@@ -1,4 +1,4 @@
-name: V2-06-C6 F2-A2-R6-B 120s GNSS fusion gate
+name: V2-06-C6 F2-A2-R6-B-R1 120s GNSS fusion retry
 on:
   push:
     branches: [feature/v2-06-c6-a-fpv2-inventory]
@@ -116,6 +116,11 @@ jobs:
           git -C ws/src/hf diff > evidence/hf-diagnostic-instrumentation.patch
           git -C ws/src/super-lio diff > evidence/super-lio-gravity-experiment.patch
           cat scripts/experiment_stage.txt | tee evidence/experiment_stage.txt
+      - name: Audit patched runtime environment contracts
+        run: |
+          mkdir -p evidence
+          grep -RInE '(std::)?getenv\(' ws/src/hf adapter/rtk_hf_adapter ws/src/super-lio --include='*.cpp' --include='*.h' --include='*.hpp' > evidence/runtime-env-contracts.txt || true
+          cat evidence/runtime-env-contracts.txt
       - name: Compute cache fingerprints
         id: fingerprints
         run: |
@@ -275,6 +280,7 @@ jobs:
         env:
           FPV2_DURATION: '120'
           FPV2_LOCAL_ONLY: '0'
+          FPV2_ARMS: 'C1,C2'
         run: |
           source /opt/ros/jazzy/setup.bash
           source ws/install/setup.bash
@@ -282,7 +288,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v2-c6-f2a2r6b-fusion
+          name: v2-c6-f2a2r6br1-fusion
           path: |
             f2a2/
             c6-evidence/qualification.json
@@ -290,4 +296,5 @@ jobs:
             evidence/adapter-self-test.txt
             evidence/fpv2-control-sha256.txt
             evidence/python-runtime.txt
+            evidence/runtime-env-contracts.txt
             evidence/fpv2-adapter-sha256.txt
