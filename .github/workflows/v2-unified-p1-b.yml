@@ -1,0 +1,55 @@
+name: V2 Unified P1-B
+on:
+  push:
+    branches: [feature/v2-unified-fusion-baseline]
+    paths: ['.github/workflows/v2-unified-p1-b.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify staged metadata and construct candidate dependency inventory
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          python3 - <<'PY'
+          import pathlib,json,subprocess as s,ast,re
+          refs={'fpv2':'e2d34052d1635bdd85e3ab56ee057765920c01b7','mag4d':'952f537ce5113e52831050d87b30f15d50e5c0fe'}
+          def git(*a):return s.check_output(['git',*a])
+          result={}
+          for ds,ref in refs.items():
+              prefix='v2/data/'+ds+'/'
+              files=git('ls-tree','-r','--name-only',ref,prefix).decode().splitlines()
+              staged=list(pathlib.Path('v2/unified_fusion/datasets',ds).glob('*'))
+              assert len(staged)==(4 if ds=='fpv2' else 6)
+              for f in staged:
+                  assert f.read_bytes()==git('show',ref+':'+prefix+f.name),str(f)
+                  if f.suffix=='.json':json.loads(f.read_text())
+              modules=[]
+              for path in files:
+                  if not path.endswith('.py'):continue
+                  raw=git('show',ref+':'+path)
+                  row={'path':path,'imports':[],'review_flags':[]}
+                  try:
+                      tree=ast.parse(raw)
+                      row['imports']=[ast.unparse(n) for n in ast.walk(tree) if isinstance(n,(ast.Import,ast.ImportFrom))]
+                  except SyntaxError as e:row['review_flags'].append(str(e))
+                  for label,pat in {'runtime':rb'ros2 run|colcon build|estimator\.cpp|patch_alignment|patch_gravity','process':rb'subprocess|os\.system','network':rb'requests|urllib|rclone|curl|wget','fusion_semantics':rb'heading|covariance|lever.arm|GNSS|gnss|factor'}.items():
+                      if re.search(pat,raw,re.I):row['review_flags'].append(label)
+                  modules.append(row)
+              result[ds]={'source_commit':ref,'metadata_verified':len(staged),'modules':modules,'execution_admitted':False}
+              print(ds,'metadata verified',len(staged),'python modules reviewed',len(modules))
+          changed=git('diff','--name-only','2d4100b3383decf802b994a4c5e7d66e152797d5','HEAD').decode().splitlines()
+          assert all(x.startswith(('v2/unified_fusion/','.github/workflows/v2-unified-')) for x in changed)
+          result['legacy']={'datasets':['rtk-slam','msn-de','i2nav-robot'],'source_commit':'2d4100b3383decf802b994a4c5e7d66e152797d5','recipes_unchanged':True}
+          pathlib.Path('evidence/dataset-integration-review.json').write_text(json.dumps(result,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: p1-b-metadata-review
+          path: evidence/
