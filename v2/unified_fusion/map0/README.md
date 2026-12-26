@@ -25,3 +25,5 @@ See [machine-readable contract](benchmark-contract.json) and [source locks](asse
 ## Map-0 first CI and R1
 
 Map-0-B and C passed with [actual compact receipts](MAP0_FIRST_CI_RESULTS.json). A stopped at cross-run REST ZIP HTTP 401 before auditing. R1 resolves and checks every artifact metadata ID, run, name, digest and bytes, restores with the repository-established actions/download-artifact@v4, verifies all extracted file path/size/SHA256 identities via the locked tree hashes, and repeats the same audit only. It does not rerun B/C.
+
+Map-0-A-R1 passed [run 51964046689](https://github.com/maizifei/slam-cloud-lab/actions/runs/51964046689). The downloaded CI receipt equals local exactly, all 13 extracted trees were verified, and the seed-free [scan index](scan-index.json) is retained here. [Closed construction receipt](MAP0_A_R1_RESULTS.json). The initial historical asset preparation is complete. Secondary-scene point-cloud overlap and map/reference independence remain pending. Full Map-0 can be invoked by a new full-run-request.json commit or workflow dispatch, core retry can be invoked independently.
