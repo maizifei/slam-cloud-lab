@@ -1,0 +1,582 @@
+{
+  "accuracy_status": "see archived per-case gates; workflow success alone is not accuracy",
+  "attempt": 1,
+  "conclusion": "failure",
+  "created_at": "2026-12-26T13:46:38Z",
+  "event": "push",
+  "execution_status": "failure",
+  "head_branch": "feature/v2-unified-fusion-baseline",
+  "head_sha": "61541e65fc86a3283be8ea124dda607080939bb9",
+  "html_url": "https://github.com/maizifei/slam-cloud-lab/actions/runs/51956472319",
+  "id": 51956472319,
+  "jobs": [
+    {
+      "completed_at": "2026-12-26T13:46:54Z",
+      "conclusion": "success",
+      "html_url": "https://github.com/maizifei/slam-cloud-lab/actions/runs/51956472319/job/160639830547",
+      "id": 160639830547,
+      "name": "Mag4D positive and negative historical input receipts",
+      "run_attempt": 1,
+      "started_at": "2026-12-26T13:46:41Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completed_at": "2026-12-26T13:46:44Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "started_at": "2026-12-26T13:46:42Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:46:48Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "number": 2,
+          "started_at": "2026-12-26T13:46:44Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:46:48Z",
+          "conclusion": "success",
+          "name": "Verify both historical artifact identities",
+          "number": 3,
+          "started_at": "2026-12-26T13:46:48Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:46:49Z",
+          "conclusion": "success",
+          "name": "Run actions/download-artifact@v4",
+          "number": 4,
+          "started_at": "2026-12-26T13:46:48Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:46:50Z",
+          "conclusion": "success",
+          "name": "Run actions/download-artifact@v4",
+          "number": 5,
+          "started_at": "2026-12-26T13:46:49Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:46:50Z",
+          "conclusion": "success",
+          "name": "Run python3 v2/unified_fusion/p2d/audit_mag.py historical mag-input-receipt.json",
+          "number": 6,
+          "started_at": "2026-12-26T13:46:50Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:46:52Z",
+          "conclusion": "success",
+          "name": "Run actions/upload-artifact@v4",
+          "number": 7,
+          "started_at": "2026-12-26T13:46:50Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:46:52Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "number": 14,
+          "started_at": "2026-12-26T13:46:52Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:46:52Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 15,
+          "started_at": "2026-12-26T13:46:52Z",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "completed_at": "2026-12-26T13:50:27Z",
+      "conclusion": "success",
+      "html_url": "https://github.com/maizifei/slam-cloud-lab/actions/runs/51956472319/job/160639830737",
+      "id": 160639830737,
+      "name": "Build P2-D1 one common HF + unified adapter",
+      "run_attempt": 1,
+      "started_at": "2026-12-26T13:46:41Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completed_at": "2026-12-26T13:46:43Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "started_at": "2026-12-26T13:46:42Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:46:59Z",
+          "conclusion": "success",
+          "name": "Initialize containers",
+          "number": 2,
+          "started_at": "2026-12-26T13:46:43Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:47:00Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "number": 3,
+          "started_at": "2026-12-26T13:46:59Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:47:00Z",
+          "conclusion": "success",
+          "name": "Apply frozen native transport before reconstructing common HF",
+          "number": 4,
+          "started_at": "2026-12-26T13:47:00Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:47:03Z",
+          "conclusion": "success",
+          "name": "Verify ROS2 environment",
+          "number": 5,
+          "started_at": "2026-12-26T13:47:00Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:47:52Z",
+          "conclusion": "success",
+          "name": "Install signed package dependencies",
+          "number": 6,
+          "started_at": "2026-12-26T13:47:03Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:47:54Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "number": 7,
+          "started_at": "2026-12-26T13:47:52Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:47:54Z",
+          "conclusion": "success",
+          "name": "Verify frozen source patch recipe and C2 admission",
+          "number": 8,
+          "started_at": "2026-12-26T13:47:54Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:48:25Z",
+          "conclusion": "success",
+          "name": "Coherent Jazzy ABI and native timer smoke before cache/build",
+          "number": 9,
+          "started_at": "2026-12-26T13:47:54Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:48:33Z",
+          "conclusion": "success",
+          "name": "Fetch pinned algorithm sources",
+          "number": 10,
+          "started_at": "2026-12-26T13:48:25Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:48:33Z",
+          "conclusion": "success",
+          "name": "Verify and lock common C2 runtime artifact",
+          "number": 11,
+          "started_at": "2026-12-26T13:48:33Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:48:34Z",
+          "conclusion": "success",
+          "name": "Run actions/download-artifact@v4",
+          "number": 12,
+          "started_at": "2026-12-26T13:48:33Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:48:35Z",
+          "conclusion": "success",
+          "name": "Restore and attest exact C2 runtime before extending only standalone label",
+          "number": 13,
+          "started_at": "2026-12-26T13:48:34Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:49:40Z",
+          "conclusion": "success",
+          "name": "Strict standalone factor association at both C2 predicates (25ms unchanged)",
+          "number": 14,
+          "started_at": "2026-12-26T13:48:35Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:50:15Z",
+          "conclusion": "success",
+          "name": "Compile exact owned candidate and run frozen 10Hz, 1Hz plus new 2Hz, 5Hz, standalone C++ tapes",
+          "number": 15,
+          "started_at": "2026-12-26T13:49:40Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:50:16Z",
+          "conclusion": "success",
+          "name": "Run actions/upload-artifact@v4",
+          "number": 16,
+          "started_at": "2026-12-26T13:50:15Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:50:17Z",
+          "conclusion": "success",
+          "name": "Run actions/upload-artifact@v4",
+          "number": 17,
+          "started_at": "2026-12-26T13:50:16Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:50:17Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "number": 32,
+          "started_at": "2026-12-26T13:50:17Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:50:17Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "number": 33,
+          "started_at": "2026-12-26T13:50:17Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:50:27Z",
+          "conclusion": "success",
+          "name": "Stop containers",
+          "number": 34,
+          "started_at": "2026-12-26T13:50:17Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:50:27Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 35,
+          "started_at": "2026-12-26T13:50:27Z",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "completed_at": "2026-12-26T14:00:52Z",
+      "conclusion": "failure",
+      "html_url": "https://github.com/maizifei/slam-cloud-lab/actions/runs/51956472319/job/160641139951",
+      "id": 160641139951,
+      "name": "FPV2 recorded 1x recovery",
+      "run_attempt": 1,
+      "started_at": "2026-12-26T13:50:31Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completed_at": "2026-12-26T13:50:34Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "started_at": "2026-12-26T13:50:31Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:50:46Z",
+          "conclusion": "success",
+          "name": "Initialize containers",
+          "number": 2,
+          "started_at": "2026-12-26T13:50:34Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:50:48Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "number": 3,
+          "started_at": "2026-12-26T13:50:46Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:51:59Z",
+          "conclusion": "success",
+          "name": "Install signed package dependencies",
+          "number": 4,
+          "started_at": "2026-12-26T13:50:48Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:52:17Z",
+          "conclusion": "success",
+          "name": "Coherent Jazzy ABI and native timer smoke",
+          "number": 5,
+          "started_at": "2026-12-26T13:51:59Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:52:20Z",
+          "conclusion": "success",
+          "name": "Run actions/download-artifact@v4",
+          "number": 6,
+          "started_at": "2026-12-26T13:52:17Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:52:21Z",
+          "conclusion": "success",
+          "name": "Restore and attest exact single candidate",
+          "number": 7,
+          "started_at": "2026-12-26T13:52:20Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:52:21Z",
+          "conclusion": "success",
+          "name": "Verify locked FPV2 historical artifact identity",
+          "number": 8,
+          "started_at": "2026-12-26T13:52:21Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:52:23Z",
+          "conclusion": "success",
+          "name": "Run actions/download-artifact@v4",
+          "number": 9,
+          "started_at": "2026-12-26T13:52:21Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:52:24Z",
+          "conclusion": "success",
+          "name": "Verify input CDR and isolate exactly the recorded sensor bundle (no reference)",
+          "number": 10,
+          "started_at": "2026-12-26T13:52:23Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T14:00:44Z",
+          "conclusion": "success",
+          "name": "Recorded LIO + IMU + GNSS common runtime replay at 1x",
+          "number": 11,
+          "started_at": "2026-12-26T13:52:24Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T14:00:45Z",
+          "conclusion": "failure",
+          "name": "Audit actual strict factor associations and exact input/runtime identity",
+          "number": 12,
+          "started_at": "2026-12-26T14:00:44Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T14:00:45Z",
+          "conclusion": "success",
+          "name": "Collect sensor-only run evidence even on failure",
+          "number": 13,
+          "started_at": "2026-12-26T14:00:45Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T14:00:48Z",
+          "conclusion": "success",
+          "name": "Run actions/upload-artifact@v4",
+          "number": 14,
+          "started_at": "2026-12-26T14:00:45Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T14:00:48Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "number": 27,
+          "started_at": "2026-12-26T14:00:48Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T14:00:49Z",
+          "conclusion": "success",
+          "name": "Stop containers",
+          "number": 28,
+          "started_at": "2026-12-26T14:00:48Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T14:00:49Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 29,
+          "started_at": "2026-12-26T14:00:49Z",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "completed_at": "2026-12-26T14:01:14Z",
+      "conclusion": "failure",
+      "html_url": "https://github.com/maizifei/slam-cloud-lab/actions/runs/51956472319/job/160641139967",
+      "id": 160641139967,
+      "name": "FPV2 recorded 1x off",
+      "run_attempt": 1,
+      "started_at": "2026-12-26T13:50:30Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completed_at": "2026-12-26T13:50:31Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "started_at": "2026-12-26T13:50:30Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:50:48Z",
+          "conclusion": "success",
+          "name": "Initialize containers",
+          "number": 2,
+          "started_at": "2026-12-26T13:50:31Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:50:49Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "number": 3,
+          "started_at": "2026-12-26T13:50:48Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:52:09Z",
+          "conclusion": "success",
+          "name": "Install signed package dependencies",
+          "number": 4,
+          "started_at": "2026-12-26T13:50:49Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:52:36Z",
+          "conclusion": "success",
+          "name": "Coherent Jazzy ABI and native timer smoke",
+          "number": 5,
+          "started_at": "2026-12-26T13:52:09Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:52:37Z",
+          "conclusion": "success",
+          "name": "Run actions/download-artifact@v4",
+          "number": 6,
+          "started_at": "2026-12-26T13:52:36Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:52:38Z",
+          "conclusion": "success",
+          "name": "Restore and attest exact single candidate",
+          "number": 7,
+          "started_at": "2026-12-26T13:52:37Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:52:38Z",
+          "conclusion": "success",
+          "name": "Verify locked FPV2 historical artifact identity",
+          "number": 8,
+          "started_at": "2026-12-26T13:52:38Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:52:39Z",
+          "conclusion": "success",
+          "name": "Run actions/download-artifact@v4",
+          "number": 9,
+          "started_at": "2026-12-26T13:52:38Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T13:52:39Z",
+          "conclusion": "success",
+          "name": "Verify input CDR and isolate exactly the recorded sensor bundle (no reference)",
+          "number": 10,
+          "started_at": "2026-12-26T13:52:39Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T14:01:00Z",
+          "conclusion": "success",
+          "name": "Recorded LIO + IMU + GNSS common runtime replay at 1x",
+          "number": 11,
+          "started_at": "2026-12-26T13:52:39Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T14:01:01Z",
+          "conclusion": "failure",
+          "name": "Audit actual strict factor associations and exact input/runtime identity",
+          "number": 12,
+          "started_at": "2026-12-26T14:01:00Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T14:01:01Z",
+          "conclusion": "success",
+          "name": "Collect sensor-only run evidence even on failure",
+          "number": 13,
+          "started_at": "2026-12-26T14:01:01Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T14:01:02Z",
+          "conclusion": "success",
+          "name": "Run actions/upload-artifact@v4",
+          "number": 14,
+          "started_at": "2026-12-26T14:01:01Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T14:01:02Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "number": 27,
+          "started_at": "2026-12-26T14:01:02Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T14:01:13Z",
+          "conclusion": "success",
+          "name": "Stop containers",
+          "number": 28,
+          "started_at": "2026-12-26T14:01:02Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-26T14:01:13Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 29,
+          "started_at": "2026-12-26T14:01:13Z",
+          "status": "completed"
+        }
+      ]
+    }
+  ],
+  "jobs_status": "complete",
+  "name": "V2 Unified P2-D1",
+  "path": ".github/workflows/v2-unified-p2-d1.yml",
+  "referenced_workflows": [],
+  "run_number": 1,
+  "run_started_at": "2026-12-26T13:46:38Z",
+  "status": "completed",
+  "updated_at": "2026-12-26T14:01:14Z"
+}
