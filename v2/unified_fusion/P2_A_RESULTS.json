@@ -1,0 +1,862 @@
+{
+  "run_id": 51881247109,
+  "execution_commit": "5eaec0a642e3d37223b15661ef82f63af193e56e",
+  "status": "success",
+  "p2a_source_and_evidence_pass": true,
+  "ready_for_p2b_implementation": true,
+  "tracks": 5,
+  "legacy_cases": 17,
+  "legacy_metrics": 102,
+  "legacy_strict_association": 15,
+  "p1_explicit_association": 3,
+  "native_compiled": false,
+  "full_unified_replay": false,
+  "promotion": false,
+  "source_receipts": [
+    {
+      "dataset": "mag4d",
+      "representative": "campus_day_fwd_01",
+      "source": "4b98d0eab2c3d151b385fbcb76c3c46cda4446cc",
+      "workflow_ref": "4b98d0eab2c3d151b385fbcb76c3c46cda4446cc",
+      "workflow_sha256": "e9883c831575350001ff366f4ef42f558bc46c5d15bb7b1c89eb62d4d72bbe24",
+      "hf": "6e2b3a8841d022552f83cfa90149ff2044645723",
+      "lio": "c13c5de2b7c714f1a7242fb9867d41a9ead53c74",
+      "patches": [
+        {
+          "command": [
+            "scripts/instrument_hf.py",
+            "ws/src/hf"
+          ],
+          "script_sha256": "d4a38863581a2f85a6d71dd2fd3ad731bd9824ac78fdbca14cbfd199b794f65c"
+        },
+        {
+          "command": [
+            "scripts/patch_alignment.py",
+            "ws/src/hf"
+          ],
+          "script_sha256": "426fb0e485e6d134fcdca9ced8918ae28344acd8c2158a9e24934529b4bc06e1"
+        },
+        {
+          "command": [
+            "scripts/patch_gravity.py",
+            "ws/src/super-lio"
+          ],
+          "script_sha256": "97ba1694fde8e88cb0ee301466ce9aeeb5f5f6f1818d7d5bb6e2435a2bfb9d71"
+        },
+        {
+          "command": [
+            "v2/data/mag4d/prepare_hf_overlay.py"
+          ],
+          "script_sha256": "882fb38f27eeae81719096fbcb9a501cd790edaf04fee0e242fcf9a0370b8131"
+        }
+      ],
+      "sha_cpp": "4d44d5516ced53a08c3f9ca54f6fcc33d0783c67aade977fe5da2961c77fb8c9",
+      "sha_gate": "50e97ae70fb6c2ca0bd49ffb6c9d2b9137c544465d7237d517a1ac1ab07fd60e",
+      "fpv2_pre_startup_sha256": null,
+      "parameters": {
+        "stride": 5,
+        "IMU": 200,
+        "quality": "off",
+        "alignment": "baseline",
+        "delay": 0,
+        "init_max_dt": 0.08,
+        "precheck_fixes": 1
+      },
+      "compiled": false,
+      "promotion": false,
+      "pass_source_audit": true
+    },
+    {
+      "dataset": "i2nav-robot",
+      "representative": "parking00",
+      "source": "b2e3378c238f8ba184e7be587a6ad7fe7a1e216f",
+      "workflow_ref": "b1a8808b6a47dbce1d974720032dee353282e45e",
+      "workflow_sha256": "c1654fa9b16077a637cb129d2e40d95c3b2f4093d42af1df1ea626dc2ec0b6cf",
+      "hf": "6e2b3a8841d022552f83cfa90149ff2044645723",
+      "lio": "c13c5de2b7c714f1a7242fb9867d41a9ead53c74",
+      "patches": [
+        {
+          "command": [
+            "scripts/instrument_hf.py",
+            "ws/src/hf"
+          ],
+          "script_sha256": "d4a38863581a2f85a6d71dd2fd3ad731bd9824ac78fdbca14cbfd199b794f65c"
+        },
+        {
+          "command": [
+            "scripts/patch_alignment.py",
+            "ws/src/hf"
+          ],
+          "script_sha256": "426fb0e485e6d134fcdca9ced8918ae28344acd8c2158a9e24934529b4bc06e1"
+        },
+        {
+          "command": [
+            "scripts/patch_gravity.py",
+            "ws/src/super-lio"
+          ],
+          "script_sha256": "97ba1694fde8e88cb0ee301466ce9aeeb5f5f6f1818d7d5bb6e2435a2bfb9d71"
+        },
+        {
+          "command": [
+            "i2nav/prepare_hf_quality_adapter.py"
+          ],
+          "script_sha256": "1beac0805576b648ffd35763d1237fcbf180307c4e6b0e055184d0ea0eba00db"
+        }
+      ],
+      "sha_cpp": "852044e01ab1a086fd43576401be59dfedcaf02cc1b4aa7033de1da39b8fcc18",
+      "sha_gate": "c1a169494aef1db5c6fb61cf63e86e5c7b064d9c1246ffeb501c9c12fe2d62e0",
+      "fpv2_pre_startup_sha256": null,
+      "parameters": {
+        "stride": 5,
+        "IMU": 200,
+        "quality": "recovery",
+        "alignment": "baseline",
+        "delay": 0,
+        "init_max_dt": 0.035,
+        "precheck_fixes": 2
+      },
+      "compiled": false,
+      "promotion": false,
+      "pass_source_audit": true
+    },
+    {
+      "dataset": "msn-de",
+      "representative": "06_1128_outdoor_campus",
+      "source": "042ed37914c387ba1b189786db3a2f1afbf44b94",
+      "workflow_ref": "b1a8808b6a47dbce1d974720032dee353282e45e",
+      "workflow_sha256": "14b360141ca6a4a8640b18cc3cfb0033dd0ba2cb604cad95977a86a0c8316789",
+      "hf": "6e2b3a8841d022552f83cfa90149ff2044645723",
+      "lio": "c13c5de2b7c714f1a7242fb9867d41a9ead53c74",
+      "patches": [
+        {
+          "command": [
+            "experiments/run13b/patch_rate.py"
+          ],
+          "script_sha256": "4b8817050b0b58d5e245e7d82e6380ac79a1866735a59f793e433938403e712f"
+        },
+        {
+          "command": [
+            "experiments/run13e2c/overlay.py"
+          ],
+          "script_sha256": "9cf2788870980c5d41b1511c7c0ceb0f58426dbcd35c6d60c8881eaac3b4c0e4"
+        },
+        {
+          "command": [
+            "scripts/instrument_hf.py",
+            "ws/src/hf"
+          ],
+          "script_sha256": "d4a38863581a2f85a6d71dd2fd3ad731bd9824ac78fdbca14cbfd199b794f65c"
+        },
+        {
+          "command": [
+            "scripts/patch_alignment.py",
+            "ws/src/hf"
+          ],
+          "script_sha256": "4228cb5ad7380eeb45d3e0801d412b13f2c22290ad283a543a4f70d083a0674a"
+        },
+        {
+          "command": [
+            "scripts/patch_c3_lifecycle.py",
+            "ws/src/hf"
+          ],
+          "script_sha256": "66e6117cd2d0495910c3873048fba93b6c564aad14028dd2c68baf3c14550f13"
+        },
+        {
+          "command": [
+            "scripts/patch_c3b_between.py",
+            "ws/src/hf"
+          ],
+          "script_sha256": "2b66731b16014d88a3b939cbda9dae9b247720b62227a94bce1c084704e1b2fb"
+        },
+        {
+          "command": [
+            "scripts/patch_gravity.py",
+            "ws/src/super-lio"
+          ],
+          "script_sha256": "97ba1694fde8e88cb0ee301466ce9aeeb5f5f6f1818d7d5bb6e2435a2bfb9d71"
+        },
+        {
+          "command": [
+            "experiments/run13e2br/patch_absolute_association.py",
+            "ws/src/hf"
+          ],
+          "script_sha256": "44856dc0b960251ad5e2307f12a0452b8366a97c6b7086dece12a6e235085801"
+        },
+        {
+          "command": [
+            "experiments/run13e2cr2/patch_transport.py",
+            "ws/src/hf"
+          ],
+          "script_sha256": "3826f184684b82d95ec0dd279fd436b00f9f9c6a07b4498df34b93ce3b786934"
+        },
+        {
+          "command": [
+            "experiments/run13e2cr2r2/patch_startup.py",
+            "ws/src/super-lio"
+          ],
+          "script_sha256": "a988f60134da99a880f024be8a1937c70f24f7e944d6590ea3394360689feecb"
+        },
+        {
+          "command": [
+            "experiments/run13rp1r/patch_replay.py",
+            "scripts/replay.sh"
+          ],
+          "script_sha256": "147aeb7a23aa7b3798af9e7b0591064b7234e421eb4eafaf663f3e54f393c0f6"
+        },
+        {
+          "command": [
+            "experiments/run13e2d/patch_gravity_aligned_walk.py",
+            "ws/src/hf"
+          ],
+          "script_sha256": "03893ca9d4acc7026420ed7b39e876ba6d04d183b1d8c2681f37776fa80fa1b2"
+        },
+        {
+          "command": [
+            "experiments/run13e3a/patch_audited_yaw.py",
+            "ws/src/hf"
+          ],
+          "script_sha256": "f2f60e105b9c9530ab1ff989bc7b4153dbcf735f19998fb58195af62abcb7c44"
+        }
+      ],
+      "sha_cpp": "57aea46fbbf948be134b261f82b039298355237645d1c32d027da09ebd4cd414",
+      "sha_gate": "cd3ec1ea54cf8f5cc04e6d00e358c2950b8c38f0c64c949079b7fced1a48970c",
+      "fpv2_pre_startup_sha256": null,
+      "parameters": {
+        "stride": 4,
+        "IMU": 200,
+        "quality": "recovery",
+        "alignment": "hold",
+        "delay": 0.08,
+        "init_max_dt": 0.02,
+        "precheck_fixes": 3
+      },
+      "compiled": false,
+      "promotion": false,
+      "pass_source_audit": true
+    },
+    {
+      "dataset": "rtk-slam",
+      "representative": "construction_seq1",
+      "source": "042ed37914c387ba1b189786db3a2f1afbf44b94",
+      "workflow_ref": "b1a8808b6a47dbce1d974720032dee353282e45e",
+      "workflow_sha256": "62eeab1ff8c322d8c23ac56e16f8d32f83fe59f05cbf8ff9f60638844328c6f6",
+      "hf": "6e2b3a8841d022552f83cfa90149ff2044645723",
+      "lio": "c13c5de2b7c714f1a7242fb9867d41a9ead53c74",
+      "patches": [
+        {
+          "command": [
+            "experiments/run13e2c/overlay.py"
+          ],
+          "script_sha256": "9cf2788870980c5d41b1511c7c0ceb0f58426dbcd35c6d60c8881eaac3b4c0e4"
+        },
+        {
+          "command": [
+            "scripts/instrument_hf.py",
+            "ws/src/hf"
+          ],
+          "script_sha256": "d4a38863581a2f85a6d71dd2fd3ad731bd9824ac78fdbca14cbfd199b794f65c"
+        },
+        {
+          "command": [
+            "scripts/patch_alignment.py",
+            "ws/src/hf"
+          ],
+          "script_sha256": "4228cb5ad7380eeb45d3e0801d412b13f2c22290ad283a543a4f70d083a0674a"
+        },
+        {
+          "command": [
+            "scripts/patch_c3_lifecycle.py",
+            "ws/src/hf"
+          ],
+          "script_sha256": "66e6117cd2d0495910c3873048fba93b6c564aad14028dd2c68baf3c14550f13"
+        },
+        {
+          "command": [
+            "scripts/patch_c3b_between.py",
+            "ws/src/hf"
+          ],
+          "script_sha256": "2b66731b16014d88a3b939cbda9dae9b247720b62227a94bce1c084704e1b2fb"
+        },
+        {
+          "command": [
+            "scripts/patch_gravity.py",
+            "ws/src/super-lio"
+          ],
+          "script_sha256": "97ba1694fde8e88cb0ee301466ce9aeeb5f5f6f1818d7d5bb6e2435a2bfb9d71"
+        },
+        {
+          "command": [
+            "experiments/run13e2br/patch_absolute_association.py",
+            "ws/src/hf"
+          ],
+          "script_sha256": "44856dc0b960251ad5e2307f12a0452b8366a97c6b7086dece12a6e235085801"
+        },
+        {
+          "command": [
+            "experiments/run13e2cr2/patch_transport.py",
+            "ws/src/hf"
+          ],
+          "script_sha256": "3826f184684b82d95ec0dd279fd436b00f9f9c6a07b4498df34b93ce3b786934"
+        },
+        {
+          "command": [
+            "experiments/run13e2cr2r2/patch_startup.py",
+            "ws/src/super-lio"
+          ],
+          "script_sha256": "a988f60134da99a880f024be8a1937c70f24f7e944d6590ea3394360689feecb"
+        },
+        {
+          "command": [
+            "experiments/run13rp1r/patch_replay.py",
+            "scripts/replay.sh"
+          ],
+          "script_sha256": "147aeb7a23aa7b3798af9e7b0591064b7234e421eb4eafaf663f3e54f393c0f6"
+        },
+        {
+          "command": [
+            "experiments/run13e2d/patch_gravity_aligned_walk.py",
+            "ws/src/hf"
+          ],
+          "script_sha256": "03893ca9d4acc7026420ed7b39e876ba6d04d183b1d8c2681f37776fa80fa1b2"
+        },
+        {
+          "command": [
+            "experiments/run13e3a/patch_audited_yaw.py",
+            "ws/src/hf"
+          ],
+          "script_sha256": "f2f60e105b9c9530ab1ff989bc7b4153dbcf735f19998fb58195af62abcb7c44"
+        }
+      ],
+      "sha_cpp": "ccc852500ce403b4a6175047373bd455295184853e08258b34e83a6f34f829f7",
+      "sha_gate": "50e97ae70fb6c2ca0bd49ffb6c9d2b9137c544465d7237d517a1ac1ab07fd60e",
+      "fpv2_pre_startup_sha256": null,
+      "parameters": {
+        "stride": 4,
+        "IMU": 200,
+        "quality": "recovery",
+        "alignment": "hold",
+        "delay": 0.08,
+        "init_max_dt": 0.02,
+        "precheck_fixes": 3
+      },
+      "compiled": false,
+      "promotion": false,
+      "pass_source_audit": true
+    },
+    {
+      "dataset": "fpv2",
+      "representative": "ugv_transition00",
+      "source": "042ed37914c387ba1b189786db3a2f1afbf44b94",
+      "workflow_ref": "80e41e161bf8e40f00955d0e46b9e51d05802353",
+      "workflow_sha256": "cb2630c8bda08e1f1b7f742f7617a5e8e7928cf436cee4593b331212e0d77039",
+      "hf": "6e2b3a8841d022552f83cfa90149ff2044645723",
+      "lio": "c13c5de2b7c714f1a7242fb9867d41a9ead53c74",
+      "patches": [
+        {
+          "command": [
+            "experiments/run13b/patch_rate.py"
+          ],
+          "script_sha256": "4b8817050b0b58d5e245e7d82e6380ac79a1866735a59f793e433938403e712f"
+        },
+        {
+          "command": [
+            "experiments/run13e2c/overlay.py"
+          ],
+          "script_sha256": "9cf2788870980c5d41b1511c7c0ceb0f58426dbcd35c6d60c8881eaac3b4c0e4"
+        },
+        {
+          "command": "FPV2 inline 2Hz patch",
+          "script_sha256": "9925dfa0e53fd16c758ca25790e8b02b6098af8fcc2bcce97464c98036bb6449"
+        },
+        {
+          "command": [
+            "scripts/instrument_hf.py",
+            "ws/src/hf"
+          ],
+          "script_sha256": "d4a38863581a2f85a6d71dd2fd3ad731bd9824ac78fdbca14cbfd199b794f65c"
+        },
+        {
+          "command": [
+            "scripts/patch_alignment.py",
+            "ws/src/hf"
+          ],
+          "script_sha256": "4228cb5ad7380eeb45d3e0801d412b13f2c22290ad283a543a4f70d083a0674a"
+        },
+        {
+          "command": [
+            "scripts/patch_c3_lifecycle.py",
+            "ws/src/hf"
+          ],
+          "script_sha256": "66e6117cd2d0495910c3873048fba93b6c564aad14028dd2c68baf3c14550f13"
+        },
+        {
+          "command": [
+            "scripts/patch_c3b_between.py",
+            "ws/src/hf"
+          ],
+          "script_sha256": "2b66731b16014d88a3b939cbda9dae9b247720b62227a94bce1c084704e1b2fb"
+        },
+        {
+          "command": [
+            "scripts/patch_gravity.py",
+            "ws/src/super-lio"
+          ],
+          "script_sha256": "97ba1694fde8e88cb0ee301466ce9aeeb5f5f6f1818d7d5bb6e2435a2bfb9d71"
+        },
+        {
+          "command": [
+            "experiments/run13e2br/patch_absolute_association.py",
+            "ws/src/hf"
+          ],
+          "script_sha256": "44856dc0b960251ad5e2307f12a0452b8366a97c6b7086dece12a6e235085801"
+        },
+        {
+          "command": [
+            "experiments/run13e2cr2/patch_transport.py",
+            "ws/src/hf"
+          ],
+          "script_sha256": "3826f184684b82d95ec0dd279fd436b00f9f9c6a07b4498df34b93ce3b786934"
+        },
+        {
+          "command": [
+            "experiments/run13e2cr2r2/patch_startup.py",
+            "ws/src/super-lio"
+          ],
+          "script_sha256": "a988f60134da99a880f024be8a1937c70f24f7e944d6590ea3394360689feecb"
+        },
+        {
+          "command": [
+            "experiments/run13rp1r/patch_replay.py",
+            "scripts/replay.sh"
+          ],
+          "script_sha256": "147aeb7a23aa7b3798af9e7b0591064b7234e421eb4eafaf663f3e54f393c0f6"
+        },
+        {
+          "command": [
+            "experiments/run13e2d/patch_gravity_aligned_walk.py",
+            "ws/src/hf"
+          ],
+          "script_sha256": "03893ca9d4acc7026420ed7b39e876ba6d04d183b1d8c2681f37776fa80fa1b2"
+        },
+        {
+          "command": [
+            "experiments/run13e3a/patch_audited_yaw.py",
+            "ws/src/hf"
+          ],
+          "script_sha256": "f2f60e105b9c9530ab1ff989bc7b4153dbcf735f19998fb58195af62abcb7c44"
+        }
+      ],
+      "sha_cpp": "560e003db72548c59be9340ea93128bb4f55f8dfeb4162063c3dc0c2b51386ea",
+      "sha_gate": "cd3ec1ea54cf8f5cc04e6d00e358c2950b8c38f0c64c949079b7fced1a48970c",
+      "fpv2_pre_startup_sha256": "eb62a23eb91b06ad6b3ca80b1379f8973debadc4ae9d69fc23e928ebdb50ebed",
+      "parameters": {
+        "stride": 4,
+        "IMU": 100,
+        "quality": "off",
+        "alignment": "baseline",
+        "delay": 0.08,
+        "init_max_dt": 0.06,
+        "precheck_fixes": 3
+      },
+      "compiled": false,
+      "promotion": false,
+      "pass_source_audit": true
+    }
+  ],
+  "historical_cases": [
+    {
+      "dataset": "i2nav-robot",
+      "sequence": "building00",
+      "run_id": 51690688707,
+      "artifact_id": 17815170362,
+      "artifact_name": "c3-b4-b-r2-building00-i2nav-i2nav-compact-attempt-1",
+      "artifact_sha256": "sha256:a8018acfa02de437a5eaada438f9f2f559c3b9c362d7fd167b3e368f4d468a86",
+      "head_sha": "de95ec1042f31438bf079d8c1dee6d77591f4f5d",
+      "result_path": "evidence/51690688707/c3-b4-b-r2-building00-i2nav-i2nav-compact-attempt-1/evidence/i2nav-b2/accuracy.json",
+      "strict_association_pass": false,
+      "counts": {
+        "lio": [
+          11539,
+          11539
+        ],
+        "hf": [
+          11539,
+          11539
+        ]
+      }
+    },
+    {
+      "dataset": "i2nav-robot",
+      "sequence": "building01",
+      "run_id": 51690605541,
+      "artifact_id": 17815605631,
+      "artifact_name": "c3-b4-b-r2-i2nav-paired-building01",
+      "artifact_sha256": "sha256:7f6d15dd8a6ef308b6adbb1577467d5887f18a2a7828862b9572134d2d64a287",
+      "head_sha": "ea753c9e6ae344d4930b18b9304f512cb1eb126b",
+      "result_path": "evidence/51690605541/c3-b4-b-r2-i2nav-paired-building01/building01/result.json",
+      "strict_association_pass": true,
+      "counts": {
+        "lio": [
+          13189,
+          13189
+        ],
+        "hf": [
+          13189,
+          13189
+        ]
+      }
+    },
+    {
+      "dataset": "i2nav-robot",
+      "sequence": "building02",
+      "run_id": 51584800881,
+      "artifact_id": 17769616932,
+      "artifact_name": "c3-b4-b-building02-paired-building02",
+      "artifact_sha256": "sha256:fd4604427deb5fe1f8fa7dc61faab54c201d70ba655323bd055d3d18873e6a90",
+      "head_sha": "40540bbda192b1cc86ae43eccb7706783cb09c0d",
+      "result_path": "evidence/51584800881/c3-b4-b-building02-paired-building02/building02/result.json",
+      "strict_association_pass": true,
+      "counts": {
+        "lio": [
+          17610,
+          17610
+        ],
+        "hf": [
+          17610,
+          17610
+        ]
+      }
+    },
+    {
+      "dataset": "i2nav-robot",
+      "sequence": "parking00",
+      "run_id": 51690605541,
+      "artifact_id": 17814076751,
+      "artifact_name": "c3-b4-b-r2-i2nav-paired-parking00",
+      "artifact_sha256": "sha256:e277ee683931fbc5049fa2d934f33b493c02afc9e8b0bfd374b5735175e31f3b",
+      "head_sha": "ea753c9e6ae344d4930b18b9304f512cb1eb126b",
+      "result_path": "evidence/51690605541/c3-b4-b-r2-i2nav-paired-parking00/parking00/result.json",
+      "strict_association_pass": true,
+      "counts": {
+        "lio": [
+          10909,
+          10909
+        ],
+        "hf": [
+          10909,
+          10909
+        ]
+      }
+    },
+    {
+      "dataset": "i2nav-robot",
+      "sequence": "playground00",
+      "run_id": 51690605541,
+      "artifact_id": 17814372439,
+      "artifact_name": "c3-b4-b-r2-i2nav-paired-playground00",
+      "artifact_sha256": "sha256:6ef99c0d68ee2ff4cf89df148c72a53b014697c962c622d5fef7688677029d09",
+      "head_sha": "ea753c9e6ae344d4930b18b9304f512cb1eb126b",
+      "result_path": "evidence/51690605541/c3-b4-b-r2-i2nav-paired-playground00/playground00/result.json",
+      "strict_association_pass": true,
+      "counts": {
+        "lio": [
+          12496,
+          12496
+        ],
+        "hf": [
+          12496,
+          12496
+        ]
+      }
+    },
+    {
+      "dataset": "i2nav-robot",
+      "sequence": "street00",
+      "run_id": 51584729192,
+      "artifact_id": 17768138635,
+      "artifact_name": "c3-b4-b-street-paired-street00",
+      "artifact_sha256": "sha256:1f8db84b67dd485b6369703b24cfbff91177b1d3b9e9e0a344d58009f4e42932",
+      "head_sha": "50eb808a9c454425dd752ba13b4d49a6c33f9540",
+      "result_path": "evidence/51584729192/c3-b4-b-street-paired-street00/street00/result.json",
+      "strict_association_pass": true,
+      "counts": {
+        "lio": [
+          13188,
+          13188
+        ],
+        "hf": [
+          13188,
+          13188
+        ]
+      }
+    },
+    {
+      "dataset": "i2nav-robot",
+      "sequence": "street01",
+      "run_id": 51690597015,
+      "artifact_id": 17815205558,
+      "artifact_name": "c3-b4-b-r2-street01-paired-street01",
+      "artifact_sha256": "sha256:0ada013d7cbaba444d2a2a9a5d742de56f528181d8e124b049c2e0a54ca6c78b",
+      "head_sha": "e9b6b1297a21e12d5069846ef65ac7433f7670ef",
+      "result_path": "evidence/51690597015/c3-b4-b-r2-street01-paired-street01/street01/result.json",
+      "strict_association_pass": true,
+      "counts": {
+        "lio": [
+          12124,
+          12124
+        ],
+        "hf": [
+          12124,
+          12124
+        ]
+      }
+    },
+    {
+      "dataset": "i2nav-robot",
+      "sequence": "street02",
+      "run_id": 51690591621,
+      "artifact_id": 17815657002,
+      "artifact_name": "c3-b4-b-r2-street-street02-compact-attempt-1",
+      "artifact_sha256": "sha256:02c7f0210ca7b1ee62c44b77a2b026ea51c2fc9817ce2f94535f2ba249951527",
+      "head_sha": "3db25db7e2da3d914514421c498a48330451fd6b",
+      "result_path": "evidence/51690591621/c3-b4-b-r2-street-street02-compact-attempt-1/evidence/i2nav-b2/accuracy.json",
+      "strict_association_pass": false,
+      "counts": {
+        "lio": [
+          13249,
+          13249
+        ],
+        "hf": [
+          13249,
+          13249
+        ]
+      }
+    },
+    {
+      "dataset": "msn-de",
+      "sequence": "01_0705_outdoor_open-sky",
+      "run_id": 51584720205,
+      "artifact_id": 17770050698,
+      "artifact_name": "c3-b4-b-open-paired-01_0705_outdoor_open-sky",
+      "artifact_sha256": "sha256:9f72ec7234cba202c00def27987ef309f344d36597f932ea9dcce4deffa3447e",
+      "head_sha": "775c05f0f01c505aa6da7353fbaa7868a378a56c",
+      "result_path": "evidence/51584720205/c3-b4-b-open-paired-01_0705_outdoor_open-sky/msn-de/result.json",
+      "strict_association_pass": true,
+      "counts": {
+        "lio": [
+          675,
+          675
+        ],
+        "hf": [
+          675,
+          675
+        ]
+      }
+    },
+    {
+      "dataset": "msn-de",
+      "sequence": "02_0702_outdoor_open-sky",
+      "run_id": 51584720205,
+      "artifact_id": 17769423357,
+      "artifact_name": "c3-b4-b-open-paired-02_0702_outdoor_open-sky",
+      "artifact_sha256": "sha256:9c5de80e0f4b87ceeea25fe61b2fd5b43f49de2abc3fed3947ad23b8219a1b27",
+      "head_sha": "775c05f0f01c505aa6da7353fbaa7868a378a56c",
+      "result_path": "evidence/51584720205/c3-b4-b-open-paired-02_0702_outdoor_open-sky/msn-de/result.json",
+      "strict_association_pass": true,
+      "counts": {
+        "lio": [
+          651,
+          651
+        ],
+        "hf": [
+          651,
+          651
+        ]
+      }
+    },
+    {
+      "dataset": "msn-de",
+      "sequence": "03_1128_outdoor_campus",
+      "run_id": 51584782815,
+      "artifact_id": 17769552054,
+      "artifact_name": "c3-b4-b-campus03-paired-03_1128_outdoor_campus",
+      "artifact_sha256": "sha256:2bf416dcec196ac696c9dd70db3b6f708d71a6477f00aa56822ce2342ac750e2",
+      "head_sha": "f0847ea79e41e6520dc6d170acae288ee634fdf5",
+      "result_path": "evidence/51584782815/c3-b4-b-campus03-paired-03_1128_outdoor_campus/msn-de/result.json",
+      "strict_association_pass": true,
+      "counts": {
+        "lio": [
+          543,
+          543
+        ],
+        "hf": [
+          543,
+          543
+        ]
+      }
+    },
+    {
+      "dataset": "msn-de",
+      "sequence": "06_1128_outdoor_campus",
+      "run_id": 51584708415,
+      "artifact_id": 17768668128,
+      "artifact_name": "c3-b4-b-campus-paired-06_1128_outdoor_campus",
+      "artifact_sha256": "sha256:3da3b665710a3640ccd2d112dcbcc6c306077d2d372872ef03887a1d71b92351",
+      "head_sha": "88c8addc0a25e2b2647e8c12a9a1b9f5c7f916af",
+      "result_path": "evidence/51584708415/c3-b4-b-campus-paired-06_1128_outdoor_campus/msn-de/result.json",
+      "strict_association_pass": true,
+      "counts": {
+        "lio": [
+          582,
+          582
+        ],
+        "hf": [
+          582,
+          582
+        ]
+      }
+    },
+    {
+      "dataset": "msn-de",
+      "sequence": "07_1128_outdoor_campus",
+      "run_id": 51584708415,
+      "artifact_id": 17768778802,
+      "artifact_name": "c3-b4-b-campus-paired-07_1128_outdoor_campus",
+      "artifact_sha256": "sha256:75b28403de57a4ac30bc6b5c24e323a49d3e2e27ee5792b6c50d10fd751cba79",
+      "head_sha": "88c8addc0a25e2b2647e8c12a9a1b9f5c7f916af",
+      "result_path": "evidence/51584708415/c3-b4-b-campus-paired-07_1128_outdoor_campus/msn-de/result.json",
+      "strict_association_pass": true,
+      "counts": {
+        "lio": [
+          559,
+          559
+        ],
+        "hf": [
+          559,
+          559
+        ]
+      }
+    },
+    {
+      "dataset": "rtk-slam",
+      "sequence": "construction_seq1",
+      "run_id": 51584700169,
+      "artifact_id": 17769592104,
+      "artifact_name": "c3-b4-b-rtk-paired-construction_seq1",
+      "artifact_sha256": "sha256:1c45a8054bf511027b31373a19fc953fc83e72fdb0d2328ef59af3ffa5c7a744",
+      "head_sha": "f0936137a5fbcf5bf705263c9d0c6601f2391021",
+      "result_path": "evidence/51584700169/c3-b4-b-rtk-paired-construction_seq1/rtk-slam/result.json",
+      "strict_association_pass": true,
+      "counts": {
+        "lio": [
+          16,
+          16
+        ],
+        "hf": [
+          16,
+          16
+        ]
+      }
+    },
+    {
+      "dataset": "rtk-slam",
+      "sequence": "construction_seq2",
+      "run_id": 51584700169,
+      "artifact_id": 17767879584,
+      "artifact_name": "c3-b4-b-rtk-paired-construction_seq2",
+      "artifact_sha256": "sha256:5377ac35e30aacb22cee6c070a7917c178fd7bb6d7ea2d11a9b6684c79f5cf10",
+      "head_sha": "f0936137a5fbcf5bf705263c9d0c6601f2391021",
+      "result_path": "evidence/51584700169/c3-b4-b-rtk-paired-construction_seq2/rtk-slam/result.json",
+      "strict_association_pass": true,
+      "counts": {
+        "lio": [
+          16,
+          16
+        ],
+        "hf": [
+          16,
+          16
+        ]
+      }
+    },
+    {
+      "dataset": "rtk-slam",
+      "sequence": "stadtgarten_seq1",
+      "run_id": 51584700169,
+      "artifact_id": 17770892309,
+      "artifact_name": "c3-b4-b-rtk-paired-stadtgarten_seq1",
+      "artifact_sha256": "sha256:2de73185055959ee33beba393f07a34d853cf5f9d1d269433e595b22f13f4238",
+      "head_sha": "f0936137a5fbcf5bf705263c9d0c6601f2391021",
+      "result_path": "evidence/51584700169/c3-b4-b-rtk-paired-stadtgarten_seq1/rtk-slam/result.json",
+      "strict_association_pass": true,
+      "counts": {
+        "lio": [
+          36,
+          36
+        ],
+        "hf": [
+          36,
+          36
+        ]
+      }
+    },
+    {
+      "dataset": "rtk-slam",
+      "sequence": "stadtgarten_seq2",
+      "run_id": 51584700169,
+      "artifact_id": 17769452004,
+      "artifact_name": "c3-b4-b-rtk-paired-stadtgarten_seq2",
+      "artifact_sha256": "sha256:b9d2845822ba62b77e3173067649f673d610fbc30226209f0ec78f58c75a8b87",
+      "head_sha": "f0936137a5fbcf5bf705263c9d0c6601f2391021",
+      "result_path": "evidence/51584700169/c3-b4-b-rtk-paired-stadtgarten_seq2/rtk-slam/result.json",
+      "strict_association_pass": true,
+      "counts": {
+        "lio": [
+          19,
+          19
+        ],
+        "hf": [
+          19,
+          19
+        ]
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 17886330045,
+      "name": "p2a-source-fpv2",
+      "digest": "sha256:c959af70fa334659e697a726e31ffb90926bdc5528e79bfda27c7e4f881a032e"
+    },
+    {
+      "id": 17885836703,
+      "name": "p2a-acceptance",
+      "digest": "sha256:e6ae49442a864735e1fee5cfa0287cdfc2516b01b793768fa6d8b9f0add74321"
+    },
+    {
+      "id": 17885687778,
+      "name": "p2a-source-i2nav-robot",
+      "digest": "sha256:4c4b097fa66482a681c32e9461b67bb1ee0368412d29d744ef590d81463ddbd1"
+    },
+    {
+      "id": 17885677729,
+      "name": "p2a-evidence",
+      "digest": "sha256:3503f9b910e0d6d3c28c9681278e6b5cffac6ed030652b60849d38b019fa97d8"
+    },
+    {
+      "id": 17885528241,
+      "name": "p2a-source-rtk-slam",
+      "digest": "sha256:14f51ec9ae72c0f643710662742849d5b90a98a5bef577a609fc903942465f6e"
+    },
+    {
+      "id": 17885084241,
+      "name": "p2a-source-mag4d",
+      "digest": "sha256:d5a276a235a5f8abe7fc60f3c8481ade03121be4ccff7b24f67190ce67a6a921"
+    },
+    {
+      "id": 17884809014,
+      "name": "p2a-source-msn-de",
+      "digest": "sha256:a464c2fe75a371855b5cb69811fdbe97040fdb3f2fd1a51f651cfea96195a53e"
+    }
+  ]
+}
