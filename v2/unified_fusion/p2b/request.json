@@ -1,0 +1,130 @@
+{
+  "stage": "V2 Unified P2-B",
+  "variant": "e2c_default",
+  "rate": 1,
+  "promotion": false,
+  "compatibility_limits": {
+    "min_gate_epoch_jaccard": 0.98,
+    "min_decision_agreement": 0.98,
+    "min_submitted_epoch_jaccard": 0.98,
+    "min_trajectory_overlap": 0.95,
+    "max_sigma_relative_p95": 0.05,
+    "max_global_delta_rms_m": 0.5,
+    "max_global_delta_p95_m": 1.0,
+    "max_global_delta_peak_m": 2.0
+  },
+  "cases": {
+    "rtk-slam": {
+      "sequence": "construction_seq1",
+      "expected_n": 16,
+      "profile": "native_10hz",
+      "gnss_rate_hz": 10,
+      "historical_metrics": [
+        {
+          "arm": "lio",
+          "metric": "rmse_3d_m",
+          "baseline": 0.312925,
+          "current": 0.31248246158255516,
+          "tolerance": 0.01564625,
+          "passed": true
+        },
+        {
+          "arm": "lio",
+          "metric": "rmse_horizontal_m",
+          "baseline": 0.224752,
+          "current": 0.22413862315321834,
+          "tolerance": 0.0112376,
+          "passed": true
+        },
+        {
+          "arm": "lio",
+          "metric": "rmse_vertical_m",
+          "baseline": 0.217735,
+          "current": 0.21773186814904388,
+          "tolerance": 0.01088675,
+          "passed": true
+        },
+        {
+          "arm": "hf",
+          "metric": "rmse_3d_m",
+          "baseline": 0.294268,
+          "current": 0.29427477401834606,
+          "tolerance": 0.0147134,
+          "passed": true
+        },
+        {
+          "arm": "hf",
+          "metric": "rmse_horizontal_m",
+          "baseline": 0.143385,
+          "current": 0.14339901876670394,
+          "tolerance": 0.01,
+          "passed": true
+        },
+        {
+          "arm": "hf",
+          "metric": "rmse_vertical_m",
+          "baseline": 0.256972,
+          "current": 0.2569715237926085,
+          "tolerance": 0.0128486,
+          "passed": true
+        }
+      ]
+    },
+    "msn-de": {
+      "sequence": "06_1128_outdoor_campus",
+      "expected_n": 582,
+      "profile": "msn_1hz_legacy",
+      "gnss_rate_hz": 1,
+      "historical_metrics": [
+        {
+          "arm": "lio",
+          "metric": "rmse_3d_m",
+          "baseline": 2.963263,
+          "current": 2.963061564173129,
+          "tolerance": 0.14816315,
+          "passed": true
+        },
+        {
+          "arm": "lio",
+          "metric": "rmse_horizontal_m",
+          "baseline": 1.730626,
+          "current": 1.730306000235189,
+          "tolerance": 0.0865313,
+          "passed": true
+        },
+        {
+          "arm": "lio",
+          "metric": "rmse_vertical_m",
+          "baseline": 2.405381,
+          "current": 2.405363793406355,
+          "tolerance": 0.12026905000000002,
+          "passed": true
+        },
+        {
+          "arm": "hf",
+          "metric": "rmse_3d_m",
+          "baseline": 0.876002,
+          "current": 0.8760811109034152,
+          "tolerance": 0.0438001,
+          "passed": true
+        },
+        {
+          "arm": "hf",
+          "metric": "rmse_horizontal_m",
+          "baseline": 0.859302,
+          "current": 0.8593611189156611,
+          "tolerance": 0.042965100000000006,
+          "passed": true
+        },
+        {
+          "arm": "hf",
+          "metric": "rmse_vertical_m",
+          "baseline": 0.170234,
+          "current": 0.17034253778133357,
+          "tolerance": 0.01,
+          "passed": true
+        }
+      ]
+    }
+  }
+}
