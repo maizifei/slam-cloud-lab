@@ -1,0 +1,398 @@
+name: V2 Unified P2-C2-B
+on:
+  push:
+    branches: [feature/v2-unified-fusion-baseline]
+    paths: ['.github/workflows/v2-unified-p2-c2-b.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+jobs:
+  common_regression:
+    name: "Common HF regression - ${{ matrix.sequence }} repeat ${{ matrix.repeat }}"
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - dataset: rtk-slam
+            sequence: construction_seq1
+            kind: native
+            profile: native_10hz
+            repeat: 1
+            baseline_run: 51883059644
+            baseline_name: p2b1-raw-attempt-1
+          - dataset: msn-de
+            sequence: 06_1128_outdoor_campus
+            kind: run13
+            profile: msn_1hz_legacy
+            repeat: 1
+            baseline_run: 51891519399
+            baseline_name: p2b2-raw-attempt-1
+          - dataset: msn-de
+            sequence: 06_1128_outdoor_campus
+            kind: run13
+            profile: msn_1hz_legacy
+            repeat: 2
+            baseline_run: 51891519399
+            baseline_name: p2b2-raw-attempt-1
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb
+    timeout-minutes: 260
+    defaults:
+      run:
+        shell: bash
+    env:
+      CMAKE_BUILD_PARALLEL_LEVEL: '2'
+      MAKEFLAGS: '-j2'
+      DATASET: ${{ matrix.dataset }}
+      SEQUENCE: ${{ matrix.sequence }}
+      TRANSPORT_KIND: ${{ matrix.kind }}
+      UNIFIED_COMPAT_PROFILE: ${{ matrix.profile }}
+      REPEAT: ${{ matrix.repeat }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '042ed37914c387ba1b189786db3a2f1afbf44b94'
+          persist-credentials: false
+      - name: Apply registered frozen native transport
+        run: |
+          if [[ "$TRANSPORT_KIND" == run13 ]]; then python3 experiments/run13b/patch_rate.py; fi
+          python3 experiments/run13e2c/overlay.py
+      - name: Verify ROS2 environment
+        run: |
+          set -eo pipefail
+          mkdir -p evidence
+          source /opt/ros/jazzy/setup.bash
+          { cat /etc/os-release; nproc; free -h; df -h .; ros2 doctor --report; } 2>&1 | tee evidence/ros-environment.txt
+      - name: Install signed package dependencies
+        run: |
+          set -eo pipefail
+          apt-get update 2>&1 | tee evidence/apt-update.txt
+          apt-get install -y --no-install-recommends build-essential pkg-config binutils cmake git libeigen3-dev libboost-all-dev libtbb-dev libpcl-dev libgoogle-glog-dev libgflags-dev libyaml-cpp-dev python3-colcon-common-extensions python3-numpy python3-scipy python3-yaml curl zstd ros-jazzy-pcl-conversions ros-jazzy-tf2-eigen ros-jazzy-urdf ros-jazzy-kdl-parser ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-rosidl-default-generators ros-jazzy-visualization-msgs 2>&1 | tee evidence/dependencies.txt
+          df -h . | tee evidence/disk-after-deps.txt
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: benchmark-control
+          persist-credentials: false
+      - name: Verify previous gate and locked run artifact identities
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASELINE_RUN: ${{ matrix.baseline_run }}
+          BASELINE_NAME: ${{ matrix.baseline_name }}
+        run: |
+          set -eo pipefail
+          python3 - <<'PYCODE'
+          import json,os,urllib.request,pathlib
+          p=pathlib.Path('benchmark-control/v2/unified_fusion')
+          q=json.loads((p/'P2_C2_A_R2_RESULTS.json').read_text())
+          assert q['pass'] and q['run_id']==51932373799 and len(q['cases'])==3 and all(c['pass'] for c in q['cases'].values())
+          r=json.loads((p/'p2c2b/request.json').read_text());c=r['cases'][os.environ['DATASET']]
+          assert c['sequence']==os.environ['SEQUENCE'] and c['profile']==os.environ['UNIFIED_COMPAT_PROFILE']
+          def check(x):
+              url='https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/artifacts/'+str(x['artifact_id'])
+              req=urllib.request.Request(url,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json'})
+              with urllib.request.urlopen(req) as res:a=json.load(res)
+              assert (a['id'],a['workflow_run']['id'],a['name'],a['digest'],a['expired'])==(x['artifact_id'],x['run_id'],x['name'],x['digest'],False)
+          check(r['common_runtime']);check(c['baseline_artifact'])
+          assert int(os.environ['BASELINE_RUN'])==c['baseline_artifact']['run_id'] and os.environ['BASELINE_NAME']==c['baseline_artifact']['name']
+          if os.environ['DATASET']=='rtk-slam':check(r['qualification_artifact'])
+          PYCODE
+      - uses: actions/download-artifact@v4
+        if: matrix.dataset == 'rtk-slam'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51227683061
+          name: c3-a1-q-${{ matrix.sequence }}
+          path: qualified
+      - name: Apply sequence-specific qualified contracts to isolated control checkout
+        if: matrix.dataset == 'rtk-slam'
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, os
+          root=pathlib.Path('benchmark-control'); s=os.environ['SEQUENCE']
+          q=json.load(open('qualified/qualification.json')); p=json.load(open('qualified/source-lock.json')); a=json.load(open('qualified/conversion.json'))
+          assert q['sequence']==p['sequence']==s and q['conversion_pass'] and a['terminal_empty_audit']['interior_pass']
+          f=root/'v2/data/catalog.json'; c=json.loads(f.read_text()); seq=c['datasets']['rtk-slam']['sequences']
+          if s not in seq: seq[s]=dict(sequence=s,bytes=p['source_bytes'],sha256=p['source_sha256'],lidar_count=q['counts'][0],counts=q['counts'],terminal_empty_count=573)
+          assert seq[s]['counts']==q['counts']
+          f.write_text(json.dumps(c))
+          f=root/'v2/data/normalizers.py'; t=f.read_text()
+          old="run(sys.executable,'scripts/convert_bag.py','data/source.db3',f'data/eval/data/{seq}/rtk.txt','data/converted','--duration','0','--evidence',out)"
+          assert t.count(old)==1
+          t=t.replace(old,old[:-1]+", *(['--allow-invalid-lidar','--terminal-empty-gt',f'data/eval/ground_truth/{seq}.csv'] if s.get('terminal_empty_count') else []))")
+          t=t.replace("a['invalid_lidar_count']==0", "a['invalid_lidar_count']==s.get('terminal_empty_count',0) and (not s.get('terminal_empty_count') or (a['terminal_empty_audit']['classified'] and a['terminal_empty_audit']['interior_invalid_count']==0))",1)
+          f.write_text(t)
+          f=root/'v2/runner/native.py'; t=f.read_text()
+          t=t.replace("hist=HISTORY[m['dataset'],m['sequence']]", "hist=HISTORY.get((m['dataset'],m['sequence']))\n    qualified=read(root/'qualified/qualification.json')\n    require(qualified['sequence']==m['sequence'] and qualified['conversion_pass'],'Q admission')\n    if hist is None: hist={'metadata':qualified['metadata_sha256']}")
+          t=t.replace("require({k:v['sha256'] for k,v in actual.items()}==hist['stamps'],'historical header timestamps changed')","require('stamps' not in hist or {k:v['sha256'] for k,v in actual.items()}==hist['stamps'],'historical header timestamps changed')")
+          t=t.replace("historical_header_stamps_pass=True","historical_header_stamps_pass=True if 'stamps' in hist else None")
+          t=t.replace("actual=read(out/'expected_receipt_manifest.json')","actual=read(out/'expected_receipt_manifest.json')\n    q=read(root/'qualified/conversion.json')\n    require(counts==q['written'],'Q stream counts changed')\n    write(out/'c3-q-comparison.json',dict(sequence=m['sequence'],q_db_sha256=qualified['normalized_db_sha256'],actual_db_sha256=digest(db),metadata_match=True,counts_match=True,header_receipts=actual,cross_run_payload_equivalence_proven=False,promotion=False))")
+          f.write_text(t)
+          f=root/'v2/benchmark_pair/c2/request.json'; c=json.loads(f.read_text()); c['experiment_id']='V2-P2-C3-A1-R1'; c['cases']['rtk-slam'].update(sequence=s,reference_sha256=p['reference_sha256'],reference_count=p['reference_count']); f.write_text(json.dumps(c))
+          f=root/'v2/benchmark_pair/c2/paired.py'; t=f.read_text().replace("len(rr)==16","len(rr)==cfg['reference_count']").replace("'16 independent survey controls'","'locked independent survey controls'")
+          f.write_text(t)
+          PY
+      - name: Apply qualified campus sequence contracts
+        if: matrix.dataset == 'msn-de'
+        run: |
+          python3 - <<'PY'
+          import json,pathlib,os
+          root=pathlib.Path('benchmark-control');s=os.environ['SEQUENCE']
+          q=json.loads((root/'v2/benchmark_pair/c3/msn-source-lock.json').read_text())['cases'][s]
+          f=root/'v2/runner/native.py';t=f.read_text()
+          old="hist=HISTORY[m['dataset'],m['sequence']]"
+          assert old in t
+          t=t.replace(old,"hist=HISTORY.get((m['dataset'],m['sequence']), {'metadata':"+repr(q['metadata_sha256'])+"})")
+          t=t.replace("require({k:v['sha256'] for k,v in actual.items()}==hist['stamps']", "require('stamps' not in hist or {k:v['sha256'] for k,v in actual.items()}==hist['stamps']")
+          t=t.replace("historical_header_stamps_pass=True","historical_header_stamps_pass=True if 'stamps' in hist else None")
+          f.write_text(t)
+          f=root/'v2/benchmark_pair/c2/request.json';c=json.loads(f.read_text())
+          c['cases']['msn-de'].update(sequence=s,reference_sha256=q['reference_hashes']['GroundTruth.TXT'],rtklib_sha256=next(v for k,v in q['reference_hashes'].items() if k.endswith('.pos')))
+          f.write_text(json.dumps(c))
+          PY
+      - name: Coherent Jazzy ABI and native timer smoke before cache/build
+        run: |
+          set -eo pipefail
+          here="$(pwd)"
+          (cd benchmark-control && bash v2/map/p09b2r/ros_coherent.sh "$here/evidence/ros-abi")
+      - name: Fetch pinned algorithm sources
+        run: |
+          set -eo pipefail
+          mkdir -p deps ws/src
+          git clone --branch 4.3.0 --depth 1 https://github.com/borglab/gtsam.git deps/gtsam
+          git clone --depth 1 https://github.com/Livox-SDK/Livox-SDK2.git deps/livox-sdk2
+          git clone --depth 1 https://github.com/Livox-SDK/livox_ros_driver2.git ws/src/livox_ros_driver2
+          git clone https://github.com/leggedrobotics/holistic_fusion.git ws/src/hf
+          git -C ws/src/hf checkout 6e2b3a8841d022552f83cfa90149ff2044645723
+          git clone --branch ros2 https://github.com/Liansheng-Wang/Super-LIO.git ws/src/super-lio
+          git -C ws/src/super-lio checkout c13c5de2b7c714f1a7242fb9867d41a9ead53c74
+          # C3 uses the exact GTSAM Result interface and compares against C2.
+          # Freeze mutable shallow clones to the hashes observed in C2.
+          pin() {
+            local dir="$1" sha="$2"
+            if [[ "$(git -C "$dir" rev-parse HEAD)" != "$sha" ]]; then
+              git -C "$dir" fetch --depth 1 origin "$sha"
+              git -C "$dir" checkout --detach "$sha"
+            fi
+            test "$(git -C "$dir" rev-parse HEAD)" = "$sha"
+          }
+          pin deps/gtsam 71a25ca36c084cbad1f872e812d6d97fbadfdb05
+          pin deps/livox-sdk2 c0796f04c143143899c87a773d9f6b7136453c0b
+          pin ws/src/livox_ros_driver2 21445540f0d100dc86a7e6df312dd70bbdb4afdf
+          for d in deps/* ws/src/*; do echo "$d $(git -C "$d" rev-parse HEAD)"; done | tee evidence/source-revisions.txt
+          python3 scripts/instrument_hf.py ws/src/hf
+          python3 scripts/patch_alignment.py ws/src/hf
+          python3 scripts/patch_c3_lifecycle.py ws/src/hf
+          python3 scripts/patch_c3b_between.py ws/src/hf
+          python3 scripts/patch_gravity.py ws/src/super-lio
+          python3 experiments/run13e2br/patch_absolute_association.py ws/src/hf
+          python3 experiments/run13e2cr2/audit_imu.py selftest | tee evidence/imu-audit-self-test.txt
+          # R2 (50051167663) stopped here: checkout may not be a usable Git worktree inside the container.
+          # Compare actual before/after bytes; diff=1 is expected, errors and empty patches fail closed.
+          replay_before=$(mktemp)
+          cp scripts/replay.sh "$replay_before"
+          python3 experiments/run13e2cr2/patch_transport.py ws/src/hf
+          python3 experiments/run13e2cr2r2/audit_sensors.py selftest | tee evidence/sensor-audit-self-test.txt
+          python3 experiments/run13e2cr2r2/patch_startup.py ws/src/super-lio
+          python3 experiments/run13rp1r/patch_replay.py scripts/replay.sh
+          python3 experiments/run13e2d/patch_gravity_aligned_walk.py ws/src/hf
+          python3 experiments/run13e3a/patch_audited_yaw.py ws/src/hf
+          python3 -m py_compile experiments/run13e3a/*.py
+          python3 -m py_compile experiments/run13e2d/patch_gravity_aligned_walk.py
+          sha256sum experiments/run13e2d/GravityAlignedReferenceWalk.h ws/src/hf/holistic_fusion/include/holistic_fusion/factors/gmsf_expression/GravityAlignedReferenceWalk.h > evidence/e2d-header-sha256.txt
+          python3 -m py_compile experiments/run13e2cr2r2/*.py
+          bash -n scripts/replay.sh
+          cp experiments/run13e2cr2r2/sensor_qos.yaml evidence/sensor_qos.yaml
+          diff -u --label a/scripts/replay.sh --label b/scripts/replay.sh "$replay_before" scripts/replay.sh > evidence/replay-transport.patch || test "$?" -eq 1
+          test -s evidence/replay-transport.patch
+          rm "$replay_before"
+          cp experiments/run13e2cr2/imu_qos.yaml evidence/imu_qos.yaml
+          git -C ws/src/hf diff > evidence/hf-diagnostic-instrumentation.patch
+          git -C ws/src/super-lio diff > evidence/super-lio-gravity-experiment.patch
+          cat scripts/experiment_stage.txt | tee evidence/experiment_stage.txt
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51926305444
+          name: p2c2a-r1-common-runtime
+          path: common-runtime
+      - name: Restore exact C2-A runtime (no algorithm compilation)
+        run: |
+          set -eo pipefail
+          p=benchmark-control/v2/unified_fusion/p2b
+          cmp benchmark-control/v2/unified_fusion/p2c2/r1-runtime-SHA256SUMS common-runtime/SHA256SUMS
+          (cd common-runtime && sha256sum -c SHA256SUMS)
+          cmp evidence/source-revisions.txt common-runtime/source-revisions.txt
+          tar -C / -I zstd -xf common-runtime/native.tar.zst
+          ldconfig
+          tar -I zstd -xf common-runtime/runtime.tar.zst
+          cp common-runtime/cache-fingerprints.txt evidence/cache-fingerprints.txt
+          source /opt/ros/jazzy/setup.bash
+          source ws/install/setup.bash
+          source v2_unified_overlay/install/local_setup.bash
+          test "$(ros2 pkg prefix rtk_hf_adapter)" = "$(realpath v2_unified_overlay/install/rtk_hf_adapter)"
+          mkdir -p evidence/native
+          python3 "$p/binary_receipt.py" evidence/candidate-build
+          python3 "$p/verify_runtime_identity.py" evidence/candidate-build/runtime-binaries.json common-runtime/runtime-binaries.json
+          cp common-runtime/{source-receipt,strict-extension,common-runtime-receipt}.json evidence/candidate-build/
+          cp common-runtime/SHA256SUMS evidence/candidate-build/
+          ros2 run rtk_hf_adapter rtk_hf_estimator --self-test | tee evidence/candidate-build/adapter-self-test.txt
+          cp evidence/candidate-build/{adapter-self-test.txt,binary-sha256.txt,runtime-binaries.json,source-receipt.json} evidence/native/
+          cp evidence/{source-revisions,cache-fingerprints}.txt evidence/native/
+          rm -rf deps ws/src ws/build ws/log
+          mv scripts/render_params.py scripts/render_params_legacy.py
+          cp "$p/render_profile.py" scripts/render_params.py
+          apt-get clean
+          df -h .
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ matrix.baseline_run }}
+          name: ${{ matrix.baseline_name }}
+          path: historical
+      - name: Verify exact historical evidence and lock it away from replay
+        run: |
+          set -eo pipefail
+          python3 benchmark-control/v2/unified_fusion/p2c2b/report.py baseline "$DATASET"
+          chmod 700 historical
+      - uses: actions/checkout@v4
+        with:
+          ref: 042ed37914c387ba1b189786db3a2f1afbf44b94
+          path: dataset-work
+          persist-credentials: false
+      - name: Set up independent data decoder (not algorithm underlay)
+        working-directory: dataset-work
+        run: |
+          set -eo pipefail
+          test "$(git rev-parse HEAD)" = "042ed37914c387ba1b189786db3a2f1afbf44b94"
+          apt-get install -y --no-install-recommends python3-venv ros-jazzy-rosbag2-py
+          if [[ "$DATASET" == rtk-slam ]]; then
+            bash ../benchmark-control/v2/data/setup_rtk.sh
+          fi
+          python3 -m venv .data-venv --system-site-packages
+          .data-venv/bin/pip install 'numpy==2.2.6' 'rosbags==0.10.11' 'requests==2.32.5' 'PyYAML==6.0.2' 'scipy==1.15.3'
+          rm -rf config adapter
+      - name: Cold acquire locked source through data CLI
+        working-directory: dataset-work
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          set -eo pipefail
+          if [[ "$DATASET" == rtk-slam ]]; then unset KAGGLE_USERNAME KAGGLE_KEY; py=python3; else py=.data-venv/bin/python; fi
+          "$py" ../benchmark-control/v2/data/cli.py acquire --dataset "$DATASET" --sequence "$SEQUENCE"
+      - name: Normalize and independently verify data bundle
+        working-directory: dataset-work
+        run: |
+          set -eo pipefail
+          if [[ "$DATASET" == rtk-slam ]]; then
+            source /opt/ros/jazzy/setup.bash
+            source msg_ws/install/setup.bash
+            py=python3
+          else
+            py=.data-venv/bin/python
+          fi
+          "$py" ../benchmark-control/v2/data/cli.py normalize --dataset "$DATASET" --sequence "$SEQUENCE"
+          python3 ../benchmark-control/v2/data/cli.py verify --dataset "$DATASET" --sequence "$SEQUENCE"
+      - name: Cold publish into private local CAS and discard raw decoder workspace
+        run: |
+          set -eo pipefail
+          python3 benchmark-control/v2/runner/native.py publish --dataset "$DATASET" --sequence "$SEQUENCE"
+          install -d -m 700 runner-store/eval
+          if [[ "$DATASET" == rtk-slam ]]; then cp -r dataset-work/data/eval/eval runner-store/eval/official-code; fi
+          cp -r dataset-work/data-evidence evidence/native/data-evidence
+          # The venv is small and needed only after replay for reference evaluation; recreate it outside dataset-work.
+          rm -rf dataset-work
+          python3 -m venv eval-venv --system-site-packages
+          eval-venv/bin/pip install 'numpy==2.2.6' 'scipy==1.15.3' 'PyYAML==6.0.2'
+          df -h .
+      - name: Restore verified sensor-only consumer from warm local CAS
+        run: |
+          set -eo pipefail
+          python3 benchmark-control/v2/runner/native.py restore --dataset "$DATASET" --sequence "$SEQUENCE"
+          python3 benchmark-control/v2/runner/native.py configure --kind "$TRANSPORT_KIND"
+          python3 benchmark-control/v2/runner/native.py prepare
+          cp config/rtk_slam/{experiment,super_lio,hf_core}.yaml evidence/native/
+      - name: Verify restored normalized data and binary identity against frozen evidence
+        run: |
+          set -eo pipefail
+          python3 benchmark-control/v2/unified_fusion/p2c2b/report.py input "$DATASET"
+          source /opt/ros/jazzy/setup.bash
+          source ws/install/setup.bash
+          source v2_unified_overlay/install/local_setup.bash
+          python3 benchmark-control/v2/unified_fusion/p2b/binary_receipt.py evidence/runtime-recheck
+          python3 benchmark-control/v2/unified_fusion/p2b/verify_runtime_identity.py evidence/runtime-recheck/runtime-binaries.json common-runtime/runtime-binaries.json
+          rm -rf common-runtime
+      - name: Run exact common unified binary on immutable sensor bundle at 1x
+        run: |
+          set -eo pipefail
+          useradd --create-home --shell /bin/bash fusion-bench
+          bag="$(realpath runner-input/sensors)"
+          out="$(realpath evidence/native)/C00"
+          mkdir "$out"
+          chown fusion-bench:fusion-bench "$out"
+          runuser -u fusion-bench -- test ! -x "$(realpath runner-store)"
+          runuser -u fusion-bench -- test ! -x "$(realpath historical)"
+          runuser -u fusion-bench -- test ! -w "$bag"
+          runuser -u fusion-bench -- test ! -w "$(find "$bag" -name '*.db3' -type f -print -quit)"
+          runuser -u fusion-bench -- test -r "$bag/metadata.yaml"
+          runuser -u fusion-bench -- test ! -e "$(realpath runner-input)/reference"
+          echo 'PASS: replay UID cannot traverse historical evidence or private reference store or modify sensors' > evidence/native/isolation.txt
+          runuser -u fusion-bench -- env -i HOME=/home/fusion-bench USER=fusion-bench LOGNAME=fusion-bench PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin PYTHONUNBUFFERED=1 UNIFIED_PROFILE="$UNIFIED_COMPAT_PROFILE" bash -c '
+            set -eo pipefail
+            source /opt/ros/jazzy/setup.bash
+            source ws/install/setup.bash
+            source v2_unified_overlay/install/local_setup.bash
+            test "$(ros2 pkg prefix rtk_hf_adapter)" = "$(realpath v2_unified_overlay/install/rtk_hf_adapter)"
+            bash scripts/replay.sh "$1" "$2" 1 e2c_default baseline
+          ' _ "$bag" "$out"
+          python3 benchmark-control/v2/runner/native.py validate
+      - name: Score the frozen reference only after replay shutdown
+        run: |
+          set -eo pipefail
+          eval-venv/bin/python benchmark-control/v2/runner/evaluate.py "$DATASET" "$SEQUENCE"
+          eval-venv/bin/python benchmark-control/v2/benchmark_pair/c2/paired.py --dataset "$DATASET" --root "$(pwd)" --out "evidence/paired/candidate/$DATASET"
+      - name: Audit common runtime and cross-run compatibility
+        if: always()
+        run: |
+          set -eo pipefail
+          if test -s evidence/candidate-build/runtime-binaries.json; then
+            source /opt/ros/jazzy/setup.bash
+            source ws/install/setup.bash
+            source v2_unified_overlay/install/local_setup.bash
+            python3 benchmark-control/v2/unified_fusion/p2b/binary_receipt.py evidence/runtime-after-replay
+          fi
+          python3 benchmark-control/v2/unified_fusion/p2c2b/report.py audit "$DATASET"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p2c2b-compact-${{ matrix.sequence }}-repeat-${{ matrix.repeat }}-attempt-${{ github.run_attempt }}
+          path: |
+            evidence/p2c2b-report.json
+            evidence/candidate-build/
+            evidence/runtime-recheck/runtime-binaries.json
+            evidence/runtime-after-replay/runtime-binaries.json
+            evidence/paired/
+            evidence/native/*.json
+            evidence/native/*.yaml
+            evidence/native/C00/*receipt.json
+            evidence/native/C00/adapter_summary.json
+            evidence/native/C00/adapter_params.yaml
+            evidence/native/data-evidence/
+          retention-days: 90
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p2c2b-raw-${{ matrix.sequence }}-repeat-${{ matrix.repeat }}-attempt-${{ github.run_attempt }}
+          path: |
+            evidence/native/
+            evidence/ros-abi/
+            evidence/source-revisions.txt
+            evidence/cache-fingerprints.txt
+          retention-days: 14
+          if-no-files-found: warn
