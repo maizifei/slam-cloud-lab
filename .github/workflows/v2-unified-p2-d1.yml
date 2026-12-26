@@ -1,0 +1,370 @@
+name: V2 Unified P2-D1
+on:
+  push:
+    branches: [feature/v2-unified-fusion-baseline]
+    paths: ['.github/workflows/v2-unified-p2-d1.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  CMAKE_BUILD_PARALLEL_LEVEL: '2'
+  MAKEFLAGS: '-j2'
+jobs:
+  build_common:
+    name: Build P2-D1 one common HF + unified adapter
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb
+    timeout-minutes: 150
+    defaults:
+      run:
+        shell: bash
+    env:
+      TRANSPORT_KIND: native
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '042ed37914c387ba1b189786db3a2f1afbf44b94'
+          persist-credentials: false
+      - name: Apply frozen native transport before reconstructing common HF
+        run: python3 experiments/run13e2c/overlay.py
+      - name: Verify ROS2 environment
+        run: |
+          set -eo pipefail
+          mkdir -p evidence
+          source /opt/ros/jazzy/setup.bash
+          { cat /etc/os-release; nproc; free -h; df -h .; ros2 doctor --report; } 2>&1 | tee evidence/ros-environment.txt
+      - name: Install signed package dependencies
+        run: |
+          set -eo pipefail
+          apt-get update 2>&1 | tee evidence/apt-update.txt
+          apt-get install -y --no-install-recommends build-essential pkg-config binutils cmake git libeigen3-dev libboost-all-dev libtbb-dev libpcl-dev libgoogle-glog-dev libgflags-dev libyaml-cpp-dev python3-colcon-common-extensions python3-numpy python3-yaml curl zstd ros-jazzy-pcl-conversions ros-jazzy-tf2-eigen ros-jazzy-urdf ros-jazzy-kdl-parser ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-rosidl-default-generators ros-jazzy-visualization-msgs 2>&1 | tee evidence/dependencies.txt
+          df -h . | tee evidence/disk-after-deps.txt
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: benchmark-control
+          persist-credentials: false
+      - name: Verify frozen source patch recipe and C2 admission
+        run: |
+          set -eo pipefail
+          python3 - <<'PYCODE'
+          import json,hashlib
+          from pathlib import Path
+          p=Path('benchmark-control/v2/unified_fusion')
+          a=json.loads((p/'P2_A_RESULTS.json').read_text());b=json.loads((p/'P2_B2_RESULTS.json').read_text());c=json.loads((p/'P2_C1_RESULTS.json').read_text())
+          assert a['p2a_source_and_evidence_pass'] and b['report']['pass'] and c['report']['pass'] and c['run_id']==51911218015
+          d=json.loads((p/'P2_C2_B_R1_RESULTS.json').read_text());assert d['run_id']==51949367664 and d['report']['pass'] and len(d['report']['checks'])==28 and all(d['report']['checks'].values())
+          r=next(x for x in a['source_receipts'] if x['dataset']=='rtk-slam')
+          for x in r['patches']:
+              path=Path(x['command'][0]);assert hashlib.sha256(path.read_bytes()).hexdigest()==x['script_sha256'],str(path)
+          PYCODE
+      - name: Coherent Jazzy ABI and native timer smoke before cache/build
+        run: |
+          set -eo pipefail
+          here="$(pwd)"
+          (cd benchmark-control && bash v2/map/p09b2r/ros_coherent.sh "$here/evidence/ros-abi")
+      - name: Fetch pinned algorithm sources
+        run: |
+          set -eo pipefail
+          mkdir -p deps ws/src
+          git clone --branch 4.3.0 --depth 1 https://github.com/borglab/gtsam.git deps/gtsam
+          git clone --depth 1 https://github.com/Livox-SDK/Livox-SDK2.git deps/livox-sdk2
+          git clone --depth 1 https://github.com/Livox-SDK/livox_ros_driver2.git ws/src/livox_ros_driver2
+          git clone https://github.com/leggedrobotics/holistic_fusion.git ws/src/hf
+          git -C ws/src/hf checkout 6e2b3a8841d022552f83cfa90149ff2044645723
+          git clone --branch ros2 https://github.com/Liansheng-Wang/Super-LIO.git ws/src/super-lio
+          git -C ws/src/super-lio checkout c13c5de2b7c714f1a7242fb9867d41a9ead53c74
+          # C3 uses the exact GTSAM Result interface and compares against C2.
+          # Freeze mutable shallow clones to the hashes observed in C2.
+          pin() {
+            local dir="$1" sha="$2"
+            if [[ "$(git -C "$dir" rev-parse HEAD)" != "$sha" ]]; then
+              git -C "$dir" fetch --depth 1 origin "$sha"
+              git -C "$dir" checkout --detach "$sha"
+            fi
+            test "$(git -C "$dir" rev-parse HEAD)" = "$sha"
+          }
+          pin deps/gtsam 71a25ca36c084cbad1f872e812d6d97fbadfdb05
+          pin deps/livox-sdk2 c0796f04c143143899c87a773d9f6b7136453c0b
+          pin ws/src/livox_ros_driver2 21445540f0d100dc86a7e6df312dd70bbdb4afdf
+          for d in deps/* ws/src/*; do echo "$d $(git -C "$d" rev-parse HEAD)"; done | tee evidence/source-revisions.txt
+          python3 scripts/instrument_hf.py ws/src/hf
+          python3 scripts/patch_alignment.py ws/src/hf
+          python3 scripts/patch_c3_lifecycle.py ws/src/hf
+          python3 scripts/patch_c3b_between.py ws/src/hf
+          python3 scripts/patch_gravity.py ws/src/super-lio
+          python3 experiments/run13e2br/patch_absolute_association.py ws/src/hf
+          python3 experiments/run13e2cr2/audit_imu.py selftest | tee evidence/imu-audit-self-test.txt
+          # R2 (50051167663) stopped here: checkout may not be a usable Git worktree inside the container.
+          # Compare actual before/after bytes; diff=1 is expected, errors and empty patches fail closed.
+          replay_before=$(mktemp)
+          cp scripts/replay.sh "$replay_before"
+          python3 experiments/run13e2cr2/patch_transport.py ws/src/hf
+          python3 experiments/run13e2cr2r2/audit_sensors.py selftest | tee evidence/sensor-audit-self-test.txt
+          python3 experiments/run13e2cr2r2/patch_startup.py ws/src/super-lio
+          python3 experiments/run13rp1r/patch_replay.py scripts/replay.sh
+          python3 experiments/run13e2d/patch_gravity_aligned_walk.py ws/src/hf
+          python3 experiments/run13e3a/patch_audited_yaw.py ws/src/hf
+          python3 -m py_compile experiments/run13e3a/*.py
+          python3 -m py_compile experiments/run13e2d/patch_gravity_aligned_walk.py
+          sha256sum experiments/run13e2d/GravityAlignedReferenceWalk.h ws/src/hf/holistic_fusion/include/holistic_fusion/factors/gmsf_expression/GravityAlignedReferenceWalk.h > evidence/e2d-header-sha256.txt
+          python3 -m py_compile experiments/run13e2cr2r2/*.py
+          bash -n scripts/replay.sh
+          cp experiments/run13e2cr2r2/sensor_qos.yaml evidence/sensor_qos.yaml
+          diff -u --label a/scripts/replay.sh --label b/scripts/replay.sh "$replay_before" scripts/replay.sh > evidence/replay-transport.patch || test "$?" -eq 1
+          test -s evidence/replay-transport.patch
+          rm "$replay_before"
+          cp experiments/run13e2cr2/imu_qos.yaml evidence/imu_qos.yaml
+          git -C ws/src/hf diff > evidence/hf-diagnostic-instrumentation.patch
+          git -C ws/src/super-lio diff > evidence/super-lio-gravity-experiment.patch
+          cat scripts/experiment_stage.txt | tee evidence/experiment_stage.txt
+      - name: Verify and lock common C2 runtime artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PYCODE'
+          import os,json,urllib.request
+          url='https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/artifacts/17903573625'
+          with urllib.request.urlopen(urllib.request.Request(url,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json'})) as r: a=json.load(r)
+          assert a['workflow_run']['id']==51926305444 and not a['expired'] and a['name']=='p2c2a-r1-common-runtime'
+          PYCODE
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51926305444
+          name: p2c2a-r1-common-runtime
+          path: p2c2-runtime
+      - name: Restore and attest exact C2 runtime before extending only standalone label
+        run: |
+          set -eo pipefail
+          p=benchmark-control/v2/unified_fusion/p2b
+          cmp benchmark-control/v2/unified_fusion/p2c2/r1-runtime-SHA256SUMS p2c2-runtime/SHA256SUMS
+          (cd p2c2-runtime && sha256sum -c SHA256SUMS)
+          cmp evidence/source-revisions.txt p2c2-runtime/source-revisions.txt
+          tar -C / -I zstd -xf p2c2-runtime/native.tar.zst
+          ldconfig
+          tar -I zstd -xf p2c2-runtime/runtime.tar.zst
+          source /opt/ros/jazzy/setup.bash
+          source ws/install/setup.bash
+          source v2_unified_overlay/install/local_setup.bash
+          python3 "$p/binary_receipt.py" evidence/c2-restored
+          python3 "$p/verify_runtime_identity.py" evidence/c2-restored/runtime-binaries.json p2c2-runtime/runtime-binaries.json
+      - name: Strict standalone factor association at both C2 predicates (25ms unchanged)
+        run: |
+          set -eo pipefail
+          p=benchmark-control/v2/unified_fusion
+          mkdir -p evidence/candidate-build
+          python3 "$p/p2c2/extend_oem7.py" ws/src/hf evidence/candidate-build/reconstructed-c2.json
+          cmp evidence/candidate-build/reconstructed-c2.json p2c2-runtime/strict-extension.json
+          python3 "$p/p2d/extend_standalone.py" ws/src/hf evidence/candidate-build/strict-standalone.json
+          git -C ws/src/hf diff > evidence/common-hf-patch.txt
+          source /opt/ros/jazzy/setup.bash
+          source ws/install/setup.bash
+          colcon --log-base p2d-hf-log build --base-paths ws/src/hf/holistic_fusion --packages-select holistic_fusion --executor sequential --build-base p2d-hf-build --install-base p2d-hf-install --cmake-args -DCMAKE_BUILD_TYPE=Release -DROS_EDITION=ROS2 -DDISTRO_ROS=jazzy -DBUILD_TESTING=OFF 2>&1 | tee evidence/candidate-build/hf-build.txt
+          old="$(realpath ws/install/holistic_fusion/lib/libholistic_fusion.so)"
+          new="$(realpath p2d-hf-install/holistic_fusion/lib/libholistic_fusion.so)"
+          test -s "$old" && test -s "$new" && ! cmp -s "$old" "$new"
+          cp "$new" "$old"
+          rm -rf p2d-hf-build p2d-hf-install p2d-hf-log v2_unified_overlay
+      - name: Compile exact owned candidate and run frozen 10Hz, 1Hz plus new 2Hz, 5Hz, standalone C++ tapes
+        run: |
+          set -eo pipefail
+          p=benchmark-control/v2/unified_fusion/p2b
+          d=benchmark-control/v2/unified_fusion/p2d
+          python3 "$p/stage.py" v2_unified_overlay/src/rtk_hf_adapter evidence/candidate-build/source-receipt.json
+          g++ -std=c++17 -O1 -UNDEBUG -I/usr/include/eigen3 -Iv2_unified_overlay/src/rtk_hf_adapter/src "$p/tests/fixed_tape.cpp" -o /tmp/p2d-fixed-tape
+          /tmp/p2d-fixed-tape | tee evidence/candidate-build/fixed-tape.txt
+          g++ -std=c++17 -O1 -UNDEBUG -I/usr/include/eigen3 -Iv2_unified_overlay/src/rtk_hf_adapter/src "$d/d1_tape.cpp" -o /tmp/p2d-tape
+          /tmp/p2d-tape | tee evidence/candidate-build/d1-tape.txt
+          source /opt/ros/jazzy/setup.bash
+          source ws/install/setup.bash
+          (cd v2_unified_overlay && colcon build --base-paths src --packages-select rtk_hf_adapter --executor sequential --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF) 2>&1 | tee evidence/candidate-build/colcon-build.txt
+          source v2_unified_overlay/install/local_setup.bash
+          test "$(ros2 pkg prefix rtk_hf_adapter)" = "$(realpath v2_unified_overlay/install/rtk_hf_adapter)"
+          ros2 run rtk_hf_adapter rtk_hf_estimator --self-test | tee evidence/candidate-build/adapter-self-test.txt
+          python3 "$p/binary_receipt.py" evidence/candidate-build
+          python3 - <<'PYCODE'
+          import json
+          from pathlib import Path
+          a=json.load(open('p2c2-runtime/runtime-binaries.json'));b=json.load(open('evidence/candidate-build/runtime-binaries.json'))
+          assert a['executables']['super_lio_node']==b['executables']['super_lio_node'] and a['executables']['rtk_hf_estimator']!=b['executables']['rtk_hf_estimator']
+          assert a['linked_objects'].keys()==b['linked_objects'].keys()
+          changed=[k for k in a['linked_objects'] if a['linked_objects'][k]!=b['linked_objects'][k]]
+          assert changed==['libholistic_fusion.so'],changed
+          Path('evidence/candidate-build/common-runtime-receipt.json').write_text(json.dumps(dict(parent_runtime_run=51926305444,changed_linked_objects=changed,executables=b['executables'],linked_objects=len(b['linked_objects']),strict_budget_s=.025,promotion=False),indent=2)+'\n')
+          PYCODE
+          mkdir p2d-runtime
+          mv p2c2-runtime/native.tar.zst p2d-runtime/
+          tar -I 'zstd -3 -T2' -cf p2d-runtime/runtime.tar.zst ws/install v2_unified_overlay/install
+          cp evidence/candidate-build/{source-receipt,runtime-binaries,strict-standalone,common-runtime-receipt}.json p2d-runtime/
+          cp evidence/candidate-build/{binary-sha256,adapter-self-test,fixed-tape,d1-tape}.txt p2d-runtime/
+          cp p2c2-runtime/{source-revisions,cache-fingerprints}.txt p2d-runtime/
+          (cd p2d-runtime && sha256sum *.tar.zst *.json *.txt > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: p2d1-common-runtime
+          path: p2d-runtime/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+          overwrite: true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p2d1-build-evidence-attempt-${{ github.run_attempt }}
+          path: |
+            evidence/candidate-build/
+            evidence/c2-restored/
+            evidence/common-hf-patch.txt
+            evidence/source-revisions.txt
+            evidence/dependencies.txt
+          retention-days: 90
+  mag_input_evidence:
+    name: Mag4D positive and negative historical input receipts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify both historical artifact identities
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PYCODE'
+          import json,os,urllib.request
+          for aid,name,digest in [(17832827033,'mag4d-m8c2-r1-campus','c7cc86e8bcd5c5c9707440499bdf82e1fb26e8c2d865256ff1a9ce94fc8bfa13'),(17833552346,'mag4d-m8c2-r1-circle','8977614f58d66a710b1f51257c1d965bb68665007a5323af1c13f13144f76c47')]:
+              url='https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/artifacts/'+str(aid)
+              with urllib.request.urlopen(urllib.request.Request(url,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN']})) as r:a=json.load(r)
+              assert (a['name'],a['digest'],a['workflow_run']['id'],a['expired'])==(name,'sha256:'+digest,51741111743,False)
+          PYCODE
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51741111743
+          name: mag4d-m8c2-r1-campus
+          path: historical/campus
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51741111743
+          name: mag4d-m8c2-r1-circle
+          path: historical/circle
+      - run: python3 v2/unified_fusion/p2d/audit_mag.py historical mag-input-receipt.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p2d1-mag4d-historical-input-receipts
+          path: mag-input-receipt.json
+          if-no-files-found: error
+          retention-days: 90
+  fpv2_replay:
+    name: FPV2 recorded 1x ${{ matrix.arm }}
+    needs: build_common
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        arm: [off, recovery]
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb
+    timeout-minutes: 65
+    defaults:
+      run:
+        shell: bash
+    env:
+      ROS_DOMAIN_ID: '63'
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+      ARM: ${{ matrix.arm }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: benchmark-control
+          persist-credentials: false
+      - name: Install signed package dependencies
+        run: |
+          set -eo pipefail
+          mkdir -p evidence
+          apt-get update
+          apt-get install -y --no-install-recommends build-essential pkg-config binutils cmake git libeigen3-dev libboost-all-dev libtbb-dev libpcl-dev libgoogle-glog-dev libgflags-dev libyaml-cpp-dev python3-colcon-common-extensions python3-numpy python3-scipy python3-yaml curl zstd ros-jazzy-pcl-conversions ros-jazzy-tf2-eigen ros-jazzy-urdf ros-jazzy-kdl-parser ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-rosidl-default-generators ros-jazzy-visualization-msgs ros-jazzy-rosbag2-transport ros-jazzy-ros2bag ros-jazzy-rclpy
+      - name: Coherent Jazzy ABI and native timer smoke
+        run: |
+          set -eo pipefail
+          here="$(pwd)"
+          (cd benchmark-control && bash v2/map/p09b2r/ros_coherent.sh "$here/evidence/ros-abi")
+      - uses: actions/download-artifact@v4
+        with:
+          name: p2d1-common-runtime
+          path: p2d-runtime
+      - name: Restore and attest exact single candidate
+        run: |
+          set -eo pipefail
+          p=benchmark-control/v2/unified_fusion/p2b
+          (cd p2d-runtime && sha256sum -c SHA256SUMS)
+          tar -C / -I zstd -xf p2d-runtime/native.tar.zst
+          ldconfig
+          tar -I zstd -xf p2d-runtime/runtime.tar.zst
+          source /opt/ros/jazzy/setup.bash
+          source ws/install/setup.bash
+          source v2_unified_overlay/install/local_setup.bash
+          python3 "$p/binary_receipt.py" evidence/runtime-before
+          python3 "$p/verify_runtime_identity.py" evidence/runtime-before/runtime-binaries.json p2d-runtime/runtime-binaries.json
+      - name: Verify locked FPV2 historical artifact identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PYCODE'
+          import os,json,urllib.request
+          l=json.load(open('benchmark-control/v2/unified_fusion/p2d/fpv2-lock.json'))
+          url='https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/artifacts/'+str(l['artifact'])
+          with urllib.request.urlopen(urllib.request.Request(url,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN']})) as r:a=json.load(r)
+          assert (a['name'],a['digest'],a['workflow_run']['id'],a['expired'])==(l['name'],l['digest'],l['run'],False)
+          PYCODE
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51754956709
+          name: v2-c6-f2b1-C2
+          path: historical
+      - name: Verify input CDR and isolate exactly the recorded sensor bundle (no reference)
+        run: |
+          set -eo pipefail
+          chmod 700 historical
+          useradd --system --no-create-home p2d-check
+          python3 benchmark-control/v2/unified_fusion/p2d/fpv2_replay.py prepare historical /tmp/p2d-input "$ARM"
+          chmod -R a-w /tmp/p2d-input
+          install -d -m 700 -o p2d-check /tmp/p2d-output /tmp/p2d-home
+          runuser -u p2d-check -- test ! -r historical/f2a2/C2/lio_local.tum
+          cp /tmp/p2d-input/input.json evidence/input.json
+      - name: Recorded LIO + IMU + GNSS common runtime replay at 1x
+        run: |
+          set -eo pipefail
+          source /opt/ros/jazzy/setup.bash
+          source ws/install/setup.bash
+          source v2_unified_overlay/install/local_setup.bash
+          runuser -u p2d-check -- env HOME=/tmp/p2d-home ROS_LOG_DIR=/tmp/p2d-home python3 benchmark-control/v2/unified_fusion/p2d/fpv2_replay.py replay /tmp/p2d-input /tmp/p2d-output
+      - name: Audit actual strict factor associations and exact input/runtime identity
+        run: |
+          set -eo pipefail
+          source /opt/ros/jazzy/setup.bash
+          source ws/install/setup.bash
+          source v2_unified_overlay/install/local_setup.bash
+          p=benchmark-control/v2/unified_fusion/p2b
+          python3 "$p/binary_receipt.py" evidence/runtime-after
+          python3 "$p/verify_runtime_identity.py" evidence/runtime-after/runtime-binaries.json p2d-runtime/runtime-binaries.json
+          python3 benchmark-control/v2/unified_fusion/p2d/fpv2_replay.py audit /tmp/p2d-input /tmp/p2d-output "$ARM"
+      - name: Collect sensor-only run evidence even on failure
+        if: always()
+        run: |
+          mkdir -p evidence
+          if test -d /tmp/p2d-output; then cp -a /tmp/p2d-output evidence/replay; fi
+          if test -d /tmp/p2d-input; then cp /tmp/p2d-input/{adapter,core,qos}.yaml evidence/; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p2d1-fpv2-${{ matrix.arm }}-attempt-${{ github.run_attempt }}
+          path: evidence/
+          retention-days: 30
+          if-no-files-found: error

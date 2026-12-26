@@ -40,13 +40,18 @@ inline double score(const V3& residual,const M3& S){
 }
 enum class Mode{Off,Innovation,Recovery};
 // Explicit compatibility profiles; do not infer a dataset from message cadence.
-enum class Profile{Native10Hz,Msn1HzLegacy,I2nav1HzLegacy};
+enum class Profile{Native10Hz,Msn1HzLegacy,I2nav1HzLegacy,Recorded2Hz,Synthetic5Hz,Standalone1Hz};
 struct Limits { double gap, step, relative; int samples; double duration, ramp; };
 inline Limits limits(Profile profile){
   switch(profile){
     case Profile::Native10Hz: return {.5,.25,.30,10,.9-1e-6,2.};
     case Profile::Msn1HzLegacy: return {1.5,1.5,.30,3,2.-1e-6,2.};
     case Profile::I2nav1HzLegacy: return {1.6,1.6,.75,5,3.9,5.};
+    case Profile::Recorded2Hz: return {.75,.75,.30,3,1.-1e-6,2.};
+    // Synthetic first: 5 samples spanning 0.8 s, no production/recorded claim.
+    case Profile::Synthetic5Hz: return {.5,.35,.30,5,.8-1e-6,2.};
+    case Profile::Standalone1Hz: return {2.5,2.5,.75,5,3.9,5.}; // off-only in adapter
+
   }
   throw std::invalid_argument("unknown GNSS quality profile");
 }
@@ -55,8 +60,11 @@ inline Profile selectProfile(std::string_view name,double rate,Profile compat){
   if(name=="native_10hz") p=Profile::Native10Hz;
   else if(name=="msn_1hz_legacy") p=Profile::Msn1HzLegacy;
   else if(name=="i2nav_1hz_legacy" || name=="shared_1hz") p=Profile::I2nav1HzLegacy;
+  else if(name=="recorded_2hz") p=Profile::Recorded2Hz;
+  else if(name=="synthetic_5hz") p=Profile::Synthetic5Hz;
+  else if(name=="standalone_1hz") p=Profile::Standalone1Hz;
   else if(name!="compat") throw std::invalid_argument("unknown GNSS gate profile");
-  if(rate!=(p==Profile::Native10Hz?10.:1.))
+  if(rate!=(p==Profile::Native10Hz?10.:p==Profile::Recorded2Hz?2.:p==Profile::Synthetic5Hz?5.:1.))
     throw std::invalid_argument("GNSS gate profile incompatible with declared rate");
   return p;
 }

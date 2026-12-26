@@ -7,6 +7,7 @@
 #include "long_alignment.h"
 #include "compatibility_profile.h"
 #include "fix_admission.h"
+#include "motion_heading.h"
 #include "hf_observation_capabilities.h"
 #include "hold_clock.h"
 #include "vertical_weight.h"
@@ -58,22 +59,6 @@ struct Geo {
     return R*(ecef(f.latitude,f.longitude,f.altitude)-ecef0);
   }
 };
-struct Pair { double t; V3 w,e; };
-struct Fit { double yaw=0, rmse=0, span=0; V3 trans=V3::Zero(); bool valid=false; };
-Fit fit(const std::deque<Pair>& p,size_t b,size_t e) {
-  Fit f; if(e-b<3) return f;
-  V3 w=V3::Zero(),z=V3::Zero();
-  for(size_t i=b;i<e;i++){w+=p[i].w;z+=p[i].e;}
-  w/=double(e-b);z/=double(e-b); double a=0,c=0;
-  for(size_t i=b;i<e;i++){
-    V3 x=p[i].w-w,y=p[i].e-z; a+=x.head<2>().dot(y.head<2>()); c+=x.x()*y.y()-x.y()*y.x();
-    f.span=std::max(f.span,(p[i].w-p[b].w).head<2>().norm());
-  }
-  if(std::hypot(a,c)<1e-8 || f.span<0.5) return f;
-  f.yaw=std::atan2(c,a); auto R=Eigen::AngleAxisd(f.yaw,V3::UnitZ()).toRotationMatrix(); f.trans=z-R*w;
-  double err=0;for(size_t i=b;i<e;i++) err+=(p[i].e-R*p[i].w-f.trans).head<2>().squaredNorm();
-  f.rmse=std::sqrt(err/double(e-b)); f.valid=true; return f;
-}
 class Estimator : public HolisticFusionRos2 {
  public:
   Estimator():HolisticFusionRos2("rtk_hf_estimator",rclcpp::NodeOptions()){}
@@ -109,6 +94,12 @@ class Estimator : public HolisticFusionRos2 {
         declare_parameter("adapter.gnss_gate_profile",std::string("")),
         declare_parameter("adapter.gnss_rate_hz",0.0));
     quality_.profile=compatibility_.quality;
+    const bool synthetic=declare_parameter("adapter.synthetic_gnss_input",false);
+    if(synthetic!=(compatibility_.quality==rtk_quality::Profile::Synthetic5Hz))throw std::runtime_error("5 Hz is synthetic-only; explicit input declaration required");
+    const auto heading=declare_parameter("adapter.motion_heading_policy",std::string("unweighted_legacy"));
+    standalone_=compatibility_.evidence==unified_fusion::FixEvidence::StandaloneCovariance;
+    if(heading=="covariance_weighted_v1" && standalone_)weighted_heading_=true;
+    else if(heading!="unweighted_legacy")throw std::runtime_error("weighted heading requires standalone covariance evidence");
     strict_cov_=declare_parameter("adapter.i2nav_strict_cov",false);
     if(strict_cov_ && compatibility_.evidence!=unified_fusion::FixEvidence::ValidStatusAndCovariance)
       throw std::runtime_error("strict covariance requires valid-status/covariance evidence");
@@ -126,6 +117,7 @@ class Estimator : public HolisticFusionRos2 {
     if(quality_mode=="innovation") quality_.mode=rtk_quality::Mode::Innovation;
     else if(quality_mode=="recovery") quality_.mode=rtk_quality::Mode::Recovery;
     else if(quality_mode!="off") throw std::runtime_error("invalid GNSS quality mode");
+    if(standalone_ && (quality_.mode!=rtk_quality::Mode::Off || alignment_policy_!="baseline"))throw std::runtime_error("standalone diagnostic supports baseline alignment and quality off only");
     const auto hold_clock_mode=declare_parameter("adapter.hold_clock_mode",std::string("legacy"));
     hold_clock_.configure(hold_clock_mode,declare_parameter("adapter.hold_tape_s",std::vector<double>{}));
     if(hold_clock_.mode!=hold_clock::Clock::Mode::Legacy && alignment_policy_!="hold")
@@ -176,12 +168,22 @@ class Estimator : public HolisticFusionRos2 {
     {
       std::ofstream policy(dir+"/observation_policy_receipt.json");
       policy<<std::setprecision(17)<<"{\"continuity_distance_m\":"<<compatibility_.continuity_distance_m
-            <<",\"valid_status_and_covariance\":"<<(compatibility_.evidence==unified_fusion::FixEvidence::ValidStatusAndCovariance?"true":"false")
+            <<",\"valid_status_and_covariance\":"<<(compatibility_.evidence!=unified_fusion::FixEvidence::PrequalifiedFix?"true":"false")
             <<",\"strict_post_lock\":"<<(strict_cov_?"true":"false")
             <<",\"transport\":\""<<(compatibility_.transport==unified_fusion::Transport::LegacyBestEffort?"legacy_best_effort":"reliable_receipt")
             <<"\",\"factor_label\":\""<<compatibility_.factor_label<<"\",\"alignment\":\""<<alignment_policy_
             <<"\",\"precheck_fixes\":"<<recovery_<<",\"init_max_dt_s\":"<<max_dt_<<"}\n";
       policy.flush();if(!policy)throw std::runtime_error("failed observation policy receipt");
+    }
+    if(standalone_ || compatibility_.quality==rtk_quality::Profile::Recorded2Hz || synthetic){
+      std::ofstream p(dir+"/extended_policy_receipt.json");
+      p<<"{\"profile\":\""<<compatibility_.name<<"\",\"motion_heading_policy\":\""<<heading<<"\",\"quality_mode\":\""<<quality_mode<<"\",\"synthetic_only\":"<<(synthetic?"true":"false")<<",\"standalone_time_only_continuity\":"<<(standalone_?"true":"false")<<",\"formal_admission\":false}\n";
+      if(!p)throw std::runtime_error("extended policy receipt failed");
+    }
+    if(standalone_){
+      heading_candidates_.open(dir+"/heading_candidates.csv");
+      heading_candidates_<<std::setprecision(17)<<"timestamp,weighted,n,span,rmse,valid,yaw_sigma,effective_n,first_valid,first_yaw_sigma,second_valid,second_yaw_sigma,yaw_delta\n";
+      if(!heading_candidates_)throw std::runtime_error("heading candidate trace failed");
     }
     lio_.open(dir+"/lio_local.tum"); local_.open(dir+"/hf_local.tum"); global_.open(dir+"/traj_online.txt");
     anchor_log_.open(dir+"/anchor_events.csv");
@@ -255,12 +257,15 @@ class Estimator : public HolisticFusionRos2 {
         if(verdict!=unified_fusion::FixAdmission::Accept){
           ++gnss_rejected_;if(verdict==unified_fusion::FixAdmission::StrictPostLock)++strict_rejected_;return;
         }
+      }else if(standalone_){
+        Eigen::Matrix3d C;for(int i=0;i<3;i++)for(int j=0;j<3;j++)C(i,j)=m->position_covariance[3*i+j];
+        if(unified_fusion::standaloneFix(m->status.status,m->latitude,m->longitude,m->altitude,m->position_covariance_type!=Fix::COVARIANCE_TYPE_UNKNOWN,C)!=unified_fusion::FixAdmission::Accept){++gnss_rejected_;return;}
       }else if(!std::isfinite(m->latitude)||!std::isfinite(m->longitude)||!std::isfinite(m->altitude)){
         ++gnss_rejected_;return;
       }
       double ts=stamp(m->header.stamp);if(ts<=last_fix_){++gnss_nonmonotonic_;return;}
       V3 enu=geo_.enu(*m);
-      bool continuous=ts-last_fix_<=compatibility_.continuity_s && (enu-last_enu_).norm()<compatibility_.continuity_distance_m;
+      bool continuous=ts-last_fix_<=compatibility_.continuity_s && (standalone_ || (enu-last_enu_).norm()<compatibility_.continuity_distance_m);
       consecutive_=continuous?consecutive_+1:1;last_fix_=ts;last_enu_=enu;
       if(consecutive_<recovery_){++gnss_waiting_;return;}++gnss_admitted_;
       last_raw_eligible_fix_=ts;
@@ -419,10 +424,12 @@ class Estimator : public HolisticFusionRos2 {
       P.linear()=Eigen::Quaterniond(a.second.linear()).slerp(alpha,Eigen::Quaterniond(b.second.linear())).toRotationMatrix();
       V3 w=P*antenna_; ++gnss_matched_;
       if(!locked_){
-        pairs_.push_back({g.t,w,g.e});
+        const double var=standalone_?.5*(g.msg.position_covariance[0]+g.msg.position_covariance[4]):1.;
+        pairs_.push_back({g.t,w,g.e,var});
         while(pairs_.size()>2&&g.t-pairs_.front().t>60.)pairs_.pop_front();
         if(pairs_.size()<static_cast<size_t>(min_samples_))continue;
-        auto f=fit(pairs_,0,pairs_.size());auto f1=fit(pairs_,0,pairs_.size()/2);auto f2=fit(pairs_,pairs_.size()/2,pairs_.size());
+        auto fitter=weighted_heading_?weightedFit:fit;auto f=fitter(pairs_,0,pairs_.size());auto f1=fitter(pairs_,0,pairs_.size()/2);auto f2=fitter(pairs_,pairs_.size()/2,pairs_.size());
+        if(standalone_){heading_candidates_<<g.t<<","<<int(weighted_heading_)<<","<<pairs_.size()<<","<<f.span<<","<<f.rmse<<","<<int(f.valid)<<","<<f.yaw_sigma<<","<<f.effective_n<<","<<int(f1.valid)<<","<<f1.yaw_sigma<<","<<int(f2.valid)<<","<<f2.yaw_sigma<<","<<std::abs(std::remainder(f1.yaw-f2.yaw,2*pi))<<"\n";heading_candidates_.flush();}
         if(!f.valid||!f1.valid||!f2.valid||f.span<min_span_||f.rmse>max_rmse_||std::abs(std::remainder(f1.yaw-f2.yaw,2*pi))>max_yaw_delta_)continue;
         E_W_.linear()=Eigen::AngleAxisd(f.yaw,V3::UnitZ()).toRotationMatrix(); E_W_.translation()=f.trans; heading_lock_t_=g.t; locked_=true;
         std::ofstream o(outdir_+"/enu_origin.json");o<<std::setprecision(15)<<"["<<geo_.origin.x()<<","<<geo_.origin.y()<<","<<geo_.origin.z()<<"]\n";
@@ -507,7 +514,7 @@ class Estimator : public HolisticFusionRos2 {
         V3 lo=V3::Zero();double age=-1.;const bool valid=lioAntennaAt(g.t,lo,age);
         c1_log(lo,age,valid,true,false,true,false,"raw");
       }
-      UnaryMeasurementXDAbsolute<V3,3> obs(std::string(compatibility_.factor_label),static_cast<int>(compatibility_.rate_hz),"gnss_antenna","gnss_antenna_corrected",RobustNorm::Huber(gnss_huber_),g.t,10.,z,sigma,"hf_world","hf_world");
+      UnaryMeasurementXDAbsolute<V3,3> obs(std::string(compatibility_.factor_label),static_cast<int>(compatibility_.rate_hz),"gnss_antenna","gnss_antenna_corrected",RobustNorm::Huber(gnss_huber_),g.t,standalone_?1.:10.,z,sigma,"hf_world","hf_world");
       addUnaryPosition3AbsoluteMeasurement(obs);++gnss_submitted_;
       last_submitted_fix_=g.t;
       diag_<<std::setprecision(15)<<g.t<<",gnss_submitted,"<<(z-w).norm()<<"\n";diag_.flush();
@@ -538,6 +545,7 @@ class Estimator : public HolisticFusionRos2 {
   bool vertical_weight_enabled_=false;
   hold_clock::Clock hold_clock_;
   double last_raw_eligible_fix_=-1.,last_submitted_fix_=-1.,last_quality_trusted_fix_=-1.;
+  std::ofstream heading_candidates_;
   std::ofstream anchor_log_;std::string alignment_policy_;
   bool gravity_aligned_walk_=false;
   double anchor_window_=60.,last_reliable_fix_=-1.,last_reserved_fix_=-1.;
@@ -552,7 +560,7 @@ class Estimator : public HolisticFusionRos2 {
   double heading_lock_t_=-1.;
   double last_lio_=-1,last_fix_=-1,last_export_=-1,min_span_,max_rmse_,max_yaw_delta_,max_dt_,lio_huber_,gnss_huber_;
   unified_fusion::CompatibilityProfile compatibility_{};
-  bool strict_cov_=false;
+  bool strict_cov_=false,standalone_=false,weighted_heading_=false;
   size_t gnss_seen_=0,gnss_rejected_=0,gnss_waiting_=0,gnss_admitted_=0,gnss_matched_=0,strict_rejected_=0;
   size_t gnss_nonmonotonic_=0,gnss_queue_drop_=0;
   double last_opt_=-1.,factor_delay_=0.;
