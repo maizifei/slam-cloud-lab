@@ -1,0 +1,69 @@
+{
+  "stage": "P2-C2-A-R1",
+  "run_id": 51926305444,
+  "head_sha": "de263a98f4615d3eda777a592fec0a7f956dc9ff",
+  "status": "failed_before_replay",
+  "build_pass": true,
+  "build_job_id": 160544971401,
+  "common_runtime": {
+    "b1_run": 51883059644,
+    "c1_run": 51911218015,
+    "unchanged_adapter_source": true,
+    "changed_b1_linked_objects": [
+      "libholistic_fusion.so"
+    ],
+    "unchanged_super_lio": true,
+    "linked_objects": 147,
+    "executables": {
+      "rtk_hf_estimator": "7e20e5c2c6c94622aba8e5a1e859f7d565cf438f69624404d37a76da2c4a6156",
+      "super_lio_node": "e62212f890ad40ff5cf4f7fb11211a3c681f78095cd5d57eb69878f2ad1fba3e"
+    },
+    "before": {
+      "sha256": "f2e517e21585b29f389d757f29a814e609b83e1b65dcabbdfb5309b62a1902f6",
+      "path": "/__w/slam-cloud-lab/slam-cloud-lab/ws/install/holistic_fusion/lib/libholistic_fusion.so"
+    },
+    "after": {
+      "sha256": "872b2e177a5d770849872d508a2706989ca3dd6d917a125b7ae2040d5bb7b88d",
+      "path": "/__w/slam-cloud-lab/slam-cloud-lab/ws/install/holistic_fusion/lib/libholistic_fusion.so"
+    },
+    "promotion": false
+  },
+  "runtime_artifact": {
+    "id": 17903573625,
+    "name": "p2c2a-r1-common-runtime",
+    "sha256": "6063cd7aea88246ef8caf16e459bcab0d7dc5216d754d201211731c26cb4d6be",
+    "verified_sha256_manifest": true
+  },
+  "build_evidence_artifact": {
+    "id": 17903727858,
+    "sha256": "3d52c9dcb13614f2645e06b1ac5a4df5ce7dd544232701a45abd79a26e29b40c"
+  },
+  "cases": {
+    "parking00": {
+      "job_id": 160546305396,
+      "runtime_identity_pass": true,
+      "cold_payload_exact": true,
+      "reference_isolation_pass": true,
+      "algorithm_started": false,
+      "failure": "FileNotFoundError: ws/src/super-lio/src/super_lio/config/livox_360.yaml",
+      "compact_artifact_id": 17904889374
+    },
+    "building00": {
+      "job_id": 160546305300,
+      "runtime_identity_pass": true,
+      "algorithm_started": false,
+      "failure": "Artifact not found for name c3-a3-d2-building00; historical CAS route, not C3-D2"
+    },
+    "street02": {
+      "job_id": 160546305364,
+      "runtime_identity_pass": true,
+      "algorithm_started": false,
+      "failure": "Artifact not found for name c3-a3-d2-street02 in run 51311559108; correct run 51499317070 c3-a3-d4-r1-street02"
+    }
+  },
+  "actual_factor_association": null,
+  "paired_accuracy": null,
+  "promotion": false,
+  "next_run": "P2-C2-A-R2",
+  "changes": "reuse exact archived R1 runtime; correct C3 artifact routes; Building00 independent historical OneDrive/CAS; verified identical installed configuration; preserve strict gate and zero delay"
+}

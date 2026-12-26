@@ -1,4 +1,4 @@
-# P2-C2-A-R1 — corrected common HF association migration; zero-delay screening
+# P2-C2-A-R2 — rerun exact R1 common backend; zero-delay screening
 
 P2-C1 passed all 17 checks (run 51911218015; see ../P2_C1_RESULTS.json). Exact GNSS epochs, Gate decisions, LIO trajectory, and factor observation epochs agree, but all 12,967 selected state timestamps differ >1 us. Legacy and unified max raw step ~1.05 m; not continuity qualification.
 
@@ -8,7 +8,19 @@ Run 51925270487 verified dependency ABI, pinned source recipe and the exact B1 r
 
 R1 uses the full two-file SHA-256 locks and exact three-label predicates extracted from the verified P2-A source artifact 17885528241. It checks both files before writing either and preserves all old labels; the only edit is adding OEM7_position. Persist before/after source diff, exact complete-file attestations and the native library receipt. Reject mismatches, including if only one file differs. The same zero-delay tests and strict gates remain; there is no evidence yet of C2-A algorithm accuracy or scheduling performance.
 
-## Implementation
+## R1 result and R2 corrections
+
+Run 51926305444 completed the common HF native build and adapter self-test (artifact 17903573625, verified SHA256SUMS). One linked library out of 147 changed relative to B1; Super-LIO remained identical. All three jobs restored the common runtime but none started the estimator: Parking00 exact cold payload and isolation passed before the source-only config path failed; Building00 and Street02 requested nonexistent D2 artifacts. See ../P2_C2_A_R1_RESULTS.json.
+
+- Do not rebuild or modify any C++: download the R1 archive across runs and verify exact committed SHA256SUMS, both runtime executables, and linked-object receipts.
+- Parking00 uses run 51311559108 artifact 17656898737; Street02 uses run 51499317070 artifact 17736374367, named c3-a3-d4-r1-street02. API identity and expiration preflight checks before transfer; preserve C3 contract and exact normalized payload.
+- Building00 is not present in the C3-D2 registry. Reconstruct through the already successful historical P1/P2 cold OneDrive route (run 51690688707), unchanged data modules and frozen b2e3378 checkout. Historical conversion metadata is persisted verbatim from artifact 17562402920 with the SHA256 already in the recovery catalogue; restore only elapsed_s after full semantic match, verify all other payload bytes and publish to its actual CAS key. Retain the same frozen Building00 paired evaluator after strict gating and recheck CAS/input integrity.
+- The installed MID360 YAML is byte-identical to the P2-A frozen Super-LIO source file (fc8ac187...); use it explicitly in all generated launchers. No source clones needed.
+- Three runs in parallel, identical old parameters, factor association limit 25ms, 200/5, zero delay; no tuning and no promotion. Actual algorithm outcomes are unknown. If strict gates fail on real replay, diagnose raw and actual buffered association before C2-B.
+
+Local checks: exact R1 archive/member hashes verified, frozen conversion metadata SHA verified, all three generated migration launchers compiled and inspected for correct config/no reference leak, workflow YAML and bash syntax pass. Full live replay remains pending.
+
+## Original migration implementation
 - Restore and attest the exact B1/P2-B2 common runtime from B1 archive. Reconstruct the pinned B1 patched HF source, verify frozen patch hashes. Extend BOTH existing strict 25 ms absolute-association branches (GraphManager and TimeGraphKeyBuffer) to recognize OEM7_position. Preserve OEM7 observation semantics, original LioAbsolute/GNSS_fixed/GNSS_heading behavior, chronological bound, nearest-key tie break, lock and eviction, and no future-key fallback.
 - Rebuild only libholistic_fusion.so for this extension, preserving the B1 frontend and all other linked library identities. Recompile the **unchanged C1 owned C++ adapter source**, verify C1 source receipt, fixed tape and native self-test, archive one exact runtime. No Gate, profile, lever, recovery, Hold, or weight change.
 - Three parallel actual 1x replays use the same runtime archive, never rebuild. Keep historical 200Hz/5, QR, baseline alignment, zero factor delay, OEM7 policy and exact D2 sensor/reference input. Add reliable bag QoS and common HF/LIO internal receipt tracing required by the common backend; C1 adapter GNSS subscription still explicitly uses its retained best-effort profile. Require actual receipt equality, not a monitor proxy. Ground truth isolated until shutdown.
@@ -16,4 +28,4 @@ R1 uses the full two-file SHA-256 locks and exact three-label predicates extract
 - This is a **common-backend migration screening**, not proof of isolated association causality vs old i2Nav HF: the common HF also includes existing lifecycle/transport/alignment implementation differences; common transport trace/QoS are required. Compare to C1 Parking00 and frozen Building00/Street02 old historical evidence; no simultaneous old-HF rerun in this job. If divergence occurs, isolate with fixed sensor/LIO tape and same-runner control in a separate substage. Do not loosen the 25 ms budget or paper over lost factors.
 - If strict gate shows readiness problems, C2-B independently test causal scheduling delay/state cadence (e.g. 80ms, then stride only if needed), preserving the zero-delay result. If C2-A passes, C2-B reuses this exact compiled common candidate on RTK Construction01 and MSN Campus06 (and repeatability cases if required), before P2-D. No promotion to main.
 
-Local preflight: patch anchor test (two branches; duplicate/drift rejection), synthetic strict raw/buffer trace positive and negative tests, Python syntax/launcher compile, YAML and shell syntax pass. Native linked-library rebuild and actual replay are pending CI.
+Local preflight: patch anchor test (two branches; duplicate/drift rejection), synthetic strict raw/buffer trace positive and negative tests, Python syntax/launcher compile, YAML and shell syntax pass. Native linked-library rebuild passed in R1; actual replay remains pending in R2.
