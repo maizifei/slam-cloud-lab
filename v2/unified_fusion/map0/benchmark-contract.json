@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "stage": "Map-0",
+  "gate_scope": "historical fixtures only; new runtime, online matching and accuracy not yet qualified",
+  "promotion": false,
+  "arms": {
+    "L": {"lio": true, "hf": false, "gnss": false, "map": "off"},
+    "H": {"lio": true, "hf": true, "gnss": false, "map": "off"},
+    "G": {"lio": true, "hf": true, "gnss": true, "map": "off"},
+    "M": {"lio": true, "hf": true, "gnss": false, "map": "full"},
+    "F": {"lio": true, "hf": true, "gnss": true, "map": "full"},
+    "S": {"lio": true, "hf": true, "gnss": true, "map": "light"}
+  },
+  "startup_protocols": {
+    "gnss_first": {"paired_arms": ["L","H","G","F","S"], "same_start_certificate": true, "L_H_registration_evaluator_only": true},
+    "map_first": {"paired_arms": ["L","H","M","F"], "same_start_certificate": true, "L_H_registration_evaluator_only": true, "M_independent_no_gnss": true},
+    "cold_start": {"separate_from_fixed_gauge_accuracy": true, "coarse_prior_scope_declared": true}
+  },
+  "construction": {
+    "mapping": "construction_seq1",
+    "query": "construction_seq2",
+    "development_scene": true,
+    "reference_kind": "sparse surveyed base_center controls",
+    "all_controls": 16,
+    "outage_controls": 13,
+    "outage_fixed_gap_s": 461.4,
+    "height_datum_hypotheses_m": [48.22,48.5],
+    "regression_control_ids": ["MS0008","MS0007","MS0006","MS0005"],
+    "primary_metric": "XY RMSE with shared frame, epoch, mask and evaluation point",
+    "query_truth_fit": false
+  },
+  "sources": {
+    "rtk_slam_stadtgarten": "candidate, verify physical overlap and map registration; control IDs may be reused",
+    "mag4d": "same-named PLY and reference assets, independence and ENU unverified",
+    "i2nav": "cross-session source pair and calibration pending",
+    "fpv2": "same-source original Ouster clouds and cross-session map pending",
+    "msn_de": "GNSS and map-disabled regression; map pair pending"
+  },
+  "execution": {
+    "native_association_limit_ms": 25,
+    "real_time_replay_rate": 1,
+    "keep_input_and_runtime_hashes": true,
+    "no_query_truth_in_runtime": true,
+    "no_global_feedback_to_lio_initially": true,
+    "high_risk_repeats": 3,
+    "phases": ["frozen_observation_tape","controlled_matcher","asynchronous_closed_loop","native_frontend"],
+    "light_map_factorial": {"inventory": ["full","light"], "schedule": ["continual","on_demand"]}
+  },
+  "metrics": ["XY","Z","3D","coverage","initial_lock_time","false_lock","outage_end_error","recovery_correction","motion_compensated_continuity","relative_pose_error_if_dense_reference","factor_accounting","worker_latency","queue_age","cpu","memory","disk","timeout_rate"]
+}

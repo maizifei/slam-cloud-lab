@@ -1,0 +1,81 @@
+name: V2 Unified Map-0
+on:
+  push:
+    branches: [feature/v2-unified-fusion-baseline]
+    paths: ['.github/workflows/v2-unified-map0.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  construction:
+    name: Map-0-A Construction immutable historical assets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Restore and verify archived map, scan, factor and evaluation tapes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 v2/unified_fusion/map0/audit_construction.py construction "$RUNNER_TEMP/map0-archives" "$RUNNER_TEMP/map0-evaluation-only" evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-unified-map0-construction
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
+  stadtgarten:
+    name: Map-0-B Stadtgarten candidate control coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify independent sequence references and spatial control overlap
+        run: |
+          python3 v2/unified_fusion/map0/audit_construction.py extension "$RUNNER_TEMP/map0-archives" "$RUNNER_TEMP/map0-evaluation-only" evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-unified-map0-stadtgarten
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
+  mag4d:
+    name: Map-0-C Mag4D exact PLY and reference asset locks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 952f537ce5113e52831050d87b30f15d50e5c0fe
+          path: mag-history
+          sparse-checkout: |
+            v2/data/plugins
+            v2/data/mag4d
+          persist-credentials: false
+      - name: Install read-only acquisition tool using runner signed sources
+        run: |
+          if ! command -v rclone >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends rclone
+          fi
+      - name: Verify five scoped immutable objects using archived provider
+        env:
+          RCLONE_SECRET: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+        run: python3 v2/unified_fusion/map0/audit_mag4d.py mag-history evidence/mag4d-receipt.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-unified-map0-mag4d
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90

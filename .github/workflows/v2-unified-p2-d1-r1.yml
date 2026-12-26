@@ -1,0 +1,133 @@
+name: V2 Unified P2-D1-R1
+on:
+  push:
+    branches: [feature/v2-unified-fusion-baseline]
+    paths: ['.github/workflows/v2-unified-p2-d1-r1.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  CMAKE_BUILD_PARALLEL_LEVEL: '2'
+  MAKEFLAGS: '-j2'
+jobs:
+  fpv2_replay:
+    name: FPV2 exact D1 runtime paused-start 1x ${{ matrix.arm }}
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        arm: [off, recovery]
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb
+    timeout-minutes: 65
+    defaults:
+      run:
+        shell: bash
+    env:
+      ROS_DOMAIN_ID: '63'
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+      ARM: ${{ matrix.arm }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: benchmark-control
+          persist-credentials: false
+      - name: Install signed package dependencies
+        run: |
+          set -eo pipefail
+          mkdir -p evidence
+          apt-get update
+          apt-get install -y --no-install-recommends build-essential pkg-config binutils cmake git libeigen3-dev libboost-all-dev libtbb-dev libpcl-dev libgoogle-glog-dev libgflags-dev libyaml-cpp-dev python3-colcon-common-extensions python3-numpy python3-scipy python3-yaml curl zstd ros-jazzy-pcl-conversions ros-jazzy-tf2-eigen ros-jazzy-urdf ros-jazzy-kdl-parser ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-rosidl-default-generators ros-jazzy-visualization-msgs ros-jazzy-rosbag2-transport ros-jazzy-ros2bag ros-jazzy-rclpy
+      - name: Coherent Jazzy ABI and native timer smoke
+        run: |
+          set -eo pipefail
+          here="$(pwd)"
+          (cd benchmark-control && bash v2/map/p09b2r/ros_coherent.sh "$here/evidence/ros-abi")
+      - name: Verify archived D1 runtime artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PYCODE'
+          import os,json,urllib.request
+          url='https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/artifacts/17915755457'
+          with urllib.request.urlopen(urllib.request.Request(url,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN']})) as r:a=json.load(r)
+          assert (a['name'],a['digest'],a['workflow_run']['id'],a['expired'])==('p2d1-common-runtime','sha256:b85e64e83253aaf19ca83080c97cf5362dd4781c01c43a954e455260bcec03d7',51956472319,False)
+          PYCODE
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51956472319
+          name: p2d1-common-runtime
+          path: p2d-runtime
+      - name: Restore and attest exact single candidate
+        run: |
+          set -eo pipefail
+          p=benchmark-control/v2/unified_fusion/p2b
+          (cd p2d-runtime && sha256sum -c SHA256SUMS)
+          tar -C / -I zstd -xf p2d-runtime/native.tar.zst
+          ldconfig
+          tar -I zstd -xf p2d-runtime/runtime.tar.zst
+          source /opt/ros/jazzy/setup.bash
+          source ws/install/setup.bash
+          source v2_unified_overlay/install/local_setup.bash
+          python3 "$p/binary_receipt.py" evidence/runtime-before
+          python3 "$p/verify_runtime_identity.py" evidence/runtime-before/runtime-binaries.json p2d-runtime/runtime-binaries.json
+      - name: Verify locked FPV2 historical artifact identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PYCODE'
+          import os,json,urllib.request
+          l=json.load(open('benchmark-control/v2/unified_fusion/p2d/fpv2-lock.json'))
+          url='https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/artifacts/'+str(l['artifact'])
+          with urllib.request.urlopen(urllib.request.Request(url,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN']})) as r:a=json.load(r)
+          assert (a['name'],a['digest'],a['workflow_run']['id'],a['expired'])==(l['name'],l['digest'],l['run'],False)
+          PYCODE
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51754956709
+          name: v2-c6-f2b1-C2
+          path: historical
+      - name: Verify input CDR and isolate exactly the recorded sensor bundle (no reference)
+        run: |
+          set -eo pipefail
+          chmod 700 historical
+          useradd --system --no-create-home p2d-check
+          python3 benchmark-control/v2/unified_fusion/p2d/r1_replay.py prepare historical /tmp/p2d-input "$ARM"
+          chmod -R a-w /tmp/p2d-input
+          install -d -m 700 -o p2d-check /tmp/p2d-output /tmp/p2d-home
+          runuser -u p2d-check -- test ! -r historical/f2a2/C2/lio_local.tum
+          cp /tmp/p2d-input/input.json evidence/input.json
+      - name: Recorded LIO + IMU + GNSS common runtime replay at 1x
+        run: |
+          set -eo pipefail
+          source /opt/ros/jazzy/setup.bash
+          source ws/install/setup.bash
+          source v2_unified_overlay/install/local_setup.bash
+          runuser -u p2d-check -- env HOME=/tmp/p2d-home ROS_LOG_DIR=/tmp/p2d-home python3 benchmark-control/v2/unified_fusion/p2d/r1_replay.py replay /tmp/p2d-input /tmp/p2d-output
+      - name: Audit actual strict factor associations and exact input/runtime identity
+        run: |
+          set -eo pipefail
+          source /opt/ros/jazzy/setup.bash
+          source ws/install/setup.bash
+          source v2_unified_overlay/install/local_setup.bash
+          p=benchmark-control/v2/unified_fusion/p2b
+          python3 "$p/binary_receipt.py" evidence/runtime-after
+          python3 "$p/verify_runtime_identity.py" evidence/runtime-after/runtime-binaries.json p2d-runtime/runtime-binaries.json
+          python3 benchmark-control/v2/unified_fusion/p2d/r1_replay.py audit /tmp/p2d-input /tmp/p2d-output "$ARM"
+      - name: Collect sensor-only run evidence even on failure
+        if: always()
+        run: |
+          mkdir -p evidence
+          if test -d /tmp/p2d-output; then cp -a /tmp/p2d-output evidence/replay; fi
+          if test -d /tmp/p2d-input; then cp /tmp/p2d-input/{adapter,core,qos}.yaml evidence/; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p2d1r1-fpv2-${{ matrix.arm }}-attempt-${{ github.run_attempt }}
+          path: evidence/
+          retention-days: 30
+          if-no-files-found: error
