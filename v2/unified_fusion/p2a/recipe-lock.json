@@ -1,0 +1,400 @@
+{
+  "schema": 1,
+  "base": "2d4100b3383decf802b994a4c5e7d66e152797d5",
+  "p1": "b1a8808b6a47dbce1d974720032dee353282e45e",
+  "hf": "6e2b3a8841d022552f83cfa90149ff2044645723",
+  "lio": "c13c5de2b7c714f1a7242fb9867d41a9ead53c74",
+  "recipes": {
+    "rtk-slam": {
+      "case": "native",
+      "sha_cpp": "ccc852500ce403b4a6175047373bd455295184853e08258b34e83a6f34f829f7",
+      "sha_gate": "50e97ae70fb6c2ca0bd49ffb6c9d2b9137c544465d7237d517a1ac1ab07fd60e",
+      "stride": 4,
+      "IMU": 200,
+      "GNSS": 10,
+      "variant": "e2c_default",
+      "precheck_fixes": 3,
+      "quality": "recovery",
+      "alignment": "hold",
+      "delay": 0.08,
+      "init_max_dt": 0.02,
+      "graph_GNSS": [
+        "UnaryMeasurementXDAbsolute<V3,3> obs(\"GNSS_fixed\",10,\"gnss_antenna\",\"gnss_antenna_corrected\",RobustNorm::Huber(gnss_huber_),g.t,10.,z,sigma,\"hf_world\",\"hf_world\");"
+      ],
+      "source": "042ed37914c387ba1b189786db3a2f1afbf44b94",
+      "workflow_ref": "b1a8808b6a47dbce1d974720032dee353282e45e",
+      "workflow_path": ".github/workflows/v2-unified-p1-c3-rtk.yml",
+      "representative": "construction_seq1",
+      "lio_mode": "live",
+      "quality_semantics": "rtk_fixed_code4",
+      "admission": "legacy_reference",
+      "patches": [
+        [
+          "scripts/instrument_hf.py",
+          "ws/src/hf"
+        ],
+        [
+          "scripts/patch_alignment.py",
+          "ws/src/hf"
+        ],
+        [
+          "scripts/patch_c3_lifecycle.py",
+          "ws/src/hf"
+        ],
+        [
+          "scripts/patch_c3b_between.py",
+          "ws/src/hf"
+        ],
+        [
+          "scripts/patch_gravity.py",
+          "ws/src/super-lio"
+        ],
+        [
+          "experiments/run13e2br/patch_absolute_association.py",
+          "ws/src/hf"
+        ],
+        [
+          "experiments/run13e2cr2/patch_transport.py",
+          "ws/src/hf"
+        ],
+        [
+          "experiments/run13e2cr2r2/patch_startup.py",
+          "ws/src/super-lio"
+        ],
+        [
+          "experiments/run13rp1r/patch_replay.py",
+          "scripts/replay.sh"
+        ],
+        [
+          "experiments/run13e2d/patch_gravity_aligned_walk.py",
+          "ws/src/hf"
+        ],
+        [
+          "experiments/run13e3a/patch_audited_yaw.py",
+          "ws/src/hf"
+        ]
+      ],
+      "dependencies": {
+        "gtsam": "71a25ca36c084cbad1f872e812d6d97fbadfdb05",
+        "livox_sdk": "c0796f04c143143899c87a773d9f6b7136453c0b",
+        "livox_ros": "21445540f0d100dc86a7e6df312dd70bbdb4afdf"
+      }
+    },
+    "msn-de": {
+      "case": "run13",
+      "sha_cpp": "57aea46fbbf948be134b261f82b039298355237645d1c32d027da09ebd4cd414",
+      "sha_gate": "cd3ec1ea54cf8f5cc04e6d00e358c2950b8c38f0c64c949079b7fced1a48970c",
+      "stride": 4,
+      "IMU": 200,
+      "GNSS": 1,
+      "variant": "e2c_default",
+      "precheck_fixes": 3,
+      "quality": "recovery",
+      "alignment": "hold",
+      "delay": 0.08,
+      "init_max_dt": 0.02,
+      "graph_GNSS": [
+        "UnaryMeasurementXDAbsolute<V3,3> obs(\"GNSS_fixed\",static_cast<int>(gnss_rate_),\"gnss_antenna\",\"gnss_antenna_corrected\",RobustNorm::Huber(gnss_huber_),g.t,10.,z,sigma,\"hf_world\",\"hf_world\");"
+      ],
+      "source": "042ed37914c387ba1b189786db3a2f1afbf44b94",
+      "workflow_ref": "b1a8808b6a47dbce1d974720032dee353282e45e",
+      "workflow_path": ".github/workflows/v2-unified-p1-c3-msn.yml",
+      "representative": "06_1128_outdoor_campus",
+      "lio_mode": "live",
+      "quality_semantics": "rtklib_fixed_code1",
+      "admission": "legacy_reference",
+      "patches": [
+        [
+          "scripts/instrument_hf.py",
+          "ws/src/hf"
+        ],
+        [
+          "scripts/patch_alignment.py",
+          "ws/src/hf"
+        ],
+        [
+          "scripts/patch_c3_lifecycle.py",
+          "ws/src/hf"
+        ],
+        [
+          "scripts/patch_c3b_between.py",
+          "ws/src/hf"
+        ],
+        [
+          "scripts/patch_gravity.py",
+          "ws/src/super-lio"
+        ],
+        [
+          "experiments/run13e2br/patch_absolute_association.py",
+          "ws/src/hf"
+        ],
+        [
+          "experiments/run13e2cr2/patch_transport.py",
+          "ws/src/hf"
+        ],
+        [
+          "experiments/run13e2cr2r2/patch_startup.py",
+          "ws/src/super-lio"
+        ],
+        [
+          "experiments/run13rp1r/patch_replay.py",
+          "scripts/replay.sh"
+        ],
+        [
+          "experiments/run13e2d/patch_gravity_aligned_walk.py",
+          "ws/src/hf"
+        ],
+        [
+          "experiments/run13e3a/patch_audited_yaw.py",
+          "ws/src/hf"
+        ]
+      ],
+      "dependencies": {
+        "gtsam": "71a25ca36c084cbad1f872e812d6d97fbadfdb05",
+        "livox_sdk": "c0796f04c143143899c87a773d9f6b7136453c0b",
+        "livox_ros": "21445540f0d100dc86a7e6df312dd70bbdb4afdf"
+      }
+    },
+    "i2nav-robot": {
+      "case": "i2nav",
+      "sha_cpp": "852044e01ab1a086fd43576401be59dfedcaf02cc1b4aa7033de1da39b8fcc18",
+      "sha_gate": "c1a169494aef1db5c6fb61cf63e86e5c7b064d9c1246ffeb501c9c12fe2d62e0",
+      "stride": 5,
+      "IMU": 200,
+      "GNSS": 1,
+      "variant": "baseline",
+      "precheck_fixes": 2,
+      "quality": "recovery",
+      "alignment": "baseline",
+      "delay": "0.0",
+      "init_max_dt": 0.035,
+      "graph_GNSS": [
+        "UnaryMeasurementXDAbsolute<V3,3> obs(\"OEM7_position\",1,\"gnss_antenna\",\"gnss_antenna_corrected\",RobustNorm::Huber(gnss_huber_),g.t,10.,z,sigma,\"hf_world\",\"hf_world\");"
+      ],
+      "source": "b2e3378c238f8ba184e7be587a6ad7fe7a1e216f",
+      "workflow_ref": "b1a8808b6a47dbce1d974720032dee353282e45e",
+      "workflow_path": ".github/workflows/v2-unified-p1-c3-i2nav.yml",
+      "representative": "parking00",
+      "lio_mode": "live",
+      "quality_semantics": "navsat_valid_covariance_oem7",
+      "admission": "legacy_reference",
+      "patches": [
+        [
+          "scripts/instrument_hf.py",
+          "ws/src/hf"
+        ],
+        [
+          "scripts/patch_alignment.py",
+          "ws/src/hf"
+        ],
+        [
+          "scripts/patch_gravity.py",
+          "ws/src/super-lio"
+        ]
+      ],
+      "dependencies": {
+        "gtsam": "71a25ca36c084cbad1f872e812d6d97fbadfdb05",
+        "livox_sdk": "c0796f04c143143899c87a773d9f6b7136453c0b",
+        "livox_ros": "21445540f0d100dc86a7e6df312dd70bbdb4afdf"
+      }
+    },
+    "fpv2": {
+      "case": "fpv2",
+      "sha_cpp": "560e003db72548c59be9340ea93128bb4f55f8dfeb4162063c3dc0c2b51386ea",
+      "sha_gate": "cd3ec1ea54cf8f5cc04e6d00e358c2950b8c38f0c64c949079b7fced1a48970c",
+      "stride": 4,
+      "IMU": 100,
+      "GNSS": 2,
+      "variant": "baseline",
+      "precheck_fixes": 3,
+      "quality": "off",
+      "alignment": "baseline",
+      "delay": 0.08,
+      "init_max_dt": 0.06,
+      "graph_GNSS": [
+        "UnaryMeasurementXDAbsolute<V3,3> obs(\"GNSS_fixed\",static_cast<int>(gnss_rate_),\"gnss_antenna\",\"gnss_antenna_corrected\",RobustNorm::Huber(gnss_huber_),g.t,10.,z,sigma,\"hf_world\",\"hf_world\");"
+      ],
+      "source": "042ed37914c387ba1b189786db3a2f1afbf44b94",
+      "workflow_ref": "80e41e161bf8e40f00955d0e46b9e51d05802353",
+      "workflow_path": ".github/workflows/v2-fpv2-c6-f2b1.yml",
+      "representative": "ugv_transition00",
+      "lio_mode": "recorded",
+      "quality_semantics": "rtk_fix_type6_right_candidate",
+      "admission": "diagnostic_recorded",
+      "patches": [
+        [
+          "scripts/instrument_hf.py",
+          "ws/src/hf"
+        ],
+        [
+          "scripts/patch_alignment.py",
+          "ws/src/hf"
+        ],
+        [
+          "scripts/patch_c3_lifecycle.py",
+          "ws/src/hf"
+        ],
+        [
+          "scripts/patch_c3b_between.py",
+          "ws/src/hf"
+        ],
+        [
+          "scripts/patch_gravity.py",
+          "ws/src/super-lio"
+        ],
+        [
+          "experiments/run13e2br/patch_absolute_association.py",
+          "ws/src/hf"
+        ],
+        [
+          "experiments/run13e2cr2/patch_transport.py",
+          "ws/src/hf"
+        ],
+        [
+          "experiments/run13e2cr2r2/patch_startup.py",
+          "ws/src/super-lio"
+        ],
+        [
+          "experiments/run13rp1r/patch_replay.py",
+          "scripts/replay.sh"
+        ],
+        [
+          "experiments/run13e2d/patch_gravity_aligned_walk.py",
+          "ws/src/hf"
+        ],
+        [
+          "experiments/run13e3a/patch_audited_yaw.py",
+          "ws/src/hf"
+        ]
+      ],
+      "dependencies": {
+        "gtsam": "71a25ca36c084cbad1f872e812d6d97fbadfdb05",
+        "livox_sdk": "c0796f04c143143899c87a773d9f6b7136453c0b",
+        "livox_ros": "21445540f0d100dc86a7e6df312dd70bbdb4afdf"
+      }
+    },
+    "mag4d": {
+      "case": "mag4d",
+      "sha_cpp": "4d44d5516ced53a08c3f9ca54f6fcc33d0783c67aade977fe5da2961c77fb8c9",
+      "sha_gate": "50e97ae70fb6c2ca0bd49ffb6c9d2b9137c544465d7237d517a1ac1ab07fd60e",
+      "stride": 5,
+      "IMU": 200,
+      "GNSS": 1,
+      "variant": "baseline",
+      "precheck_fixes": 1,
+      "quality": "off",
+      "alignment": "baseline",
+      "delay": "0.0",
+      "init_max_dt": 0.08,
+      "graph_GNSS": [
+        "UnaryMeasurementXDAbsolute<V3,3> obs(\"GNSS_standalone\",1,\"gnss_antenna\",\"gnss_antenna_corrected\",RobustNorm::Huber(gnss_huber_),g.t,1.,z,sigma,\"hf_world\",\"hf_world\");"
+      ],
+      "source": "4b98d0eab2c3d151b385fbcb76c3c46cda4446cc",
+      "workflow_ref": "4b98d0eab2c3d151b385fbcb76c3c46cda4446cc",
+      "workflow_path": ".github/workflows/v2-mag4d-m8c2-r1.yml",
+      "representative": "campus_day_fwd_01",
+      "lio_mode": "live",
+      "quality_semantics": "standalone_valid_covariance",
+      "admission": "diagnostic_only",
+      "patches": [
+        [
+          "scripts/instrument_hf.py",
+          "ws/src/hf"
+        ],
+        [
+          "scripts/patch_alignment.py",
+          "ws/src/hf"
+        ],
+        [
+          "scripts/patch_gravity.py",
+          "ws/src/super-lio"
+        ]
+      ],
+      "dependencies": null
+    }
+  },
+  "artifacts": {
+    "c3-b4-b-rtk-construction_seq1-compact-attempt-1": {
+      "name": "c3-b4-b-rtk-construction_seq1-compact-attempt-1",
+      "id": 17881956657,
+      "expired": false,
+      "digest": "sha256:487d833d09ed43d2b9ae62a9e03171290e02ff97b60a580730c8d929012c3051",
+      "size": 13879,
+      "sha": "a2f507d5a4a685cd5ad3de30a9190b77070f8e5d",
+      "run": 51868644599
+    },
+    "c3-b4-b-campus-06_1128_outdoor_campus-compact-attempt-1": {
+      "name": "c3-b4-b-campus-06_1128_outdoor_campus-compact-attempt-1",
+      "id": 17881257893,
+      "expired": false,
+      "digest": "sha256:8b7d73e413a17f4f3c2a8e39af73769d7625002005ce2a7a5a61a4bf0351ae55",
+      "size": 14303,
+      "sha": "b6fcccdc64d611071638491da524ad341bc5bd17",
+      "run": 51868648893
+    },
+    "c3-b4-b-r2-i2nav-parking00-compact-attempt-1": {
+      "name": "c3-b4-b-r2-i2nav-parking00-compact-attempt-1",
+      "id": 17883433067,
+      "expired": false,
+      "digest": "sha256:16f0ac2e8a1ad8a2148f3b317c0b9c11ede0f8b8c6855d38b42d73814a9e74a7",
+      "size": 13830,
+      "sha": "1f658cabd86dab10dc87edac716747bb83a7c8c1",
+      "run": 51868653568
+    },
+    "v2-c6-f2b1-C2": {
+      "name": "v2-c6-f2b1-C2",
+      "id": 17838109173,
+      "expired": false,
+      "digest": "sha256:5f31996f58c6c7e8102225be6b53a5e849592741ec7d6c19cace903ca946e6b2",
+      "size": 8308045,
+      "sha": "80e41e161bf8e40f00955d0e46b9e51d05802353",
+      "run": 51754956709
+    },
+    "mag4d-m8c2-r1-circle": {
+      "name": "mag4d-m8c2-r1-circle",
+      "id": 17833552346,
+      "expired": false,
+      "digest": "sha256:8977614f58d66a710b1f51257c1d965bb68665007a5323af1c13f13144f76c47",
+      "size": 54436,
+      "sha": "4b98d0eab2c3d151b385fbcb76c3c46cda4446cc",
+      "run": 51741111743
+    },
+    "mag4d-m8c2-r1-campus": {
+      "name": "mag4d-m8c2-r1-campus",
+      "id": 17832827033,
+      "expired": false,
+      "digest": "sha256:c7cc86e8bcd5c5c9707440499bdf82e1fb26e8c2d865256ff1a9ce94fc8bfa13",
+      "size": 54866,
+      "sha": "4b98d0eab2c3d151b385fbcb76c3c46cda4446cc",
+      "run": 51741111743
+    },
+    "p1-d-acceptance": {
+      "name": "p1-d-acceptance",
+      "id": 17883917674,
+      "expired": false,
+      "digest": "sha256:5ec44f933f5ed7ace3fe8734b81213005a95db8e98dbae12b97dc103b77e61db",
+      "size": 451223,
+      "sha": "b1a8808b6a47dbce1d974720032dee353282e45e",
+      "run": 51876534970
+    },
+    "c3-b4-c-evidence": {
+      "name": "c3-b4-c-evidence",
+      "id": 17817196681,
+      "expired": false,
+      "digest": "sha256:c3b339f879bd6f13cf04b795d7ae50b837173f23e6dca8eba3d4fe9c730f7afb",
+      "size": 3626769,
+      "sha": "6603d8bc3554019b99658ee36f2084df1cbffe9c",
+      "run": 51705439882
+    },
+    "c3-b4-d-report": {
+      "name": "c3-b4-d-report",
+      "id": 17817545796,
+      "expired": false,
+      "digest": "sha256:b9eabe3006979eb49748097a6a9cda0faeffa9cf9cd00939b0a35c4950ebecc6",
+      "size": 24986,
+      "sha": "3d0be4feaa02f980615689b2dbd5e676335eb000",
+      "run": 51705994208
+    }
+  },
+  "promotion": false
+}

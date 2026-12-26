@@ -5,9 +5,13 @@ Sources: feature/v2-06-c6-a-fpv2-inventory and experiment/v2-benchmark-mag4d. Do
 Inventory actual checkout refs, patches (including inline workflow edits), adapter source, runtime parameters, dependencies, binary and input receipts for each existing baseline track. Missing historical fingerprints remain unknown. Compare FPV2/Mag4D runtime variants separately. Gate: reviewed per-track manifest and reproducible build recipe.
 ## P1 — data-only integration
 Import dataset contracts, access, conversion, reference, calibration, replay and evaluation assets; quarantine candidate fusion workflows/overlays. Gate: no change to existing three-track runtime recipes; data smoke tests and original baseline regression.
-## P2 — common adapter
-Explicit configurable 2 Hz RTK and standalone GNSS support, quality/covariance and initialization policies; preserve legacy defaults. Unit tests for timing, covariance, heading, factor association and isolation. No promotion without regression. Keep candidate lever and reference uncertainties explicit.
+## P2 — unified implementation (reviewed 2026-12-26)
+- P2-A: [source and historical evidence freeze](p2a/README.md), five pinned recipes, 17 exact historical cases, strict P1-D association receipt. No algorithm changes.
+- P2-B: one candidate program, RTK Construction01 then MSN Campus06, reuse shared Gate while preserving explicit compatibility profiles.
+- P2-C: i2Nav compatibility and separate graph association migration; Parking00 continuity, Building00/Street02 timing exceptions.
+- P2-D: FPV2 2 Hz recorded candidate and Mag4D standalone diagnostic; 5 Hz synthetic only; explicit lever/reference uncertainty.
+- P2-E: build once, same program and HF library, run 17 original sequences at 1x; preserve 102 RMSE checks and samples, strict 25 ms target, repeatability and continuity. No promotion.
 ## P3 — five-dataset benchmark
 Parallel paired LIO/HF runs with matched inputs and evaluation windows; distinguish recorded LIO from live LIO. Report 3D/XY/Z RMSE, coverage, continuity, association and provenance. Existing 17 sequences retain max(0.01m,5% historical) RMSE tolerance and sample counts; retain strict association gate and known exceptions. New datasets remain diagnostic until calibration/reference/quality gates pass.
 ## Status
-P0 started; P1–P3 blocked by preceding gates. No changes to main or existing algorithm behavior.
+P0 and P1 representative gates complete (P1-D run 51876534970). P2-A submitted for source/evidence validation. P2-B native implementation gated on review of P2-A. P3 pending. No changes to main or existing algorithm behavior.

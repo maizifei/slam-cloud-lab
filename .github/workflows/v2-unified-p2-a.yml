@@ -1,0 +1,84 @@
+name: V2 Unified P2-A
+on:
+  push:
+    branches: [feature/v2-unified-fusion-baseline]
+    paths:
+      - '.github/workflows/v2-unified-p2-a.yml'
+      - 'v2/unified_fusion/p2a/**'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {dataset: rtk-slam, sequence: construction_seq1}
+          - {dataset: msn-de, sequence: 06_1128_outdoor_campus}
+          - {dataset: i2nav-robot, sequence: parking00}
+          - {dataset: fpv2, sequence: ugv_transition00}
+          - {dataset: mag4d, sequence: campus_day_fwd_01}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Restore pinned effective source and compare historical adapter locks
+        env:
+          DATASET: ${{ matrix.dataset }}
+          SEQUENCE: ${{ matrix.sequence }}
+        run: |
+          python3 -c 'import yaml; print(yaml.__version__)' || python3 -m pip install --user PyYAML==6.0.2
+          python3 v2/unified_fusion/p2a/reconstruct.py --dataset "$DATASET" --sequence "$SEQUENCE" --out evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p2a-source-${{ matrix.dataset }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
+  evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Preserve frozen tree
+        run: |
+          git diff --name-only 2d4100b3383decf802b994a4c5e7d66e152797d5 HEAD > /tmp/changes
+          python3 -c 'from pathlib import Path; assert all(p.startswith(("v2/unified_fusion/",".github/workflows/v2-unified-")) for p in Path("/tmp/changes").read_text().splitlines())'
+      - name: Verify historical artifacts and 17 exact case mappings
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -c 'import yaml; print(yaml.__version__)' || python3 -m pip install --user PyYAML==6.0.2
+          python3 v2/unified_fusion/p2a/evidence.py evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p2a-evidence
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
+  acceptance:
+    needs: [source, evidence]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: p2a-*
+          path: collected
+      - name: Check all five reconstructed sources and historical evidence
+        run: python3 v2/unified_fusion/p2a/aggregate.py collected
+      - uses: actions/upload-artifact@v4
+        with:
+          name: p2a-acceptance
+          path: p2a-acceptance.json
+          if-no-files-found: error
+          retention-days: 90
