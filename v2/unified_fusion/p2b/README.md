@@ -20,6 +20,7 @@ The compatibility policy is explicitly declared and checked against configured G
 
 ## P2-B2
 - Replay MSN Campus06 at 1x using the exact archived unified executable and HF library identity (B1 artifact 17885509510), the 1 Hz profile and independent legacy control on the same underlay. Archive SHA256SUMS are pinned in this directory. Candidate is never recompiled. Verify all 147 linked-object hashes and executables after restore, after data setup and after playback. Both arms must pass the existing compatibility/strict factor/582-reference-epoch historical gates. MSN reference is conditional, not independent truth.
-- Keep P2-C blocked until actual replay results pass.
+- PASS — run 51891519399, 14/14 gates. All 147 linked-object hashes match B1; 304 common Gate epochs, 6 differing state/reason epochs accepted by both, 5,820 exact Hold decisions and actual factor epochs identical. See [P2-B2 results](../P2_B2_RESULTS.json) for the covariance timing risk.
+- Historical P2-B reproduction is pinned at commit 15f092afefa70349d9baba0a0c2362e75f7bd1df; the owned runtime and frozen test set below are extended in P2-C1. For exact historical runs use that revision rather than the evolving branch.
 
 No promotion or change to main. P2-C/P2-D add profiles and contracts only after P2-B passes.

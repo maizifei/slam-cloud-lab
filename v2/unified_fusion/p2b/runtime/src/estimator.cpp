@@ -6,6 +6,8 @@
 #include <cmath>
 #include "long_alignment.h"
 #include "compatibility_profile.h"
+#include "fix_admission.h"
+#include "hf_observation_capabilities.h"
 #include "hold_clock.h"
 #include "vertical_weight.h"
 #include <deque>
@@ -107,6 +109,9 @@ class Estimator : public HolisticFusionRos2 {
         declare_parameter("adapter.gnss_gate_profile",std::string("")),
         declare_parameter("adapter.gnss_rate_hz",0.0));
     quality_.profile=compatibility_.quality;
+    strict_cov_=declare_parameter("adapter.i2nav_strict_cov",false);
+    if(strict_cov_ && compatibility_.evidence!=unified_fusion::FixEvidence::ValidStatusAndCovariance)
+      throw std::runtime_error("strict covariance requires valid-status/covariance evidence");
     hold_clock_.outage_s=compatibility_.hold_outage_s;
     // Zero preserves the original scheduling; a positive sensor-time delay is an isolated P1 ablation.
     factor_delay_=declare_parameter("adapter.factor_delay_s",0.0);
@@ -168,6 +173,16 @@ class Estimator : public HolisticFusionRos2 {
       policy.flush();
       if(!policy)throw std::runtime_error("failed unified policy receipt");
     }
+    {
+      std::ofstream policy(dir+"/observation_policy_receipt.json");
+      policy<<std::setprecision(17)<<"{\"continuity_distance_m\":"<<compatibility_.continuity_distance_m
+            <<",\"valid_status_and_covariance\":"<<(compatibility_.evidence==unified_fusion::FixEvidence::ValidStatusAndCovariance?"true":"false")
+            <<",\"strict_post_lock\":"<<(strict_cov_?"true":"false")
+            <<",\"transport\":\""<<(compatibility_.transport==unified_fusion::Transport::LegacyBestEffort?"legacy_best_effort":"reliable_receipt")
+            <<"\",\"factor_label\":\""<<compatibility_.factor_label<<"\",\"alignment\":\""<<alignment_policy_
+            <<"\",\"precheck_fixes\":"<<recovery_<<",\"init_max_dt_s\":"<<max_dt_<<"}\n";
+      policy.flush();if(!policy)throw std::runtime_error("failed observation policy receipt");
+    }
     lio_.open(dir+"/lio_local.tum"); local_.open(dir+"/hf_local.tum"); global_.open(dir+"/traj_online.txt");
     anchor_log_.open(dir+"/anchor_events.csv");
     anchor_log_<<std::setprecision(17)<<"timestamp,event,n,span,minor,major,rms,sigma,tgt_qx,tgt_qy,tgt_qz,tgt_qw\n";
@@ -201,7 +216,10 @@ class Estimator : public HolisticFusionRos2 {
     Pose a=Pose::Identity(),b=Pose::Identity(); a.translation()=antenna_;b.translation()=base_;
     t->set_T_frame1_frame2_andInverse("imu","gnss_antenna",a);
     t->set_T_frame1_frame2_andInverse("imu","base_center",b);
-    odom_sub_=create_subscription<Odom>("/lio/odom",rclcpp::QoS(100).reliable(),[this](Odom::ConstSharedPtr m){
+    rclcpp::QoS observation_qos(100);
+    if(compatibility_.transport==unified_fusion::Transport::LegacyBestEffort) observation_qos.best_effort();
+    else observation_qos.reliable();
+    odom_sub_=create_subscription<Odom>("/lio/odom",observation_qos,[this](Odom::ConstSharedPtr m){
       double ts=stamp(m->header.stamp);if(ts<=last_lio_)return;last_lio_=ts;
       Pose T=pose(*m);write(lio_,ts,T); ++lio_count_;
       if(c1_diagnostics_ || reserve_fixes_ || quality_.mode==rtk_quality::Mode::Recovery){
@@ -217,32 +235,49 @@ class Estimator : public HolisticFusionRos2 {
         drainLio();
       }else submitLio(ts,T);
     });
-    gnss_sub_=create_subscription<Fix>("/rtk/fixed",rclcpp::QoS(100).reliable(),[this](Fix::ConstSharedPtr m){
-      static std::ofstream receipt([]() -> std::string {
+    gnss_sub_=create_subscription<Fix>("/rtk/fixed",observation_qos,[this](Fix::ConstSharedPtr m){
+      ++gnss_seen_;
+      static std::ofstream receipt([this]() -> std::string {
         const char* dir=std::getenv("HF_E2CR2R2_TRACE_DIR");
-        if (!dir) throw std::runtime_error("missing R2R2 trace directory");
-        return std::string(dir)+"/gnss_received_ns.txt";
+        if (!dir && compatibility_.transport!=unified_fusion::Transport::LegacyBestEffort)
+          throw std::runtime_error("missing R2R2 trace directory");
+        return (dir?std::string(dir):outdir_)+"/gnss_received_ns.txt";
       }());
       if (!receipt) throw std::runtime_error("R2R2 receipt trace failed");
       receipt << (static_cast<std::int64_t>(m->header.stamp.sec)*1000000000LL
                   + m->header.stamp.nanosec) << '\n';
 
-      if(!std::isfinite(m->latitude)||!std::isfinite(m->longitude)||!std::isfinite(m->altitude))return;
-      double ts=stamp(m->header.stamp);if(ts<=last_fix_)return;
+      if(compatibility_.evidence==unified_fusion::FixEvidence::ValidStatusAndCovariance){
+        Eigen::Matrix3d C;
+        for(int i=0;i<3;i++)for(int j=0;j<3;j++)C(i,j)=m->position_covariance[3*i+j];
+        const auto verdict=unified_fusion::covarianceFix(m->status.status,m->latitude,m->longitude,m->altitude,
+            m->position_covariance_type!=Fix::COVARIANCE_TYPE_UNKNOWN,C,locked_,strict_cov_);
+        if(verdict!=unified_fusion::FixAdmission::Accept){
+          ++gnss_rejected_;if(verdict==unified_fusion::FixAdmission::StrictPostLock)++strict_rejected_;return;
+        }
+      }else if(!std::isfinite(m->latitude)||!std::isfinite(m->longitude)||!std::isfinite(m->altitude)){
+        ++gnss_rejected_;return;
+      }
+      double ts=stamp(m->header.stamp);if(ts<=last_fix_){++gnss_nonmonotonic_;return;}
       V3 enu=geo_.enu(*m);
-      bool continuous=ts-last_fix_<=compatibility_.continuity_s && (enu-last_enu_).norm()<2.;
+      bool continuous=ts-last_fix_<=compatibility_.continuity_s && (enu-last_enu_).norm()<compatibility_.continuity_distance_m;
       consecutive_=continuous?consecutive_+1:1;last_fix_=ts;last_enu_=enu;
-      if(consecutive_<recovery_)return;
+      if(consecutive_<recovery_){++gnss_waiting_;return;}++gnss_admitted_;
       last_raw_eligible_fix_=ts;
       if(!locked_ || quality_.mode==rtk_quality::Mode::Off) last_reliable_fix_=ts;
-      pending_.push_back({ts,enu,*m}); if(pending_.size()>100)pending_.pop_front();
+      pending_.push_back({ts,enu,*m}); if(pending_.size()>100){++gnss_queue_drop_;pending_.pop_front();}
       processFixes();
     });
     global_pub_=create_publisher<Odom>("/rtk/fused_enu",10);
   }
   ~Estimator() override {
     std::ofstream s(outdir_+"/adapter_summary.json");
-    s<<"{\"lio_received\":"<<lio_count_<<",\"lio_submitted\":"<<lio_submitted_<<",\"gnss_submitted\":"<<gnss_submitted_<<",\"global_samples\":"<<global_count_<<",\"heading_locked\":"<<(locked_?"true":"false")<<"}\n";
+    s<<"{\"lio_received\":"<<lio_count_<<",\"lio_submitted\":"<<lio_submitted_<<",\"gnss_submitted\":"<<gnss_submitted_<<",\"global_samples\":"<<global_count_<<",\"heading_locked\":"<<(locked_?"true":"false")
+     <<",\"gnss_seen\":"<<gnss_seen_<<",\"gnss_rejected\":"<<gnss_rejected_
+     <<",\"gnss_waiting\":"<<gnss_waiting_<<",\"gnss_admitted\":"<<gnss_admitted_
+     <<",\"gnss_matched\":"<<gnss_matched_<<",\"strict_rejected\":"<<strict_rejected_
+     <<",\"gnss_nonmonotonic\":"<<gnss_nonmonotonic_<<",\"gnss_queue_drop\":"<<gnss_queue_drop_
+     <<",\"gnss_pending_at_shutdown\":"<<pending_.size()<<",\"lio_pending_at_shutdown\":"<<pending_lio_.size()<<"}\n";
   }
  protected:
   void publishState(const std::shared_ptr<SafeIntegratedNavState>& st,
@@ -323,14 +358,13 @@ class Estimator : public HolisticFusionRos2 {
     const V6& effective_walk=(locked_ && t>heading_lock_t_) ? post_lock_walk_ : walk_;
     UnaryMeasurementXDAbsolute<Pose,6> obs("LioAbsolute",10,"imu","imu_corrected",
       RobustNorm::Huber(lio_huber_),t,10.,T,pose_sigma_,"lio_world","hf_world",align_sigma_,effective_walk);
-    obs.gravityAlignedReferenceWalk=gravity_aligned_walk_;
-    obs.referenceAlignmentPhaseShiftS=phase_shift_;
+    unified_fusion::setReferenceOptions(obs,gravity_aligned_walk_,phase_shift_,false);
     if(alignment_policy_!="baseline" && locked_ && last_reliable_fix_>0){
       const bool outage=hold_clock_.outage(t,last_reliable_fix_,last_raw_eligible_fix_,in_outage_);
       // One LIO measurement at the rising Hold edge. No new GNSS factor, no prior.
       // Graph-level logging verifies that the request actually creates a key.
       const bool boundary=force_boundary_key_ && outage && !in_outage_;
-      obs.forceReferenceKeyframe=boundary;
+      unified_fusion::setReferenceOptions(obs,gravity_aligned_walk_,phase_shift_,boundary);
       hold_log_<<t<<","<<int(outage)<<","<<last_fix_<<","<<last_raw_eligible_fix_<<","<<last_reliable_fix_
                <<","<<last_submitted_fix_<<","<<last_quality_trusted_fix_<<","<<int(boundary)<<"\n";
       obs.holdReferenceKeyframe=outage;
@@ -383,7 +417,7 @@ class Estimator : public HolisticFusionRos2 {
       double alpha=(g.t-a.first)/(b.first-a.first);Pose P=Pose::Identity();
       P.translation()=(1-alpha)*a.second.translation()+alpha*b.second.translation();
       P.linear()=Eigen::Quaterniond(a.second.linear()).slerp(alpha,Eigen::Quaterniond(b.second.linear())).toRotationMatrix();
-      V3 w=P*antenna_;
+      V3 w=P*antenna_; ++gnss_matched_;
       if(!locked_){
         pairs_.push_back({g.t,w,g.e});
         while(pairs_.size()>2&&g.t-pairs_.front().t>60.)pairs_.pop_front();
@@ -473,7 +507,7 @@ class Estimator : public HolisticFusionRos2 {
         V3 lo=V3::Zero();double age=-1.;const bool valid=lioAntennaAt(g.t,lo,age);
         c1_log(lo,age,valid,true,false,true,false,"raw");
       }
-      UnaryMeasurementXDAbsolute<V3,3> obs("GNSS_fixed",static_cast<int>(compatibility_.rate_hz),"gnss_antenna","gnss_antenna_corrected",RobustNorm::Huber(gnss_huber_),g.t,10.,z,sigma,"hf_world","hf_world");
+      UnaryMeasurementXDAbsolute<V3,3> obs(std::string(compatibility_.factor_label),static_cast<int>(compatibility_.rate_hz),"gnss_antenna","gnss_antenna_corrected",RobustNorm::Huber(gnss_huber_),g.t,10.,z,sigma,"hf_world","hf_world");
       addUnaryPosition3AbsoluteMeasurement(obs);++gnss_submitted_;
       last_submitted_fix_=g.t;
       diag_<<std::setprecision(15)<<g.t<<",gnss_submitted,"<<(z-w).norm()<<"\n";diag_.flush();
@@ -518,6 +552,9 @@ class Estimator : public HolisticFusionRos2 {
   double heading_lock_t_=-1.;
   double last_lio_=-1,last_fix_=-1,last_export_=-1,min_span_,max_rmse_,max_yaw_delta_,max_dt_,lio_huber_,gnss_huber_;
   unified_fusion::CompatibilityProfile compatibility_{};
+  bool strict_cov_=false;
+  size_t gnss_seen_=0,gnss_rejected_=0,gnss_waiting_=0,gnss_admitted_=0,gnss_matched_=0,strict_rejected_=0;
+  size_t gnss_nonmonotonic_=0,gnss_queue_drop_=0;
   double last_opt_=-1.,factor_delay_=0.;
   int min_samples_,recovery_,consecutive_=0;bool locked_=false;size_t lio_count_=0,lio_submitted_=0,gnss_submitted_=0,global_count_=0;
 };

@@ -1,0 +1,12 @@
+# P2-C1 — unified i2Nav adapter parity, before HF association migration
+
+Entry gates: P2-B1/B2 passed and B2 reused the exact B1 candidate binary and linked libraries. See the parent results files. B2 covariance report timing / NIS divergence is retained as a risk, not tuned away.
+
+## Scope
+- Extend the **same owned C++ adapter** in `../p2b/runtime`; no new per-dataset estimator source, no change to the shared GNSS Gate or historical default.
+- Explicit `i2nav_1hz_legacy` profile: OEM7 valid NavSatFix status (not a fixed ambiguity assertion), known positive-definite covariance and historical diagonal limits; 1.6 s and 8 m continuity, two-fix precheck; canonical I2Nav1HzLegacy recovery policy (five epochs, 3.9 s, existing ramp). Retain OEM7_position factor label for trace compatibility.
+- Preserve the exact qualified i2Nav HF core with 200 Hz IMU / 5-sample stride, QR, old HF API, legacy best-effort QoS, zero factor delay, baseline alignment/no Hold. Optional HF API capabilities are checked rather than silently enabling unsupported behavior.
+- Fixed tape: three profiles, 60 epochs per profile, exact Gate decision/weight/state comparison to frozen fixtures; admission boundary and old/new HF capability tests. Local C++ smoke passed, native ROS/HF compilation is still an Actions gate.
+- Candidate is built once against old underlay; compare executables and linked-object SHA256s, require same underlying library/frontend but different adapter binary. Replay both arms at actual 1x on the same exact D2 normalized Parking00 data, immutable sensor inputs, truth readable only by evaluator after process shutdown.
+- Check explicit parameters and actual policy receipts, GNSS received/admitted counters, Gate, submitted and actual factors, strict 25 ms, no Hold, same-epoch trajectory distance and frozen 10,909 paired reference samples with all six LIO/HF historical RMSE gates. Candidate records exact header-time receipts; legacy internal callback timestamps are not known, monitor evidence is not proof of internal parity. No reference feedback, no alignment/timing retuning, no ATE alignment substitution.
+- If native compile or parity fails, use logs and raw evidence to resolve C1 without weakening gates. C2 separately addresses migration of old graph association to common HF underlay, including Building00 / Street02 known timing exceptions and Parking00 recheck. Reverify all profiles on one binary/common HF only after C2. Not a promotion.

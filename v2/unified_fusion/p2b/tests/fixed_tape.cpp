@@ -1,10 +1,15 @@
 #include "compatibility_profile.h"
 #include "hold_clock.h"
+#include "fix_admission.h"
+#include "hf_observation_capabilities.h"
 #define rtk_quality frozen_native
 #include "legacy_native_gate.h"
 #undef rtk_quality
 #define rtk_quality frozen_msn
 #include "legacy_msn_gate.h"
+#undef rtk_quality
+#define rtk_quality frozen_i2nav
+#include "legacy_i2nav_gate.h"
 #undef rtk_quality
 #define hold_clock frozen_hold
 #include "legacy_native_hold.h"
@@ -59,15 +64,20 @@ void tape(OldGate old,OldMode recovery,const unified_fusion::CompatibilityProfil
 }
 int main(){
   using unified_fusion::select;
-  auto fast=select("native_10hz",10.), slow=select("msn_1hz_legacy",1.);
+  auto fast=select("native_10hz",10.), slow=select("msn_1hz_legacy",1.), oem=select("i2nav_1hz_legacy",1.);
   assert(fast.continuity_s==.25 && fast.hold_outage_s==.5 && fast.healthy_state_s==.1 && fast.healthy_report_s==.3);
   assert(slow.continuity_s==1.5 && slow.hold_outage_s==1.5 && slow.healthy_state_s==1. && slow.healthy_report_s==1.2);
-  for(const auto& [name,rate]:std::vector<std::pair<std::string,double>>{{"",10.},{"compat",10.},{"native_10hz",1.},{"msn_1hz_legacy",10.},{"i2nav_1hz_legacy",1.},{"native_10hz",0.}}){
+  for(const auto& [name,rate]:std::vector<std::pair<std::string,double>>{{"",10.},{"compat",10.},{"native_10hz",1.},{"msn_1hz_legacy",10.},{"i2nav_1hz_legacy",10.},{"native_10hz",0.}}){
     bool rejected=false;try{select(name,rate);}catch(const std::invalid_argument&){rejected=true;}assert(rejected);
   }
   tape(frozen_native::Gate{},frozen_native::Mode::Recovery,fast,frozen_native::predictionCov);
   frozen_msn::Gate old;old.max_gap=1.5;old.max_step=1.5;old.recovery_window=2.;old.recovery_samples=3;
   tape(old,frozen_msn::Mode::Recovery,slow,frozen_msn::predictionCov);
+  assert(oem.continuity_s==1.6 && oem.continuity_distance_m==8. && oem.factor_label=="OEM7_position");
+  assert(oem.evidence==unified_fusion::FixEvidence::ValidStatusAndCovariance && oem.transport==unified_fusion::Transport::LegacyBestEffort);
+  assert(fast.continuity_distance_m==2. && slow.continuity_distance_m==2. && fast.factor_label==slow.factor_label);
+  frozen_i2nav::Gate i2;i2.nominal_period=1.;
+  tape(i2,frozen_i2nav::Mode::Recovery,oem,frozen_i2nav::predictionCov);
   for(const auto* p:{&fast,&slow}){
     hold_clock::Clock c;c.outage_s=p->hold_outage_s;c.configure("raw_entry_trusted_exit",{});
     frozen_hold::Clock f;f.configure("raw_entry_trusted_exit",{});
@@ -77,5 +87,41 @@ int main(){
     }
   }
   assert(rtk_quality::selfTest() && hold_clock::selfTest());
-  std::cout<<"Fixed tape PASS: both explicit profiles and invalid-profile rejection\n";
+  using A=unified_fusion::FixAdmission;
+  auto check=[&](int status,double lat,double lon,double alt,bool known,M3 C,bool locked,bool strict){
+    auto got=unified_fusion::covarianceFix(status,lat,lon,alt,known,C,locked,strict);
+    // Frozen historical input admission logic (no frequency inference or RTK claim).
+    A expected=A::Accept;
+    if(status<0 || !std::isfinite(lat)||!std::isfinite(lon)||!std::isfinite(alt)||std::abs(lat)>90||std::abs(lon)>180)
+      expected=A::InvalidCoordinatesOrStatus;
+    else if(!known||!C.allFinite())expected=A::UnknownOrNonfiniteCovariance;
+    else {
+      C=(.5*(C+C.transpose())).eval();Eigen::SelfAdjointEigenSolver<M3> eig(C);
+      if(eig.info()!=Eigen::Success||eig.eigenvalues().minCoeff()<=0.||C(0,0)>25.||C(1,1)>25.||C(2,2)>100.)
+        expected=A::CovarianceBoundOrNonpositive;
+      else if(locked&&strict&&(C(0,0)>.25||C(1,1)>.25||C(2,2)>1.))expected=A::StrictPostLock;
+    }
+    assert(got==expected);return got;
+  };
+  M3 good=M3::Identity(),bad=good;bad(0,1)=bad(1,0)=2.;
+  const double nan=std::numeric_limits<double>::quiet_NaN();
+  assert(check(0,30,120,10,true,good,false,false)==A::Accept);
+  assert(check(-1,30,120,10,true,good,false,false)==A::InvalidCoordinatesOrStatus);
+  assert(check(0,91,120,10,true,good,false,false)==A::InvalidCoordinatesOrStatus);
+  assert(check(0,90,180,10,true,good,false,false)==A::Accept);
+  assert(check(0,30,120,nan,true,good,false,false)==A::InvalidCoordinatesOrStatus);
+  assert(check(0,30,120,10,false,good,false,false)==A::UnknownOrNonfiniteCovariance);
+  assert(check(0,30,120,10,true,bad,false,false)==A::CovarianceBoundOrNonpositive);
+  bad=good;bad(2,2)=100.01;assert(check(0,30,120,10,true,bad,false,false)==A::CovarianceBoundOrNonpositive);
+  bad(2,2)=nan;assert(check(0,30,120,10,true,bad,false,false)==A::UnknownOrNonfiniteCovariance);
+  assert(check(0,30,120,10,true,good,true,true)==A::StrictPostLock);
+  assert(check(0,30,120,10,true,good,false,true)==A::Accept);
+  assert(check(0,30,120,10,true,good,true,false)==A::Accept);
+  // API fields absent in the historical HF must reject requested non-default features.
+  struct OldAPI{};OldAPI api;unified_fusion::setReferenceOptions(api,false,0.,false);
+  for(int i=0;i<3;i++){bool reject=false;try{unified_fusion::setReferenceOptions(api,i==0,i==1?.1:0.,i==2);}catch(const std::runtime_error&){reject=true;}assert(reject);}
+  struct NewAPI{bool gravityAlignedReferenceWalk=false,forceReferenceKeyframe=false;double referenceAlignmentPhaseShiftS=0.;};
+  NewAPI newapi;unified_fusion::setReferenceOptions(newapi,true,.2,true);
+  assert(newapi.gravityAlignedReferenceWalk && newapi.forceReferenceKeyframe && newapi.referenceAlignmentPhaseShiftS==.2);
+  std::cout<<"Fixed tape PASS: three explicit profiles, 12 OEM7 admission boundaries and old/new HF API capability checks\n";
 }
