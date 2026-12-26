@@ -21,3 +21,7 @@ See [machine-readable contract](benchmark-contract.json) and [source locks](asse
 3. Map-2: map-first M vs initialized H, map replay then asynchronous matcher. No false lock on frozen negatives; verify local output and raw global correction. Require separate startup success and paired accuracy metrics.
 4. Map-3: G/F/M and both initialization orders, joint GNSS/map integrity, source-age, association, map conflict and GNSS recovery. Assess common-source hold after controlled ablation.
 5. Map-4: full/light inventory × continual/on-demand matching, cache and timing, independent scene and deployment qualification. Preserve reference masks; report coverage, precision, continuity, cost and all runs. No direct global feedback to LIO in initial releases.
+
+## Map-0 first CI and R1
+
+Map-0-B and C passed with [actual compact receipts](MAP0_FIRST_CI_RESULTS.json). A stopped at cross-run REST ZIP HTTP 401 before auditing. R1 resolves and checks every artifact metadata ID, run, name, digest and bytes, restores with the repository-established actions/download-artifact@v4, verifies all extracted file path/size/SHA256 identities via the locked tree hashes, and repeats the same audit only. It does not rerun B/C.

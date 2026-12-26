@@ -11,27 +11,33 @@ def read(p):return json.loads(p.read_text())
 def write(p,x):
     p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(x,indent=2,allow_nan=False)+'\n')
 def ck(p,h):assert p.is_file() and sha(p)==h, str(p)
+def extracted_receipt(d,x):
+    rows=[]
+    for p in sorted(d.rglob('*')):
+        assert not p.is_symlink(),str(p)
+        if p.is_file():rows.append([p.relative_to(d).as_posix(),p.stat().st_size,sha(p)])
+    assert len(rows)==x['extracted_file_count']
+    assert sum(r[1] for r in rows)==x['extracted_bytes']
+    assert hashlib.sha256(json.dumps(rows,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()==x['extracted_tree_sha256'],str(d)
+
 def fetch(alias,root):
     x=LOCK['artifacts'][alias]
     z=root/(alias+'.zip')
-    if not z.exists():
-        base='https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/artifacts/'+str(x['id'])
-        hdr={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json'}
-        with urllib.request.urlopen(urllib.request.Request(base,headers=hdr),timeout=60) as f:m=json.load(f)
-        assert m['id']==x['id'] and m['digest']==x['digest'] and not m['expired']
-        if 'run' in x:assert m['workflow_run']['id']==x['run'] and m['name']==x['name']
-        # curl removes the authorization header on the signed cross-origin redirect.
-        subprocess.run(['curl','-fsSL','--retry','3','--max-time','300','-H',hdr['Authorization'],base+'/zip','-o',str(z)],check=True,stdout=subprocess.DEVNULL)
-    assert z.stat().st_size==x['bytes']
-    ck(z,x['digest'].split(':')[1])
     d=root/alias
-    d.mkdir(exist_ok=True)
-    with zipfile.ZipFile(z) as f:
-        assert sum(i.file_size for i in f.infolist())<512*1024**2
-        for i in f.infolist():
-            p=pathlib.PurePosixPath(i.filename)
-            assert not p.is_absolute() and '..' not in p.parts and '\\' not in i.filename and (i.external_attr>>16)&0o170000!=0o120000
-        f.extractall(d)
+    if z.exists():
+        assert z.stat().st_size==x['bytes']
+        ck(z,x['digest'].split(':')[1])
+        d.mkdir(exist_ok=True)
+        with zipfile.ZipFile(z) as f:
+            assert sum(i.file_size for i in f.infolist())<512*1024**2
+            for i in f.infolist():
+                p=pathlib.PurePosixPath(i.filename)
+                assert not p.is_absolute() and '..' not in p.parts and chr(92) not in i.filename and (i.external_attr>>16)&0o170000!=0o120000
+            f.extractall(d)
+    else:
+        assert d.is_dir(),f'missing restored artifact {alias}'
+    extracted_receipt(d,x)
+    print(f'{alias}: verified {x["extracted_file_count"]} extracted files',flush=True)
     return d
 
 def controls(seq,root):
