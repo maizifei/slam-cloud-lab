@@ -1,0 +1,307 @@
+{
+  "run": 51963819283,
+  "runtime_artifact": 17915755457,
+  "runtime_sha256": "b85e64e83253aaf19ca83080c97cf5362dd4781c01c43a954e455260bcec03d7",
+  "artifacts": {
+    "off": 17918780593,
+    "recovery": 17917713920
+  },
+  "same_exact_callback_tapes": true,
+  "passed": true,
+  "arms": {
+    "off": {
+      "stage": "P2-D1-R1",
+      "dataset": "fpv2",
+      "sequence": "ugv_transition00",
+      "arm": "off",
+      "recorded_lio": true,
+      "formal_admission": false,
+      "lever_verified": false,
+      "reference_evaluation": false,
+      "input": {
+        "physical_db_sha256": "9c19ea4bdcfa91cd3df569ab5a537254380526ef116f7bd82962e209a72b02e0",
+        "canonical_cdr_sha256": "0368650db1afac7293fd8e3d8896d9217b8219f37e51e321b85c1f0e1194a38f",
+        "topics": {
+          "/os_cloud_node/imu/data_raw": {
+            "count": 49198,
+            "median_interval_s": 0.010015525,
+            "min_interval_s": 6.302e-06,
+            "max_interval_s": 0.034083023000000004,
+            "max_abs_record_header_s": 0.028484686000000002,
+            "header_sha256": "dd0e1d0af13824ba6b67c2217f76ab7dbe0c10df1831c94731e19970c0729f07"
+          },
+          "/rtk/fixed": {
+            "count": 209,
+            "median_interval_s": 0.4987478275,
+            "min_interval_s": 0.38875837700000004,
+            "max_interval_s": 1.9893705650000002,
+            "max_abs_record_header_s": 0.0,
+            "header_sha256": "03472959b40dd7eda68f1545d2b765b8eae52b93f24b178ef18bb670b9db3d1e"
+          },
+          "/lio/odom": {
+            "count": 4911,
+            "median_interval_s": 0.100010157,
+            "min_interval_s": 0.08698678,
+            "max_interval_s": 0.113401175,
+            "max_abs_record_header_s": 0.0,
+            "header_sha256": "82dde66137baae37d44c2a69c6cb489c17b203c2a7cac4f493833ac5b577f184"
+          }
+        },
+        "reference_excluded": true,
+        "quality_clock_causal_verified": false
+      },
+      "callbacks": {
+        "/os_cloud_node/imu/data_raw": {
+          "expected": 49198,
+          "actual": 49198,
+          "exact": true
+        },
+        "/rtk/fixed": {
+          "expected": 209,
+          "actual": 209,
+          "exact": true
+        },
+        "/lio/odom": {
+          "expected": 4911,
+          "actual": 4911,
+          "exact": true
+        }
+      },
+      "summary": {
+        "lio_received": 4911,
+        "lio_submitted": 4908,
+        "gnss_submitted": 188,
+        "global_samples": 9657,
+        "heading_locked": true,
+        "gnss_seen": 209,
+        "gnss_rejected": 0,
+        "gnss_waiting": 6,
+        "gnss_admitted": 203,
+        "gnss_matched": 203,
+        "strict_rejected": 0,
+        "gnss_nonmonotonic": 0,
+        "gnss_queue_drop": 0,
+        "gnss_pending_at_shutdown": 0,
+        "lio_pending_at_shutdown": 1
+      },
+      "policy": {
+        "profile": "recorded_2hz",
+        "rate_hz": 2,
+        "continuity_s": 0.75,
+        "hold_outage_s": 0.75,
+        "healthy_state_s": 0.5,
+        "healthy_report_s": 0.7,
+        "gate_gap_s": 0.75,
+        "gate_step_s": 0.75,
+        "recovery_samples": 3,
+        "recovery_duration_s": 0.999999,
+        "factor_delay_s": 0.08
+      },
+      "quality_reasons": {},
+      "factor_counts": {
+        "LioAbsolute": 4908,
+        "GNSS_fixed": 188
+      },
+      "factor_max_abs_s": {
+        "LioAbsolute": 0.024641752,
+        "GNSS_fixed": 0.023295879
+      },
+      "actual_raw_equal": true,
+      "association_errors": 0,
+      "first_errors": [],
+      "checks": {
+        "exact_sensor_callbacks": true,
+        "input_immutable": true,
+        "execution": true,
+        "policy": true,
+        "local_lio_coverage": true,
+        "positive_lock_and_factors": true,
+        "strict_actual_factor_association": true,
+        "accounted_gnss_callbacks": true,
+        "quality_variant": true,
+        "historical_gnss_count_compatibility": true,
+        "stable_paused_start": true,
+        "frozen_grid": true,
+        "lio_tail_explicit": true
+      },
+      "passed": true,
+      "transport_only": true,
+      "imu_missing_ns": [],
+      "imu_extra_ns": [],
+      "grid": {
+        "imu_rate": 100.0,
+        "stride": 4
+      },
+      "tail": {
+        "last_imu_ns": 1686615480999831551,
+        "delayed_lio_epochs_beyond_imu_end": [
+          1686615480969525575
+        ],
+        "pending_count": 1,
+        "synthetic_tail": false
+      },
+      "startup_ready": true,
+      "startup_gate": {
+        "ready": true,
+        "resumed": true,
+        "pre_resume_trace_empty": true,
+        "stable_seconds": 4.064531721000009,
+        "wait_seconds": 4.516621968999999
+      },
+      "checks_passed": 13,
+      "checks_total": 13
+    },
+    "recovery": {
+      "stage": "P2-D1-R1",
+      "dataset": "fpv2",
+      "sequence": "ugv_transition00",
+      "arm": "recovery",
+      "recorded_lio": true,
+      "formal_admission": false,
+      "lever_verified": false,
+      "reference_evaluation": false,
+      "input": {
+        "physical_db_sha256": "9c19ea4bdcfa91cd3df569ab5a537254380526ef116f7bd82962e209a72b02e0",
+        "canonical_cdr_sha256": "0368650db1afac7293fd8e3d8896d9217b8219f37e51e321b85c1f0e1194a38f",
+        "topics": {
+          "/os_cloud_node/imu/data_raw": {
+            "count": 49198,
+            "median_interval_s": 0.010015525,
+            "min_interval_s": 6.302e-06,
+            "max_interval_s": 0.034083023000000004,
+            "max_abs_record_header_s": 0.028484686000000002,
+            "header_sha256": "dd0e1d0af13824ba6b67c2217f76ab7dbe0c10df1831c94731e19970c0729f07"
+          },
+          "/rtk/fixed": {
+            "count": 209,
+            "median_interval_s": 0.4987478275,
+            "min_interval_s": 0.38875837700000004,
+            "max_interval_s": 1.9893705650000002,
+            "max_abs_record_header_s": 0.0,
+            "header_sha256": "03472959b40dd7eda68f1545d2b765b8eae52b93f24b178ef18bb670b9db3d1e"
+          },
+          "/lio/odom": {
+            "count": 4911,
+            "median_interval_s": 0.100010157,
+            "min_interval_s": 0.08698678,
+            "max_interval_s": 0.113401175,
+            "max_abs_record_header_s": 0.0,
+            "header_sha256": "82dde66137baae37d44c2a69c6cb489c17b203c2a7cac4f493833ac5b577f184"
+          }
+        },
+        "reference_excluded": true,
+        "quality_clock_causal_verified": false
+      },
+      "callbacks": {
+        "/os_cloud_node/imu/data_raw": {
+          "expected": 49198,
+          "actual": 49198,
+          "exact": true
+        },
+        "/rtk/fixed": {
+          "expected": 209,
+          "actual": 209,
+          "exact": true
+        },
+        "/lio/odom": {
+          "expected": 4911,
+          "actual": 4911,
+          "exact": true
+        }
+      },
+      "summary": {
+        "lio_received": 4911,
+        "lio_submitted": 4908,
+        "gnss_submitted": 183,
+        "global_samples": 9657,
+        "heading_locked": true,
+        "gnss_seen": 209,
+        "gnss_rejected": 0,
+        "gnss_waiting": 6,
+        "gnss_admitted": 203,
+        "gnss_matched": 203,
+        "strict_rejected": 0,
+        "gnss_nonmonotonic": 0,
+        "gnss_queue_drop": 0,
+        "gnss_pending_at_shutdown": 0,
+        "lio_pending_at_shutdown": 1
+      },
+      "policy": {
+        "profile": "recorded_2hz",
+        "rate_hz": 2,
+        "continuity_s": 0.75,
+        "hold_outage_s": 0.75,
+        "healthy_state_s": 0.5,
+        "healthy_report_s": 0.7,
+        "gate_gap_s": 0.75,
+        "gate_step_s": 0.75,
+        "recovery_samples": 3,
+        "recovery_duration_s": 0.999999,
+        "factor_delay_s": 0.08
+      },
+      "quality_reasons": {
+        "innovation_pass": 174,
+        "recovery_window": 5,
+        "recovered": 2,
+        "ramp": 7
+      },
+      "factor_counts": {
+        "LioAbsolute": 4908,
+        "GNSS_fixed": 183
+      },
+      "factor_max_abs_s": {
+        "LioAbsolute": 0.024641752,
+        "GNSS_fixed": 0.023295879
+      },
+      "actual_raw_equal": true,
+      "association_errors": 0,
+      "first_errors": [],
+      "checks": {
+        "exact_sensor_callbacks": true,
+        "input_immutable": true,
+        "execution": true,
+        "policy": true,
+        "local_lio_coverage": true,
+        "positive_lock_and_factors": true,
+        "strict_actual_factor_association": true,
+        "accounted_gnss_callbacks": true,
+        "quality_variant": true,
+        "stable_paused_start": true,
+        "frozen_grid": true,
+        "lio_tail_explicit": true
+      },
+      "passed": true,
+      "transport_only": true,
+      "imu_missing_ns": [],
+      "imu_extra_ns": [],
+      "grid": {
+        "imu_rate": 100.0,
+        "stride": 4
+      },
+      "tail": {
+        "last_imu_ns": 1686615480999831551,
+        "delayed_lio_epochs_beyond_imu_end": [
+          1686615480969525575
+        ],
+        "pending_count": 1,
+        "synthetic_tail": false
+      },
+      "startup_ready": true,
+      "startup_gate": {
+        "ready": true,
+        "resumed": true,
+        "pre_resume_trace_empty": true,
+        "stable_seconds": 4.066778096999997,
+        "wait_seconds": 4.669851392000055
+      },
+      "checks_passed": 12,
+      "checks_total": 12
+    }
+  },
+  "promotion": false,
+  "scope": "recorded FPV2 transport and strict association only",
+  "artifact_zip_sha256": {
+    "off": "fc64e8d88cadd002bc8f53cd42b4c54066d12909133d2bfa069faf2787102f72",
+    "recovery": "67925790b712fe1084e324b2368c9ea91d4eb0add1e1459f3117fed5a636cd8d"
+  }
+}
