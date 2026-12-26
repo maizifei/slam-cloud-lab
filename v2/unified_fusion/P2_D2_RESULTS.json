@@ -1,0 +1,198 @@
+{
+  "stage": "P2-D2",
+  "run": 51993154304,
+  "passed": false,
+  "scope": "native frontend launch failure; no HF arms executed; no algorithm failure or accuracy conclusion",
+  "root_cause": "archived instrumented Super-LIO requires HF_E2CR2R2_TRACE_DIR in imuHandler and livoxHandler; launcher omitted it; actual lio.log records std::runtime_error missing R2R2 trace directory in both scenes",
+  "runtime_artifact": 17915755457,
+  "downstream": "six HF jobs completed with missing sensor tape artifact; paired report empty, expected failure",
+  "jobs": [
+    {
+      "name": "Mag4D native LIO sensor tape circle",
+      "id": 160755842489,
+      "conclusion": "failure",
+      "first_failed_step": "Native archived Super-LIO once, 1x, sensor-only"
+    },
+    {
+      "name": "Mag4D native LIO sensor tape campus",
+      "id": 160755842873,
+      "conclusion": "failure",
+      "first_failed_step": "Native archived Super-LIO once, 1x, sensor-only"
+    },
+    {
+      "name": "Mag4D common HF circle weighted",
+      "id": 160758321656,
+      "conclusion": "failure",
+      "first_failed_step": "Run actions/download-artifact@v4"
+    },
+    {
+      "name": "Mag4D common HF circle no_gnss",
+      "id": 160758321672,
+      "conclusion": "failure",
+      "first_failed_step": "Run actions/download-artifact@v4"
+    },
+    {
+      "name": "Mag4D common HF campus no_gnss",
+      "id": 160758321674,
+      "conclusion": "failure",
+      "first_failed_step": "Run actions/download-artifact@v4"
+    },
+    {
+      "name": "Mag4D common HF circle unweighted",
+      "id": 160758321681,
+      "conclusion": "failure",
+      "first_failed_step": "Run actions/download-artifact@v4"
+    },
+    {
+      "name": "Mag4D common HF campus unweighted",
+      "id": 160758321685,
+      "conclusion": "failure",
+      "first_failed_step": "Run actions/download-artifact@v4"
+    },
+    {
+      "name": "Mag4D common HF campus weighted",
+      "id": 160758321732,
+      "conclusion": "failure",
+      "first_failed_step": "Run actions/download-artifact@v4"
+    },
+    {
+      "name": "Paired native tape and common-reference audit",
+      "id": 160759871107,
+      "conclusion": "failure",
+      "first_failed_step": "Run sudo apt-get update"
+    }
+  ],
+  "scenes": {
+    "campus": {
+      "artifact": 17929718714,
+      "artifact_sha256": "sha256:af8f23df9718f337163a7aad2328cabde93673142323c8ad0f8f8ab45dd3d5aa",
+      "source_locks": [
+        {
+          "path": "bags/campus_day_fwd_01/metadata.yaml",
+          "bytes": 2984,
+          "md5": "aef6334035d17adfc97bfc9dd4c4ff18",
+          "sha256": "47c4ccfc08925477333b823e6d1cb3c3a078f81f9f0b9484ef8a6c6a60bbb0cb"
+        },
+        {
+          "path": "bags/campus_day_fwd_01/campus_day_fwd_01_0.db3",
+          "bytes": 14347698176,
+          "md5": "3116aa2decd946b716fe40f93553f636",
+          "sha256": "401000cdacab24069a8b9443f826c9cbf18fb74bc39be6a0cc32c1c1bef77d54"
+        },
+        {
+          "path": "poses/campus_day_fwd_01.csv",
+          "bytes": 1814259,
+          "md5": "49171e01601a391cb6e8fb543cb4d132",
+          "sha256": "b2c57ada9924ad3a58643b8cce9fd22608ec2c336fdf6a7579ac61b648ccbcf2"
+        }
+      ],
+      "normalization": {
+        "scene": "campus",
+        "contract_fingerprint": "c45ef147698bd85ca9b3d878d5ddf1e0a2ec9f4cb8179af6ac2ee9401f57bef8",
+        "normalization": {
+          "valid_gnss": 1203,
+          "gnss_policy": "preserve all raw observations; filter at algorithm boundary",
+          "counts": {
+            "/livox/lidar": 12039,
+            "/livox/imu": 240805,
+            "/ublox_gps_node/fix": 1204
+          },
+          "readback_counts": {
+            "/livox/imu": 240805,
+            "/livox/lidar": 12039,
+            "/ublox_gps_node/fix": 1204
+          },
+          "imu_scale": 9.80665,
+          "point_time": "absolute_epoch_ns_float64_preserved",
+          "header": "scan_start_candidate",
+          "record_time": "preserved",
+          "max_scan_start_error_ns": 128,
+          "imu_coverage": {
+            "scans": 12039,
+            "fully_bracketed": 12038
+          },
+          "calibration_verified": false,
+          "promotion": false
+        },
+        "db_sha256": "4753a12414ea54a696064fe2276f24116d71eeefab4ec311efdf1761aef596d3",
+        "historical_db_byte_equal": true,
+        "formal_admission": false
+      },
+      "executables": {
+        "rtk_hf_estimator": "6dd68dfeeeaba68231728977595bd7eefaaccb7563cedc18874d78e4d2849ab4",
+        "super_lio_node": "e62212f890ad40ff5cf4f7fb11211a3c681f78095cd5d57eb69878f2ad1fba3e"
+      },
+      "linked_object_count": 147,
+      "runtime_before_after_identical": true,
+      "launch_error": "missing R2R2 trace directory",
+      "full_tape_created": false,
+      "hf_replayed": false
+    },
+    "circle": {
+      "artifact": 17928649608,
+      "artifact_sha256": "sha256:242cf2ccc9f99fe15868d7bb25cfe458859183e92cf4712630b0a393c23692bb",
+      "source_locks": [
+        {
+          "path": "bags/circle_day_fwd_rev_06/metadata.yaml",
+          "bytes": 2988,
+          "md5": "ca7ed2879823416979c0f26f0e2acb7e",
+          "sha256": "cf783e1996427acfd5b342a04f86b33ab66b2cb4349fdb544aad93b0fbb9a8c8"
+        },
+        {
+          "path": "bags/circle_day_fwd_rev_06/circle_day_fwd_rev_06_0.db3",
+          "bytes": 9078259712,
+          "md5": "e630496dd3dbf49487abec3d21239118",
+          "sha256": "1704423a9cfc89446220654d42b335af2c6edbce3e3d8f1d233ab3491b39e782"
+        },
+        {
+          "path": "poses/circle_day_fwd_rev_06.csv",
+          "bytes": 1135276,
+          "md5": "8f006dd2969ec04dae8885def98b814c",
+          "sha256": "cf0822923d2319080cbbb7806d91f7a65d0d022b18a3314da7437a8633ee406a"
+        }
+      ],
+      "normalization": {
+        "scene": "circle",
+        "contract_fingerprint": "c45ef147698bd85ca9b3d878d5ddf1e0a2ec9f4cb8179af6ac2ee9401f57bef8",
+        "normalization": {
+          "valid_gnss": 224,
+          "gnss_policy": "preserve all raw observations; filter at algorithm boundary",
+          "counts": {
+            "/livox/lidar": 7631,
+            "/livox/imu": 152603,
+            "/ublox_gps_node/fix": 1288
+          },
+          "readback_counts": {
+            "/livox/imu": 152603,
+            "/livox/lidar": 7631,
+            "/ublox_gps_node/fix": 1288
+          },
+          "imu_scale": 9.80665,
+          "point_time": "absolute_epoch_ns_float64_preserved",
+          "header": "scan_start_candidate",
+          "record_time": "preserved",
+          "max_scan_start_error_ns": 128,
+          "imu_coverage": {
+            "scans": 7631,
+            "fully_bracketed": 7630
+          },
+          "calibration_verified": false,
+          "promotion": false
+        },
+        "db_sha256": "981ac893316299d1fd5d462840cdaacfc1d190e11a498dc95f0bec9939338774",
+        "historical_db_byte_equal": true,
+        "formal_admission": false
+      },
+      "executables": {
+        "rtk_hf_estimator": "6dd68dfeeeaba68231728977595bd7eefaaccb7563cedc18874d78e4d2849ab4",
+        "super_lio_node": "e62212f890ad40ff5cf4f7fb11211a3c681f78095cd5d57eb69878f2ad1fba3e"
+      },
+      "linked_object_count": 147,
+      "runtime_before_after_identical": true,
+      "launch_error": "missing R2R2 trace directory",
+      "full_tape_created": false,
+      "hf_replayed": false
+    }
+  },
+  "promotion": false
+}
