@@ -1,0 +1,61 @@
+{
+  "stage": "P2-C2-A",
+  "run_id": 51925270487,
+  "commit": "d50b7911cd7061dfcb065e88ab60b4745d5ac9b8",
+  "status": "failure",
+  "failed_job_id": 160541712595,
+  "failed_step": "Extend strict common-HF paths to OEM7 without changing 25ms",
+  "error": "AssertionError: ('measurementName', 'pinned common association anchor changed')",
+  "phase": "source preflight before native core compilation",
+  "build_evidence_artifact": {
+    "id": 17903630328,
+    "sha256": "eeeb9250a0f51a9d570aefedc9f82eb7289dcb0d8bb1f06b5913bcb45f2731f3"
+  },
+  "checks": {
+    "ros_abi": true,
+    "frozen_patch_recipe": true,
+    "pinned_sources": true,
+    "b1_artifact_identity": true,
+    "oem7_patch": false,
+    "new_runtime_built": false,
+    "replay_attempted": false
+  },
+  "root_cause": "Final Run13-E3A patched backend already includes GNSS_heading in both strict predicates. C2-A anchored pre-E3A two-label predicate, so the exact-anchor guard aborted.",
+  "frozen_source_evidence": {
+    "p2a_run": 51881247109,
+    "artifact_id": 17885528241,
+    "artifact_sha256": "14f51ec9ae72c0f643710662742849d5b90a98a5bef577a609fc903942465f6e",
+    "frozen_hf_patch_sha256": "8c166698020de07992506ecd008064517251b7dc3d3951ff1ec4a71a3e11e958",
+    "frozen_hf_manifest_sha256": "f2145c5dd8e47f820b68ab75950c9a11d6b7958e0b88881e889c2778c2bcb3ef",
+    "hf_commit": "6e2b3a8841d022552f83cfa90149ff2044645723",
+    "old_labels": [
+      "LioAbsolute",
+      "GNSS_fixed",
+      "GNSS_heading"
+    ],
+    "new_labels": [
+      "LioAbsolute",
+      "GNSS_fixed",
+      "GNSS_heading",
+      "OEM7_position"
+    ],
+    "files": {
+      "GraphManager.cpp": {
+        "path": "holistic_fusion/src/lib/GraphManager.cpp",
+        "sha256": "188d5788214260d8fa194b72855b6ae14865ea3fb5764b0de9e246c07bdcf2cd",
+        "variable": "measurementName",
+        "marker": "absoluteAssociationLimitS = 0.025",
+        "frozen_predicate": "  if (measurementName == \"LioAbsolute\" || measurementName == \"GNSS_fixed\" || measurementName == \"GNSS_heading\") {"
+      },
+      "TimeGraphKeyBuffer.cpp": {
+        "path": "holistic_fusion/src/lib/TimeGraphKeyBuffer.cpp",
+        "sha256": "d46a4509dc70c8e50aedef9a1935ca7eb89aa4b9c5d1c168de5f4ce04ffb0e48",
+        "variable": "callingName",
+        "marker": "writeInBufferMutex_",
+        "frozen_predicate": "  if (callingName == \"LioAbsolute\" || callingName == \"GNSS_fixed\" || callingName == \"GNSS_heading\") {"
+      }
+    }
+  },
+  "retry": "P2-C2-A-R1: exact complete file SHA lock; preserve all three existing labels and append OEM7_position in both predicates. Retain 25 ms and all algorithm/validation settings.",
+  "promotion": false
+}

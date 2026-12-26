@@ -1,21 +1,50 @@
 #!/usr/bin/env python3
-"""Extend the existing strict common-HF 25 ms branch to OEM7, preserving its semantic label."""
+"""Extend only the final, frozen common-HF three-label 25 ms predicates."""
 import hashlib,json,sys
 from pathlib import Path
-def sha(x):return hashlib.sha256(x.encode()).hexdigest()
+HERE=Path(__file__).resolve().parent
+LOCK=json.loads((HERE/'common-association-source-lock.json').read_text())
+def sha_bytes(data):return hashlib.sha256(data).hexdigest()
+def predicates(variable):
+    match=[f['frozen_predicate'] for f in LOCK['files'].values() if f['variable']==variable]
+    assert len(match)==1,variable
+    old=match[0]
+    assert old==f'  if ({variable} == "LioAbsolute" || {variable} == "GNSS_fixed" || {variable} == "GNSS_heading") {{'
+    new=old.replace(') {',f' || {variable} == "OEM7_position") {{')
+    return old,new
 def extend(s,variable):
-    old=f'if ({variable} == "LioAbsolute" || {variable} == "GNSS_fixed") {{'
-    new=f'if ({variable} == "LioAbsolute" || {variable} == "GNSS_fixed" || {variable} == "OEM7_position") {{'
-    assert s.count(old)==1 and s.count(new)==0, (variable,'pinned common association anchor changed')
+    old,new=predicates(variable)
+    assert s.count(old)==1 and s.count(new)==0,(variable,'final three-label common association anchor changed')
     t=s.replace(old,new,1)
     assert t.replace(new,old,1)==s
     return t
 def main(root,out):
-    p=root/'holistic_fusion/src/lib'; results={}
-    for name,v,anchor in [('GraphManager.cpp','measurementName','absoluteAssociationLimitS = 0.025'),('TimeGraphKeyBuffer.cpp','callingName','writeInBufferMutex_')]:
-        f=p/name;s=f.read_text();assert anchor in s
-        t=extend(s,v);f.write_text(t)
-        results[name]=dict(before=sha(s),after=sha(t),only_change='include OEM7_position in existing strict path')
     out.parent.mkdir(parents=True,exist_ok=True)
-    out.write_text(json.dumps(dict(files=results,budget_s=.025,labels=['LioAbsolute','GNSS_fixed','OEM7_position'],promotion=False),indent=2)+'\n')
+    q=dict(source_lock=LOCK,files={},budget_s=.025,labels=LOCK['new_labels'],promotion=False,preflight_pass=False,patch_pass=False)
+    def save():out.write_text(json.dumps(q,indent=2)+'\n')
+    staged=[]
+    try:
+        # Attest both complete source files before writing either. Preserve enough non-secret
+        # evidence for diagnosing a future drift without silently adapting the anchor.
+        for name,rule in LOCK['files'].items():
+            f=root/rule['path'];raw=f.read_bytes();s=raw.decode('utf-8')
+            old,new=predicates(rule['variable'])
+            row=dict(path=rule['path'],before=sha_bytes(raw),expected_before=rule['sha256'],actual_predicate_lines=[x for x in s.splitlines() if 'LioAbsolute' in x and rule['variable'] in x],old_predicate=old,new_predicate=new)
+            q['files'][name]=row
+            row['complete_file_identity']=row['before']==row['expected_before']
+            row['marker_present']=rule['marker'] in s
+            row['anchor_once']=s.count(old)==1 and s.count(new)==0
+            save()
+            if row['complete_file_identity'] and row['marker_present'] and row['anchor_once']:
+                t=extend(s,rule['variable']).encode('utf-8')
+                row['after']=sha_bytes(t)
+                staged.append((f,t))
+        assert len(staged)==len(LOCK['files']), 'final P2-A source fingerprint/anchor mismatch; see both file receipts'
+        q['preflight_pass']=True;save()
+        for f,t in staged:
+            f.write_bytes(t)
+            assert f.read_bytes()==t
+        q['patch_pass']=True;save()
+    except Exception as exc:
+        q['error']=f'{type(exc).__name__}: {exc}';save();raise
 if __name__=='__main__': main(*map(Path,sys.argv[1:]))

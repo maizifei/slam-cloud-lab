@@ -1,4 +1,4 @@
-name: V2 Unified P2-C2-A
+name: V2 Unified P2-C2-A-R1
 on:
   push:
     branches: [feature/v2-unified-fusion-baseline]
@@ -145,6 +145,9 @@ jobs:
         run: |
           set -eo pipefail
           python3 benchmark-control/v2/unified_fusion/p2c2/test_migration.py | tee evidence/p2c2-preflight.txt
+          mkdir -p evidence/candidate-build
+          git -C ws/src/hf diff HEAD > evidence/common-hf-before-extension.patch
+          sha256sum evidence/common-hf-before-extension.patch | tee evidence/common-hf-before-extension.sha256
           python3 benchmark-control/v2/unified_fusion/p2c2/extend_oem7.py ws/src/hf evidence/candidate-build/strict-extension.json
           git -C ws/src/hf diff > evidence/common-hf-patch.txt
           source /opt/ros/jazzy/setup.bash
@@ -187,6 +190,8 @@ jobs:
           assert x.keys()==y.keys()
           changed=[k for k in x if x[k]!=y[k]]
           assert changed==['libholistic_fusion.so'],changed
+          import hashlib
+          assert hashlib.sha256(Path('ws/install/holistic_fusion/lib/libholistic_fusion.so').read_bytes()).hexdigest()==y['libholistic_fusion.so']['sha256']
           q=dict(b1_run=51883059644,c1_run=51911218015,unchanged_adapter_source=True,changed_b1_linked_objects=changed,unchanged_super_lio=True,linked_objects=len(y),executables=b['executables'],before=x[changed[0]],after=y[changed[0]],promotion=False)
           Path('evidence/candidate-build/common-runtime-receipt.json').write_text(json.dumps(q,indent=2)+'\n')
           PYCODE
@@ -199,7 +204,7 @@ jobs:
           (cd p2c2-runtime && sha256sum *.tar.zst *.json *.txt > SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
-          name: p2c2a-common-runtime
+          name: p2c2a-r1-common-runtime
           path: p2c2-runtime/
           if-no-files-found: error
           retention-days: 14
@@ -208,11 +213,14 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: p2c2a-build-evidence-attempt-${{ github.run_attempt }}
+          name: p2c2a-r1-build-evidence-attempt-${{ github.run_attempt }}
           path: |
             evidence/candidate-build/
             evidence/b1-restored/
             evidence/common-hf-patch.txt
+            evidence/common-hf-before-extension.patch
+            evidence/common-hf-before-extension.sha256
+            evidence/p2c2-preflight.txt
             evidence/source-revisions.txt
             evidence/ros-abi/
             p2c2-runtime/SHA256SUMS
@@ -265,7 +273,7 @@ jobs:
           (cd benchmark-control && bash v2/map/p09b2r/ros_coherent.sh "$here/evidence/ros-abi")
       - uses: actions/download-artifact@v4
         with:
-          name: p2c2a-common-runtime
+          name: p2c2a-r1-common-runtime
           path: p2c2-runtime
       - name: Restore exact one-build common runtime and frozen i2Nav configuration
         run: |
@@ -432,7 +440,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: p2c2a-compact-${{ matrix.sequence }}-attempt-${{ github.run_attempt }}
+          name: p2c2a-r1-compact-${{ matrix.sequence }}-attempt-${{ github.run_attempt }}
           path: |
             evidence/p2c2-audit.json
             evidence/p2c2-report.json
@@ -449,7 +457,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: p2c2a-raw-${{ matrix.sequence }}-attempt-${{ github.run_attempt }}
+          name: p2c2a-r1-raw-${{ matrix.sequence }}-attempt-${{ github.run_attempt }}
           path: |
             evidence/i2nav-b2/
             evidence/ros-abi/
