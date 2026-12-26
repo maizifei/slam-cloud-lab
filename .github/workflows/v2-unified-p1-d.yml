@@ -1,0 +1,67 @@
+name: V2 Unified P1-D
+on:
+  push:
+    branches: [feature/v2-unified-fusion-baseline]
+    paths: ['.github/workflows/v2-unified-p1-d.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify legacy tree unchanged
+        run: |
+          git diff --name-only 2d4100b3383decf802b994a4c5e7d66e152797d5 HEAD > /tmp/changes
+          python3 -c 'from pathlib import Path; assert all(p.startswith(("v2/unified_fusion/",".github/workflows/v2-unified-")) for p in Path("/tmp/changes").read_text().splitlines())'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51868644599
+          name: c3-b4-b-rtk-paired-construction_seq1
+          path: evidence/rtk
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51868648893
+          name: c3-b4-b-campus-paired-06_1128_outdoor_campus
+          path: evidence/msn
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51868653568
+          name: c3-b4-b-r2-i2nav-paired-parking00
+          path: evidence/i2nav
+      - name: Check paired RMSE and sample gates
+        run: |
+          python3 - <<'PY'
+          import json,math,pathlib
+          cases={'rtk':('construction_seq1',16,[.312925,.224752,.217735],[.294268,.143385,.256972]),'msn':('06_1128_outdoor_campus',582,[2.963263,1.730626,2.405381],[.876002,.859302,.170234]),'i2nav':('parking00',10909,[1.183758,1.048642,.549212],[.608005,.538467,.282353])}
+          rows=[]
+          for ds,(seq,n,l,h) in cases.items():
+              files=list(pathlib.Path('evidence',ds).rglob('result.json'))
+              assert len(files)==1,(ds,files)
+              q=json.loads(files[0].read_text())
+              assert q['sequence']==seq,(ds,q['sequence'])
+              p=q['metrics_by_height']['48.22']['all'] if ds=='rtk' else q['primary']
+              checks=[]
+              for arm,base in [('lio',l),('hf',h)]:
+                  for key,b in zip(('rmse_3d_m','rmse_horizontal_m','rmse_vertical_m'),base):
+                      v=p[arm][key];tol=max(.01,.05*b)
+                      checks.append(dict(arm=arm,metric=key,baseline=b,current=v,tolerance=tol,passed=math.isfinite(v) and abs(v-b)<=tol))
+              samples=all(p[a]['n']==n for a in ('lio','hf'))
+              association=q.get('native_receipt',{}).get('association_pass')
+              rows.append(dict(dataset=ds,sequence=seq,samples_pass=samples,association_reported=association,checks=checks,passed=samples and association is not False and all(c['passed'] for c in checks)))
+          result=dict(representative_regression_pass=all(r['passed'] for r in rows),rows=rows,full_17_regression_pass=False,unified_runtime_admitted=False,promotion=False,scope='representative numeric gate; missing association evidence requires review')
+          pathlib.Path('evidence/p1-d-gate.json').write_text(json.dumps(result,indent=2))
+          print(json.dumps(result,indent=2))
+          assert result['representative_regression_pass']
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p1-d-acceptance
+          path: evidence/
