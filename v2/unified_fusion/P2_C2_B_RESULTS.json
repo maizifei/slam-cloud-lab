@@ -1,0 +1,921 @@
+{
+  "stage": "P2-C2-B",
+  "run_id": 51942367627,
+  "commit": "6896c270c843aa9f05f24d1c78cb8f8df1d067cc",
+  "promotion": false,
+  "msn_repeats": {
+    "1": {
+      "stage": "P2-C2-B",
+      "dataset": "msn-de",
+      "sequence": "06_1128_outdoor_campus",
+      "repeat": "1",
+      "comparison": "cross-run prior unified B1/B2 vs exact C2-A common runtime; not same-runner causal isolation",
+      "checks": {
+        "historical_artifact_and_native_receipt": true,
+        "identical_sensor_payload_config_and_header_tapes": true,
+        "exact_common_binary_and_libraries": true,
+        "original_profile_and_all_parameters_preserved": true,
+        "native_execution_callbacks_and_original_state_schedule": true,
+        "no_lio_loss_known_gnss_accounting": true,
+        "gate_compatibility": true,
+        "hold_compatibility": true,
+        "submitted_epoch_compatibility": true,
+        "strict_association_and_epoch_compatibility": true,
+        "trajectory_overlap": true,
+        "global_delta": true,
+        "exact_historical_sample_count": true,
+        "historical_accuracy": true
+      },
+      "errors": {},
+      "promotion": false,
+      "executables": {
+        "rtk_hf_estimator": "7e20e5c2c6c94622aba8e5a1e859f7d565cf438f69624404d37a76da2c4a6156",
+        "super_lio_node": "e62212f890ad40ff5cf4f7fb11211a3c681f78095cd5d57eb69878f2ad1fba3e"
+      },
+      "changed_linked_objects_vs_prior": [
+        "libholistic_fusion.so"
+      ],
+      "policy": {
+        "profile": "msn_1hz_legacy",
+        "rate_hz": 1,
+        "continuity_s": 1.5,
+        "hold_outage_s": 1.5,
+        "healthy_state_s": 1,
+        "healthy_report_s": 1.2,
+        "gate_gap_s": 1.5,
+        "gate_step_s": 1.5,
+        "recovery_samples": 3,
+        "recovery_duration_s": 1.999999,
+        "factor_delay_s": 0.08
+      },
+      "observation_policy": {
+        "continuity_distance_m": 2,
+        "valid_status_and_covariance": false,
+        "strict_post_lock": false,
+        "transport": "reliable_receipt",
+        "factor_label": "GNSS_fixed",
+        "alignment": "hold",
+        "precheck_fixes": 3,
+        "init_max_dt_s": 0.02
+      },
+      "native_association": {
+        "buffered_outside_25ms": [],
+        "counts": {
+          "GNSS_fixed": {
+            "association_rejected": 0,
+            "buffer_rejected": 0,
+            "buffered": 287
+          },
+          "LioAbsolute": {
+            "association_rejected": 0,
+            "buffer_rejected": 0,
+            "buffered": 6279
+          }
+        },
+        "delay_s": 0.08,
+        "graph_state_count": 31402,
+        "max_state_interval_ms": 30.259132385253906,
+        "median_state_interval_ms": 19.99640464782715,
+        "rejected": [],
+        "state_every_n": 4
+      },
+      "exact_callbacks": {
+        "imu": {
+          "expected": 125822,
+          "received": 125822,
+          "first_mismatch": null,
+          "monotonic": true,
+          "pass_exact": true
+        },
+        "lio_imu": {
+          "expected": 125822,
+          "received": 125822,
+          "first_mismatch": null,
+          "monotonic": true,
+          "pass_exact": true
+        },
+        "lio_lidar": {
+          "expected": 6291,
+          "received": 6291,
+          "first_mismatch": null,
+          "monotonic": true,
+          "pass_exact": true
+        },
+        "gnss": {
+          "expected": 373,
+          "received": 373,
+          "first_mismatch": null,
+          "monotonic": true,
+          "pass_exact": true
+        },
+        "startup": {
+          "pass_exact": true
+        }
+      },
+      "summary": {
+        "lio_received": 6284,
+        "lio_submitted": 6279,
+        "gnss_submitted": 287,
+        "global_samples": 11640,
+        "heading_locked": true,
+        "gnss_seen": 373,
+        "gnss_rejected": 0,
+        "gnss_waiting": 23,
+        "gnss_admitted": 350,
+        "gnss_matched": 350,
+        "strict_rejected": 0,
+        "gnss_nonmonotonic": 0,
+        "gnss_queue_drop": 0,
+        "gnss_pending_at_shutdown": 0,
+        "lio_pending_at_shutdown": 1
+      },
+      "prior_summary": {
+        "lio_received": 6284,
+        "lio_submitted": 6279,
+        "gnss_submitted": 287,
+        "global_samples": 11640,
+        "heading_locked": true
+      },
+      "unmatched_admitted_after_pending_and_drop": 0,
+      "gate": {
+        "counts": [
+          304,
+          304
+        ],
+        "epoch_jaccard": 1.0,
+        "agreement": 1.0,
+        "different": 0,
+        "first_difference": null,
+        "sigma_relative": {
+          "rms": 7.117180443608838e-07,
+          "p95": 6.933843382522796e-07,
+          "peak": 9.315012958808861e-06
+        }
+      },
+      "hold": {
+        "counts": [
+          5820,
+          5820
+        ],
+        "epoch_jaccard": 1.0,
+        "agreement": 1.0,
+        "different": 0,
+        "first_difference": null
+      },
+      "submitted": {
+        "counts": [
+          287,
+          287
+        ],
+        "jaccard": 1.0
+      },
+      "factor": {
+        "prior": {
+          "pass_strict": true,
+          "raw_counts": {
+            "LioAbsolute": 6279,
+            "GNSS_fixed": 287
+          },
+          "buffer_counts": {
+            "LioAbsolute:buffered": 6279,
+            "GNSS_fixed:buffered": 287
+          },
+          "raw_buffer_state_multiset_equal": true,
+          "raw_buffer_missing": 0,
+          "buffer_raw_missing": 0,
+          "max_abs_s": {
+            "LioAbsolute": 0.01025176,
+            "GNSS_fixed": 0.00459671
+          },
+          "invalid_count": 0,
+          "first_invalid": []
+        },
+        "candidate": {
+          "pass_strict": true,
+          "raw_counts": {
+            "LioAbsolute": 6279,
+            "GNSS_fixed": 287
+          },
+          "buffer_counts": {
+            "LioAbsolute:buffered": 6279,
+            "GNSS_fixed:buffered": 287
+          },
+          "raw_buffer_state_multiset_equal": true,
+          "raw_buffer_missing": 0,
+          "buffer_raw_missing": 0,
+          "max_abs_s": {
+            "LioAbsolute": 0.01025176,
+            "GNSS_fixed": 0.00459671
+          },
+          "invalid_count": 0,
+          "first_invalid": []
+        },
+        "epoch_multiset_jaccard": 1.0,
+        "selected_state_multiset_overlap": 1.0
+      },
+      "trajectory": {
+        "lio_local.tum": {
+          "rms": 0.0,
+          "p95": 0.0,
+          "peak": 0.0,
+          "matched": 6284,
+          "overlap": 1.0,
+          "legacy_rows": 6284,
+          "shared_rows": 6284
+        },
+        "hf_local.tum": {
+          "rms": 0.0019917879101727996,
+          "p95": 0.0027061025761190268,
+          "peak": 0.07236063666771257,
+          "matched": 12561,
+          "overlap": 1.0,
+          "legacy_rows": 12561,
+          "shared_rows": 12561
+        },
+        "traj_online.txt": {
+          "rms": 0.0018724267704865662,
+          "p95": 0.0025066095485464603,
+          "peak": 0.0711128989004303,
+          "matched": 11640,
+          "overlap": 1.0,
+          "legacy_rows": 11640,
+          "shared_rows": 11640
+        }
+      },
+      "accuracy": {
+        "lio": {
+          "n": 582,
+          "rmse_3d_m": 2.9632968685652266,
+          "rmse_horizontal_m": 1.7307011612501664,
+          "rmse_vertical_m": 2.4053693732347647,
+          "rmse_xyz_m": [
+            1.1873898561334915,
+            1.2591393247389113,
+            2.4053693732347643
+          ],
+          "p95_3d_m": 5.294631038574044,
+          "max_3d_m": 5.535376421195756,
+          "end_3d_m": 1.3995103713974217
+        },
+        "hf": {
+          "n": 582,
+          "rmse_3d_m": 0.8796641483782178,
+          "rmse_horizontal_m": 0.8621330016246466,
+          "rmse_vertical_m": 0.1747446750308928,
+          "rmse_xyz_m": [
+            0.4233495873295934,
+            0.7510315834891274,
+            0.17474467503089286
+          ],
+          "p95_3d_m": 1.6698178748847257,
+          "max_3d_m": 1.831761231363907,
+          "end_3d_m": 0.01970481310673464
+        },
+        "hf_reduction_3d_pct": 70.314680324144,
+        "hf_reduction_horizontal_pct": 50.18591187620816,
+        "hf_reduction_vertical_pct": 92.7352249107631
+      },
+      "continuity": {
+        "lio": {
+          "duration_s": 628.3010697364807,
+          "samples": 6284,
+          "max_gap_s": 0.13002419471740723,
+          "p95_gap_s": 0.1055185317993164,
+          "max_step_m": 0.1826787213974973,
+          "p95_step_m": 0.14810349916343984,
+          "max_step_speed_mps": 1.6817634828646693,
+          "note": "sample-rate-dependent raw jump and coverage diagnostics; not motion-compensated recovery qualification"
+        },
+        "hf": {
+          "duration_s": 581.9566938877106,
+          "samples": 11640,
+          "max_gap_s": 0.05496788024902344,
+          "p95_gap_s": 0.05037024021148682,
+          "max_step_m": 0.1910797936668767,
+          "p95_step_m": 0.07368458274904235,
+          "max_step_speed_mps": 3.8321614200077248,
+          "note": "sample-rate-dependent raw jump and coverage diagnostics; not motion-compensated recovery qualification"
+        }
+      },
+      "historical_checks": [
+        {
+          "arm": "lio",
+          "metric": "rmse_3d_m",
+          "baseline": 2.963263,
+          "tolerance": 0.14816315,
+          "value": 2.9632968685652266,
+          "pass_metric": true
+        },
+        {
+          "arm": "lio",
+          "metric": "rmse_horizontal_m",
+          "baseline": 1.730626,
+          "tolerance": 0.0865313,
+          "value": 1.7307011612501664,
+          "pass_metric": true
+        },
+        {
+          "arm": "lio",
+          "metric": "rmse_vertical_m",
+          "baseline": 2.405381,
+          "tolerance": 0.12026905000000002,
+          "value": 2.4053693732347647,
+          "pass_metric": true
+        },
+        {
+          "arm": "hf",
+          "metric": "rmse_3d_m",
+          "baseline": 0.876002,
+          "tolerance": 0.0438001,
+          "value": 0.8796641483782178,
+          "pass_metric": true
+        },
+        {
+          "arm": "hf",
+          "metric": "rmse_horizontal_m",
+          "baseline": 0.859302,
+          "tolerance": 0.042965100000000006,
+          "value": 0.8621330016246466,
+          "pass_metric": true
+        },
+        {
+          "arm": "hf",
+          "metric": "rmse_vertical_m",
+          "baseline": 0.170234,
+          "tolerance": 0.01,
+          "value": 0.1747446750308928,
+          "pass_metric": true
+        }
+      ],
+      "pass": true,
+      "job_id": 160595586750,
+      "compact_artifact": {
+        "id": 17910841769,
+        "sha256": "50ff133bbee69026b91064ff329b3eab7f1d434bdec97971467b1504ba8dd9e1",
+        "verified": true
+      },
+      "raw_artifact": {
+        "id": 17911225742,
+        "sha256": "dd3f5af4eb3d43add794c9a11857bae8e4b866c32f9e51d8cfea7aec5c1dacc2",
+        "verified": true
+      },
+      "report_sha256": "b0b82e569d9c374a0eb5063b3ca3758941cf2b7ee9ba2dca7cbe9cdc22514080"
+    },
+    "2": {
+      "stage": "P2-C2-B",
+      "dataset": "msn-de",
+      "sequence": "06_1128_outdoor_campus",
+      "repeat": "2",
+      "comparison": "cross-run prior unified B1/B2 vs exact C2-A common runtime; not same-runner causal isolation",
+      "checks": {
+        "historical_artifact_and_native_receipt": true,
+        "identical_sensor_payload_config_and_header_tapes": true,
+        "exact_common_binary_and_libraries": true,
+        "original_profile_and_all_parameters_preserved": true,
+        "native_execution_callbacks_and_original_state_schedule": true,
+        "no_lio_loss_known_gnss_accounting": true,
+        "gate_compatibility": true,
+        "hold_compatibility": true,
+        "submitted_epoch_compatibility": true,
+        "strict_association_and_epoch_compatibility": true,
+        "trajectory_overlap": true,
+        "global_delta": true,
+        "exact_historical_sample_count": true,
+        "historical_accuracy": true
+      },
+      "errors": {},
+      "promotion": false,
+      "executables": {
+        "rtk_hf_estimator": "7e20e5c2c6c94622aba8e5a1e859f7d565cf438f69624404d37a76da2c4a6156",
+        "super_lio_node": "e62212f890ad40ff5cf4f7fb11211a3c681f78095cd5d57eb69878f2ad1fba3e"
+      },
+      "changed_linked_objects_vs_prior": [
+        "libholistic_fusion.so"
+      ],
+      "policy": {
+        "profile": "msn_1hz_legacy",
+        "rate_hz": 1,
+        "continuity_s": 1.5,
+        "hold_outage_s": 1.5,
+        "healthy_state_s": 1,
+        "healthy_report_s": 1.2,
+        "gate_gap_s": 1.5,
+        "gate_step_s": 1.5,
+        "recovery_samples": 3,
+        "recovery_duration_s": 1.999999,
+        "factor_delay_s": 0.08
+      },
+      "observation_policy": {
+        "continuity_distance_m": 2,
+        "valid_status_and_covariance": false,
+        "strict_post_lock": false,
+        "transport": "reliable_receipt",
+        "factor_label": "GNSS_fixed",
+        "alignment": "hold",
+        "precheck_fixes": 3,
+        "init_max_dt_s": 0.02
+      },
+      "native_association": {
+        "buffered_outside_25ms": [],
+        "counts": {
+          "GNSS_fixed": {
+            "association_rejected": 0,
+            "buffer_rejected": 0,
+            "buffered": 287
+          },
+          "LioAbsolute": {
+            "association_rejected": 0,
+            "buffer_rejected": 0,
+            "buffered": 6279
+          }
+        },
+        "delay_s": 0.08,
+        "graph_state_count": 31402,
+        "max_state_interval_ms": 30.259132385253906,
+        "median_state_interval_ms": 19.99640464782715,
+        "rejected": [],
+        "state_every_n": 4
+      },
+      "exact_callbacks": {
+        "imu": {
+          "expected": 125822,
+          "received": 125822,
+          "first_mismatch": null,
+          "monotonic": true,
+          "pass_exact": true
+        },
+        "lio_imu": {
+          "expected": 125822,
+          "received": 125822,
+          "first_mismatch": null,
+          "monotonic": true,
+          "pass_exact": true
+        },
+        "lio_lidar": {
+          "expected": 6291,
+          "received": 6291,
+          "first_mismatch": null,
+          "monotonic": true,
+          "pass_exact": true
+        },
+        "gnss": {
+          "expected": 373,
+          "received": 373,
+          "first_mismatch": null,
+          "monotonic": true,
+          "pass_exact": true
+        },
+        "startup": {
+          "pass_exact": true
+        }
+      },
+      "summary": {
+        "lio_received": 6284,
+        "lio_submitted": 6279,
+        "gnss_submitted": 287,
+        "global_samples": 11641,
+        "heading_locked": true,
+        "gnss_seen": 373,
+        "gnss_rejected": 0,
+        "gnss_waiting": 23,
+        "gnss_admitted": 350,
+        "gnss_matched": 350,
+        "strict_rejected": 0,
+        "gnss_nonmonotonic": 0,
+        "gnss_queue_drop": 0,
+        "gnss_pending_at_shutdown": 0,
+        "lio_pending_at_shutdown": 1
+      },
+      "prior_summary": {
+        "lio_received": 6284,
+        "lio_submitted": 6279,
+        "gnss_submitted": 287,
+        "global_samples": 11640,
+        "heading_locked": true
+      },
+      "unmatched_admitted_after_pending_and_drop": 0,
+      "gate": {
+        "counts": [
+          304,
+          304
+        ],
+        "epoch_jaccard": 1.0,
+        "agreement": 0.9802631578947368,
+        "different": 6,
+        "first_difference": {
+          "unix_s": 1732781595.0,
+          "prior": {
+            "state": "candidate",
+            "reason": "soft_recovery",
+            "accepted": "1"
+          },
+          "candidate": {
+            "state": "trusted",
+            "reason": "innovation_pass",
+            "accepted": "1"
+          }
+        },
+        "sigma_relative": {
+          "rms": 0.10913085540174075,
+          "p95": 3.1982570660551724e-07,
+          "peak": 0.9048850516958928
+        }
+      },
+      "hold": {
+        "counts": [
+          5820,
+          5820
+        ],
+        "epoch_jaccard": 1.0,
+        "agreement": 1.0,
+        "different": 0,
+        "first_difference": null
+      },
+      "submitted": {
+        "counts": [
+          287,
+          287
+        ],
+        "jaccard": 1.0
+      },
+      "factor": {
+        "prior": {
+          "pass_strict": true,
+          "raw_counts": {
+            "LioAbsolute": 6279,
+            "GNSS_fixed": 287
+          },
+          "buffer_counts": {
+            "LioAbsolute:buffered": 6279,
+            "GNSS_fixed:buffered": 287
+          },
+          "raw_buffer_state_multiset_equal": true,
+          "raw_buffer_missing": 0,
+          "buffer_raw_missing": 0,
+          "max_abs_s": {
+            "LioAbsolute": 0.01025176,
+            "GNSS_fixed": 0.00459671
+          },
+          "invalid_count": 0,
+          "first_invalid": []
+        },
+        "candidate": {
+          "pass_strict": true,
+          "raw_counts": {
+            "LioAbsolute": 6279,
+            "GNSS_fixed": 287
+          },
+          "buffer_counts": {
+            "LioAbsolute:buffered": 6279,
+            "GNSS_fixed:buffered": 287
+          },
+          "raw_buffer_state_multiset_equal": true,
+          "raw_buffer_missing": 0,
+          "buffer_raw_missing": 0,
+          "max_abs_s": {
+            "LioAbsolute": 0.01025176,
+            "GNSS_fixed": 0.00459671
+          },
+          "invalid_count": 0,
+          "first_invalid": []
+        },
+        "epoch_multiset_jaccard": 1.0,
+        "selected_state_multiset_overlap": 1.0
+      },
+      "trajectory": {
+        "lio_local.tum": {
+          "rms": 0.0,
+          "p95": 0.0,
+          "peak": 0.0,
+          "matched": 6284,
+          "overlap": 1.0,
+          "legacy_rows": 6284,
+          "shared_rows": 6284
+        },
+        "hf_local.tum": {
+          "rms": 0.043459549523043525,
+          "p95": 0.006077843915414733,
+          "peak": 0.5300803078197333,
+          "matched": 12560,
+          "overlap": 0.9999203885041,
+          "legacy_rows": 12561,
+          "shared_rows": 12561
+        },
+        "traj_online.txt": {
+          "rms": 0.04517580493561736,
+          "p95": 0.007636948026618328,
+          "peak": 0.5300141097884639,
+          "matched": 11640,
+          "overlap": 0.9999140967270853,
+          "legacy_rows": 11640,
+          "shared_rows": 11641
+        }
+      },
+      "accuracy": {
+        "lio": {
+          "n": 582,
+          "rmse_3d_m": 2.963194577989535,
+          "rmse_horizontal_m": 1.7305202837071425,
+          "rmse_vertical_m": 2.40537349588473,
+          "rmse_xyz_m": [
+            1.1872362420329319,
+            1.259035566584745,
+            2.40537349588473
+          ],
+          "p95_3d_m": 5.29441047698741,
+          "max_3d_m": 5.535136388564127,
+          "end_3d_m": 1.399518489850783
+        },
+        "hf": {
+          "n": 582,
+          "rmse_3d_m": 0.8761105970544991,
+          "rmse_horizontal_m": 0.8593791166437494,
+          "rmse_vertical_m": 0.1704033806818395,
+          "rmse_xyz_m": [
+            0.4170879138100759,
+            0.7513788247461795,
+            0.17040338068183947
+          ],
+          "p95_3d_m": 1.669876622627771,
+          "max_3d_m": 1.8317656465309238,
+          "end_3d_m": 0.019321568824447858
+        },
+        "hf_reduction_3d_pct": 70.43357855868778,
+        "hf_reduction_horizontal_pct": 50.339841449140565,
+        "hf_reduction_vertical_pct": 92.91572053265837
+      },
+      "continuity": {
+        "lio": {
+          "duration_s": 628.3010697364807,
+          "samples": 6284,
+          "max_gap_s": 0.13002419471740723,
+          "p95_gap_s": 0.1055185317993164,
+          "max_step_m": 0.1826787213974973,
+          "p95_step_m": 0.14810349916343984,
+          "max_step_speed_mps": 1.6817634828646693,
+          "note": "sample-rate-dependent raw jump and coverage diagnostics; not motion-compensated recovery qualification"
+        },
+        "hf": {
+          "duration_s": 582.0009744167328,
+          "samples": 11641,
+          "max_gap_s": 0.05051898956298828,
+          "p95_gap_s": 0.05021930932998657,
+          "max_step_m": 0.2054953504291752,
+          "p95_step_m": 0.07382602941345105,
+          "max_step_speed_mps": 4.110596958634544,
+          "note": "sample-rate-dependent raw jump and coverage diagnostics; not motion-compensated recovery qualification"
+        }
+      },
+      "historical_checks": [
+        {
+          "arm": "lio",
+          "metric": "rmse_3d_m",
+          "baseline": 2.963263,
+          "tolerance": 0.14816315,
+          "value": 2.963194577989535,
+          "pass_metric": true
+        },
+        {
+          "arm": "lio",
+          "metric": "rmse_horizontal_m",
+          "baseline": 1.730626,
+          "tolerance": 0.0865313,
+          "value": 1.7305202837071425,
+          "pass_metric": true
+        },
+        {
+          "arm": "lio",
+          "metric": "rmse_vertical_m",
+          "baseline": 2.405381,
+          "tolerance": 0.12026905000000002,
+          "value": 2.40537349588473,
+          "pass_metric": true
+        },
+        {
+          "arm": "hf",
+          "metric": "rmse_3d_m",
+          "baseline": 0.876002,
+          "tolerance": 0.0438001,
+          "value": 0.8761105970544991,
+          "pass_metric": true
+        },
+        {
+          "arm": "hf",
+          "metric": "rmse_horizontal_m",
+          "baseline": 0.859302,
+          "tolerance": 0.042965100000000006,
+          "value": 0.8593791166437494,
+          "pass_metric": true
+        },
+        {
+          "arm": "hf",
+          "metric": "rmse_vertical_m",
+          "baseline": 0.170234,
+          "tolerance": 0.01,
+          "value": 0.1704033806818395,
+          "pass_metric": true
+        }
+      ],
+      "pass": true,
+      "job_id": 160595587016,
+      "compact_artifact": {
+        "id": 17911720020,
+        "sha256": "04594c50cd9ead6b9cd161c45767fca20268cc6fcc9bdd0b485e23b0b923bfa3",
+        "verified": true
+      },
+      "raw_artifact": {
+        "id": 17911625560,
+        "sha256": "f054d256a62447c3794f37508335c2687ca0e568b0cb7e1e979f2028ba99676a",
+        "verified": true
+      },
+      "report_sha256": "af6cb9b6e6498b3a46b2b16f5e685ad065ccca0bcd353e3737b7e62cbb444969"
+    }
+  },
+  "msn_repeat_comparison": {
+    "checks": {
+      "gate_compatibility": true,
+      "hold_compatibility": true,
+      "submitted_epoch_compatibility": true,
+      "strict_association_and_epoch_compatibility": true,
+      "trajectory_overlap": true,
+      "global_delta": true
+    },
+    "gate": {
+      "counts": [
+        304,
+        304
+      ],
+      "epoch_jaccard": 1.0,
+      "agreement": 0.9802631578947368,
+      "different": 6,
+      "first_difference": {
+        "unix_s": 1732781595.0,
+        "prior": {
+          "state": "candidate",
+          "reason": "soft_recovery",
+          "accepted": "1"
+        },
+        "candidate": {
+          "state": "trusted",
+          "reason": "innovation_pass",
+          "accepted": "1"
+        }
+      },
+      "sigma_relative": {
+        "rms": 0.10913088165585523,
+        "p95": 4.6096926883430037e-07,
+        "peak": 0.9048850385106408
+      }
+    },
+    "hold": {
+      "counts": [
+        5820,
+        5820
+      ],
+      "epoch_jaccard": 1.0,
+      "agreement": 1.0,
+      "different": 0,
+      "first_difference": null
+    },
+    "submitted": {
+      "counts": [
+        287,
+        287
+      ],
+      "jaccard": 1.0
+    },
+    "factor": {
+      "prior": {
+        "pass_strict": true,
+        "raw_counts": {
+          "LioAbsolute": 6279,
+          "GNSS_fixed": 287
+        },
+        "buffer_counts": {
+          "LioAbsolute:buffered": 6279,
+          "GNSS_fixed:buffered": 287
+        },
+        "raw_buffer_state_multiset_equal": true,
+        "raw_buffer_missing": 0,
+        "buffer_raw_missing": 0,
+        "max_abs_s": {
+          "LioAbsolute": 0.01025176,
+          "GNSS_fixed": 0.00459671
+        },
+        "invalid_count": 0,
+        "first_invalid": []
+      },
+      "candidate": {
+        "pass_strict": true,
+        "raw_counts": {
+          "LioAbsolute": 6279,
+          "GNSS_fixed": 287
+        },
+        "buffer_counts": {
+          "LioAbsolute:buffered": 6279,
+          "GNSS_fixed:buffered": 287
+        },
+        "raw_buffer_state_multiset_equal": true,
+        "raw_buffer_missing": 0,
+        "buffer_raw_missing": 0,
+        "max_abs_s": {
+          "LioAbsolute": 0.01025176,
+          "GNSS_fixed": 0.00459671
+        },
+        "invalid_count": 0,
+        "first_invalid": []
+      },
+      "epoch_multiset_jaccard": 1.0,
+      "selected_state_multiset_overlap": 1.0
+    },
+    "trajectory": {
+      "lio_local.tum": {
+        "rms": 0.0,
+        "p95": 0.0,
+        "peak": 0.0,
+        "matched": 6284,
+        "overlap": 1.0,
+        "legacy_rows": 6284,
+        "shared_rows": 6284
+      },
+      "hf_local.tum": {
+        "rms": 0.043533351238606965,
+        "p95": 0.006459581247575582,
+        "peak": 0.5302413335272634,
+        "matched": 12560,
+        "overlap": 0.9999203885041,
+        "legacy_rows": 12561,
+        "shared_rows": 12561
+      },
+      "traj_online.txt": {
+        "rms": 0.04523183329214171,
+        "p95": 0.007881528703979979,
+        "peak": 0.5300148839666661,
+        "matched": 11640,
+        "overlap": 0.9999140967270853,
+        "legacy_rows": 11640,
+        "shared_rows": 11641
+      }
+    },
+    "pass": true
+  },
+  "next": "P2-C2-B-R1",
+  "pass": false,
+  "rtk": {
+    "job_id": 160595586958,
+    "stage": "P2-C2-B",
+    "dataset": "rtk-slam",
+    "sequence": "construction_seq1",
+    "repeat": "1",
+    "comparison": "cross-run prior unified B1/B2 vs exact C2-A common runtime; not same-runner causal isolation",
+    "checks": {
+      "historical_artifact_and_native_receipt": true,
+      "identical_sensor_payload_config_and_header_tapes": false,
+      "exact_common_binary_and_libraries": true,
+      "original_profile_and_all_parameters_preserved": false,
+      "native_execution_callbacks_and_original_state_schedule": false,
+      "no_lio_loss_known_gnss_accounting": false,
+      "compatibility_trace_comparison": false,
+      "historical_accuracy": false
+    },
+    "errors": {
+      "identical_sensor_payload_config_and_header_tapes": "AssertionError: exact historical payload manifest",
+      "original_profile_and_all_parameters_preserved": "FileNotFoundError: [Errno 2] No such file or directory: 'evidence/native/C00/adapter_params.yaml'",
+      "native_execution_callbacks_and_original_state_schedule": "FileNotFoundError: [Errno 2] No such file or directory: 'evidence/native/execution-receipt.json'",
+      "no_lio_loss_known_gnss_accounting": "FileNotFoundError: [Errno 2] No such file or directory: 'evidence/native/C00/adapter_summary.json'",
+      "compatibility_trace_comparison": "FileNotFoundError: [Errno 2] No such file or directory: 'evidence/native/C00/gnss_quality.csv'",
+      "historical_accuracy": "FileNotFoundError: [Errno 2] No such file or directory: 'evidence/paired/candidate/rtk-slam/result.json'"
+    },
+    "promotion": false,
+    "executables": {
+      "rtk_hf_estimator": "7e20e5c2c6c94622aba8e5a1e859f7d565cf438f69624404d37a76da2c4a6156",
+      "super_lio_node": "e62212f890ad40ff5cf4f7fb11211a3c681f78095cd5d57eb69878f2ad1fba3e"
+    },
+    "changed_linked_objects_vs_prior": [
+      "libholistic_fusion.so"
+    ],
+    "pass": false,
+    "compact_artifact": {
+      "id": 17909663468,
+      "sha256": "1c74fd01b3c46eff539fc84837d1af36a14479c03db089e37ad520fd1eccc742",
+      "verified": true
+    },
+    "raw_artifact": {
+      "id": 17909304767,
+      "sha256": "c30556ac16ef22ee0ff8c408f2f2c14043e94748b64e1bff7fcb321f489280b6",
+      "verified": true
+    },
+    "algorithm_replayed": false,
+    "historical_db_sha256": "098c66c69ca4693ad78b1c154e54cd7d8558b4ff46d61efd528b1011d7f1c9a9",
+    "actual_db_sha256": "59d3368c4623f4f8bb3ad53bb8585a1199f8161164d9083717a994aa5b2ce5b9",
+    "other_bundle_members_and_manifest_equal": true,
+    "exact_header_tapes": true,
+    "historical_message_payload_equality_proven": false,
+    "root_cause": "cold normalized physical DB hash differs; replay blocked before execution"
+  },
+  "notes": [
+    "MSN both 14/14 and all 6 pairwise checks passed; gate state/reason differs at 6/304 epochs, same submitted epochs and selected states; global trajectory RMS 0.0452318333 m and peak 0.530014884 m; continuity not qualified.",
+    "RTK hardware/source, calibration, reference, decoder contract and header tapes match. Historical database bytes are absent, so CDR equality cannot be demonstrated. Retain historical mismatch as explicit unresolved provenance risk.",
+    "R1: same runner, same immutable input, B1 and C2 archived runtime, no new algorithm compilation, compare both to same held-out reference, preserve thresholds."
+  ]
+}

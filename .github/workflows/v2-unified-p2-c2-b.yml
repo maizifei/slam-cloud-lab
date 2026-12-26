@@ -1,4 +1,4 @@
-name: V2 Unified P2-C2-B
+name: V2 Unified P2-C2-B-R1
 on:
   push:
     branches: [feature/v2-unified-fusion-baseline]
@@ -11,10 +11,10 @@ env:
   OPENBLAS_NUM_THREADS: '1'
 jobs:
   common_regression:
-    name: "Common HF regression - ${{ matrix.sequence }} repeat ${{ matrix.repeat }}"
+    name: "RTK Construction01 same-run B1 vs C2"
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: 1
       matrix:
         include:
           - dataset: rtk-slam
@@ -24,23 +24,9 @@ jobs:
             repeat: 1
             baseline_run: 51883059644
             baseline_name: p2b1-raw-attempt-1
-          - dataset: msn-de
-            sequence: 06_1128_outdoor_campus
-            kind: run13
-            profile: msn_1hz_legacy
-            repeat: 1
-            baseline_run: 51891519399
-            baseline_name: p2b2-raw-attempt-1
-          - dataset: msn-de
-            sequence: 06_1128_outdoor_campus
-            kind: run13
-            profile: msn_1hz_legacy
-            repeat: 2
-            baseline_run: 51891519399
-            baseline_name: p2b2-raw-attempt-1
     runs-on: ubuntu-24.04
     container: ros:jazzy-ros-base@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb
-    timeout-minutes: 260
+    timeout-minutes: 300
     defaults:
       run:
         shell: bash
@@ -100,6 +86,11 @@ jobs:
           check(r['common_runtime']);check(c['baseline_artifact'])
           assert int(os.environ['BASELINE_RUN'])==c['baseline_artifact']['run_id'] and os.environ['BASELINE_NAME']==c['baseline_artifact']['name']
           if os.environ['DATASET']=='rtk-slam':check(r['qualification_artifact'])
+          lock=json.loads((p/'p2c2b/r1-lock.json').read_text())
+          check(lock['b1_runtime'])
+          previous=json.loads((p/'P2_C2_B_RESULTS.json').read_text())
+          assert previous['run_id']==51942367627 and not previous['pass'] and previous['msn_repeat_comparison']['pass'] and all(x['pass'] for x in previous['msn_repeats'].values())
+
           PYCODE
       - uses: actions/download-artifact@v4
         if: matrix.dataset == 'rtk-slam'
@@ -135,24 +126,6 @@ jobs:
           f=root/'v2/benchmark_pair/c2/request.json'; c=json.loads(f.read_text()); c['experiment_id']='V2-P2-C3-A1-R1'; c['cases']['rtk-slam'].update(sequence=s,reference_sha256=p['reference_sha256'],reference_count=p['reference_count']); f.write_text(json.dumps(c))
           f=root/'v2/benchmark_pair/c2/paired.py'; t=f.read_text().replace("len(rr)==16","len(rr)==cfg['reference_count']").replace("'16 independent survey controls'","'locked independent survey controls'")
           f.write_text(t)
-          PY
-      - name: Apply qualified campus sequence contracts
-        if: matrix.dataset == 'msn-de'
-        run: |
-          python3 - <<'PY'
-          import json,pathlib,os
-          root=pathlib.Path('benchmark-control');s=os.environ['SEQUENCE']
-          q=json.loads((root/'v2/benchmark_pair/c3/msn-source-lock.json').read_text())['cases'][s]
-          f=root/'v2/runner/native.py';t=f.read_text()
-          old="hist=HISTORY[m['dataset'],m['sequence']]"
-          assert old in t
-          t=t.replace(old,"hist=HISTORY.get((m['dataset'],m['sequence']), {'metadata':"+repr(q['metadata_sha256'])+"})")
-          t=t.replace("require({k:v['sha256'] for k,v in actual.items()}==hist['stamps']", "require('stamps' not in hist or {k:v['sha256'] for k,v in actual.items()}==hist['stamps']")
-          t=t.replace("historical_header_stamps_pass=True","historical_header_stamps_pass=True if 'stamps' in hist else None")
-          f.write_text(t)
-          f=root/'v2/benchmark_pair/c2/request.json';c=json.loads(f.read_text())
-          c['cases']['msn-de'].update(sequence=s,reference_sha256=q['reference_hashes']['GroundTruth.TXT'],rtklib_sha256=next(v for k,v in q['reference_hashes'].items() if k.endswith('.pos')))
-          f.write_text(json.dumps(c))
           PY
       - name: Coherent Jazzy ABI and native timer smoke before cache/build
         run: |
@@ -317,26 +290,50 @@ jobs:
           python3 benchmark-control/v2/runner/native.py configure --kind "$TRANSPORT_KIND"
           python3 benchmark-control/v2/runner/native.py prepare
           cp config/rtk_slam/{experiment,super_lio,hf_core}.yaml evidence/native/
-      - name: Verify restored normalized data and binary identity against frozen evidence
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51883059644
+          name: p2b1-unified-runtime-attempt-1
+          path: b1-runtime
+      - name: Admit data with exact non-DB historical contract and fingerprint serialized CDR
         run: |
           set -eo pipefail
-          python3 benchmark-control/v2/unified_fusion/p2c2b/report.py input "$DATASET"
+          cmp benchmark-control/v2/unified_fusion/p2b/b1-runtime-SHA256SUMS b1-runtime/SHA256SUMS
+          (cd b1-runtime && sha256sum -c SHA256SUMS)
+          cmp b1-runtime/native.tar.zst common-runtime/native.tar.zst
+          cmp b1-runtime/source-revisions.txt common-runtime/source-revisions.txt
+          cmp evidence/source-revisions.txt b1-runtime/source-revisions.txt
+          python3 benchmark-control/v2/unified_fusion/p2c2b/report_r1.py input
+          cp -a evidence/native evidence/common-input-template
+          chmod 700 evidence/common-input-template
+          useradd --create-home --shell /bin/bash fusion-bench
+      - name: Restore archived B1 unified control without rebuilding any algorithm
+        run: |
+          set -eo pipefail
+          p=benchmark-control/v2/unified_fusion/p2b
+          rm -rf ws/install v2_unified_overlay/install
+          tar -I zstd -xf b1-runtime/runtime.tar.zst
           source /opt/ros/jazzy/setup.bash
           source ws/install/setup.bash
           source v2_unified_overlay/install/local_setup.bash
-          python3 benchmark-control/v2/unified_fusion/p2b/binary_receipt.py evidence/runtime-recheck
-          python3 benchmark-control/v2/unified_fusion/p2b/verify_runtime_identity.py evidence/runtime-recheck/runtime-binaries.json common-runtime/runtime-binaries.json
-          rm -rf common-runtime
-      - name: Run exact common unified binary on immutable sensor bundle at 1x
+          test "$(ros2 pkg prefix rtk_hf_adapter)" = "$(realpath v2_unified_overlay/install/rtk_hf_adapter)"
+          python3 "$p/binary_receipt.py" evidence/control-build
+          python3 "$p/verify_runtime_identity.py" evidence/control-build/runtime-binaries.json b1-runtime/runtime-binaries.json
+          cp b1-runtime/source-receipt.json evidence/control-build/
+          ros2 run rtk_hf_adapter rtk_hf_estimator --self-test | tee evidence/control-build/adapter-self-test.txt
+          cp evidence/control-build/{adapter-self-test.txt,binary-sha256.txt,runtime-binaries.json,source-receipt.json} evidence/native/
+      - name: Run exact B1 unified control on immutable sensor bundle at 1x
         run: |
           set -eo pipefail
-          useradd --create-home --shell /bin/bash fusion-bench
           bag="$(realpath runner-input/sensors)"
           out="$(realpath evidence/native)/C00"
           mkdir "$out"
           chown fusion-bench:fusion-bench "$out"
           runuser -u fusion-bench -- test ! -x "$(realpath runner-store)"
           runuser -u fusion-bench -- test ! -x "$(realpath historical)"
+          if [[ -d evidence/control ]]; then runuser -u fusion-bench -- test ! -x "$(realpath evidence/control)"; fi
+          if [[ -d evidence/common-input-template ]]; then runuser -u fusion-bench -- test ! -x "$(realpath evidence/common-input-template)"; fi
           runuser -u fusion-bench -- test ! -w "$bag"
           runuser -u fusion-bench -- test ! -w "$(find "$bag" -name '*.db3' -type f -print -quit)"
           runuser -u fusion-bench -- test -r "$bag/metadata.yaml"
@@ -351,32 +348,102 @@ jobs:
             bash scripts/replay.sh "$1" "$2" 1 e2c_default baseline
           ' _ "$bag" "$out"
           python3 benchmark-control/v2/runner/native.py validate
-      - name: Score the frozen reference only after replay shutdown
+      - name: Score B1 control after shutdown and verify unchanged input/runtime
         run: |
           set -eo pipefail
+          p=benchmark-control/v2/unified_fusion/p2b
+          source /opt/ros/jazzy/setup.bash
+          source ws/install/setup.bash
+          source v2_unified_overlay/install/local_setup.bash
+          python3 "$p/binary_receipt.py" evidence/control-after-replay
+          python3 "$p/verify_runtime_identity.py" evidence/control-after-replay/runtime-binaries.json b1-runtime/runtime-binaries.json
+          python3 benchmark-control/v2/unified_fusion/p2c2b/report_r1.py after-control
           eval-venv/bin/python benchmark-control/v2/runner/evaluate.py "$DATASET" "$SEQUENCE"
-          eval-venv/bin/python benchmark-control/v2/benchmark_pair/c2/paired.py --dataset "$DATASET" --root "$(pwd)" --out "evidence/paired/candidate/$DATASET"
-      - name: Audit common runtime and cross-run compatibility
-        if: always()
+          eval-venv/bin/python benchmark-control/v2/benchmark_pair/c2/paired.py --dataset "$DATASET" --root "$(pwd)" --out "evidence/paired/control/$DATASET"
+          mv evidence/native evidence/control
+          chmod 700 evidence/control
+          mv evidence/common-input-template evidence/native
+          chmod 755 evidence/native
+          # Remove only evaluation-generated copies, not any originals in the CAS.
+          rm -rf runner-store/eval/rtk
+      - name: Restore the exact C2 common candidate after B1 exits
         run: |
           set -eo pipefail
-          if test -s evidence/candidate-build/runtime-binaries.json; then
+          p=benchmark-control/v2/unified_fusion/p2b
+          rm -rf ws/install v2_unified_overlay/install
+          tar -I zstd -xf common-runtime/runtime.tar.zst
+          source /opt/ros/jazzy/setup.bash
+          source ws/install/setup.bash
+          source v2_unified_overlay/install/local_setup.bash
+          test "$(ros2 pkg prefix rtk_hf_adapter)" = "$(realpath v2_unified_overlay/install/rtk_hf_adapter)"
+          python3 "$p/binary_receipt.py" evidence/runtime-recheck
+          python3 "$p/verify_runtime_identity.py" evidence/runtime-recheck/runtime-binaries.json common-runtime/runtime-binaries.json
+          cmp evidence/candidate-build/runtime-binaries.json evidence/native/runtime-binaries.json
+          ros2 run rtk_hf_adapter rtk_hf_estimator --self-test | tee evidence/runtime-recheck/adapter-self-test.txt
+      - name: Run exact C2 common candidate on immutable sensor bundle at 1x
+        run: |
+          set -eo pipefail
+          bag="$(realpath runner-input/sensors)"
+          out="$(realpath evidence/native)/C00"
+          mkdir "$out"
+          chown fusion-bench:fusion-bench "$out"
+          runuser -u fusion-bench -- test ! -x "$(realpath runner-store)"
+          runuser -u fusion-bench -- test ! -x "$(realpath historical)"
+          if [[ -d evidence/control ]]; then runuser -u fusion-bench -- test ! -x "$(realpath evidence/control)"; fi
+          if [[ -d evidence/common-input-template ]]; then runuser -u fusion-bench -- test ! -x "$(realpath evidence/common-input-template)"; fi
+          runuser -u fusion-bench -- test ! -w "$bag"
+          runuser -u fusion-bench -- test ! -w "$(find "$bag" -name '*.db3' -type f -print -quit)"
+          runuser -u fusion-bench -- test -r "$bag/metadata.yaml"
+          runuser -u fusion-bench -- test ! -e "$(realpath runner-input)/reference"
+          echo 'PASS: replay UID cannot traverse historical evidence or private reference store or modify sensors' > evidence/native/isolation.txt
+          runuser -u fusion-bench -- env -i HOME=/home/fusion-bench USER=fusion-bench LOGNAME=fusion-bench PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin PYTHONUNBUFFERED=1 UNIFIED_PROFILE="$UNIFIED_COMPAT_PROFILE" bash -c '
+            set -eo pipefail
             source /opt/ros/jazzy/setup.bash
             source ws/install/setup.bash
             source v2_unified_overlay/install/local_setup.bash
-            python3 benchmark-control/v2/unified_fusion/p2b/binary_receipt.py evidence/runtime-after-replay
-          fi
-          python3 benchmark-control/v2/unified_fusion/p2c2b/report.py audit "$DATASET"
+            test "$(ros2 pkg prefix rtk_hf_adapter)" = "$(realpath v2_unified_overlay/install/rtk_hf_adapter)"
+            bash scripts/replay.sh "$1" "$2" 1 e2c_default baseline
+          ' _ "$bag" "$out"
+          python3 benchmark-control/v2/runner/native.py validate
+      - name: Score C2 candidate after shutdown and verify unchanged input/runtime
+        run: |
+          set -eo pipefail
+          p=benchmark-control/v2/unified_fusion/p2b
+          source /opt/ros/jazzy/setup.bash
+          source ws/install/setup.bash
+          source v2_unified_overlay/install/local_setup.bash
+          python3 "$p/binary_receipt.py" evidence/runtime-after-replay
+          python3 "$p/verify_runtime_identity.py" evidence/runtime-after-replay/runtime-binaries.json common-runtime/runtime-binaries.json
+          python3 benchmark-control/v2/unified_fusion/p2c2b/report_r1.py after-candidate
+          eval-venv/bin/python benchmark-control/v2/runner/evaluate.py "$DATASET" "$SEQUENCE"
+          eval-venv/bin/python benchmark-control/v2/benchmark_pair/c2/paired.py --dataset "$DATASET" --root "$(pwd)" --out "evidence/paired/candidate/$DATASET"
+      - name: Audit same-run B1/C2 adaptation and both historical regression arms
+        if: always()
+        run: |
+          set -eo pipefail
+          python3 benchmark-control/v2/unified_fusion/p2c2b/report_r1.py audit
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: p2c2b-compact-${{ matrix.sequence }}-repeat-${{ matrix.repeat }}-attempt-${{ github.run_attempt }}
+          name: p2c2b-r1-compact-construction_seq1-attempt-${{ github.run_attempt }}
           path: |
-            evidence/p2c2b-report.json
+            evidence/p2c2b-r1-report.json
+            evidence/rtk-input-admission.json
+            evidence/canonical-cdr-receipt.json
+            evidence/after-control-input.json
+            evidence/after-candidate-input.json
+            evidence/control-build/
             evidence/candidate-build/
+            evidence/control-after-replay/runtime-binaries.json
             evidence/runtime-recheck/runtime-binaries.json
             evidence/runtime-after-replay/runtime-binaries.json
             evidence/paired/
+            evidence/control/*.json
+            evidence/control/*.yaml
+            evidence/control/C00/*receipt.json
+            evidence/control/C00/adapter_summary.json
+            evidence/control/C00/adapter_params.yaml
+            evidence/control/data-evidence/
             evidence/native/*.json
             evidence/native/*.yaml
             evidence/native/C00/*receipt.json
@@ -388,8 +455,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: p2c2b-raw-${{ matrix.sequence }}-repeat-${{ matrix.repeat }}-attempt-${{ github.run_attempt }}
+          name: p2c2b-r1-raw-construction_seq1-attempt-${{ github.run_attempt }}
           path: |
+            evidence/control/
             evidence/native/
             evidence/ros-abi/
             evidence/source-revisions.txt
