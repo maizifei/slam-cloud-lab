@@ -21,9 +21,19 @@ def jeplo():
     root='https://huggingface.co/api/datasets/ASIG-Lab/JEPLO-Dataset/tree/main'
     a,r=metadata(root+'?recursive=true&expand=false');files=[x for x in a if x.get('type')=='file']
     res={'metadata':r,'first_page_files':len(files),'sample_candidates':[(x['path'],x.get('size')) for x in files[:35]]}
-    c=sorted([x for x in files if x.get('size',0)>0 and not x['path'].lower().endswith(('.md','.gitattributes'))],key=lambda x:(not any(k in x['path'].lower() for k in ('groundtruth','ground_truth','mocap','pose','trajectory')),x['size']))
+    # Read actual GT and paired recorded-bag bytes, not merely message definitions.
+    c=sorted([x for x in files if x['path'].startswith('gt/') and x.get('size',0)>0],key=lambda x:x['size'])
     if c:
-        res['selected']=c[0]['path'];res['sample']=sample('https://huggingface.co/datasets/ASIG-Lab/JEPLO-Dataset/resolve/main/'+urllib.parse.quote(c[0]['path']))
+        gt=c[0]['path'];base='https://huggingface.co/datasets/ASIG-Lab/JEPLO-Dataset/resolve/main/'
+        raw,r=read(base+urllib.parse.quote(gt),CAP)
+        r['sample_path']=gt;r['first_nonempty_line']=next((l[:220] for l in raw.decode('utf-8').splitlines() if l.strip() and not l.startswith('#')),None)
+        r['nonempty_lines']=sum(bool(l.strip()) and not l.startswith('#') for l in raw.decode('utf-8').splitlines())
+        res['gt']=r
+        seq=gt.split('/')[-1].rsplit('.',1)[0]
+        bag=next((x['path'] for x in files if x['path'].startswith('bags/'+seq+'/') and x['path'].endswith('.db3')),None)
+        if bag:res['bag']={'path':bag,**sample(base+urllib.parse.quote(bag))}
+        meta='bags/'+seq+'/metadata.yaml'
+        if any(x['path']==meta for x in files):res['rosbag_metadata']={'path':meta,**sample(base+urllib.parse.quote(meta))}
     return res
 def koide():
     a,r=metadata('https://zenodo.org/api/records/10122133')

@@ -40,7 +40,7 @@ case "$METHOD" in
 bbs)
   clone bbs
   stage=dependencies
-  apt libeigen3-dev
+  apt libeigen3-dev libboost-dev
   stage=build
   cmake -S "$WORK/bbs" -B "$WORK/build" -DCMAKE_BUILD_TYPE=Release -DBUILD_CUDA=OFF
   cmake --build "$WORK/build" -j2

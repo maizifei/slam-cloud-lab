@@ -42,6 +42,17 @@ if method=='inlier':
         best=ids[0];v=mat.verify(tok,k,d[best][1],d[best][0],azimuth_shift=s2.best_shifts[0]);r['verified']=bool(v.success)
         if v.success:r.update(errs(v.T_sensor))
     r['synthetic_gate']=r['verified'] and ids[0]==1 and r['translation_error_m']<1.0 and r['rotation_error_deg']<10
+    # Separate diagnostic: pure yaw, no translation; original translation challenge remains unchanged.
+    kc,tc=enc.encode(a@R,verbose=False)
+    c1=mat.shortlist(tc,topk=3);c2=mat.beam_score(tc,c1.ids,topk=3)
+    cx=[int(i) for i in c2.ids];control={'ranking':cx,'verified':False,'query':'pure_yaw_same_origin'}
+    if cx:
+        cv=mat.verify(tc,kc,d[cx[0]][1],d[cx[0]][0],azimuth_shift=c2.best_shifts[0])
+        control['verified']=bool(cv.success)
+        if cv.success:
+            CT=np.asarray(cv.T_sensor); control.update({'T_db_query':CT.tolist(),'translation_error_m':float(np.linalg.norm(CT[:3,3])),'rotation_error_deg':float(np.degrees(np.arccos(np.clip((np.trace(R.T@CT[:3,:3])-1)/2,-1,1))))})
+    r['positive_control']=control
+
 elif method=='sc-kiss':
     import kiss_matcher as km
     paths=[out/f'input-{i}.xyz' for i in range(4)]
@@ -64,7 +75,12 @@ elif method=='bev':
     torch.set_num_threads(2);torch.manual_seed(42);np.random.seed(42)
     ck=P(src)/'runs/Aug08_10-17-29/model_best.pth.tar'
     with ck.open('rb') as f:sha=hashlib.file_digest(f,'sha256').hexdigest()
-    model=REIN(); checkpoint=torch.load(ck,map_location='cpu',weights_only=True)
+    (out/'checkpoint-identity.json').write_text(json.dumps({'path':str(ck.relative_to(src)),'sha256':sha,'bytes':ck.stat().st_size},indent=2))
+    model=REIN()
+    # Author checkpoint includes a numpy scalar in metadata. Permit only numeric constructors.
+    safe=[np.core.multiarray.scalar,np.dtype,np.dtypes.Float64DType,np.dtypes.Float32DType,np.dtypes.Int64DType,np.dtypes.Int32DType]
+    with torch.serialization.safe_globals(safe):
+        checkpoint=torch.load(ck,map_location='cpu',weights_only=True)
     model.load_state_dict(checkpoint['state_dict'],strict=True);model.eval()
     # Upstream 0.4m / 80m BEV convention. Numpy voxel reduction avoids Open3D dependency.
     def bev(x):

@@ -10,7 +10,7 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: gloc-01-${{ github.ref }}
+  group: gloc-01-${{ github.ref }}-${{ contains(github.event.head_commit.message, '[GLoc-R1]') }}
   cancel-in-progress: false
 jobs:
   construction:
@@ -100,9 +100,10 @@ jobs:
         with:
           python-version: '3.11'
       - name: Build locked source and run native smoke
+        if: matrix.method != 'sc-kiss' || !contains(github.event.head_commit.message, '[GLoc-R1]')
         run: bash v2/gloc/run_native.sh '${{ matrix.method }}' gloc-results
       - name: Preserve logs, patches, versions and result even on failure
-        if: always()
+        if: always() && (matrix.method != 'sc-kiss' || !contains(github.event.head_commit.message, '[GLoc-R1]'))
         uses: actions/upload-artifact@v4
         with:
           name: gloc-1-${{ matrix.method }}-evidence

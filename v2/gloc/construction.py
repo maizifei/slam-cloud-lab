@@ -24,12 +24,13 @@ def xyz(p,dest):
             a=line.decode('ascii').split()
             if a and not a[0].startswith('#'):h[a[0]]=a[1:]
             if a[:1]==['DATA']:break
-        assert h['DATA']==['binary'] and h['FIELDS']==['x','y','z','intensity'] and h['SIZE']==['4']*4
-        b=f.read(); n=int(h['POINTS'][0]);assert len(b)==16*n
+        assert h['DATA']==['binary'] and h['FIELDS'] in (['x','y','z'],['x','y','z','intensity']), (p,h)
+        width=len(h['FIELDS']);assert h['SIZE']==['4']*width and h['TYPE']==['F']*width and h['COUNT']==['1']*width, (p,h)
+        b=f.read(); n=int(h['POINTS'][0]);assert len(b)==4*width*n
     q=bytearray()
-    for x,y,z,i in struct.iter_unpack('<ffff',b):
-        assert all(map(math.isfinite,(x,y,z,i)))
-        q.extend(struct.pack('<fff',x,y,z))
+    for values in struct.iter_unpack('<'+'f'*width,b):
+        assert all(map(math.isfinite,values))
+        q.extend(struct.pack('<fff',*values[:3]))
     header=f'VERSION 0.7\nFIELDS x y z\nSIZE 4 4 4\nTYPE F F F\nCOUNT 1 1 1\nWIDTH {n}\nHEIGHT 1\nVIEWPOINT 0 0 0 1 0 0 0\nPOINTS {n}\nDATA binary\n'
     dest.write_bytes(header.encode()+q)
     return n
