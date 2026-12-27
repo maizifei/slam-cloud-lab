@@ -3,9 +3,10 @@ import os, csv, subprocess, time, sys, json, math, shutil
 from pathlib import Path
 from prepare import digest,read,MODES,prepare,HERE
 
-def run_one(binary,map_file,tape,out,mode,cpu):
+def run_one(binary,map_file,tape,out,mode,cpu,*,leaf10=False):
     jobs=tape.read_text().splitlines()
     command=['taskset','-c',str(cpu),str(binary),mode,str(map_file)]
+    if leaf10:command.append('--leaf10')
     stamp=time.monotonic()
     with tape.open('rb') as f, out.open('wb') as g:
         res=subprocess.run(command,stdin=f,stdout=g,stderr=subprocess.PIPE,timeout=360)

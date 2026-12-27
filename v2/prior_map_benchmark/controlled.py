@@ -164,18 +164,18 @@ def test(track,data,tmp,output):
         data.pop("methods")
         return
     run_config(data,tmp,output,task,truth,counts,track,MODES)
-def run_config(data,tmp,output,task,truth,counts,track,modes):
+def run_config(data,tmp,output,task,truth,counts,track,modes,*,leaf10=False,binary_lock=None):
     data['query']=counts;data['map_sha256']=digest(tmp/'map.pcd')
     print('coverage',counts,flush=True)
     binary=Path(os.environ['RUNNER_TEMP'])/'pm/match'
-    assert digest(binary)==read(HERE/'replay-request.json')['binary_sha256']
+    assert digest(binary)==(binary_lock or read(HERE/'replay-request.json')['binary_sha256'])
     cpu=min(os.sched_getaffinity(0));data['binary_sha256']=digest(binary)
     data['methods']={}
     data.setdefault('trials',{})[track]=data['methods']
     stats=[]
     for mode in modes:
         csv_file=tmp/(mode+'.csv')
-        evidence=run_one(binary,tmp/'map.pcd',task,csv_file,mode,cpu)
+        evidence=run_one(binary,tmp/'map.pcd',task,csv_file,mode,cpu,leaf10=leaf10)
         samples=[]
         for r in csv.DictReader(csv_file.open()):
             t=int(r['ns'])

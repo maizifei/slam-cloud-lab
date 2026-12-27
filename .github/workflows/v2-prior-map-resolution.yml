@@ -1,0 +1,35 @@
+name: V2 Prior Map resolution
+run-name: V2 Prior Map · E02-B3 matched 20 cm vs 10 cm voxels
+on:
+  push:
+    branches: [experiment/v2-prior-map-benchmark]
+    paths: ['v2/prior_map_benchmark/resolution-request.json']
+permissions:
+  contents: read
+jobs:
+  sensitivity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build matched binary and verify fixtures
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -y -qq --no-install-recommends install libpcl-dev python3-numpy python3-scipy > "$RUNNER_TEMP/install.log"
+          mkdir -p evidence
+          bash v2/prior_map_benchmark/build.sh 2>&1 | tee evidence/build.log
+          sha256sum "$RUNNER_TEMP/pm/match" > evidence/binary.sha256
+          /usr/bin/python3 v2/prior_map_benchmark/test_cdr.py
+      - name: Compare leaf sizes
+        run: /usr/bin/python3 -u v2/prior_map_benchmark/resolution.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e02-resolution
+          path: evidence
+          retention-days: 21

@@ -68,10 +68,11 @@ struct Plane {
 int main(int argc,char**argv){
  try{
   if(argc==2 && std::string(argv[1])=="--self-test")return c1_fixture_main(argc,argv);
-  require(argc==3,"usage: match K0|K1|K1plain|K2|K3|K4 map.pcd < requests");
+  require(argc==3||(argc==4&&std::string(argv[3])=="--leaf10"),"usage: match K0|K1|K1plain|K2|K3|K4 map.pcd [--leaf10] < requests");
+  const float leaf=argc==4?.1f:.2f;
   std::string mode(argv[1]);
   auto start=Clock::now();
-  auto target=load(argv[2],.2f);
+  auto target=load(argv[2],leaf);
   KD kd;kd.setInputCloud(target);
   pcl::search::KdTree<pcl::PointXYZ>::Ptr tree;
   std::unique_ptr<Plane> plane;
@@ -89,7 +90,7 @@ int main(int argc,char**argv){
   while(std::cin>>id>>ns>>path>>x>>y>>z>>qx>>qy>>qz>>qw) {
     T seed=pose(x,y,z,qx,qy,qz,qw);
     auto t0=Clock::now();double c0=cpu_ms();
-    auto src=load(path,.20f);
+    auto src=load(path,leaf);
     auto t1=Clock::now();
     Match m{seed,false,-1};
     if(tree){
