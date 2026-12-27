@@ -1,0 +1,93 @@
+{
+  "sequence": "EIL_Box",
+  "qualified_input": true,
+  "formal_accuracy": false,
+  "bag": {
+    "name": "EIL_Box.db3",
+    "size": 504008704,
+    "sha256": "deb48b0689ec3be8c236b45fe7108eeb61a9c27d52d57a02abacbc6c9414fd91"
+  },
+  "reference": {
+    "name": "EIL_Box.txt",
+    "size": 1113468,
+    "sha256": "b2cb8912628ac66ddae72acd7a969b20ac74d5542796000ab94a8597a2a96674"
+  },
+  "bags": [
+    {
+      "name": "EIL_Box.db3",
+      "topics": {
+        "/lowstate_stamped": {
+          "type": "unitree_msgs/msg/LowStateStamped",
+          "serialization": "cdr",
+          "rows": 53563
+        },
+        "/livox/imu": {
+          "type": "sensor_msgs/msg/Imu",
+          "serialization": "cdr",
+          "rows": 21111,
+          "header": {
+            "n": 21111,
+            "start_ns": "1787732217468262771",
+            "end_ns": "1787732323002843219",
+            "seconds": 105.53458,
+            "non_increasing": 0,
+            "median_ms": 4.93483,
+            "max_gap_ms": 6.545075
+          },
+          "median_bag_minus_header_ms": 0.2027
+        },
+        "/livox/lidar": {
+          "type": "livox_ros_driver2/msg/CustomMsg",
+          "serialization": "cdr",
+          "rows": 2111,
+          "header": {
+            "n": 2111,
+            "start_ns": "1787732217447585123",
+            "end_ns": "1787732322946548538",
+            "seconds": 105.498963,
+            "non_increasing": 0,
+            "median_ms": 49.982709,
+            "max_gap_ms": 51.973047
+          },
+          "median_bag_minus_header_ms": 56.3086
+        }
+      }
+    }
+  ],
+  "gt": {
+    "n": 10371,
+    "start_ns": "1787732218377612352",
+    "end_ns": "1787732323006684780",
+    "seconds": 104.629072,
+    "non_increasing": 0,
+    "median_ms": 9.994626,
+    "max_gap_ms": 209.189415
+  },
+  "valid_gt": 10371,
+  "streams": {
+    "/livox/imu sensor_msgs/msg/Imu": {
+      "n": 21111,
+      "start_ns": "1787732217468262771",
+      "end_ns": "1787732323002843219",
+      "seconds": 105.53458,
+      "non_increasing": 0,
+      "median_ms": 4.93483,
+      "max_gap_ms": 6.545075,
+      "gt_bracket_30ms": 20717,
+      "bracket_fraction": 0.981337
+    },
+    "/livox/lidar livox_ros_driver2/msg/CustomMsg": {
+      "n": 2111,
+      "start_ns": "1787732217447585123",
+      "end_ns": "1787732322946548538",
+      "seconds": 105.498963,
+      "non_increasing": 0,
+      "median_ms": 49.982709,
+      "max_gap_ms": 51.973047,
+      "gt_bracket_30ms": 2072,
+      "bracket_fraction": 0.981525
+    }
+  },
+  "time_overlap_candidate": true,
+  "independent_map_provenance_verified": false
+}

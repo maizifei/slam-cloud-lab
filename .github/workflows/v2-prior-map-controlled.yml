@@ -1,0 +1,40 @@
+name: V2 Prior Map controlled geometry
+run-name: V2 Prior Map · E02-B JEPLO cross-session geometry
+on:
+  push:
+    branches: [experiment/v2-prior-map-benchmark]
+    paths: ['v2/prior_map_benchmark/controlled-request.json']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  geometry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52080610641
+          name: pm-e01-build
+          path: ${{ runner.temp }}/pm
+      - name: Native runtime and CDR fixtures
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -y -qq --no-install-recommends install libpcl-io1.14 libpcl-registration1.14 libpcl-filters1.14 python3-scipy python3-numpy > "$RUNNER_TEMP/install.log"
+          chmod +x "$RUNNER_TEMP/pm/match"
+          /usr/bin/python3 v2/prior_map_benchmark/test_cdr.py
+      - name: Run controlled perturbations on valid reference windows only
+        run: /usr/bin/python3 -u v2/prior_map_benchmark/controlled.py D03
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e02-d03
+          path: evidence
+          retention-days: 21
