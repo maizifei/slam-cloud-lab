@@ -1,5 +1,5 @@
 name: V2 Prior Map controlled geometry
-run-name: V2 Prior Map · E02-B JEPLO cross-session geometry
+run-name: V2 Prior Map · E02-B2 JEPLO perturbation decomposition
 on:
   push:
     branches: [experiment/v2-prior-map-benchmark]
@@ -12,6 +12,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 22
     env:
+      PROFILE_GRID: '1'
       OMP_NUM_THREADS: '1'
       OPENBLAS_NUM_THREADS: '1'
     steps:
@@ -35,6 +36,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: pm-e02-d03
+          name: pm-e02-d03-sensitivity
           path: evidence
           retention-days: 21

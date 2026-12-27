@@ -80,7 +80,7 @@ def build_map(paths,gt,tmp):
     m=np.column_stack([np.bincount(inv.ravel(),weights=c)/ns for c in raw.T])
     write_pcd(tmp/'map.pcd',m)
     return dict(map_raw_points=len(raw),map_points=len(m),sampled=counts[0],rejected_time_gap=counts[1],used_scans=counts[2],source='EIL_Mix + mapping-session mocap, 5 cm')
-def query(paths,gt,tmp,koide_track):
+def query(paths,gt,tmp,koide_track,profiles=False):
     ref=Ref(gt,150000000 if koide_track else 30000000)
     gyro_t=[];gyro_w=[]
     for data in stream(paths,'Imu'):
@@ -91,6 +91,11 @@ def query(paths,gt,tmp,koide_track):
     assert np.isfinite(gyro_w).all() and np.all(np.diff(gyro_t)>0)
     counts=dict(sampled=0,gt_gap=0,imu_gap=0,sparse=0)
     jobs=[];truth={};offset=[];spans=[]
+    alt={k:[] for k in ('zero','translation','yaw')}
+    if profiles:
+        from scipy.spatial import cKDTree
+        cloud=np.frombuffer((tmp/'map.pcd').read_bytes().split(b'DATA binary\n',1)[1],dtype='<f4').reshape(-1,3)
+        tree=cKDTree(cloud);checks=[]
     lever=np.array([0.,0.,0.] if koide_track else [.011,.02329,-.04412])
     for i,data in enumerate(stream(paths,'CustomMsg')):
         if i%10:continue
@@ -114,6 +119,18 @@ def query(paths,gt,tmp,koide_track):
         pt=trans[0]+.30*np.array([np.cos(alpha),np.sin(alpha),0])
         q=(R.from_euler('z',5 if (k//8)%2==0 else -5,degrees=True)*rot[0]).as_quat()
         jobs.append(' '.join(['offset',str(mid),str(scan)]+[format(x,'.17g') for x in np.r_[pt,q]]))
+        if profiles:
+            ds=tree.query(rot[0].apply(z[::5])+trans[0])[0]
+            dt0=np.array([.3,0,0])
+            ds2=tree.query(rot[0].apply(z[::5])+trans[0]+dt0)[0]
+            checks.append([float((ds<=.10).mean()),float((ds2<=.10).mean()),float(np.median(ds)),float(np.linalg.norm(w))])
+            for name,xyz,qq in [('zero',trans[0],truth[mid][3:]),('translation',pt,truth[mid][3:]),('yaw',trans[0],q)]:
+                alt[name].append(' '.join([name,str(mid),str(scan)]+[format(x,'.17g') for x in np.r_[xyz,qq]]))
+    if profiles:
+        counts['check_order']=['overlap_gt_10cm','overlap_shift_x30cm_10cm','median_nn_gt_m','mean_gyro_norm_rad_s']
+        counts['check_p10_p50_p90']=np.percentile(checks,[10,50,90],axis=0).tolist()
+        for name,lines in alt.items():
+            (tmp/(name+'.txt')).write_text('\n'.join(lines)+'\n')
     assert len(truth)==len(jobs) and len(jobs)>=50
     task=tmp/'query.txt';task.write_text('\n'.join(jobs)+'\n')
     counts.update(used=len(jobs),timebase_minus_header_ns=[int(min(offset)),int(max(offset))],median_span_ns=int(np.median(spans)),gyro_peak_rad_s=float(np.linalg.norm(gyro_w,axis=1).max()))
@@ -136,15 +153,27 @@ def test(track,data,tmp,output):
         assert len(points)==n*12
         write_pcd(tmp/'map.pcd',np.frombuffer(points,dtype='<f4').reshape(n,3))
         data['mapping']=dict(map_points=n,source=key,sha256=meta['sha256'])
-    task,truth,counts=query(paths,gt,tmp,koide_track)
+    profiles=track=='D03' and os.environ.get('PROFILE_GRID')=='1'
+    task,truth,counts=query(paths,gt,tmp,koide_track,profiles)
+    if profiles:
+        data['experiment']='B1 sensitivity controls (0/0, .30 m/0, 0/5 deg, .30 m/5 deg)'
+        for label in ['zero','translation','yaw','combined']:
+            if label!='combined':now=tmp/(label+'.txt')
+            else:now=task
+            run_config(data,tmp,output,now,truth,counts,track+'_'+label,MODES if label=='zero' else ['K1','K1plain','K2'])
+        data.pop("methods")
+        return
+    run_config(data,tmp,output,task,truth,counts,track,MODES)
+def run_config(data,tmp,output,task,truth,counts,track,modes):
     data['query']=counts;data['map_sha256']=digest(tmp/'map.pcd')
     print('coverage',counts,flush=True)
     binary=Path(os.environ['RUNNER_TEMP'])/'pm/match'
     assert digest(binary)==read(HERE/'replay-request.json')['binary_sha256']
     cpu=min(os.sched_getaffinity(0));data['binary_sha256']=digest(binary)
     data['methods']={}
+    data.setdefault('trials',{})[track]=data['methods']
     stats=[]
-    for mode in MODES:
+    for mode in modes:
         csv_file=tmp/(mode+'.csv')
         evidence=run_one(binary,tmp/'map.pcd',task,csv_file,mode,cpu)
         samples=[]
