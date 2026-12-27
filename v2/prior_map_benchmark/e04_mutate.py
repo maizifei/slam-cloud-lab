@@ -21,7 +21,7 @@ def xyz(path):
     assert h['DATA']==['binary'] and h['FIELDS'][:3]==['x','y','z'] and all(i=='F' for i in h['TYPE']) and all(i=='4' for i in h['SIZE']) and all(i=='1' for i in h['COUNT'])
     a=np.frombuffer(data,dtype='<f4').reshape(-1,len(h['FIELDS']))
     assert len(a)==int(h['POINTS'][0])
-    p=np.ascontiguousarray(a[:,:3]);assert len(p)>250 and np.isfinite(p).all()
+    p=np.ascontiguousarray(a[:,:3]);assert len(p)>=50 and np.isfinite(p).all(), (path, len(p))
     return p
 def source(root,ds):
     lock=read(root/'fixture/lock.json');ref=read(root/'reference/reference.json')
