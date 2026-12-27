@@ -7,6 +7,7 @@ HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parent/'p2c2b'))
 import report as prior
 import report_r1 as rtkr1
+import input_receipt as i2input
 ROOT=Path('evidence'); N=ROOT/'native'; VIEW=Path('runner-input')
 LOCK=json.loads((HERE/'regression-lock.json').read_text())
 def read(p):return json.loads(Path(p).read_text())
@@ -63,8 +64,16 @@ def continuity(lio,hf):
         good=(np.abs(t[k]-t[i]-lag)<=.11)&support[k]&support[i];k=k[good];i=i[good]
         if len(k):result['displacement'][str(lag)]=dist(np.linalg.norm(x[k,1:4]-x[i,1:4]-(y[k]-y[i])@R,axis=1),t[k])
     return result
+def recovery_context(p,t):
+    import csv
+    out={}
+    for f in ('gnss_quality.csv','hold_decisions.csv','events.csv','anchor_events.csv'):
+        path=p/f
+        if path.is_file():
+            with path.open() as h:out[f]=[r for r in csv.DictReader(h) if abs(float(r['timestamp'])-t)<=1.]
+    return out
 def native(ds,seq):
-    q=dict(stage='P2-E-A',dataset=ds,sequence=seq,checks={},errors={},promotion=False);checks=q['checks']
+    q=dict(stage='P2-E-A-R1',dataset=ds,sequence=seq,checks={},errors={},promotion=False);checks=q['checks']
     def gate(k,fn):
         try: checks[k]=bool(fn())
         except Exception as e:checks[k]=False;q['errors'][k]=f'{type(e).__name__}: {e}'
@@ -98,18 +107,25 @@ def native(ds,seq):
         except Exception as e:checks['prior_trace_comparison']=False;q['errors']['prior_trace_comparison']=str(e)
     try:q['motion_compensated_continuity']={k:continuity(N/'C00/lio_local.tum',N/'C00'/f) for k,f in [('local','hf_local.tum'),('global','traj_online.txt')]}
     except Exception as e:checks['continuity_diagnostic_available']=False;q['errors']['continuity']=str(e)
-    else:checks['continuity_diagnostic_available']=True
+    else:
+        checks['continuity_diagnostic_available']=True
+        t=q['motion_compensated_continuity']['global']['motion_compensated_step']['max_time_s']
+        q['peak_recovery_context']=recovery_context(N/'C00',t)
     q['pass']=all(checks.values());write(ROOT/'p2e-report.json',q);print(json.dumps(q,indent=2));return 0 if q['pass'] else 2
 def i2nav():
     seq=os.environ['SEQUENCE'];r=read(ROOT/'p2c2-report.json');p=ROOT/'i2nav-b2'
-    q=dict(stage='P2-E-A',dataset='i2nav-robot',sequence=seq,original_audit=r['checks'],historical_accuracy=metrics('i2nav-robot',seq,r['paired_accuracy']),promotion=False)
+    q=dict(stage='P2-E-A-R1',dataset='i2nav-robot',sequence=seq,original_audit=r['checks'],strict_factors=r['association'],promotion=False,diagnostic_accuracy=r.get('diagnostic_accuracy'))
+    q['historical_accuracy']=metrics('i2nav-robot',seq,r['paired_accuracy']) if 'paired_accuracy' in r else None
     q['runtime_identity']=all(runtime(x) for x in (ROOT/'candidate-build/runtime-binaries.json',ROOT/'candidate-after-replay/runtime-binaries.json',p/'runtime-binaries.json'))
     q['motion_compensated_continuity']=dict(global_=continuity(p/'lio_local.tum',p/'traj_online.txt'))
     if (p/'hf_local.tum').is_file():q['motion_compensated_continuity']['local']=continuity(p/'lio_local.tum',p/'hf_local.tum')
-    q['immutable_sensor_payload']=after_input(); q['canonical_cdr']=read(ROOT/'input-before.json'); q['pass']=r['pass'] and q['runtime_identity'] and q['historical_accuracy']['passed'] and q['immutable_sensor_payload'];write(ROOT/'p2e-report.json',q);print(json.dumps(q,indent=2));return 0 if q['pass'] else 2
+    q['canonical_cdr']=read(ROOT/'input-before.json')
+    q['immutable_sensor_payload']=i2input.verify(Path.cwd(),seq,os.environ['CASE_ROUTE'],q['canonical_cdr'])
+    q['pass']=r['pass'] and q['runtime_identity'] and q['historical_accuracy'] is not None and q['historical_accuracy']['passed'] and q['immutable_sensor_payload']
+    write(ROOT/'p2e-report.json',q);print(json.dumps(q,indent=2));return 0 if q['pass'] else 2
 def repeat(ds,seq):
     root=ROOT/'repeats';paths=[root/str(i) for i in range(1,4)]
-    reports=[read(p/'p2e-report.json') for p in paths];q=dict(stage='P2-E-A',dataset=ds,sequence=seq,repeats=3,reports_pass=all(r['pass'] for r in reports),comparisons=[],promotion=False)
+    reports=[read(p/'p2e-report.json') for p in paths];q=dict(stage='P2-E-A-R1',dataset=ds,sequence=seq,repeats=3,reports_pass=all(r['pass'] for r in reports),comparisons=[],promotion=False)
     lim=prior.REQ['compatibility_limits']
     for a,b in ((0,1),(0,2),(1,2)):
         A,B=paths[a]/'native',paths[b]/'native'
@@ -121,9 +137,10 @@ def repeat(ds,seq):
     write(ROOT/'p2e-repeat.json',q);print(json.dumps(q,indent=2));return 0 if q['pass'] else 2
 if __name__=='__main__':
     mode=sys.argv[1]
-    if mode=='i2nav-input':write(ROOT/'input-before.json',fingerprint())
+    if mode=='i2nav-input':write(ROOT/'input-before.json',i2input.before(Path.cwd(),os.environ['SEQUENCE'],os.environ['CASE_ROUTE']))
     elif mode=='input':input_admission(os.environ['DATASET'],os.environ['SEQUENCE'])
     elif mode=='native':sys.exit(native(os.environ['DATASET'],os.environ['SEQUENCE']))
     elif mode=='i2nav':sys.exit(i2nav())
     elif mode=='repeat':sys.exit(repeat(os.environ['DATASET'],os.environ['SEQUENCE']))
     else:raise ValueError(mode)
+
