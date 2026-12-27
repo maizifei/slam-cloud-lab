@@ -1,0 +1,111 @@
+name: V2 Prior Map E04 verify
+run-name: V2 Prior Map · E04-C independent artifact rescore and closeout
+on:
+  push:
+    branches: [experiment/v2-prior-map-benchmark]
+    paths: ['v2/prior_map_benchmark/evidence/e04/runs.json']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  rescore:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52132845649
+          pattern: pm-e04-D*-K*
+          path: ${{ runner.temp }}/native_raw
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52132634157
+          pattern: pm-e04-manifest-*
+          path: ${{ runner.temp }}/frozen_raw
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52132634157
+          name: pm-e04-fixture-D01
+          path: ${{ runner.temp }}/fixture/D01/fixture
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52132634157
+          name: pm-e04-reference-D01
+          path: ${{ runner.temp }}/fixture/D01/reference
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52126146165
+          name: pm-e03-fixture-D03
+          path: ${{ runner.temp }}/fixture/D03/fixture
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52126146165
+          name: pm-e03-reference-D03
+          path: ${{ runner.temp }}/fixture/D03/reference
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52126146165
+          name: pm-e03-fixture-D04
+          path: ${{ runner.temp }}/fixture/D04/fixture
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52126146165
+          name: pm-e03-reference-D04
+          path: ${{ runner.temp }}/fixture/D04/reference
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52080875922
+          name: pm-e01-rep1
+          path: ${{ runner.temp }}/old/D01
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52126537843
+          pattern: pm-e03-D03-K[1-4]
+          path: ${{ runner.temp }}/old_raw
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52127428992
+          pattern: pm-e03-D04-K[1-4]
+          path: ${{ runner.temp }}/old_raw
+      - name: Independent scoring and evidence verification
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy > "$RUNNER_TEMP/install.log"
+          /usr/bin/python3 - <<'PY'
+          import os, pathlib as P
+          p=P.Path(os.environ['RUNNER_TEMP'])
+          for x in (p/'native_raw').iterdir():
+              _,_,ds,mode=x.name.split('-')
+              d=p/'native'/ds/mode;d.parent.mkdir(parents=True,exist_ok=True);x.rename(d)
+          for x in (p/'frozen_raw').iterdir():
+              d=p/'frozen'/x.name[-3:];d.parent.mkdir(parents=True,exist_ok=True);x.rename(d)
+          for x in (p/'old_raw').iterdir():
+              _,_,ds,mode=x.name.split('-')
+              d=p/'old'/ds/mode;d.parent.mkdir(parents=True,exist_ok=True);x.rename(d)
+          PY
+          /usr/bin/python3 v2/prior_map_benchmark/test_e04.py
+          /usr/bin/python3 v2/prior_map_benchmark/verify_e04.py
+          /usr/bin/python3 -u v2/prior_map_benchmark/e04_score.py "$RUNNER_TEMP/native" "$RUNNER_TEMP/fixture" "$RUNNER_TEMP/frozen" "$RUNNER_TEMP/old" evidence/e04-rescore
+          /usr/bin/python3 -u v2/prior_map_benchmark/e04_recheck.py evidence/e04-rescore/results.json "$RUNNER_TEMP/frozen" "$RUNNER_TEMP/recheck"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pm-e04-independent-rescore
+          path: evidence/e04-rescore/results.json
+          retention-days: 21

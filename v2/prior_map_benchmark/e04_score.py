@@ -105,7 +105,18 @@ def percentile(vals,qs=(50,95,99)):
 def totals(rs):
     ks=['emitted','invalid','large','ambiguity','unsafe','correct','unscored']
     return {k:sum(r[k] for r in rs) for k in ks}
-def witness(ds,mode,recs,old):
+def witness(ds,mode,recs,old,refs):
+    if ds=='D01':
+        rr={r['ns']:r for r in rows(old/'D01'/(mode+'.csv'))}
+        assert len(rr)==566 and all(t in rr for t in recs)
+        pos=[];ang=[];mismatch=0
+        for t,fr in recs.items():
+            r=rr[t];c=fr['clean']
+            oldT=pose([float(r[k]) for k in 'x y z qx qy qz qw'.split()])
+            dx,da=dist(oldT,refs[t]@c['T']);pos.append(dx);ang.append(da)
+            mismatch+=int(c['geometry_accept']!=int(r['accepted']))
+        assert max(pos)<1e-5 and max(ang)<1e-5 and mismatch==0,(ds,mode,max(pos),max(ang),mismatch)
+        return dict(rows=len(recs),kind='E01 actual pose; not GT',max_xyz_delta_m=max(pos),max_angle_delta_deg=max(ang),accepted_mismatches=mismatch)
     if ds not in ('D03','D04') or mode=='K0':return None
     rr=[]
     for split in ('screen','reserve'):rr += [r for r in rows(old/ds/mode/(split+'.csv')) if r['case']=='zero']
@@ -117,7 +128,7 @@ def witness(ds,mode,recs,old):
         ang.append(abs(c['rel_angle_deg']-float(r['angle_deg'])))
         mismatch+=int(c['geometry_accept']!=int(r['accepted']))
     assert max(pos)<1e-5 and max(ang)<1e-5 and mismatch==0,(ds,mode,max(pos),max(ang),mismatch)
-    return dict(rows=len(rr),max_xyz_delta_m=max(pos),max_angle_delta_deg=max(ang),accepted_mismatches=mismatch)
+    return dict(rows=len(rr),kind='E03 zero reference error',max_xyz_delta_m=max(pos),max_angle_delta_deg=max(ang),accepted_mismatches=mismatch)
 def main(root,fixtures,frozen,old,out):
     req=read(HERE/'e04-run.json');assert digest(HERE/'e04-integrity.json')==req['integrity_sha256']
     out.mkdir(parents=True,exist_ok=True)
@@ -139,7 +150,7 @@ def main(root,fixtures,frozen,old,out):
                 t=r['ns'];c=r['case'];assert t in recs and c not in recs[t] and ns[int(r['rank'])]==t
                 recs[t][c]=r
             assert all(set(fr)==set(manifest['native_cases']) for fr in recs.values())
-            w=witness(ds,mode,recs,old)
+            w=witness(ds,mode,recs,old,ref)
             if w:witnesses.append(dict(dataset=ds,mode=mode,**w))
             receipts.append(receipt)
             for c in manifest['native_cases']:
