@@ -16,3 +16,11 @@ if profile is not None:
     assert 'gnss_gate_profile' not in a and float(a.get('gnss_rate_hz',rate))==rate
     a.update(gnss_gate_profile=profile,gnss_rate_hz=rate)
     p.write_text(yaml.safe_dump(params))
+covariance_policy=os.getenv('P2E_COVARIANCE_POLICY')
+if covariance_policy is not None:
+    assert profile in ('native_10hz','msn_1hz_legacy') and covariance_policy in ('legacy_trace','causal_report_history')
+    p=Path(sys.argv[2]);params=yaml.safe_load(p.read_text())
+    a=params['/rtk_hf_estimator']['ros__parameters']['adapter']
+    assert 'gnss_covariance_policy' not in a
+    a['gnss_covariance_policy']=covariance_policy
+    p.write_text(yaml.safe_dump(params))

@@ -9,6 +9,7 @@
 #include "fix_admission.h"
 #include "standalone_factor_policy.h"
 #include "startup_lio_gate.h"
+#include "causal_covariance_history.h"
 #include "holistic_fusion/core/GraphManager.h"
 #include "motion_heading.h"
 #include "hf_observation_capabilities.h"
@@ -121,6 +122,9 @@ class Estimator : public HolisticFusionRos2 {
     reserve_fixes_=(alignment_policy_=="split_hold" || alignment_policy_=="long");
     if(alignment_policy_!="baseline" && alignment_policy_!="hold" && alignment_policy_!="posterior" &&
        alignment_policy_!="split_hold" && alignment_policy_!="long") throw std::runtime_error("invalid alignment policy");
+    covariance_policy_=declare_parameter("adapter.gnss_covariance_policy",std::string("legacy_latest"));
+    if(covariance_policy_!="legacy_latest" && covariance_policy_!="legacy_trace" && covariance_policy_!="causal_report_history")
+      throw std::runtime_error("invalid GNSS covariance policy");
     const auto quality_mode=declare_parameter("adapter.gnss_quality_mode",std::string("off"));
     if(quality_mode=="innovation") quality_.mode=rtk_quality::Mode::Innovation;
     else if(quality_mode=="recovery") quality_.mode=rtk_quality::Mode::Recovery;
@@ -209,6 +213,11 @@ class Estimator : public HolisticFusionRos2 {
     lio_.open(dir+"/lio_local.tum"); local_.open(dir+"/hf_local.tum"); global_.open(dir+"/traj_online.txt");
     anchor_log_.open(dir+"/anchor_events.csv");
     anchor_log_<<std::setprecision(17)<<"timestamp,event,n,span,minor,major,rms,sigma,tgt_qx,tgt_qy,tgt_qz,tgt_qw\n";
+    if(covariance_policy_!="legacy_latest"){
+      covariance_trace_.open(dir+"/gnss_covariance_selection.csv");
+      if(!covariance_trace_)throw std::runtime_error("covariance trace open failed");
+      covariance_trace_<<std::setprecision(17)<<"timestamp,process_t,policy,legacy_state_t,legacy_report_t,legacy_used,causal_state_t,causal_report_t,causal_used,legacy_nis,causal_nis,legacy_state,legacy_reason,legacy_accept,causal_state,causal_reason,causal_accept,actual_state,actual_reason,actual_accept\n";
+    }
     quality_log_.open(dir+"/gnss_quality.csv");
     quality_log_<<std::setprecision(17)<<"timestamp,state,reason,accepted,sigma_scale,residual_m,nis_proxy,cov_valid,cov_age_s,bridge_error_m,bridge_limit_m,relative_error_m,lio_age_s,sigma_x,sigma_y,sigma_z\n";
     if(!quality_log_) throw std::runtime_error("open GNSS quality log failed");
@@ -360,7 +369,9 @@ class Estimator : public HolisticFusionRos2 {
   void recordOptimized(const std::shared_ptr<SafeNavStateWithCovarianceAndBias>& opt,double report_t){
     if(!opt||opt->getTimeK()<=last_opt_)return;
     const double t=opt->getTimeK(); last_opt_=t;
-    quality_cov_=opt->getPoseCovariance(); quality_cov_time_=t;
+    quality_cov_=opt->getPoseCovariance(); quality_cov_time_=t; quality_cov_report_t_=report_t;
+    if(covariance_policy_!="legacy_latest" && quality_cov_.allFinite())
+      covariance_history_.push(t,report_t,quality_cov_);
     write(optimized_,t,opt->getT_W_Ik());
     states_<<t<<","<<report_t;
     csvVector(states_,opt->getAccelerometerBias()); csvVector(states_,opt->getGyroscopeBias());
@@ -549,12 +560,34 @@ class Estimator : public HolisticFusionRos2 {
           c1_log(lo,lio_age,false,false,false,false,false,"lio_unavailable");
           continue;
         }
-        const double age=g.t-quality_cov_time_;
+        double age=g.t-quality_cov_time_;
         const bool valid=quality_cov_time_>0. && age>=0. && age<=2. && quality_cov_.allFinite();
         const double gap=quality_.last>0.?std::max(0.,g.t-quality_.last):0.;
         bool cov_used=false;
         Eigen::Matrix3d S=rtk_quality::predictionCov(quality_cov_,valid,w,valid?age:1.,gap,&cov_used);
         S.diagonal()+=sigma.cwiseProduct(sigma);
+        // The two policies are evaluated on a copy of the same incoming Gate
+        // state. Shadow decisions are diagnostic only; exactly one mutates Gate.
+        if(covariance_policy_!="legacy_latest"){
+          const auto* c=covariance_history_.select(g.t);
+          const double causal_age=c?g.t-c->state_t:-1.;
+          bool causal_used=false;
+          rtk_quality::M6 causal_cov=rtk_quality::M6::Zero();
+          if(c)causal_cov=c->cov;
+          Eigen::Matrix3d C=rtk_quality::predictionCov(causal_cov,c!=nullptr,w,c?causal_age:1.,gap,&causal_used);
+          C.diagonal()+=sigma.cwiseProduct(sigma);
+          auto legacy_shadow=quality_,causal_shadow=quality_;
+          const auto l=legacy_shadow.evaluate(g.t,z,w,lo,S);
+          const auto h=causal_shadow.evaluate(g.t,z,w,lo,C);
+          const bool use_history=covariance_policy_=="causal_report_history";
+          const auto& a=use_history?h:l;
+          covariance_trace_<<g.t<<","<<history_.back().first<<","<<covariance_policy_<<","<<quality_cov_time_<<","<<quality_cov_report_t_<<","<<int(cov_used)
+              <<","<<(c?c->state_t:-1.)<<","<<(c?c->report_t:-1.)<<","<<int(causal_used)
+              <<","<<l.nis<<","<<h.nis<<","<<l.state<<","<<l.reason<<","<<int(l.accept)<<","<<h.state<<","<<h.reason<<","<<int(h.accept)
+              <<","<<a.state<<","<<a.reason<<","<<int(a.accept)<<"\n";
+          covariance_trace_.flush();
+          if(use_history){S=C;age=causal_age;cov_used=causal_used;}
+        }
         const auto q=quality_.evaluate(g.t,z,w,lo,S);
         sigma=rtk_quality::effectiveSigma(sigma,q,(z-w).norm());
         // No accepted/rejected set or Hold clock is modified directly here.
@@ -612,7 +645,10 @@ class Estimator : public HolisticFusionRos2 {
   std::deque<std::pair<double,V3>> reserved_;
   std::deque<AlignmentPair> anchor_pairs_;
   rtk_quality::Gate quality_;
-  rtk_quality::M6 quality_cov_=rtk_quality::M6::Zero();double quality_cov_time_=-1.;
+  rtk_quality::M6 quality_cov_=rtk_quality::M6::Zero();double quality_cov_time_=-1.,quality_cov_report_t_=-1.;
+  std::string covariance_policy_="legacy_latest";
+  unified_fusion::CausalCovarianceHistory<rtk_quality::M6> covariance_history_;
+  std::ofstream covariance_trace_;
   std::ofstream quality_log_,hold_log_,vertical_log_,c1_pairs_,c1_cov_;
   bool c1_diagnostics_=false,c1_probe_=false,c1_first_hold_started_=false;
   Pose latest_alignment_=Pose::Identity();

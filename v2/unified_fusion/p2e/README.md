@@ -16,3 +16,6 @@ Run 52049426284: 5/9 jobs succeeded (17/17 archive/route preflight; Construction
 
 ## R1 results and R2 candidate
 See [R1 frozen archive evidence](../P2_E_A_R1_RESULTS.json) and [startup readiness candidate](../p2e_r2/README.md). 36/36 unique metrics passed; historical Building00 startup association not closed merely by successful rerun. No global 80ms change; E-B remains gated.
+ 
+## R2 actual and R3 decision
+[Verified R2 results](../P2_E_A_R2_RESULTS.json): 8/9 jobs, 58/60 metrics; three independent Building00 startup validations passed; Campus07 third repeat mismatches historical 3D/XY bounds, although improved. Root evidence identifies asynchronous covariance availability leading to genuine recovery/Hold branch divergence. [R3 experiment](../p2e_r3/README.md) compares traced legacy versus causal report history, six 1x replays; no threshold or default changes. E-B still gated on repeatability review.

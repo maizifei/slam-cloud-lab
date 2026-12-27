@@ -1,0 +1,2724 @@
+{
+  "stage": "P2-E-A-R2",
+  "run_id": 52071501884,
+  "execution_commit": "f9ceea0cb677dbe39b88fd71d42682efa22aba14",
+  "workflow_jobs": {
+    "success": 8,
+    "failed": 1
+  },
+  "archive_hashes": [
+    {
+      "id": 17964920703,
+      "name": "p2e-a-r2-i2nav-street02-1",
+      "digest": "sha256:ef5d04c09b82ad3cce0067d0a9e91ba87d54021024766adf9f56d679bef52364"
+    },
+    {
+      "id": 17963667761,
+      "name": "p2e-a-r2-i2nav-building00-3",
+      "digest": "sha256:8e2767fd04fdf6d8e9fb9139282e49c30e10f98e26a5aa6c4e44df6d7a47226d"
+    },
+    {
+      "id": 17963621555,
+      "name": "p2e-a-r2-i2nav-parking00-1",
+      "digest": "sha256:a2387845ba3c35393ad55d42e333e00078e21fe01d1f0242c7466442569d1b6d"
+    },
+    {
+      "id": 17963603111,
+      "name": "p2e-a-r2-i2nav-building00-1",
+      "digest": "sha256:02f5ed38448723d05febb20d44812b03d68995f3ce456dd7caf2e65c4fd9cb18"
+    },
+    {
+      "id": 17962994335,
+      "name": "p2e-a-r2-i2nav-building00-2",
+      "digest": "sha256:e70d381da546fbd167030944346dddde76340d95e729d393fe51d1f209d1b9f7"
+    },
+    {
+      "id": 17962395593,
+      "name": "p2e-a-r2-native-06_1128_outdoor_campus",
+      "digest": "sha256:0b5414f0f34de6cfea66f8ec4b2be0b03e55fa4d9659937a2c8cacd6308affe1"
+    },
+    {
+      "id": 17962368429,
+      "name": "p2e-a-r2-native-07_1128_outdoor_campus",
+      "digest": "sha256:a338a2d3bc7b84291b11879a8df3f2f8ca04c07906f91de9272183ed2e812007"
+    },
+    {
+      "id": 17961972379,
+      "name": "p2e-a-r2-native-construction_seq1",
+      "digest": "sha256:91d295add56190727fc4cbe54e7c8429f6aee5584b68b2acd070ced21a63dd43"
+    },
+    {
+      "id": 17960637621,
+      "name": "p2ear2-build-evidence",
+      "digest": "sha256:da02bc34838bf072dc8483fadd6e1d2afc4e3694e585ec29b671395e4c75f5f3"
+    },
+    {
+      "id": 17959789350,
+      "name": "p2ear2-common-runtime",
+      "digest": "sha256:876d220f8c5c96b433fe44722a5794a3fba4c2b1646913cf303821baacbfaf82"
+    }
+  ],
+  "candidate_runtime": 17959789350,
+  "promotion": false,
+  "acceptance": false,
+  "runs": [
+    {
+      "artifact_id": 17964920703,
+      "name": "p2e-a-r2-i2nav-street02-1",
+      "sequence": "street02",
+      "dataset": "i2nav-robot",
+      "repeat": 1,
+      "pass_case": true,
+      "checks": {
+        "config_preserved": true,
+        "actual_strict_association": true,
+        "all_callbacks_exact": true,
+        "no_lio_submission_loss_and_admission_accounted": true,
+        "runtime_and_native_evaluator": true,
+        "no_hold": true,
+        "runtime_identity": true,
+        "verified_sensor_payload": true,
+        "paired_metrics_available": true,
+        "exact_historical_sample_count": true,
+        "historical_rmse": true
+      },
+      "historical_accuracy": {
+        "checks": [
+          {
+            "arm": "lio",
+            "metric": "rmse_3d_m",
+            "value": 17.810982796301538,
+            "baseline": 17.810982796301538,
+            "tolerance": 0.8905491398150769,
+            "pass_metric": true
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_horizontal_m",
+            "value": 14.468458700722413,
+            "baseline": 14.468458700722413,
+            "tolerance": 0.7234229350361208,
+            "pass_metric": true
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_vertical_m",
+            "value": 10.387242704184745,
+            "baseline": 10.387242704184745,
+            "tolerance": 0.5193621352092372,
+            "pass_metric": true
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_3d_m",
+            "value": 0.34181378101604615,
+            "baseline": 0.3462635074151336,
+            "tolerance": 0.017313175370756682,
+            "pass_metric": true
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_horizontal_m",
+            "value": 0.2945002932318702,
+            "baseline": 0.29952949376093296,
+            "tolerance": 0.01497647468804665,
+            "pass_metric": true
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_vertical_m",
+            "value": 0.17351149293008808,
+            "baseline": 0.17372535489890228,
+            "tolerance": 0.01,
+            "pass_metric": true
+          }
+        ],
+        "exact_sample_count": true,
+        "passed": true
+      },
+      "strict_factors": {
+        "raw_counts": {
+          "LioAbsolute": 14863,
+          "OEM7_position": 1425
+        },
+        "counts": {
+          "LioAbsolute:buffered": 14863,
+          "OEM7_position:buffered": 1425
+        },
+        "submitted_counts": {
+          "LioAbsolute:buffered": 14863,
+          "OEM7_position:buffered": 1425
+        },
+        "raw_rejected_or_outside": 0,
+        "buffer_rejected_or_outside": 0,
+        "first_bad_raw": [],
+        "first_bad_buffer": [],
+        "raw_actual_epoch_multiset_equal": true,
+        "accepted_actual_state_multiset_equal": true,
+        "missing_raw_epochs": 0,
+        "missing_buffer_epochs": 0,
+        "max_abs_buffered_dt_s": 0.008574963,
+        "max_abs_by_label": {
+          "LioAbsolute": 0.006024122,
+          "OEM7_position": 0.008574963
+        },
+        "association_pass": true
+      },
+      "motion_compensated_continuity": {
+        "global_": {
+          "motion_compensated_step": {
+            "samples": 28737,
+            "max_m": 0.09260155529950118,
+            "max_time_s": 1745824116.1076498,
+            "p95_m": 0.009715642737751606,
+            "p99_m": 0.020713138252127724,
+            "rms_m": 0.006447214037457886
+          },
+          "overlap_samples": 28738,
+          "eligible_steps": 28737,
+          "all_steps": 28737,
+          "rotation_fit": "global motion increment fit, diagnostic only; not independent truth",
+          "displacement": {
+            "1.0": {
+              "samples": 28718,
+              "max_m": 0.3152928373870084,
+              "max_time_s": 1745824115.1076553,
+              "p95_m": 0.12778273718606595,
+              "p99_m": 0.15114225494406333,
+              "rms_m": 0.08384771425229776
+            },
+            "10.0": {
+              "samples": 28538,
+              "max_m": 1.5754842720291462,
+              "max_time_s": 1745824121.857795,
+              "p95_m": 1.1397494081004602,
+              "p99_m": 1.2424105060038586,
+              "rms_m": 0.7821078698472737
+            }
+          }
+        },
+        "local": {
+          "motion_compensated_step": {
+            "samples": 29725,
+            "max_m": 0.09254709464763367,
+            "max_time_s": 1745824116.1076498,
+            "p95_m": 0.009609171165409927,
+            "p99_m": 0.020492331107197,
+            "rms_m": 0.006376257052368566
+          },
+          "overlap_samples": 29726,
+          "eligible_steps": 29725,
+          "all_steps": 29725,
+          "rotation_fit": "global motion increment fit, diagnostic only; not independent truth",
+          "displacement": {
+            "1.0": {
+              "samples": 29706,
+              "max_m": 0.314221402190934,
+              "max_time_s": 1745824115.1076553,
+              "p95_m": 0.12722452124562186,
+              "p99_m": 0.14962512632400982,
+              "rms_m": 0.08323368990231139
+            },
+            "10.0": {
+              "samples": 29526,
+              "max_m": 1.5624863909307116,
+              "max_time_s": 1745824121.857795,
+              "p95_m": 1.1361768839865398,
+              "p99_m": 1.22478576048616,
+              "rms_m": 0.7784570631824506
+            }
+          }
+        }
+      },
+      "startup": {
+        "pass_startup": true,
+        "queued": 1,
+        "released": 1,
+        "actual_buffered": 1,
+        "witnesses": [
+          {
+            "event": "release",
+            "observation_t": "1745823857.6954272",
+            "state_t": "1745823857.6954272",
+            "key_id": "5",
+            "key_t": "1745823857.6911409",
+            "previous_key_id": "4",
+            "previous_key_t": "1745823857.6654134",
+            "witness_t": "1745823857.6911409",
+            "pending": "0"
+          }
+        ],
+        "first_observation_t": 1745823857.6954272,
+        "max_sensor_wait_s": 0.0,
+        "pending_at_shutdown": 0,
+        "scope": "startup only, native HF still authoritative",
+        "promotion": false
+      }
+    },
+    {
+      "artifact_id": 17963667761,
+      "name": "p2e-a-r2-i2nav-building00-3",
+      "sequence": "building00",
+      "dataset": "i2nav-robot",
+      "repeat": 1,
+      "pass_case": true,
+      "checks": {
+        "config_preserved": true,
+        "actual_strict_association": true,
+        "all_callbacks_exact": true,
+        "no_lio_submission_loss_and_admission_accounted": true,
+        "runtime_and_native_evaluator": true,
+        "no_hold": true,
+        "runtime_identity": true,
+        "verified_sensor_payload": true,
+        "paired_metrics_available": true,
+        "exact_historical_sample_count": true,
+        "historical_rmse": true
+      },
+      "historical_accuracy": {
+        "checks": [
+          {
+            "arm": "lio",
+            "metric": "rmse_3d_m",
+            "value": 8.181415090057424,
+            "baseline": 8.181415090057424,
+            "tolerance": 0.4090707545028712,
+            "pass_metric": true
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_horizontal_m",
+            "value": 7.718373700414323,
+            "baseline": 7.718373700414323,
+            "tolerance": 0.38591868502071613,
+            "pass_metric": true
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_vertical_m",
+            "value": 2.7133485394567054,
+            "baseline": 2.7133485394567054,
+            "tolerance": 0.13566742697283526,
+            "pass_metric": true
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_3d_m",
+            "value": 2.2290669815237534,
+            "baseline": 2.2240427389013115,
+            "tolerance": 0.11120213694506559,
+            "pass_metric": true
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_horizontal_m",
+            "value": 0.9890921895062785,
+            "baseline": 0.9849867423724075,
+            "tolerance": 0.049249337118620375,
+            "pass_metric": true
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_vertical_m",
+            "value": 1.9976076313373183,
+            "baseline": 1.9940329038935742,
+            "tolerance": 0.09970164519467872,
+            "pass_metric": true
+          }
+        ],
+        "exact_sample_count": true,
+        "passed": true
+      },
+      "strict_factors": {
+        "raw_counts": {
+          "LioAbsolute": 12432,
+          "OEM7_position": 880
+        },
+        "counts": {
+          "LioAbsolute:buffered": 12432,
+          "OEM7_position:buffered": 880
+        },
+        "submitted_counts": {
+          "LioAbsolute:buffered": 12432,
+          "OEM7_position:buffered": 880
+        },
+        "raw_rejected_or_outside": 0,
+        "buffer_rejected_or_outside": 0,
+        "first_bad_raw": [],
+        "first_bad_buffer": [],
+        "raw_actual_epoch_multiset_equal": true,
+        "accepted_actual_state_multiset_equal": true,
+        "missing_raw_epochs": 0,
+        "missing_buffer_epochs": 0,
+        "max_abs_buffered_dt_s": 0.010270357,
+        "max_abs_by_label": {
+          "LioAbsolute": 0.010057449,
+          "OEM7_position": 0.010270357
+        },
+        "association_pass": true
+      },
+      "motion_compensated_continuity": {
+        "global_": {
+          "motion_compensated_step": {
+            "samples": 23789,
+            "max_m": 0.5397181286068446,
+            "max_time_s": 1745721658.0642095,
+            "p95_m": 0.01112143070206624,
+            "p99_m": 0.057734066310895324,
+            "rms_m": 0.014102013232049756
+          },
+          "overlap_samples": 23790,
+          "eligible_steps": 23789,
+          "all_steps": 23789,
+          "rotation_fit": "global motion increment fit, diagnostic only; not independent truth",
+          "displacement": {
+            "1.0": {
+              "samples": 23769,
+              "max_m": 0.543362185917402,
+              "max_time_s": 1745721658.564215,
+              "p95_m": 0.16666127982598133,
+              "p99_m": 0.288505882255723,
+              "rms_m": 0.10189295917210922
+            },
+            "10.0": {
+              "samples": 23590,
+              "max_m": 3.418571585611878,
+              "max_time_s": 1745722185.0682034,
+              "p95_m": 1.4842154660630644,
+              "p99_m": 2.2726898922521475,
+              "rms_m": 0.9157381809527957
+            }
+          }
+        },
+        "local": {
+          "motion_compensated_step": {
+            "samples": 24863,
+            "max_m": 0.5397542902537124,
+            "max_time_s": 1745721658.0642095,
+            "p95_m": 0.01098693532097168,
+            "p99_m": 0.055496154584679644,
+            "rms_m": 0.013837318784883356
+          },
+          "overlap_samples": 24864,
+          "eligible_steps": 24863,
+          "all_steps": 24863,
+          "rotation_fit": "global motion increment fit, diagnostic only; not independent truth",
+          "displacement": {
+            "1.0": {
+              "samples": 24843,
+              "max_m": 0.5442188866845497,
+              "max_time_s": 1745721658.564215,
+              "p95_m": 0.16548887183952687,
+              "p99_m": 0.2800065602655365,
+              "rms_m": 0.10145147563484203
+            },
+            "10.0": {
+              "samples": 24664,
+              "max_m": 3.440648402297731,
+              "max_time_s": 1745722185.0682034,
+              "p95_m": 1.4912898580726477,
+              "p99_m": 2.2823922681657374,
+              "rms_m": 0.9186738020446616
+            }
+          }
+        }
+      },
+      "startup": {
+        "pass_startup": true,
+        "queued": 1,
+        "released": 1,
+        "actual_buffered": 1,
+        "witnesses": [
+          {
+            "event": "release",
+            "observation_t": "1745721019.3991673",
+            "state_t": "1745721019.4034069",
+            "key_id": "4",
+            "key_t": "1745721019.3892946",
+            "previous_key_id": "3",
+            "previous_key_t": "1745721019.3633921",
+            "witness_t": "1745721019.3892946",
+            "pending": "0"
+          }
+        ],
+        "first_observation_t": 1745721019.3991673,
+        "max_sensor_wait_s": 0.004239559173583984,
+        "pending_at_shutdown": 0,
+        "scope": "startup only, native HF still authoritative",
+        "promotion": false
+      }
+    },
+    {
+      "artifact_id": 17963621555,
+      "name": "p2e-a-r2-i2nav-parking00-1",
+      "sequence": "parking00",
+      "dataset": "i2nav-robot",
+      "repeat": 1,
+      "pass_case": true,
+      "checks": {
+        "config_preserved": true,
+        "actual_strict_association": true,
+        "all_callbacks_exact": true,
+        "no_lio_submission_loss_and_admission_accounted": true,
+        "runtime_and_native_evaluator": true,
+        "no_hold": true,
+        "runtime_identity": true,
+        "verified_sensor_payload": true,
+        "paired_metrics_available": true,
+        "exact_historical_sample_count": true,
+        "historical_rmse": true
+      },
+      "historical_accuracy": {
+        "checks": [
+          {
+            "arm": "lio",
+            "metric": "rmse_3d_m",
+            "value": 1.183758345016916,
+            "baseline": 1.183758345016916,
+            "tolerance": 0.0591879172508458,
+            "pass_metric": true
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_horizontal_m",
+            "value": 1.0486418026299449,
+            "baseline": 1.0486418026299449,
+            "tolerance": 0.052432090131497244,
+            "pass_metric": true
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_vertical_m",
+            "value": 0.5492123352349318,
+            "baseline": 0.5492123352349318,
+            "tolerance": 0.027460616761746593,
+            "pass_metric": true
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_3d_m",
+            "value": 0.6084276663500501,
+            "baseline": 0.6080051394626252,
+            "tolerance": 0.030400256973131264,
+            "pass_metric": true
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_horizontal_m",
+            "value": 0.5398817388494385,
+            "baseline": 0.538467225526572,
+            "tolerance": 0.026923361276328602,
+            "pass_metric": true
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_vertical_m",
+            "value": 0.28055647067404205,
+            "baseline": 0.28235314173333054,
+            "tolerance": 0.014117657086666527,
+            "pass_metric": true
+          }
+        ],
+        "exact_sample_count": true,
+        "passed": true
+      },
+      "strict_factors": {
+        "raw_counts": {
+          "LioAbsolute": 12230,
+          "OEM7_position": 737
+        },
+        "counts": {
+          "LioAbsolute:buffered": 12230,
+          "OEM7_position:buffered": 737
+        },
+        "submitted_counts": {
+          "LioAbsolute:buffered": 12230,
+          "OEM7_position:buffered": 737
+        },
+        "raw_rejected_or_outside": 0,
+        "buffer_rejected_or_outside": 0,
+        "first_bad_raw": [],
+        "first_bad_buffer": [],
+        "raw_actual_epoch_multiset_equal": true,
+        "accepted_actual_state_multiset_equal": true,
+        "missing_raw_epochs": 0,
+        "missing_buffer_epochs": 0,
+        "max_abs_buffered_dt_s": 0.020165205,
+        "max_abs_by_label": {
+          "LioAbsolute": 0.015617371,
+          "OEM7_position": 0.020165205
+        },
+        "association_pass": true
+      },
+      "motion_compensated_continuity": {
+        "global_": {
+          "motion_compensated_step": {
+            "samples": 22953,
+            "max_m": 1.072130831694469,
+            "max_time_s": 1745897188.0676324,
+            "p95_m": 0.00824775776415305,
+            "p99_m": 0.016805428063823936,
+            "rms_m": 0.0122125830103546
+          },
+          "overlap_samples": 22954,
+          "eligible_steps": 22953,
+          "all_steps": 22953,
+          "rotation_fit": "global motion increment fit, diagnostic only; not independent truth",
+          "displacement": {
+            "1.0": {
+              "samples": 22933,
+              "max_m": 1.4432174291519595,
+              "max_time_s": 1745897189.0672011,
+              "p95_m": 0.058143501487027294,
+              "p99_m": 0.10831696653549244,
+              "rms_m": 0.05990408340327506
+            },
+            "10.0": {
+              "samples": 22754,
+              "max_m": 1.9755534799736088,
+              "max_time_s": 1745897198.0676146,
+              "p95_m": 0.4740875459850774,
+              "p99_m": 1.4493955528348479,
+              "rms_m": 0.32400265375598764
+            }
+          }
+        },
+        "local": {
+          "motion_compensated_step": {
+            "samples": 24459,
+            "max_m": 1.0721496125863272,
+            "max_time_s": 1745897188.0676324,
+            "p95_m": 0.008059894811569714,
+            "p99_m": 0.01617997647580538,
+            "rms_m": 0.011853048758892697
+          },
+          "overlap_samples": 24460,
+          "eligible_steps": 24459,
+          "all_steps": 24459,
+          "rotation_fit": "global motion increment fit, diagnostic only; not independent truth",
+          "displacement": {
+            "1.0": {
+              "samples": 24439,
+              "max_m": 1.4436646277660796,
+              "max_time_s": 1745897189.0672011,
+              "p95_m": 0.057764112207202706,
+              "p99_m": 0.10617539775956623,
+              "rms_m": 0.05823986427121739
+            },
+            "10.0": {
+              "samples": 24260,
+              "max_m": 1.9803263897264027,
+              "max_time_s": 1745897198.0676146,
+              "p95_m": 0.47775091834857564,
+              "p99_m": 1.4481676505784773,
+              "rms_m": 0.3162773963854809
+            }
+          }
+        }
+      },
+      "startup": {
+        "pass_startup": true,
+        "queued": 1,
+        "released": 1,
+        "actual_buffered": 1,
+        "witnesses": [
+          {
+            "event": "release",
+            "observation_t": "1745896065.7975385",
+            "state_t": "1745896065.8075988",
+            "key_id": "5",
+            "key_t": "1745896065.7975385",
+            "previous_key_id": "4",
+            "previous_key_t": "1745896065.7734289",
+            "witness_t": "1745896065.7975385",
+            "pending": "0"
+          }
+        ],
+        "first_observation_t": 1745896065.7975385,
+        "max_sensor_wait_s": 0.010060310363769531,
+        "pending_at_shutdown": 0,
+        "scope": "startup only, native HF still authoritative",
+        "promotion": false
+      }
+    },
+    {
+      "artifact_id": 17963603111,
+      "name": "p2e-a-r2-i2nav-building00-1",
+      "sequence": "building00",
+      "dataset": "i2nav-robot",
+      "repeat": 1,
+      "pass_case": true,
+      "checks": {
+        "config_preserved": true,
+        "actual_strict_association": true,
+        "all_callbacks_exact": true,
+        "no_lio_submission_loss_and_admission_accounted": true,
+        "runtime_and_native_evaluator": true,
+        "no_hold": true,
+        "runtime_identity": true,
+        "verified_sensor_payload": true,
+        "paired_metrics_available": true,
+        "exact_historical_sample_count": true,
+        "historical_rmse": true
+      },
+      "historical_accuracy": {
+        "checks": [
+          {
+            "arm": "lio",
+            "metric": "rmse_3d_m",
+            "value": 8.181415090057424,
+            "baseline": 8.181415090057424,
+            "tolerance": 0.4090707545028712,
+            "pass_metric": true
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_horizontal_m",
+            "value": 7.718373700414323,
+            "baseline": 7.718373700414323,
+            "tolerance": 0.38591868502071613,
+            "pass_metric": true
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_vertical_m",
+            "value": 2.7133485394567054,
+            "baseline": 2.7133485394567054,
+            "tolerance": 0.13566742697283526,
+            "pass_metric": true
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_3d_m",
+            "value": 2.222442985805267,
+            "baseline": 2.2240427389013115,
+            "tolerance": 0.11120213694506559,
+            "pass_metric": true
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_horizontal_m",
+            "value": 0.9773738577491249,
+            "baseline": 0.9849867423724075,
+            "tolerance": 0.049249337118620375,
+            "pass_metric": true
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_vertical_m",
+            "value": 1.9959942803885038,
+            "baseline": 1.9940329038935742,
+            "tolerance": 0.09970164519467872,
+            "pass_metric": true
+          }
+        ],
+        "exact_sample_count": true,
+        "passed": true
+      },
+      "strict_factors": {
+        "raw_counts": {
+          "LioAbsolute": 12432,
+          "OEM7_position": 880
+        },
+        "counts": {
+          "LioAbsolute:buffered": 12432,
+          "OEM7_position:buffered": 880
+        },
+        "submitted_counts": {
+          "LioAbsolute:buffered": 12432,
+          "OEM7_position:buffered": 880
+        },
+        "raw_rejected_or_outside": 0,
+        "buffer_rejected_or_outside": 0,
+        "first_bad_raw": [],
+        "first_bad_buffer": [],
+        "raw_actual_epoch_multiset_equal": true,
+        "accepted_actual_state_multiset_equal": true,
+        "missing_raw_epochs": 0,
+        "missing_buffer_epochs": 0,
+        "max_abs_buffered_dt_s": 0.010270357,
+        "max_abs_by_label": {
+          "LioAbsolute": 0.010057449,
+          "OEM7_position": 0.010270357
+        },
+        "association_pass": true
+      },
+      "motion_compensated_continuity": {
+        "global_": {
+          "motion_compensated_step": {
+            "samples": 23789,
+            "max_m": 0.5399058755169676,
+            "max_time_s": 1745721658.0642095,
+            "p95_m": 0.010991955486856376,
+            "p99_m": 0.05771187829370972,
+            "rms_m": 0.014023473948065213
+          },
+          "overlap_samples": 23790,
+          "eligible_steps": 23789,
+          "all_steps": 23789,
+          "rotation_fit": "global motion increment fit, diagnostic only; not independent truth",
+          "displacement": {
+            "1.0": {
+              "samples": 23769,
+              "max_m": 0.5698204302267631,
+              "max_time_s": 1745722179.018159,
+              "p95_m": 0.1665990627886161,
+              "p99_m": 0.28755189267321907,
+              "rms_m": 0.10176468954169574
+            },
+            "10.0": {
+              "samples": 23590,
+              "max_m": 3.3746528065463903,
+              "max_time_s": 1745722185.0682034,
+              "p95_m": 1.4861173157540792,
+              "p99_m": 2.2407631172569986,
+              "rms_m": 0.914480464038302
+            }
+          }
+        },
+        "local": {
+          "motion_compensated_step": {
+            "samples": 24863,
+            "max_m": 0.5399420355045964,
+            "max_time_s": 1745721658.0642095,
+            "p95_m": 0.010902891102736515,
+            "p99_m": 0.05518768870172314,
+            "rms_m": 0.013760827634582157
+          },
+          "overlap_samples": 24864,
+          "eligible_steps": 24863,
+          "all_steps": 24863,
+          "rotation_fit": "global motion increment fit, diagnostic only; not independent truth",
+          "displacement": {
+            "1.0": {
+              "samples": 24843,
+              "max_m": 0.5720423560476914,
+              "max_time_s": 1745722179.018159,
+              "p95_m": 0.16564497686333404,
+              "p99_m": 0.2804393375454633,
+              "rms_m": 0.1013290541352809
+            },
+            "10.0": {
+              "samples": 24664,
+              "max_m": 3.396763563572595,
+              "max_time_s": 1745722185.0682034,
+              "p95_m": 1.4917417212018733,
+              "p99_m": 2.251097393619781,
+              "rms_m": 0.9174827194162116
+            }
+          }
+        }
+      },
+      "startup": {
+        "pass_startup": true,
+        "queued": 1,
+        "released": 1,
+        "actual_buffered": 1,
+        "witnesses": [
+          {
+            "event": "release",
+            "observation_t": "1745721019.3991673",
+            "state_t": "1745721019.4034069",
+            "key_id": "4",
+            "key_t": "1745721019.3892946",
+            "previous_key_id": "3",
+            "previous_key_t": "1745721019.3633921",
+            "witness_t": "1745721019.3892946",
+            "pending": "0"
+          }
+        ],
+        "first_observation_t": 1745721019.3991673,
+        "max_sensor_wait_s": 0.004239559173583984,
+        "pending_at_shutdown": 0,
+        "scope": "startup only, native HF still authoritative",
+        "promotion": false
+      }
+    },
+    {
+      "artifact_id": 17962994335,
+      "name": "p2e-a-r2-i2nav-building00-2",
+      "sequence": "building00",
+      "dataset": "i2nav-robot",
+      "repeat": 1,
+      "pass_case": true,
+      "checks": {
+        "config_preserved": true,
+        "actual_strict_association": true,
+        "all_callbacks_exact": true,
+        "no_lio_submission_loss_and_admission_accounted": true,
+        "runtime_and_native_evaluator": true,
+        "no_hold": true,
+        "runtime_identity": true,
+        "verified_sensor_payload": true,
+        "paired_metrics_available": true,
+        "exact_historical_sample_count": true,
+        "historical_rmse": true
+      },
+      "historical_accuracy": {
+        "checks": [
+          {
+            "arm": "lio",
+            "metric": "rmse_3d_m",
+            "value": 8.181415090057424,
+            "baseline": 8.181415090057424,
+            "tolerance": 0.4090707545028712,
+            "pass_metric": true
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_horizontal_m",
+            "value": 7.718373700414323,
+            "baseline": 7.718373700414323,
+            "tolerance": 0.38591868502071613,
+            "pass_metric": true
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_vertical_m",
+            "value": 2.7133485394567054,
+            "baseline": 2.7133485394567054,
+            "tolerance": 0.13566742697283526,
+            "pass_metric": true
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_3d_m",
+            "value": 2.228775595192808,
+            "baseline": 2.2240427389013115,
+            "tolerance": 0.11120213694506559,
+            "pass_metric": true
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_horizontal_m",
+            "value": 0.9892794705290289,
+            "baseline": 0.9849867423724075,
+            "tolerance": 0.049249337118620375,
+            "pass_metric": true
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_vertical_m",
+            "value": 1.9971897213126402,
+            "baseline": 1.9940329038935742,
+            "tolerance": 0.09970164519467872,
+            "pass_metric": true
+          }
+        ],
+        "exact_sample_count": true,
+        "passed": true
+      },
+      "strict_factors": {
+        "raw_counts": {
+          "LioAbsolute": 12432,
+          "OEM7_position": 880
+        },
+        "counts": {
+          "LioAbsolute:buffered": 12432,
+          "OEM7_position:buffered": 880
+        },
+        "submitted_counts": {
+          "LioAbsolute:buffered": 12432,
+          "OEM7_position:buffered": 880
+        },
+        "raw_rejected_or_outside": 0,
+        "buffer_rejected_or_outside": 0,
+        "first_bad_raw": [],
+        "first_bad_buffer": [],
+        "raw_actual_epoch_multiset_equal": true,
+        "accepted_actual_state_multiset_equal": true,
+        "missing_raw_epochs": 0,
+        "missing_buffer_epochs": 0,
+        "max_abs_buffered_dt_s": 0.010270357,
+        "max_abs_by_label": {
+          "LioAbsolute": 0.010057449,
+          "OEM7_position": 0.010270357
+        },
+        "association_pass": true
+      },
+      "motion_compensated_continuity": {
+        "global_": {
+          "motion_compensated_step": {
+            "samples": 23789,
+            "max_m": 0.5480467927090431,
+            "max_time_s": 1745721658.1141322,
+            "p95_m": 0.011027061806042415,
+            "p99_m": 0.057849185354528224,
+            "rms_m": 0.014099644921105315
+          },
+          "overlap_samples": 23790,
+          "eligible_steps": 23789,
+          "all_steps": 23789,
+          "rotation_fit": "global motion increment fit, diagnostic only; not independent truth",
+          "displacement": {
+            "1.0": {
+              "samples": 23769,
+              "max_m": 0.577036429320567,
+              "max_time_s": 1745722179.018159,
+              "p95_m": 0.16684080695746759,
+              "p99_m": 0.2841712807702476,
+              "rms_m": 0.10192601904854098
+            },
+            "10.0": {
+              "samples": 23590,
+              "max_m": 3.422455480515443,
+              "max_time_s": 1745722185.0682034,
+              "p95_m": 1.4856408954549025,
+              "p99_m": 2.267040005928858,
+              "rms_m": 0.9158013487753843
+            }
+          }
+        },
+        "local": {
+          "motion_compensated_step": {
+            "samples": 24863,
+            "max_m": 0.5480830726855886,
+            "max_time_s": 1745721658.1141322,
+            "p95_m": 0.010922605891825919,
+            "p99_m": 0.05540678929937403,
+            "rms_m": 0.01383506199889538
+          },
+          "overlap_samples": 24864,
+          "eligible_steps": 24863,
+          "all_steps": 24863,
+          "rotation_fit": "global motion increment fit, diagnostic only; not independent truth",
+          "displacement": {
+            "1.0": {
+              "samples": 24843,
+              "max_m": 0.5792637466376,
+              "max_time_s": 1745722179.018159,
+              "p95_m": 0.16595798319631608,
+              "p99_m": 0.27929659291501585,
+              "rms_m": 0.10148490932776706
+            },
+            "10.0": {
+              "samples": 24664,
+              "max_m": 3.444533156405808,
+              "max_time_s": 1745722185.0682034,
+              "p95_m": 1.493230819562076,
+              "p99_m": 2.2784476548348938,
+              "rms_m": 0.9187358448840648
+            }
+          }
+        }
+      },
+      "startup": {
+        "pass_startup": true,
+        "queued": 1,
+        "released": 1,
+        "actual_buffered": 1,
+        "witnesses": [
+          {
+            "event": "release",
+            "observation_t": "1745721019.3991673",
+            "state_t": "1745721019.4034069",
+            "key_id": "4",
+            "key_t": "1745721019.3892946",
+            "previous_key_id": "3",
+            "previous_key_t": "1745721019.3633921",
+            "witness_t": "1745721019.3892946",
+            "pending": "0"
+          }
+        ],
+        "first_observation_t": 1745721019.3991673,
+        "max_sensor_wait_s": 0.004239559173583984,
+        "pending_at_shutdown": 0,
+        "scope": "startup only, native HF still authoritative",
+        "promotion": false
+      }
+    },
+    {
+      "artifact_id": 17962395593,
+      "name": "p2e-a-r2-native-06_1128_outdoor_campus",
+      "sequence": "06_1128_outdoor_campus",
+      "dataset": "msn-de",
+      "repeat": 1,
+      "pass_case": true,
+      "checks": {
+        "runtime_before_and_after": true,
+        "immutable_sensor_payload": true,
+        "native_and_callback_receipts": true,
+        "actual_strict_association": true,
+        "original_compatibility_profile": true,
+        "admission_accounted": true,
+        "six_historical_metrics_and_exact_samples": true,
+        "gate_compatibility": true,
+        "hold_compatibility": true,
+        "submitted_epoch_compatibility": true,
+        "strict_association_and_epoch_compatibility": true,
+        "trajectory_overlap": true,
+        "global_delta": true,
+        "continuity_diagnostic_available": true
+      },
+      "historical_accuracy": {
+        "checks": [
+          {
+            "arm": "lio",
+            "metric": "rmse_3d_m",
+            "value": 2.963161886903912,
+            "baseline": 2.9632628469645477,
+            "tolerance": 0.1481631423482274,
+            "pass_metric": true
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_horizontal_m",
+            "value": 1.7304653375067147,
+            "baseline": 1.7306264616797749,
+            "tolerance": 0.08653132308398875,
+            "pass_metric": true
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_vertical_m",
+            "value": 2.405372753584717,
+            "baseline": 2.405381206863931,
+            "tolerance": 0.12026906034319657,
+            "pass_metric": true
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_3d_m",
+            "value": 0.876049584996876,
+            "baseline": 0.8760019400453934,
+            "tolerance": 0.043800097002269674,
+            "pass_metric": true
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_horizontal_m",
+            "value": 0.8593448920722888,
+            "baseline": 0.8593018178812063,
+            "tolerance": 0.042965090894060316,
+            "pass_metric": true
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_vertical_m",
+            "value": 0.1702622443246446,
+            "baseline": 0.1702344992924387,
+            "tolerance": 0.01,
+            "pass_metric": true
+          }
+        ],
+        "exact_sample_count": true,
+        "passed": true
+      },
+      "strict_factors": {
+        "pass_strict": true,
+        "raw_counts": {
+          "LioAbsolute": 6279,
+          "GNSS_fixed": 287
+        },
+        "buffer_counts": {
+          "LioAbsolute:buffered": 6279,
+          "GNSS_fixed:buffered": 287
+        },
+        "raw_buffer_state_multiset_equal": true,
+        "raw_buffer_missing": 0,
+        "buffer_raw_missing": 0,
+        "max_abs_s": {
+          "LioAbsolute": 0.01025176,
+          "GNSS_fixed": 0.00459671
+        },
+        "invalid_count": 0,
+        "first_invalid": []
+      },
+      "motion_compensated_continuity": {
+        "local": {
+          "motion_compensated_step": {
+            "samples": 12559,
+            "max_m": 0.26617551087632974,
+            "max_time_s": 1732781595.209811,
+            "p95_m": 0.006346471855613346,
+            "p99_m": 0.026000076408717952,
+            "rms_m": 0.008878884213724575
+          },
+          "overlap_samples": 12560,
+          "eligible_steps": 12559,
+          "all_steps": 12559,
+          "rotation_fit": "global motion increment fit, diagnostic only; not independent truth",
+          "displacement": {
+            "1.0": {
+              "samples": 12540,
+              "max_m": 0.37311158248864046,
+              "max_time_s": 1732781596.2098136,
+              "p95_m": 0.06357142733443635,
+              "p99_m": 0.11685908513075409,
+              "rms_m": 0.03295653800743215
+            },
+            "10.0": {
+              "samples": 12360,
+              "max_m": 1.1088951739976034,
+              "max_time_s": 1732781603.1598256,
+              "p95_m": 0.3233662739820402,
+              "p99_m": 0.838526863330045,
+              "rms_m": 0.20204330871022472
+            }
+          }
+        },
+        "global": {
+          "motion_compensated_step": {
+            "samples": 11639,
+            "max_m": 0.2640159407998583,
+            "max_time_s": 1732781595.209811,
+            "p95_m": 0.007658357459653875,
+            "p99_m": 0.026555080685291818,
+            "rms_m": 0.009235425285879797
+          },
+          "overlap_samples": 11640,
+          "eligible_steps": 11639,
+          "all_steps": 11639,
+          "rotation_fit": "global motion increment fit, diagnostic only; not independent truth",
+          "displacement": {
+            "1.0": {
+              "samples": 11620,
+              "max_m": 0.37096301476037924,
+              "max_time_s": 1732781596.2098136,
+              "p95_m": 0.08787244832778325,
+              "p99_m": 0.17455673318217402,
+              "rms_m": 0.04339329027691542
+            },
+            "10.0": {
+              "samples": 11440,
+              "max_m": 1.0694955220986424,
+              "max_time_s": 1732781603.1598256,
+              "p95_m": 0.4358124518403974,
+              "p99_m": 0.7674953635415258,
+              "rms_m": 0.2336146567012234
+            }
+          }
+        }
+      },
+      "summary": {
+        "lio_received": 6284,
+        "lio_submitted": 6279,
+        "gnss_submitted": 287,
+        "global_samples": 11641,
+        "heading_locked": true,
+        "gnss_seen": 373,
+        "gnss_rejected": 0,
+        "gnss_waiting": 23,
+        "gnss_admitted": 350,
+        "gnss_matched": 350,
+        "strict_rejected": 0,
+        "gnss_nonmonotonic": 0,
+        "gnss_queue_drop": 0,
+        "gnss_pending_at_shutdown": 0,
+        "lio_pending_at_shutdown": 1
+      }
+    },
+    {
+      "artifact_id": 17962368429,
+      "name": "p2e-a-r2-native-07_1128_outdoor_campus",
+      "sequence": "07_1128_outdoor_campus",
+      "dataset": "msn-de",
+      "repeat": 1,
+      "pass_case": true,
+      "checks": {
+        "runtime_before_and_after": true,
+        "immutable_sensor_payload": true,
+        "native_and_callback_receipts": true,
+        "actual_strict_association": true,
+        "original_compatibility_profile": true,
+        "admission_accounted": true,
+        "six_historical_metrics_and_exact_samples": true,
+        "continuity_diagnostic_available": true
+      },
+      "historical_accuracy": {
+        "checks": [
+          {
+            "arm": "lio",
+            "metric": "rmse_3d_m",
+            "value": 2.545797749470688,
+            "baseline": 2.545706366227975,
+            "tolerance": 0.12728531831139875,
+            "pass_metric": true
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_horizontal_m",
+            "value": 1.8790965346795128,
+            "baseline": 1.8789771309534997,
+            "tolerance": 0.09394885654767499,
+            "pass_metric": true
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_vertical_m",
+            "value": 1.7175803895496324,
+            "baseline": 1.7175755716728733,
+            "tolerance": 0.08587877858364368,
+            "pass_metric": true
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_3d_m",
+            "value": 2.053050431648058,
+            "baseline": 2.052747465661736,
+            "tolerance": 0.10263737328308681,
+            "pass_metric": true
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_horizontal_m",
+            "value": 1.9729481925970735,
+            "baseline": 1.9723526617441156,
+            "tolerance": 0.09861763308720578,
+            "pass_metric": true
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_vertical_m",
+            "value": 0.5678833544119933,
+            "baseline": 0.5688559883587256,
+            "tolerance": 0.028442799417936284,
+            "pass_metric": true
+          }
+        ],
+        "exact_sample_count": true,
+        "passed": true
+      },
+      "strict_factors": {
+        "pass_strict": true,
+        "raw_counts": {
+          "LioAbsolute": 5902,
+          "GNSS_fixed": 281
+        },
+        "buffer_counts": {
+          "LioAbsolute:buffered": 5902,
+          "GNSS_fixed:buffered": 281
+        },
+        "raw_buffer_state_multiset_equal": true,
+        "raw_buffer_missing": 0,
+        "buffer_raw_missing": 0,
+        "max_abs_s": {
+          "LioAbsolute": 0.010038137,
+          "GNSS_fixed": 0.00256896
+        },
+        "invalid_count": 0,
+        "first_invalid": []
+      },
+      "motion_compensated_continuity": {
+        "local": {
+          "motion_compensated_step": {
+            "samples": 11805,
+            "max_m": 1.7852351240484705,
+            "max_time_s": 1732783507.1567285,
+            "p95_m": 0.006182887841328944,
+            "p99_m": 0.025493175000708114,
+            "rms_m": 0.01832688254893541
+          },
+          "overlap_samples": 11806,
+          "eligible_steps": 11805,
+          "all_steps": 11805,
+          "rotation_fit": "global motion increment fit, diagnostic only; not independent truth",
+          "displacement": {
+            "1.0": {
+              "samples": 11785,
+              "max_m": 2.008988832105507,
+              "max_time_s": 1732783507.4069295,
+              "p95_m": 0.06553449120779227,
+              "p99_m": 0.12537603641848089,
+              "rms_m": 0.08765853600008498
+            },
+            "10.0": {
+              "samples": 11605,
+              "max_m": 2.152331412612896,
+              "max_time_s": 1732783509.4069974,
+              "p95_m": 0.3752691785895227,
+              "p99_m": 2.00523053897925,
+              "rms_m": 0.32478532921013353
+            }
+          }
+        },
+        "global": {
+          "motion_compensated_step": {
+            "samples": 11227,
+            "max_m": 1.7865711307386904,
+            "max_time_s": 1732783507.1567285,
+            "p95_m": 0.007318826198493461,
+            "p99_m": 0.026426932700779567,
+            "rms_m": 0.01880237995160606
+          },
+          "overlap_samples": 11228,
+          "eligible_steps": 11227,
+          "all_steps": 11227,
+          "rotation_fit": "global motion increment fit, diagnostic only; not independent truth",
+          "displacement": {
+            "1.0": {
+              "samples": 11207,
+              "max_m": 1.9833037662917463,
+              "max_time_s": 1732783507.4069295,
+              "p95_m": 0.08430303524823046,
+              "p99_m": 0.14724100910396423,
+              "rms_m": 0.09224747802367192
+            },
+            "10.0": {
+              "samples": 11027,
+              "max_m": 2.129595532290179,
+              "max_time_s": 1732783510.4071062,
+              "p95_m": 0.49090072428385423,
+              "p99_m": 2.045685903076148,
+              "rms_m": 0.34557808968635395
+            }
+          }
+        }
+      },
+      "summary": {
+        "lio_received": 5906,
+        "lio_submitted": 5902,
+        "gnss_submitted": 281,
+        "global_samples": 11229,
+        "heading_locked": true,
+        "gnss_seen": 346,
+        "gnss_rejected": 0,
+        "gnss_waiting": 21,
+        "gnss_admitted": 325,
+        "gnss_matched": 325,
+        "strict_rejected": 0,
+        "gnss_nonmonotonic": 0,
+        "gnss_queue_drop": 0,
+        "gnss_pending_at_shutdown": 0,
+        "lio_pending_at_shutdown": 1
+      }
+    },
+    {
+      "artifact_id": 17962368429,
+      "name": "p2e-a-r2-native-07_1128_outdoor_campus",
+      "sequence": "07_1128_outdoor_campus",
+      "dataset": "msn-de",
+      "repeat": 2,
+      "pass_case": true,
+      "checks": {
+        "runtime_before_and_after": true,
+        "immutable_sensor_payload": true,
+        "native_and_callback_receipts": true,
+        "actual_strict_association": true,
+        "original_compatibility_profile": true,
+        "admission_accounted": true,
+        "six_historical_metrics_and_exact_samples": true,
+        "continuity_diagnostic_available": true
+      },
+      "historical_accuracy": {
+        "checks": [
+          {
+            "arm": "lio",
+            "metric": "rmse_3d_m",
+            "value": 2.5456777583317587,
+            "baseline": 2.545706366227975,
+            "tolerance": 0.12728531831139875,
+            "pass_metric": true
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_horizontal_m",
+            "value": 1.8789324725469958,
+            "baseline": 1.8789771309534997,
+            "tolerance": 0.09394885654767499,
+            "pass_metric": true
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_vertical_m",
+            "value": 1.7175820250786975,
+            "baseline": 1.7175755716728733,
+            "tolerance": 0.08587877858364368,
+            "pass_metric": true
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_3d_m",
+            "value": 2.0527329638298446,
+            "baseline": 2.052747465661736,
+            "tolerance": 0.10263737328308681,
+            "pass_metric": true
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_horizontal_m",
+            "value": 1.9723338365057137,
+            "baseline": 1.9723526617441156,
+            "tolerance": 0.09861763308720578,
+            "pass_metric": true
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_vertical_m",
+            "value": 0.5688689288125245,
+            "baseline": 0.5688559883587256,
+            "tolerance": 0.028442799417936284,
+            "pass_metric": true
+          }
+        ],
+        "exact_sample_count": true,
+        "passed": true
+      },
+      "strict_factors": {
+        "pass_strict": true,
+        "raw_counts": {
+          "LioAbsolute": 5902,
+          "GNSS_fixed": 281
+        },
+        "buffer_counts": {
+          "LioAbsolute:buffered": 5902,
+          "GNSS_fixed:buffered": 281
+        },
+        "raw_buffer_state_multiset_equal": true,
+        "raw_buffer_missing": 0,
+        "buffer_raw_missing": 0,
+        "max_abs_s": {
+          "LioAbsolute": 0.010038137,
+          "GNSS_fixed": 0.00256896
+        },
+        "invalid_count": 0,
+        "first_invalid": []
+      },
+      "motion_compensated_continuity": {
+        "local": {
+          "motion_compensated_step": {
+            "samples": 11805,
+            "max_m": 1.7843963490105588,
+            "max_time_s": 1732783507.1567285,
+            "p95_m": 0.0061658082629438135,
+            "p99_m": 0.025546753930905348,
+            "rms_m": 0.0183396425808657
+          },
+          "overlap_samples": 11806,
+          "eligible_steps": 11805,
+          "all_steps": 11805,
+          "rotation_fit": "global motion increment fit, diagnostic only; not independent truth",
+          "displacement": {
+            "1.0": {
+              "samples": 11785,
+              "max_m": 2.007769703872444,
+              "max_time_s": 1732783507.4069295,
+              "p95_m": 0.06498536030422672,
+              "p99_m": 0.12183188392740274,
+              "rms_m": 0.08752419497096645
+            },
+            "10.0": {
+              "samples": 11605,
+              "max_m": 2.1508927424542774,
+              "max_time_s": 1732783509.4069974,
+              "p95_m": 0.3752769228309634,
+              "p99_m": 2.0069452937381342,
+              "rms_m": 0.32450814096040076
+            }
+          }
+        },
+        "global": {
+          "motion_compensated_step": {
+            "samples": 11227,
+            "max_m": 1.7857310673442843,
+            "max_time_s": 1732783507.1567285,
+            "p95_m": 0.007225863548042149,
+            "p99_m": 0.026250287242070066,
+            "rms_m": 0.018815105964190712
+          },
+          "overlap_samples": 11228,
+          "eligible_steps": 11227,
+          "all_steps": 11227,
+          "rotation_fit": "global motion increment fit, diagnostic only; not independent truth",
+          "displacement": {
+            "1.0": {
+              "samples": 11207,
+              "max_m": 1.9820829635598174,
+              "max_time_s": 1732783507.4069295,
+              "p95_m": 0.0841112841005639,
+              "p99_m": 0.14619966759673525,
+              "rms_m": 0.0921232225510938
+            },
+            "10.0": {
+              "samples": 11027,
+              "max_m": 2.128263769441648,
+              "max_time_s": 1732783510.4071062,
+              "p95_m": 0.49094055375471024,
+              "p99_m": 2.047552975573407,
+              "rms_m": 0.3453232616514746
+            }
+          }
+        }
+      },
+      "summary": {
+        "lio_received": 5906,
+        "lio_submitted": 5902,
+        "gnss_submitted": 281,
+        "global_samples": 11229,
+        "heading_locked": true,
+        "gnss_seen": 346,
+        "gnss_rejected": 0,
+        "gnss_waiting": 21,
+        "gnss_admitted": 325,
+        "gnss_matched": 325,
+        "strict_rejected": 0,
+        "gnss_nonmonotonic": 0,
+        "gnss_queue_drop": 0,
+        "gnss_pending_at_shutdown": 0,
+        "lio_pending_at_shutdown": 1
+      }
+    },
+    {
+      "artifact_id": 17962368429,
+      "name": "p2e-a-r2-native-07_1128_outdoor_campus",
+      "sequence": "07_1128_outdoor_campus",
+      "dataset": "msn-de",
+      "repeat": 3,
+      "pass_case": false,
+      "checks": {
+        "runtime_before_and_after": true,
+        "immutable_sensor_payload": true,
+        "native_and_callback_receipts": true,
+        "actual_strict_association": true,
+        "original_compatibility_profile": true,
+        "admission_accounted": true,
+        "six_historical_metrics_and_exact_samples": false,
+        "continuity_diagnostic_available": true
+      },
+      "historical_accuracy": {
+        "checks": [
+          {
+            "arm": "lio",
+            "metric": "rmse_3d_m",
+            "value": 2.545691794884273,
+            "baseline": 2.545706366227975,
+            "tolerance": 0.12728531831139875,
+            "pass_metric": true
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_horizontal_m",
+            "value": 1.8789494376570626,
+            "baseline": 1.8789771309534997,
+            "tolerance": 0.09394885654767499,
+            "pass_metric": true
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_vertical_m",
+            "value": 1.717584270208982,
+            "baseline": 1.7175755716728733,
+            "tolerance": 0.08587877858364368,
+            "pass_metric": true
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_3d_m",
+            "value": 1.81914888937758,
+            "baseline": 2.052747465661736,
+            "tolerance": 0.10263737328308681,
+            "pass_metric": false
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_horizontal_m",
+            "value": 1.722053034456193,
+            "baseline": 1.9723526617441156,
+            "tolerance": 0.09861763308720578,
+            "pass_metric": false
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_vertical_m",
+            "value": 0.5863753305212455,
+            "baseline": 0.5688559883587256,
+            "tolerance": 0.028442799417936284,
+            "pass_metric": true
+          }
+        ],
+        "exact_sample_count": true,
+        "passed": false
+      },
+      "strict_factors": {
+        "pass_strict": true,
+        "raw_counts": {
+          "LioAbsolute": 5902,
+          "GNSS_fixed": 281
+        },
+        "buffer_counts": {
+          "LioAbsolute:buffered": 5902,
+          "GNSS_fixed:buffered": 281
+        },
+        "raw_buffer_state_multiset_equal": true,
+        "raw_buffer_missing": 0,
+        "buffer_raw_missing": 0,
+        "max_abs_s": {
+          "LioAbsolute": 0.010038137,
+          "GNSS_fixed": 0.00256896
+        },
+        "invalid_count": 0,
+        "first_invalid": []
+      },
+      "motion_compensated_continuity": {
+        "local": {
+          "motion_compensated_step": {
+            "samples": 11805,
+            "max_m": 1.3762342665371012,
+            "max_time_s": 1732783507.2567184,
+            "p95_m": 0.006093060452880337,
+            "p99_m": 0.026280343612561957,
+            "rms_m": 0.014930576861536326
+          },
+          "overlap_samples": 11806,
+          "eligible_steps": 11805,
+          "all_steps": 11805,
+          "rotation_fit": "global motion increment fit, diagnostic only; not independent truth",
+          "displacement": {
+            "1.0": {
+              "samples": 11785,
+              "max_m": 1.5218351273593982,
+              "max_time_s": 1732783508.2067938,
+              "p95_m": 0.06358618883613151,
+              "p99_m": 0.12130948242853265,
+              "rms_m": 0.0685339016530998
+            },
+            "10.0": {
+              "samples": 11605,
+              "max_m": 1.5618199881658124,
+              "max_time_s": 1732783509.4069974,
+              "p95_m": 0.3387857060994245,
+              "p99_m": 1.4852543320667202,
+              "rms_m": 0.26371283744739094
+            }
+          }
+        },
+        "global": {
+          "motion_compensated_step": {
+            "samples": 11227,
+            "max_m": 1.377562774730871,
+            "max_time_s": 1732783507.2567184,
+            "p95_m": 0.007351143076327408,
+            "p99_m": 0.027034015568662122,
+            "rms_m": 0.015319576479987166
+          },
+          "overlap_samples": 11228,
+          "eligible_steps": 11227,
+          "all_steps": 11227,
+          "rotation_fit": "global motion increment fit, diagnostic only; not independent truth",
+          "displacement": {
+            "1.0": {
+              "samples": 11207,
+              "max_m": 1.5169313591209672,
+              "max_time_s": 1732783508.2067938,
+              "p95_m": 0.08345035898479108,
+              "p99_m": 0.14248535476483046,
+              "rms_m": 0.07374428719496276
+            },
+            "10.0": {
+              "samples": 11027,
+              "max_m": 1.5686194671742328,
+              "max_time_s": 1732783513.506798,
+              "p95_m": 0.4669374111715244,
+              "p99_m": 1.4946417741701155,
+              "rms_m": 0.29046190959912244
+            }
+          }
+        }
+      },
+      "summary": {
+        "lio_received": 5906,
+        "lio_submitted": 5902,
+        "gnss_submitted": 281,
+        "global_samples": 11229,
+        "heading_locked": true,
+        "gnss_seen": 346,
+        "gnss_rejected": 0,
+        "gnss_waiting": 21,
+        "gnss_admitted": 325,
+        "gnss_matched": 325,
+        "strict_rejected": 0,
+        "gnss_nonmonotonic": 0,
+        "gnss_queue_drop": 0,
+        "gnss_pending_at_shutdown": 0,
+        "lio_pending_at_shutdown": 1
+      }
+    },
+    {
+      "artifact_id": 17961972379,
+      "name": "p2e-a-r2-native-construction_seq1",
+      "sequence": "construction_seq1",
+      "dataset": "rtk-slam",
+      "repeat": 1,
+      "pass_case": true,
+      "checks": {
+        "runtime_before_and_after": true,
+        "immutable_sensor_payload": true,
+        "native_and_callback_receipts": true,
+        "actual_strict_association": true,
+        "original_compatibility_profile": true,
+        "admission_accounted": true,
+        "six_historical_metrics_and_exact_samples": true,
+        "gate_compatibility": true,
+        "hold_compatibility": true,
+        "submitted_epoch_compatibility": true,
+        "strict_association_and_epoch_compatibility": true,
+        "trajectory_overlap": true,
+        "global_delta": true,
+        "continuity_diagnostic_available": true
+      },
+      "historical_accuracy": {
+        "checks": [
+          {
+            "arm": "lio",
+            "metric": "rmse_3d_m",
+            "value": 0.31255455364563167,
+            "baseline": 0.3129245676542884,
+            "tolerance": 0.01564622838271442,
+            "pass_metric": true
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_horizontal_m",
+            "value": 0.22423858407495126,
+            "baseline": 0.22475191751160487,
+            "tolerance": 0.011237595875580243,
+            "pass_metric": true
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_vertical_m",
+            "value": 0.21773241930562628,
+            "baseline": 0.21773461051582976,
+            "tolerance": 0.01088673052579149,
+            "pass_metric": true
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_3d_m",
+            "value": 0.2942774045664708,
+            "baseline": 0.29426806310368986,
+            "tolerance": 0.014713403155184494,
+            "pass_metric": true
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_horizontal_m",
+            "value": 0.14340430947726185,
+            "baseline": 0.14338466582081769,
+            "tolerance": 0.01,
+            "pass_metric": true
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_vertical_m",
+            "value": 0.2569715837631236,
+            "baseline": 0.2569718478165451,
+            "tolerance": 0.012848592390827255,
+            "pass_metric": true
+          }
+        ],
+        "exact_sample_count": true,
+        "passed": true
+      },
+      "strict_factors": {
+        "pass_strict": true,
+        "raw_counts": {
+          "LioAbsolute": 7271,
+          "GNSS_fixed": 1651
+        },
+        "buffer_counts": {
+          "LioAbsolute:buffered": 7271,
+          "GNSS_fixed:buffered": 1651
+        },
+        "raw_buffer_state_multiset_equal": true,
+        "raw_buffer_missing": 0,
+        "buffer_raw_missing": 0,
+        "max_abs_s": {
+          "LioAbsolute": 0.010388851,
+          "GNSS_fixed": 0.008495569
+        },
+        "invalid_count": 0,
+        "first_invalid": []
+      },
+      "motion_compensated_continuity": {
+        "local": {
+          "motion_compensated_step": {
+            "samples": 14796,
+            "max_m": 0.043944852306859704,
+            "max_time_s": 1764589778.5278184,
+            "p95_m": 0.006803595028070729,
+            "p99_m": 0.009801174253180032,
+            "rms_m": 0.0038658687908030486
+          },
+          "overlap_samples": 14797,
+          "eligible_steps": 14796,
+          "all_steps": 14796,
+          "rotation_fit": "global motion increment fit, diagnostic only; not independent truth",
+          "displacement": {
+            "1.0": {
+              "samples": 14776,
+              "max_m": 0.25426894210969975,
+              "max_time_s": 1764589768.521987,
+              "p95_m": 0.04031443652516504,
+              "p99_m": 0.07356748167845417,
+              "rms_m": 0.02331921785636606
+            },
+            "10.0": {
+              "samples": 14596,
+              "max_m": 0.2468672193033691,
+              "max_time_s": 1764589778.4778311,
+              "p95_m": 0.08419575835308711,
+              "p99_m": 0.14635654041834956,
+              "rms_m": 0.04506771366751958
+            }
+          }
+        },
+        "global": {
+          "motion_compensated_step": {
+            "samples": 14398,
+            "max_m": 0.04266280942074734,
+            "max_time_s": 1764589778.5278184,
+            "p95_m": 0.009252503222112157,
+            "p99_m": 0.01265134328620081,
+            "rms_m": 0.004932710874086357
+          },
+          "overlap_samples": 14399,
+          "eligible_steps": 14398,
+          "all_steps": 14398,
+          "rotation_fit": "global motion increment fit, diagnostic only; not independent truth",
+          "displacement": {
+            "1.0": {
+              "samples": 14378,
+              "max_m": 0.2444952988769758,
+              "max_time_s": 1764589768.521987,
+              "p95_m": 0.06661879257067231,
+              "p99_m": 0.10387436467864342,
+              "rms_m": 0.03370924993856796
+            },
+            "10.0": {
+              "samples": 14198,
+              "max_m": 0.29345443484236367,
+              "max_time_s": 1764589779.2320065,
+              "p95_m": 0.1217132695881048,
+              "p99_m": 0.18106265149121822,
+              "rms_m": 0.06739701200310888
+            }
+          }
+        }
+      },
+      "summary": {
+        "lio_received": 7275,
+        "lio_submitted": 7271,
+        "gnss_submitted": 1651,
+        "global_samples": 14401,
+        "heading_locked": true,
+        "gnss_seen": 1885,
+        "gnss_rejected": 0,
+        "gnss_waiting": 4,
+        "gnss_admitted": 1881,
+        "gnss_matched": 1868,
+        "strict_rejected": 0,
+        "gnss_nonmonotonic": 0,
+        "gnss_queue_drop": 0,
+        "gnss_pending_at_shutdown": 4,
+        "lio_pending_at_shutdown": 1
+      }
+    }
+  ],
+  "identity_delta": {
+    "parent_artifact": 17945196338,
+    "changed_only": "rtk_hf_estimator",
+    "executables": {
+      "rtk_hf_estimator": "ef7db97bb87f4d9ef2b440df13ce2a3333ab585fa485dfd3f3f7c2bb63abf569",
+      "super_lio_node": "e62212f890ad40ff5cf4f7fb11211a3c681f78095cd5d57eb69878f2ad1fba3e"
+    },
+    "unchanged_linked_objects": 147,
+    "promotion": false
+  },
+  "campus07_repeat": {
+    "stage": "P2-E-A-R1",
+    "dataset": "msn-de",
+    "sequence": "07_1128_outdoor_campus",
+    "repeats": 3,
+    "reports_pass": false,
+    "comparisons": [
+      {
+        "pair": [
+          1,
+          2
+        ],
+        "details": {
+          "gate": {
+            "counts": [
+              297,
+              297
+            ],
+            "epoch_jaccard": 1.0,
+            "agreement": 1.0,
+            "different": 0,
+            "first_difference": null,
+            "sigma_relative": {
+              "rms": 1.0087851183187448e-07,
+              "p95": 1.3208601796441347e-07,
+              "peak": 1.272290719505029e-06
+            }
+          },
+          "hold": {
+            "counts": [
+              5614,
+              5614
+            ],
+            "epoch_jaccard": 1.0,
+            "agreement": 1.0,
+            "different": 0,
+            "first_difference": null
+          },
+          "submitted": {
+            "counts": [
+              281,
+              281
+            ],
+            "jaccard": 1.0
+          },
+          "factor": {
+            "prior": {
+              "pass_strict": true,
+              "raw_counts": {
+                "LioAbsolute": 5902,
+                "GNSS_fixed": 281
+              },
+              "buffer_counts": {
+                "LioAbsolute:buffered": 5902,
+                "GNSS_fixed:buffered": 281
+              },
+              "raw_buffer_state_multiset_equal": true,
+              "raw_buffer_missing": 0,
+              "buffer_raw_missing": 0,
+              "max_abs_s": {
+                "LioAbsolute": 0.010038137,
+                "GNSS_fixed": 0.00256896
+              },
+              "invalid_count": 0,
+              "first_invalid": []
+            },
+            "candidate": {
+              "pass_strict": true,
+              "raw_counts": {
+                "LioAbsolute": 5902,
+                "GNSS_fixed": 281
+              },
+              "buffer_counts": {
+                "LioAbsolute:buffered": 5902,
+                "GNSS_fixed:buffered": 281
+              },
+              "raw_buffer_state_multiset_equal": true,
+              "raw_buffer_missing": 0,
+              "buffer_raw_missing": 0,
+              "max_abs_s": {
+                "LioAbsolute": 0.010038137,
+                "GNSS_fixed": 0.00256896
+              },
+              "invalid_count": 0,
+              "first_invalid": []
+            },
+            "epoch_multiset_jaccard": 1.0,
+            "selected_state_multiset_overlap": 1.0
+          },
+          "trajectory": {
+            "lio_local.tum": {
+              "rms": 0.0,
+              "p95": 0.0,
+              "peak": 0.0,
+              "matched": 5906,
+              "overlap": 1.0,
+              "legacy_rows": 5906,
+              "shared_rows": 5906
+            },
+            "hf_local.tum": {
+              "rms": 0.005311136234622841,
+              "p95": 0.005107407562125126,
+              "peak": 0.16083163507388337,
+              "matched": 11807,
+              "overlap": 1.0,
+              "legacy_rows": 11807,
+              "shared_rows": 11807
+            },
+            "traj_online.txt": {
+              "rms": 0.0054235038734820095,
+              "p95": 0.005189288403708794,
+              "peak": 0.15873965959866723,
+              "matched": 11229,
+              "overlap": 1.0,
+              "legacy_rows": 11229,
+              "shared_rows": 11229
+            }
+          }
+        },
+        "checks": {
+          "gate_compatibility": true,
+          "hold_compatibility": true,
+          "submitted_epoch_compatibility": true,
+          "strict_association_and_epoch_compatibility": true,
+          "trajectory_overlap": true,
+          "global_delta": true
+        },
+        "pass_pair": true
+      },
+      {
+        "pair": [
+          1,
+          3
+        ],
+        "details": {
+          "gate": {
+            "counts": [
+              297,
+              297
+            ],
+            "epoch_jaccard": 1.0,
+            "agreement": 0.9966329966329966,
+            "different": 1,
+            "first_difference": {
+              "unix_s": 1732783325.0,
+              "prior": {
+                "state": "trusted",
+                "reason": "recovered",
+                "accepted": "1"
+              },
+              "candidate": {
+                "state": "candidate",
+                "reason": "soft_recovery",
+                "accepted": "1"
+              }
+            },
+            "sigma_relative": {
+              "rms": 0.15711619315165465,
+              "p95": 1.4461100007961493e-07,
+              "peak": 3.1437449583135924
+            }
+          },
+          "hold": {
+            "counts": [
+              5614,
+              5614
+            ],
+            "epoch_jaccard": 1.0,
+            "agreement": 0.9973281083006769,
+            "different": 15,
+            "first_difference": {
+              "unix_s": 1732783325.096,
+              "prior": {
+                "hold": "0",
+                "force_keyframe_request": "0"
+              },
+              "candidate": {
+                "hold": "1",
+                "force_keyframe_request": "0"
+              }
+            }
+          },
+          "submitted": {
+            "counts": [
+              281,
+              281
+            ],
+            "jaccard": 1.0
+          },
+          "factor": {
+            "prior": {
+              "pass_strict": true,
+              "raw_counts": {
+                "LioAbsolute": 5902,
+                "GNSS_fixed": 281
+              },
+              "buffer_counts": {
+                "LioAbsolute:buffered": 5902,
+                "GNSS_fixed:buffered": 281
+              },
+              "raw_buffer_state_multiset_equal": true,
+              "raw_buffer_missing": 0,
+              "buffer_raw_missing": 0,
+              "max_abs_s": {
+                "LioAbsolute": 0.010038137,
+                "GNSS_fixed": 0.00256896
+              },
+              "invalid_count": 0,
+              "first_invalid": []
+            },
+            "candidate": {
+              "pass_strict": true,
+              "raw_counts": {
+                "LioAbsolute": 5902,
+                "GNSS_fixed": 281
+              },
+              "buffer_counts": {
+                "LioAbsolute:buffered": 5902,
+                "GNSS_fixed:buffered": 281
+              },
+              "raw_buffer_state_multiset_equal": true,
+              "raw_buffer_missing": 0,
+              "buffer_raw_missing": 0,
+              "max_abs_s": {
+                "LioAbsolute": 0.010038137,
+                "GNSS_fixed": 0.00256896
+              },
+              "invalid_count": 0,
+              "first_invalid": []
+            },
+            "epoch_multiset_jaccard": 1.0,
+            "selected_state_multiset_overlap": 1.0
+          },
+          "trajectory": {
+            "lio_local.tum": {
+              "rms": 0.0,
+              "p95": 0.0,
+              "peak": 0.0,
+              "matched": 5906,
+              "overlap": 1.0,
+              "legacy_rows": 5906,
+              "shared_rows": 5906
+            },
+            "hf_local.tum": {
+              "rms": 0.32932330128466075,
+              "p95": 0.7396771890674073,
+              "peak": 1.2016335809250795,
+              "matched": 11807,
+              "overlap": 1.0,
+              "legacy_rows": 11807,
+              "shared_rows": 11807
+            },
+            "traj_online.txt": {
+              "rms": 0.33775619561527165,
+              "p95": 0.7433435318208714,
+              "peak": 1.2036478804122528,
+              "matched": 11229,
+              "overlap": 1.0,
+              "legacy_rows": 11229,
+              "shared_rows": 11229
+            }
+          }
+        },
+        "checks": {
+          "gate_compatibility": true,
+          "hold_compatibility": true,
+          "submitted_epoch_compatibility": true,
+          "strict_association_and_epoch_compatibility": true,
+          "trajectory_overlap": true,
+          "global_delta": true
+        },
+        "pass_pair": true
+      },
+      {
+        "pair": [
+          2,
+          3
+        ],
+        "details": {
+          "gate": {
+            "counts": [
+              297,
+              297
+            ],
+            "epoch_jaccard": 1.0,
+            "agreement": 0.9966329966329966,
+            "different": 1,
+            "first_difference": {
+              "unix_s": 1732783325.0,
+              "prior": {
+                "state": "trusted",
+                "reason": "recovered",
+                "accepted": "1"
+              },
+              "candidate": {
+                "state": "candidate",
+                "reason": "soft_recovery",
+                "accepted": "1"
+              }
+            },
+            "sigma_relative": {
+              "rms": 0.15711619365230572,
+              "p95": 1.2152838109579765e-08,
+              "peak": 3.1437462749495806
+            }
+          },
+          "hold": {
+            "counts": [
+              5614,
+              5614
+            ],
+            "epoch_jaccard": 1.0,
+            "agreement": 0.9973281083006769,
+            "different": 15,
+            "first_difference": {
+              "unix_s": 1732783325.096,
+              "prior": {
+                "hold": "0",
+                "force_keyframe_request": "0"
+              },
+              "candidate": {
+                "hold": "1",
+                "force_keyframe_request": "0"
+              }
+            }
+          },
+          "submitted": {
+            "counts": [
+              281,
+              281
+            ],
+            "jaccard": 1.0
+          },
+          "factor": {
+            "prior": {
+              "pass_strict": true,
+              "raw_counts": {
+                "LioAbsolute": 5902,
+                "GNSS_fixed": 281
+              },
+              "buffer_counts": {
+                "LioAbsolute:buffered": 5902,
+                "GNSS_fixed:buffered": 281
+              },
+              "raw_buffer_state_multiset_equal": true,
+              "raw_buffer_missing": 0,
+              "buffer_raw_missing": 0,
+              "max_abs_s": {
+                "LioAbsolute": 0.010038137,
+                "GNSS_fixed": 0.00256896
+              },
+              "invalid_count": 0,
+              "first_invalid": []
+            },
+            "candidate": {
+              "pass_strict": true,
+              "raw_counts": {
+                "LioAbsolute": 5902,
+                "GNSS_fixed": 281
+              },
+              "buffer_counts": {
+                "LioAbsolute:buffered": 5902,
+                "GNSS_fixed:buffered": 281
+              },
+              "raw_buffer_state_multiset_equal": true,
+              "raw_buffer_missing": 0,
+              "buffer_raw_missing": 0,
+              "max_abs_s": {
+                "LioAbsolute": 0.010038137,
+                "GNSS_fixed": 0.00256896
+              },
+              "invalid_count": 0,
+              "first_invalid": []
+            },
+            "epoch_multiset_jaccard": 1.0,
+            "selected_state_multiset_overlap": 1.0
+          },
+          "trajectory": {
+            "lio_local.tum": {
+              "rms": 0.0,
+              "p95": 0.0,
+              "peak": 0.0,
+              "matched": 5906,
+              "overlap": 1.0,
+              "legacy_rows": 5906,
+              "shared_rows": 5906
+            },
+            "hf_local.tum": {
+              "rms": 0.32857028629398227,
+              "p95": 0.7379960433289853,
+              "peak": 1.201841591812419,
+              "matched": 11807,
+              "overlap": 1.0,
+              "legacy_rows": 11807,
+              "shared_rows": 11807
+            },
+            "traj_online.txt": {
+              "rms": 0.3368592052698295,
+              "p95": 0.7414052151301469,
+              "peak": 1.2039993590106808,
+              "matched": 11229,
+              "overlap": 1.0,
+              "legacy_rows": 11229,
+              "shared_rows": 11229
+            }
+          }
+        },
+        "checks": {
+          "gate_compatibility": true,
+          "hold_compatibility": true,
+          "submitted_epoch_compatibility": true,
+          "strict_association_and_epoch_compatibility": true,
+          "trajectory_overlap": true,
+          "global_delta": true
+        },
+        "pass_pair": true
+      }
+    ],
+    "promotion": false,
+    "same_input": true,
+    "same_binary": true,
+    "pass": false
+  },
+  "campus07_divergence": [
+    {
+      "repeat": 1,
+      "gnss": {
+        "timestamp": "1732783325",
+        "state": "trusted",
+        "reason": "recovered",
+        "accepted": "1",
+        "sigma_scale": "3",
+        "residual_m": "1.1170928644045879",
+        "nis_proxy": "4.7736648881439931",
+        "cov_valid": "0",
+        "cov_age_s": "-0.061994075775146484",
+        "bridge_error_m": "0.24711169354851847",
+        "bridge_limit_m": "1.2519468184194089",
+        "relative_error_m": "0.02627147486592829",
+        "lio_age_s": "0.0035908222198486328",
+        "sigma_x": "0.089831571760309023",
+        "sigma_y": "0.090168113627115715",
+        "sigma_z": "0.17999999999999999"
+      },
+      "optimized_states": [
+        {
+          "timestamp": "1732783324.9622755",
+          "report_timestamp": "1732783324.982172",
+          "bax": "0.015448242894508388",
+          "bay": "-0.072521145999230568",
+          "baz": "-0.018958997857521365",
+          "bgx": "-0.0011434013892152961",
+          "bgy": "0.002302572766828275",
+          "bgz": "-0.0057100563703303192",
+          "pose_cov0": "2.3564387245190219e-05",
+          "pose_cov1": "2.2080253067349518e-05",
+          "pose_cov2": "6.7785920894840692e-05",
+          "pose_cov3": "0.20785067567765125",
+          "pose_cov4": "0.13717496385260461",
+          "pose_cov5": "0.12675100532955455",
+          "vel_cov0": "0.0039139809502764028",
+          "vel_cov1": "0.0040126847727604865",
+          "vel_cov2": "0.0018416391462779372"
+        },
+        {
+          "timestamp": "1732783325.0619941",
+          "report_timestamp": "1732783325.0821052",
+          "bax": "0.015460273259752371",
+          "bay": "-0.072521833365499042",
+          "baz": "-0.018948309307442977",
+          "bgx": "-0.0011441881341690682",
+          "bgy": "0.0023022044988185871",
+          "bgz": "-0.0057104942692519688",
+          "pose_cov0": "2.3552775655095011e-05",
+          "pose_cov1": "2.2069937992351209e-05",
+          "pose_cov2": "6.8100583523117211e-05",
+          "pose_cov3": "0.20882762563525115",
+          "pose_cov4": "0.13829684715447349",
+          "pose_cov5": "0.12699489854009122",
+          "vel_cov0": "0.00390233912747179",
+          "vel_cov1": "0.0040027527230453103",
+          "vel_cov2": "0.0018415729128877208"
+        }
+      ],
+      "pair": {
+        "timestamp": "1732783325",
+        "process_t": "1732783325.0821052",
+        "lio_age": "0.0035908222198486328",
+        "pair_valid": "1",
+        "quality_accept": "1",
+        "normal_trusted": "0",
+        "submitted": "1",
+        "probe": "0",
+        "reason": "recovered",
+        "lx": "50.03503119061989",
+        "ly": "54.001940976445781",
+        "lz": "-2.4820408139773886",
+        "gx": "49.488545324164662",
+        "gy": "54.515225071068159",
+        "gz": "-1.2408692014188822",
+        "hx": "49.325693574924401",
+        "hy": "55.010806941879316",
+        "hz": "-0.25305627135755387",
+        "raw_sx": "0.029943857253436342",
+        "raw_sy": "0.030056037875705238",
+        "raw_sz": "0.059999999999999998",
+        "sx": "0.089831571760309023",
+        "sy": "0.090168113627115715",
+        "sz": "0.17999999999999999",
+        "first_hold_started": "1"
+      },
+      "anchor_events": [
+        {
+          "timestamp": "1732783321.5963807",
+          "event": "hold_only",
+          "n": "0",
+          "span": "0",
+          "minor": "0",
+          "major": "0",
+          "rms": "0",
+          "sigma": "0.0050000000000000001",
+          "tgt_qx": "0",
+          "tgt_qy": "0",
+          "tgt_qz": "0",
+          "tgt_qw": "1"
+        },
+        {
+          "timestamp": "1732783325.0964937",
+          "event": "recovered",
+          "n": "0",
+          "span": "0",
+          "minor": "0",
+          "major": "0",
+          "rms": "0",
+          "sigma": "0",
+          "tgt_qx": "0",
+          "tgt_qy": "0",
+          "tgt_qz": "0",
+          "tgt_qw": "1"
+        },
+        {
+          "timestamp": "1732783326.5964172",
+          "event": "hold_only",
+          "n": "0",
+          "span": "0",
+          "minor": "0",
+          "major": "0",
+          "rms": "0",
+          "sigma": "0.0050000000000000001",
+          "tgt_qx": "0",
+          "tgt_qy": "0",
+          "tgt_qz": "0",
+          "tgt_qw": "1"
+        }
+      ]
+    },
+    {
+      "repeat": 2,
+      "gnss": {
+        "timestamp": "1732783325",
+        "state": "trusted",
+        "reason": "recovered",
+        "accepted": "1",
+        "sigma_scale": "3",
+        "residual_m": "1.1197444318031702",
+        "nis_proxy": "4.7991754380127842",
+        "cov_valid": "0",
+        "cov_age_s": "-0.042100906372070312",
+        "bridge_error_m": "0.2471116935485238",
+        "bridge_limit_m": "1.2519468184194089",
+        "relative_error_m": "0.026271474865920741",
+        "lio_age_s": "0.0035908222198486328",
+        "sigma_x": "0.089831543217181037",
+        "sigma_y": "0.090168142063700829",
+        "sigma_z": "0.17999999999999999"
+      },
+      "optimized_states": [
+        {
+          "timestamp": "1732783324.9421909",
+          "report_timestamp": "1732783324.9622755",
+          "bax": "0.015390820938926868",
+          "bay": "-0.072447902192371016",
+          "baz": "-0.018960193803725444",
+          "bgx": "-0.0011433015760242097",
+          "bgy": "0.0023023703170743279",
+          "bgz": "-0.0057099419324472657",
+          "pose_cov0": "2.335700801955309e-05",
+          "pose_cov1": "2.1872581697472295e-05",
+          "pose_cov2": "6.7532784844256429e-05",
+          "pose_cov3": "0.20698515590849717",
+          "pose_cov4": "0.13638454983950149",
+          "pose_cov5": "0.12549973135482598",
+          "vel_cov0": "0.0038166332174669956",
+          "vel_cov1": "0.0039129709393058189",
+          "vel_cov2": "0.0018209417823062441"
+        },
+        {
+          "timestamp": "1732783325.0421009",
+          "report_timestamp": "1732783325.0619941",
+          "bax": "0.015402938980093872",
+          "bay": "-0.072448577779536824",
+          "baz": "-0.018949198950753251",
+          "bgx": "-0.001144086792079539",
+          "bgy": "0.0023020034214616659",
+          "bgz": "-0.0057103788910682907",
+          "pose_cov0": "2.3347393581313467e-05",
+          "pose_cov1": "2.1864270730908245e-05",
+          "pose_cov2": "6.7849667807795954e-05",
+          "pose_cov3": "0.20796932071674032",
+          "pose_cov4": "0.13750856833951322",
+          "pose_cov5": "0.12575226803680212",
+          "vel_cov0": "0.003808885734177446",
+          "vel_cov1": "0.0039092327676622431",
+          "vel_cov2": "0.001821318159682613"
+        }
+      ],
+      "pair": {
+        "timestamp": "1732783325",
+        "process_t": "1732783325.0821052",
+        "lio_age": "0.0035908222198486328",
+        "pair_valid": "1",
+        "quality_accept": "1",
+        "normal_trusted": "0",
+        "submitted": "1",
+        "probe": "0",
+        "reason": "recovered",
+        "lx": "50.03503119061989",
+        "ly": "54.001940976445781",
+        "lz": "-2.4820408139773886",
+        "gx": "49.488665578741056",
+        "gy": "54.515128435863751",
+        "gz": "-1.2408694975600747",
+        "hx": "49.325917920867703",
+        "hy": "55.010893609206256",
+        "hz": "-0.25013356638990769",
+        "raw_sx": "0.029943847739060347",
+        "raw_sy": "0.030056047354566941",
+        "raw_sz": "0.059999999999999998",
+        "sx": "0.089831543217181037",
+        "sy": "0.090168142063700829",
+        "sz": "0.17999999999999999",
+        "first_hold_started": "1"
+      },
+      "anchor_events": [
+        {
+          "timestamp": "1732783321.5963807",
+          "event": "hold_only",
+          "n": "0",
+          "span": "0",
+          "minor": "0",
+          "major": "0",
+          "rms": "0",
+          "sigma": "0.0050000000000000001",
+          "tgt_qx": "0",
+          "tgt_qy": "0",
+          "tgt_qz": "0",
+          "tgt_qw": "1"
+        },
+        {
+          "timestamp": "1732783325.0964937",
+          "event": "recovered",
+          "n": "0",
+          "span": "0",
+          "minor": "0",
+          "major": "0",
+          "rms": "0",
+          "sigma": "0",
+          "tgt_qx": "0",
+          "tgt_qy": "0",
+          "tgt_qz": "0",
+          "tgt_qw": "1"
+        },
+        {
+          "timestamp": "1732783326.5964172",
+          "event": "hold_only",
+          "n": "0",
+          "span": "0",
+          "minor": "0",
+          "major": "0",
+          "rms": "0",
+          "sigma": "0.0050000000000000001",
+          "tgt_qx": "0",
+          "tgt_qy": "0",
+          "tgt_qz": "0",
+          "tgt_qw": "1"
+        }
+      ]
+    },
+    {
+      "repeat": 3,
+      "gnss": {
+        "timestamp": "1732783325",
+        "state": "candidate",
+        "reason": "soft_recovery",
+        "accepted": "1",
+        "sigma_scale": "3",
+        "residual_m": "1.1167173677374986",
+        "nis_proxy": "26.406150378216083",
+        "cov_valid": "1",
+        "cov_age_s": "0.037724494934082031",
+        "bridge_error_m": "0.24711169354852025",
+        "bridge_limit_m": "1.2519468184194089",
+        "relative_error_m": "0.026271474865933397",
+        "lio_age_s": "0.0035908222198486328",
+        "sigma_x": "0.37223912257916619",
+        "sigma_y": "0.37223912257916619",
+        "sigma_z": "0.37223912257916619"
+      },
+      "optimized_states": [
+        {
+          "timestamp": "1732783324.9622755",
+          "report_timestamp": "1732783324.986511",
+          "bax": "0.015461501977434729",
+          "bay": "-0.07253641753711039",
+          "baz": "-0.018948062360295968",
+          "bgx": "-0.0011442148124477332",
+          "bgy": "0.0023022163366061771",
+          "bgz": "-0.0057104943392816019",
+          "pose_cov0": "2.2522385277105997e-05",
+          "pose_cov1": "2.1040251320461792e-05",
+          "pose_cov2": "6.6824279985194381e-05",
+          "pose_cov3": "0.20448990606482326",
+          "pose_cov4": "0.13434366160531275",
+          "pose_cov5": "0.12076420936141306",
+          "vel_cov0": "0.0034451789142142001",
+          "vel_cov1": "0.0035416348512671012",
+          "vel_cov2": "0.0017399266392314364"
+        },
+        {
+          "timestamp": "1732783325.0619941",
+          "report_timestamp": "1732783325.0865192",
+          "bax": "0.015473020681660702",
+          "bay": "-0.072535633947292052",
+          "baz": "-0.018942474132348439",
+          "bgx": "-0.0011438622548701517",
+          "bgy": "0.0023015279629139788",
+          "bgz": "-0.0057112668110026856",
+          "pose_cov0": "2.2511803941451973e-05",
+          "pose_cov1": "2.1030887504285873e-05",
+          "pose_cov2": "6.7129429583975367e-05",
+          "pose_cov3": "0.20544088510509564",
+          "pose_cov4": "0.13543010773565417",
+          "pose_cov5": "0.12100170887125029",
+          "vel_cov0": "0.003434772046636799",
+          "vel_cov1": "0.0035332257399035764",
+          "vel_cov2": "0.0017398225610579879"
+        }
+      ],
+      "pair": {
+        "timestamp": "1732783325",
+        "process_t": "1732783325.0821052",
+        "lio_age": "0.0035908222198486328",
+        "pair_valid": "1",
+        "quality_accept": "1",
+        "normal_trusted": "0",
+        "submitted": "1",
+        "probe": "0",
+        "reason": "soft_recovery",
+        "lx": "50.03503119061989",
+        "ly": "54.001940976445781",
+        "lz": "-2.4820408139773886",
+        "gx": "49.48870544647454",
+        "gy": "54.515117045336481",
+        "gz": "-1.2408655223279639",
+        "hx": "49.324995720508745",
+        "hy": "55.010444440415306",
+        "hz": "-0.25349144088000608",
+        "raw_sx": "0.029943846866130587",
+        "raw_sy": "0.030056048224238022",
+        "raw_sz": "0.059999999999999998",
+        "sx": "0.37223912257916619",
+        "sy": "0.37223912257916619",
+        "sz": "0.37223912257916619",
+        "first_hold_started": "1"
+      },
+      "anchor_events": [
+        {
+          "timestamp": "1732783321.5963807",
+          "event": "hold_only",
+          "n": "0",
+          "span": "0",
+          "minor": "0",
+          "major": "0",
+          "rms": "0",
+          "sigma": "0.0050000000000000001",
+          "tgt_qx": "0",
+          "tgt_qy": "0",
+          "tgt_qz": "0",
+          "tgt_qw": "1"
+        }
+      ]
+    }
+  ],
+  "metric_pass": 58,
+  "metric_total": 60,
+  "decision": "Building00 startup gate passes three independent runs and scoped regression. Campus07 third run fails historical symmetric RMSE bounds (improvement is still a parity failure); same LIO, factor epochs and selected keys, but covariance availability flips NIS/recovery/Hold at 1732783325. R3 compares legacy_latest traced vs causal report history experimental selection under one owned rebuilt adapter, same pinned inputs and all structural gates; do not promote and do not tune thresholds. E-B admission remains gated."
+}
