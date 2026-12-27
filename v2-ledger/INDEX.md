@@ -2,7 +2,7 @@
 
 可使用浏览器查找实验名、Run ID、分支、SHA、Artifact ID 或数据集。所有时间为 UTC。每次归档更新此页。
 
-执行次数：831；产物数：1116；已提取紧凑证据：507。
+执行次数：832；产物数：1116；已提取紧凑证据：507。
 
 工作流成功仅表示该工作流的检查通过，算法精度需看证据中的指标和资格记录。
 
@@ -10,6 +10,7 @@
 
 | Run / Attempt | 工作流 | 实验 ID | 状态 | 分支 | 提交 | 作业和产物 |
 |---|---|---|---|---|---|---|
+| [52152682664/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/52152682664) | SLAM Cloud Lab v2 - evidence ledger | — | success | main | `2d4100b338` | [记录](runs/52152682664/attempt-1.json) · 0 产物 · 0 文件 |
 | [52133295962/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/52133295962) | GLoc-0 and GLoc-1 qualification | — | success | experiment/v2-gloc | `0bc951df20` | [记录](runs/52133295962/attempt-1.json) · 1 产物 · 0 文件 |
 | [52133061098/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/52133061098) | GLoc-0 and GLoc-1 qualification | — | failure | experiment/v2-gloc | `53108d5d0e` | [记录](runs/52133061098/attempt-1.json) · 6 产物 · 0 文件 |
 | [52132845649/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/52132845649) | V2 Prior Map · E04-B integrity stress and wrong-lock matrix | — | success | experiment/v2-prior-map-benchmark | `6fbd3d449d` | [记录](runs/52132845649/attempt-1.json) · 15 产物 · 0 文件 |
