@@ -1,0 +1,111 @@
+name: GLoc-0 and GLoc-1 qualification
+on:
+  push:
+    branches: [experiment/v2-gloc]
+    paths:
+      - 'v2/gloc/**'
+      - '.github/workflows/gloc-01.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: gloc-01-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  construction:
+    name: GLoc-0A Construction geometry admission
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify immutable artifact metadata
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 v2/gloc/verify_metadata.py gloc-results
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 51068330665
+          name: v2-p09b2r-map-full
+          path: restored/full
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 51009202693
+          name: v2-p1-07-a2-c0-b3-c1-full-source-attempt-1
+          path: restored/source
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 51017194086
+          name: v2-c2-source-preflight
+          path: restored/source_preflight
+      - name: Verify content and prepare geometry-only isolated pack
+        run: python3 v2/gloc/construction.py restored gloc-results gloc-blind
+      - name: Upload evaluator-only evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gloc-0a-construction-evaluator-only
+          path: gloc-results/
+          if-no-files-found: warn
+          retention-days: 90
+      - name: Upload geometry-only input (no poses)
+        uses: actions/upload-artifact@v4
+        with:
+          name: gloc-0a-construction-blind-xyz
+          path: gloc-blind/
+          retention-days: 90
+  public-data:
+    name: GLoc-0B public datasets access and admission
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 v2/gloc/data_probe.py gloc-results
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gloc-0b-data-admission
+          path: gloc-results/
+          if-no-files-found: warn
+          retention-days: 90
+  native:
+    name: ${{ matrix.label }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - method: bbs
+            label: GLoc-1A 3D-BBS CPU
+          - method: sc-kiss
+            label: GLoc-1B Scan Context + KISS-Matcher CPU
+          - method: inlier
+            label: GLoc-1C InLiER native CPU
+          - method: bev
+            label: GLoc-1D BEVPlace++ checkpoint CPU
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build locked source and run native smoke
+        run: bash v2/gloc/run_native.sh '${{ matrix.method }}' gloc-results
+      - name: Preserve logs, patches, versions and result even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gloc-1-${{ matrix.method }}-evidence
+          path: gloc-results/
+          if-no-files-found: warn
+          retention-days: 90
