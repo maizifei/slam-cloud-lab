@@ -1,0 +1,1867 @@
+{
+  "stage": "P2-D2-R1",
+  "run": 52023587734,
+  "passed": false,
+  "artifacts": [
+    {
+      "id": 17944116509,
+      "name": "p2d2-paired",
+      "digest": "sha256:72f3bfd4acc0a4c3333150e5182edc9b2990b125acefb9858d574e2fb68bfe2f",
+      "size": 974
+    },
+    {
+      "id": 17943986223,
+      "name": "p2d2-campus-unweighted",
+      "digest": "sha256:ada95920acda0e9d85c532bd401ceab3ab72164142f0cd3963a5fbdb772a88e5",
+      "size": 25664451
+    },
+    {
+      "id": 17943946392,
+      "name": "p2d2-circle-no_gnss",
+      "digest": "sha256:4ad121f59e73d536f0de59e8bce9ba93ccf9c50711c200ee997cf8f9370f2789",
+      "size": 15673943
+    },
+    {
+      "id": 17943843401,
+      "name": "p2d2-campus-weighted",
+      "digest": "sha256:5b667adaabecabcb4a88a1c950524fcda4df89461073f5931a04b8991844f30f",
+      "size": 25604568
+    },
+    {
+      "id": 17943036761,
+      "name": "p2d2-tape-campus",
+      "digest": "sha256:d963f854763cf917888a6445b42490d9c76e76e8a74e7cef936ac03fa57ddbba",
+      "size": 33377629
+    },
+    {
+      "id": 17942983955,
+      "name": "p2d2-campus-no_gnss",
+      "digest": "sha256:f17aa028e937c62be16b2b7c64cf2ec75452841b18093e7885165826b44f7841",
+      "size": 24453439
+    },
+    {
+      "id": 17942968131,
+      "name": "p2d2-circle-unweighted",
+      "digest": "sha256:8fe1ee63550ea111131e3a139b43ffc40f96ff055eb57b5555a52ff5b2801e5a",
+      "size": 15675480
+    },
+    {
+      "id": 17942912083,
+      "name": "p2d2-frontend-campus",
+      "digest": "sha256:0d6f7ec7606e739ada077bf644240da18ce488e14abb9d828985a7d84b947a05",
+      "size": 2998217
+    },
+    {
+      "id": 17942794689,
+      "name": "p2d2-circle-weighted",
+      "digest": "sha256:7b586c97688db94414d7b8329ea3063eaf579e696e00bf1ff8b57542ca2b9277",
+      "size": 15659152
+    },
+    {
+      "id": 17942072260,
+      "name": "p2d2-frontend-circle",
+      "digest": "sha256:44ee96d97b73ebe9d690fa7d123ed1e83add4adb0fea2bb1a58ff79812d51d4f",
+      "size": 1962125
+    },
+    {
+      "id": 17941942586,
+      "name": "p2d2-tape-circle",
+      "digest": "sha256:32a24100089a416e8a0d1f6829157e4d31d17a980ae2fbddaa7c60a31de4d166",
+      "size": 21009111
+    }
+  ],
+  "jobs": [
+    {
+      "id": 160853345685,
+      "name": "Mag4D native LIO sensor tape campus",
+      "conclusion": "success",
+      "first_failure": null
+    },
+    {
+      "id": 160853345959,
+      "name": "Mag4D native LIO sensor tape circle",
+      "conclusion": "success",
+      "first_failure": null
+    },
+    {
+      "id": 160866042774,
+      "name": "Route only sealed Mag4D sensor tapes",
+      "conclusion": "success",
+      "first_failure": null
+    },
+    {
+      "id": 160866075137,
+      "name": "Mag4D common HF circle unweighted",
+      "conclusion": "success",
+      "first_failure": null
+    },
+    {
+      "id": 160866075167,
+      "name": "Mag4D common HF campus unweighted",
+      "conclusion": "failure",
+      "first_failure": "Actual buffered factor audit and isolated reference diagnosis"
+    },
+    {
+      "id": 160866075175,
+      "name": "Mag4D common HF campus no_gnss",
+      "conclusion": "failure",
+      "first_failure": "Actual buffered factor audit and isolated reference diagnosis"
+    },
+    {
+      "id": 160866075180,
+      "name": "Mag4D common HF circle no_gnss",
+      "conclusion": "success",
+      "first_failure": null
+    },
+    {
+      "id": 160866075185,
+      "name": "Mag4D common HF campus weighted",
+      "conclusion": "failure",
+      "first_failure": "Actual buffered factor audit and isolated reference diagnosis"
+    },
+    {
+      "id": 160866075206,
+      "name": "Mag4D common HF circle weighted",
+      "conclusion": "success",
+      "first_failure": null
+    },
+    {
+      "id": 160874359178,
+      "name": "Paired native tape and common-reference audit",
+      "conclusion": "failure",
+      "first_failure": "Run sudo apt-get update"
+    }
+  ],
+  "frontends": {
+    "campus": {
+      "frontend": {
+        "source_counts": {
+          "/livox/imu": 240805,
+          "/livox/lidar": 12039,
+          "/ublox_gps_node/fix": 1204
+        },
+        "native_callbacks": {
+          "imu": {
+            "expected": 240805,
+            "actual": 240805,
+            "exact": true,
+            "sent_sha256": "7994ad3c4bcc98bb4ad5745fe9cad715b3ce81a41f40b532323c647a0b628013",
+            "received_sha256": "7994ad3c4bcc98bb4ad5745fe9cad715b3ce81a41f40b532323c647a0b628013",
+            "missing_count": 0,
+            "extra_count": 0,
+            "first_missing_ns": [],
+            "first_extra_ns": [],
+            "first_difference_index": null
+          },
+          "lidar": {
+            "expected": 12038,
+            "actual": 12038,
+            "exact": true,
+            "sent_sha256": "fe7322c61fe7ba9667c04d6c8d4387757c68056e5ecfcb62a4c83db5763e6530",
+            "received_sha256": "fe7322c61fe7ba9667c04d6c8d4387757c68056e5ecfcb62a4c83db5763e6530",
+            "missing_count": 0,
+            "extra_count": 0,
+            "first_missing_ns": [],
+            "first_extra_ns": [],
+            "first_difference_index": null
+          }
+        },
+        "process_exit": 0,
+        "lio": 12032,
+        "first_scan_excluded": true,
+        "lio_span_s": 1203.0977070331573,
+        "intensity_clipped": 0,
+        "receipt_lag_max_s": 0.19613518300000002,
+        "reference_used": false,
+        "gnss_published": false,
+        "frontend_native": true
+      },
+      "normalization": {
+        "scene": "campus",
+        "contract_fingerprint": "c45ef147698bd85ca9b3d878d5ddf1e0a2ec9f4cb8179af6ac2ee9401f57bef8",
+        "normalization": {
+          "valid_gnss": 1203,
+          "gnss_policy": "preserve all raw observations; filter at algorithm boundary",
+          "counts": {
+            "/livox/lidar": 12039,
+            "/livox/imu": 240805,
+            "/ublox_gps_node/fix": 1204
+          },
+          "readback_counts": {
+            "/livox/imu": 240805,
+            "/livox/lidar": 12039,
+            "/ublox_gps_node/fix": 1204
+          },
+          "imu_scale": 9.80665,
+          "point_time": "absolute_epoch_ns_float64_preserved",
+          "header": "scan_start_candidate",
+          "record_time": "preserved",
+          "max_scan_start_error_ns": 128,
+          "imu_coverage": {
+            "scans": 12039,
+            "fully_bracketed": 12038
+          },
+          "calibration_verified": false,
+          "promotion": false
+        },
+        "db_sha256": "4753a12414ea54a696064fe2276f24116d71eeefab4ec311efdf1761aef596d3",
+        "historical_db_byte_equal": true,
+        "formal_admission": false
+      },
+      "sealed_tape": {
+        "scene": "campus",
+        "full": {
+          "db_sha256": "ea931d44530807d45955ee2ae75904b0ad10fc5ab13c3177d818cdd60e78239b",
+          "canonical_cdr_sha256": "d04f373879ebfc4c032e17fe360b8c80b74f9ffe5620e218495ca4fb326a2602",
+          "topics": {
+            "/livox/imu": {
+              "count": 240805,
+              "median_interval_s": 0.004926235000000001,
+              "min_interval_s": 0.0029129420000000004,
+              "max_interval_s": 0.015893954000000002,
+              "cdr_sha256": "dbe9cc1576145a3b0c90bdfba8c01737403be9b66328edcb35db1e5ebfc0bea7",
+              "max_abs_record_header_s": 0.070298528
+            },
+            "/rtk/fixed": {
+              "count": 1204,
+              "median_interval_s": 0.9999998280000001,
+              "min_interval_s": 0.998123932,
+              "max_interval_s": 1.025062154,
+              "cdr_sha256": "e3aafa0a4476658e4d6c0efb5666ef55382c2ad985692b666446e2f81bd2d9b4",
+              "max_abs_record_header_s": 0.025061477000000002
+            },
+            "/lio/odom": {
+              "count": 12032,
+              "median_interval_s": 0.10000085900000001,
+              "min_interval_s": 0.069892406,
+              "max_interval_s": 0.11436367,
+              "cdr_sha256": "e13bf3169bbcc662aea8cd8cc95b344b6e59e8a642e77cc8aaaf777429d91a38",
+              "max_abs_record_header_s": 0.19613518300000002
+            }
+          }
+        },
+        "no_gnss": {
+          "db_sha256": "6991f1856a4985908cc41508b1bd4780e783ae26dece944ac604fb6b7458fc8d",
+          "canonical_cdr_sha256": "281141c58e1a4fa9c9ce66f718a472d0a860b77c2fa8430164db24a705a87214",
+          "topics": {
+            "/livox/imu": {
+              "count": 240805,
+              "median_interval_s": 0.004926235000000001,
+              "min_interval_s": 0.0029129420000000004,
+              "max_interval_s": 0.015893954000000002,
+              "cdr_sha256": "dbe9cc1576145a3b0c90bdfba8c01737403be9b66328edcb35db1e5ebfc0bea7",
+              "max_abs_record_header_s": 0.070298528
+            },
+            "/lio/odom": {
+              "count": 12032,
+              "median_interval_s": 0.10000085900000001,
+              "min_interval_s": 0.069892406,
+              "max_interval_s": 0.11436367,
+              "cdr_sha256": "e13bf3169bbcc662aea8cd8cc95b344b6e59e8a642e77cc8aaaf777429d91a38",
+              "max_abs_record_header_s": 0.19613518300000002
+            }
+          }
+        },
+        "normalized_imu_gnss_cdr_equal": true,
+        "standalone_valid": 1203,
+        "standalone_invalid": 1,
+        "covariance_sigma_m_quantiles": [
+          [
+            3.357,
+            3.357,
+            5.53
+          ],
+          [
+            4.653,
+            4.653,
+            6.539
+          ],
+          [
+            8.160399999999985,
+            8.160399999999985,
+            12.822299999999956
+          ],
+          [
+            35.223,
+            35.223,
+            74.018
+          ]
+        ],
+        "formal_admission": false
+      }
+    },
+    "circle": {
+      "frontend": {
+        "source_counts": {
+          "/livox/imu": 152603,
+          "/livox/lidar": 7631,
+          "/ublox_gps_node/fix": 1288
+        },
+        "native_callbacks": {
+          "imu": {
+            "expected": 152603,
+            "actual": 152603,
+            "exact": true,
+            "sent_sha256": "cccd2665e3ea4c6c3cf2dc67f6baf46ce66d8a0fe29a275b15b9098bd47d3394",
+            "received_sha256": "cccd2665e3ea4c6c3cf2dc67f6baf46ce66d8a0fe29a275b15b9098bd47d3394",
+            "missing_count": 0,
+            "extra_count": 0,
+            "first_missing_ns": [],
+            "first_extra_ns": [],
+            "first_difference_index": null
+          },
+          "lidar": {
+            "expected": 7630,
+            "actual": 7630,
+            "exact": true,
+            "sent_sha256": "f55cbb8fc3a0546c8de2dc9b85e5a7d1d81e016720898fbb67a335f0ba909fd6",
+            "received_sha256": "f55cbb8fc3a0546c8de2dc9b85e5a7d1d81e016720898fbb67a335f0ba909fd6",
+            "missing_count": 0,
+            "extra_count": 0,
+            "first_missing_ns": [],
+            "first_extra_ns": [],
+            "first_difference_index": null
+          }
+        },
+        "process_exit": 0,
+        "lio": 7623,
+        "first_scan_excluded": true,
+        "lio_span_s": 762.1965818405151,
+        "intensity_clipped": 0,
+        "receipt_lag_max_s": 0.201903888,
+        "reference_used": false,
+        "gnss_published": false,
+        "frontend_native": true
+      },
+      "normalization": {
+        "scene": "circle",
+        "contract_fingerprint": "c45ef147698bd85ca9b3d878d5ddf1e0a2ec9f4cb8179af6ac2ee9401f57bef8",
+        "normalization": {
+          "valid_gnss": 224,
+          "gnss_policy": "preserve all raw observations; filter at algorithm boundary",
+          "counts": {
+            "/livox/lidar": 7631,
+            "/livox/imu": 152603,
+            "/ublox_gps_node/fix": 1288
+          },
+          "readback_counts": {
+            "/livox/imu": 152603,
+            "/livox/lidar": 7631,
+            "/ublox_gps_node/fix": 1288
+          },
+          "imu_scale": 9.80665,
+          "point_time": "absolute_epoch_ns_float64_preserved",
+          "header": "scan_start_candidate",
+          "record_time": "preserved",
+          "max_scan_start_error_ns": 128,
+          "imu_coverage": {
+            "scans": 7631,
+            "fully_bracketed": 7630
+          },
+          "calibration_verified": false,
+          "promotion": false
+        },
+        "db_sha256": "981ac893316299d1fd5d462840cdaacfc1d190e11a498dc95f0bec9939338774",
+        "historical_db_byte_equal": true,
+        "formal_admission": false
+      },
+      "sealed_tape": {
+        "scene": "circle",
+        "full": {
+          "db_sha256": "e550b9f0a7e67feef9c3907bd0ef78c38a3d54dd39872005c6b35e30774e9fb9",
+          "canonical_cdr_sha256": "28acc60dc32b70ba522333142ec8ff55187557d4d5107129180fab08fcc67ffe",
+          "topics": {
+            "/livox/imu": {
+              "count": 152603,
+              "median_interval_s": 0.0049995575,
+              "min_interval_s": 0.0031959400000000004,
+              "max_interval_s": 0.024480695,
+              "cdr_sha256": "c51a21667e1d246c4d64bdbeb7245d8880a1fc2f555c94384606ea0f80542e43",
+              "max_abs_record_header_s": 0.073475317
+            },
+            "/rtk/fixed": {
+              "count": 1288,
+              "median_interval_s": 0.651957129,
+              "min_interval_s": 0.318479868,
+              "max_interval_s": 1.002144335,
+              "cdr_sha256": "67955e677ef1bb688d751b65d0779c78b8cae53e8b1a8cc9b8732074d6e6bc39",
+              "max_abs_record_header_s": 0.0006827760000000001
+            },
+            "/lio/odom": {
+              "count": 7623,
+              "median_interval_s": 0.10003829,
+              "min_interval_s": 0.044427157,
+              "max_interval_s": 0.154275655,
+              "cdr_sha256": "39d386152ecf8ca82a6c44235878b98499167b5e50084d02292a112f5712993b",
+              "max_abs_record_header_s": 0.201903888
+            }
+          }
+        },
+        "no_gnss": {
+          "db_sha256": "b26eb12419487986a3e4242dccb92c3b4c2f46ede462af874ad9b437732841b6",
+          "canonical_cdr_sha256": "3bf4403eae60b7f76cf53cc83fd65adf2fedaa15c03c3923ed09d867574284dc",
+          "topics": {
+            "/livox/imu": {
+              "count": 152603,
+              "median_interval_s": 0.0049995575,
+              "min_interval_s": 0.0031959400000000004,
+              "max_interval_s": 0.024480695,
+              "cdr_sha256": "c51a21667e1d246c4d64bdbeb7245d8880a1fc2f555c94384606ea0f80542e43",
+              "max_abs_record_header_s": 0.073475317
+            },
+            "/lio/odom": {
+              "count": 7623,
+              "median_interval_s": 0.10003829,
+              "min_interval_s": 0.044427157,
+              "max_interval_s": 0.154275655,
+              "cdr_sha256": "39d386152ecf8ca82a6c44235878b98499167b5e50084d02292a112f5712993b",
+              "max_abs_record_header_s": 0.201903888
+            }
+          }
+        },
+        "normalized_imu_gnss_cdr_equal": true,
+        "standalone_valid": 224,
+        "standalone_invalid": 1064,
+        "covariance_sigma_m_quantiles": [
+          [
+            13.124,
+            13.124,
+            9.687
+          ],
+          [
+            20.3765,
+            20.3765,
+            13.602
+          ],
+          [
+            63.65499999999999,
+            63.65499999999999,
+            33.50635
+          ],
+          [
+            85.011,
+            85.011,
+            49.114
+          ]
+        ],
+        "formal_admission": false
+      }
+    }
+  },
+  "arms": {
+    "campus/unweighted": {
+      "stage": "P2-D2",
+      "scene": "campus",
+      "arm": "unweighted",
+      "passed": false,
+      "checks": {
+        "exact_callbacks": true,
+        "immutable": true,
+        "execution": true,
+        "paused_start": true,
+        "policy": true,
+        "strict_actual_association": false,
+        "local_coverage": true,
+        "finite_monotonic": true,
+        "expected_lock": true,
+        "gnss_accounting": true,
+        "covariance_admission": true,
+        "explicit_tail": true
+      },
+      "callbacks": {
+        "/livox/imu": {
+          "actual": 240805,
+          "expected": 240805,
+          "exact": true
+        },
+        "/rtk/fixed": {
+          "actual": 1204,
+          "expected": 1204,
+          "exact": true
+        },
+        "/lio/odom": {
+          "actual": 12032,
+          "expected": 12032,
+          "exact": true
+        }
+      },
+      "input": {
+        "arm": "unweighted",
+        "scene": "campus",
+        "tape": {
+          "db_sha256": "ea931d44530807d45955ee2ae75904b0ad10fc5ab13c3177d818cdd60e78239b",
+          "canonical_cdr_sha256": "d04f373879ebfc4c032e17fe360b8c80b74f9ffe5620e218495ca4fb326a2602",
+          "topics": {
+            "/livox/imu": {
+              "count": 240805,
+              "median_interval_s": 0.004926235000000001,
+              "min_interval_s": 0.0029129420000000004,
+              "max_interval_s": 0.015893954000000002,
+              "cdr_sha256": "dbe9cc1576145a3b0c90bdfba8c01737403be9b66328edcb35db1e5ebfc0bea7",
+              "max_abs_record_header_s": 0.070298528
+            },
+            "/rtk/fixed": {
+              "count": 1204,
+              "median_interval_s": 0.9999998280000001,
+              "min_interval_s": 0.998123932,
+              "max_interval_s": 1.025062154,
+              "cdr_sha256": "e3aafa0a4476658e4d6c0efb5666ef55382c2ad985692b666446e2f81bd2d9b4",
+              "max_abs_record_header_s": 0.025061477000000002
+            },
+            "/lio/odom": {
+              "count": 12032,
+              "median_interval_s": 0.10000085900000001,
+              "min_interval_s": 0.069892406,
+              "max_interval_s": 0.11436367,
+              "cdr_sha256": "e13bf3169bbcc662aea8cd8cc95b344b6e59e8a642e77cc8aaaf777429d91a38",
+              "max_abs_record_header_s": 0.19613518300000002
+            }
+          }
+        },
+        "formal_admission": false
+      },
+      "summary": {
+        "lio_received": 12032,
+        "lio_submitted": 12030,
+        "gnss_submitted": 1123,
+        "global_samples": 22482,
+        "heading_locked": true,
+        "gnss_seen": 1204,
+        "gnss_rejected": 1,
+        "gnss_waiting": 0,
+        "gnss_admitted": 1203,
+        "gnss_matched": 1202,
+        "strict_rejected": 0,
+        "gnss_nonmonotonic": 0,
+        "gnss_queue_drop": 0,
+        "gnss_pending_at_shutdown": 0,
+        "lio_pending_at_shutdown": 0
+      },
+      "extended_policy": {
+        "profile": "standalone_1hz",
+        "motion_heading_policy": "unweighted_legacy",
+        "quality_mode": "off",
+        "synthetic_only": false,
+        "standalone_time_only_continuity": true,
+        "formal_admission": false
+      },
+      "factor_counts": {
+        "LioAbsolute": 12029
+      },
+      "factor_max_abs_s": {
+        "LioAbsolute": 0.010941744
+      },
+      "association_errors": 2,
+      "first_errors": [
+        "HF_E2BR_ASSOC,LioAbsolute,1772092980.081955194,1772092980.111582279,0.029627085,0.025000000,0",
+        "HF_DIAG_FACTOR,LioAbsolute,1772092980.081955194,association_rejected,nan,nan"
+      ],
+      "actual_raw_equal": true,
+      "tail_lio_epochs": [],
+      "tail_gnss_epochs": [],
+      "trajectory": {
+        "lio": {
+          "rows": 12032,
+          "span": 1203.0977070331573,
+          "finite": true,
+          "monotonic": true,
+          "gap_max_s": 0.1143636703491211,
+          "step_max_m": 0.16927177904773824
+        },
+        "local": {
+          "rows": 24061,
+          "span": 1203.018942117691,
+          "finite": true,
+          "monotonic": true,
+          "gap_max_s": 0.056062936782836914,
+          "step_max_m": 0.09883003056445522
+        },
+        "global": {
+          "rows": 22482,
+          "span": 1124.0606429576874,
+          "finite": true,
+          "monotonic": true,
+          "gap_max_s": 0.050736427307128906,
+          "step_max_m": 0.09883003023780212
+        }
+      },
+      "motion_compensated_continuity": {
+        "local": {
+          "pairs": 24057,
+          "max_m": 0.07092620719944112,
+          "p95_m": 0.006181240350924913,
+          "p99_m": 0.008579577698288807,
+          "rotation_fit": "full_overlap_only_diagnostic_not_absolute_truth"
+        },
+        "global": {
+          "pairs": 22478,
+          "max_m": 0.07080759557766689,
+          "p95_m": 0.006219948989973073,
+          "p99_m": 0.008719183099919583,
+          "rotation_fit": "full_overlap_only_diagnostic_not_absolute_truth"
+        }
+      },
+      "reference_diagnostic": {
+        "full_local": {
+          "samples": 12027,
+          "span_s": 1202.6007282733917,
+          "metrics": {
+            "lio": {
+              "se3": {
+                "rmse": 1.2117188523025066,
+                "horizontal": 0.8890356110560431,
+                "vertical": 0.8233336257553872
+              },
+              "first_30s": {
+                "rmse": 5.301185991592312,
+                "horizontal": 4.194310149960636,
+                "vertical": 3.241964725809296
+              }
+            },
+            "local": {
+              "se3": {
+                "rmse": 0.8016904997150097,
+                "horizontal": 0.7923113235208742,
+                "vertical": 0.12227192627051643
+              },
+              "first_30s": {
+                "rmse": 2.9289587846634952,
+                "horizontal": 2.8711309984813917,
+                "vertical": 0.5791427732577747
+              }
+            }
+          }
+        },
+        "common_global": {
+          "samples": 11238,
+          "span_s": 1123.7006533145905,
+          "metrics": {
+            "lio": {
+              "se3": {
+                "rmse": 0.7427842081404558,
+                "horizontal": 0.5627105465100994,
+                "vertical": 0.4848558762242128
+              },
+              "first_30s": {
+                "rmse": 6.395314678329214,
+                "horizontal": 4.097419132356666,
+                "vertical": 4.910316312484426
+              }
+            },
+            "local": {
+              "se3": {
+                "rmse": 0.6352437046619976,
+                "horizontal": 0.6255104080498689,
+                "vertical": 0.11077587162367883
+              },
+              "first_30s": {
+                "rmse": 8.334990778764416,
+                "horizontal": 3.776297085434652,
+                "vertical": 7.430454333661272
+              }
+            },
+            "global": {
+              "se3": {
+                "rmse": 0.635243704667763,
+                "horizontal": 0.6255104080552806,
+                "vertical": 0.11077587162618285
+              },
+              "first_30s": {
+                "rmse": 8.334990794907105,
+                "horizontal": 3.776297085453549,
+                "vertical": 7.430454351759467
+              }
+            }
+          }
+        },
+        "independent_truth": false,
+        "pose_frame_verified": false,
+        "absolute_geographic": false
+      },
+      "formal_admission": false,
+      "lever_verified": false,
+      "reference_used_by_estimator": false,
+      "promotion": false,
+      "runtime_receipt": {
+        "executables": {
+          "rtk_hf_estimator": "6dd68dfeeeaba68231728977595bd7eefaaccb7563cedc18874d78e4d2849ab4",
+          "super_lio_node": "e62212f890ad40ff5cf4f7fb11211a3c681f78095cd5d57eb69878f2ad1fba3e"
+        },
+        "unchanged_linked_objects": 147,
+        "before_after_equal": true
+      },
+      "admission_diagnosis": {
+        "sigma_min": [
+          3.357,
+          3.357,
+          5.53
+        ],
+        "sigma_median": [
+          4.512,
+          4.512,
+          6.47
+        ],
+        "sigma_max": [
+          35.223,
+          35.223,
+          74.018
+        ],
+        "requested": 1123,
+        "actual_buffered": 0,
+        "legacy_10m_eligible_counterfactual": 1048,
+        "actual_HF_covariance_violation_log": true
+      }
+    },
+    "campus/weighted": {
+      "stage": "P2-D2",
+      "scene": "campus",
+      "arm": "weighted",
+      "passed": false,
+      "checks": {
+        "exact_callbacks": true,
+        "immutable": true,
+        "execution": true,
+        "paused_start": true,
+        "policy": true,
+        "strict_actual_association": false,
+        "local_coverage": true,
+        "finite_monotonic": true,
+        "expected_lock": true,
+        "gnss_accounting": true,
+        "covariance_admission": true,
+        "explicit_tail": true
+      },
+      "callbacks": {
+        "/livox/imu": {
+          "actual": 240805,
+          "expected": 240805,
+          "exact": true
+        },
+        "/rtk/fixed": {
+          "actual": 1204,
+          "expected": 1204,
+          "exact": true
+        },
+        "/lio/odom": {
+          "actual": 12032,
+          "expected": 12032,
+          "exact": true
+        }
+      },
+      "input": {
+        "arm": "weighted",
+        "scene": "campus",
+        "tape": {
+          "db_sha256": "ea931d44530807d45955ee2ae75904b0ad10fc5ab13c3177d818cdd60e78239b",
+          "canonical_cdr_sha256": "d04f373879ebfc4c032e17fe360b8c80b74f9ffe5620e218495ca4fb326a2602",
+          "topics": {
+            "/livox/imu": {
+              "count": 240805,
+              "median_interval_s": 0.004926235000000001,
+              "min_interval_s": 0.0029129420000000004,
+              "max_interval_s": 0.015893954000000002,
+              "cdr_sha256": "dbe9cc1576145a3b0c90bdfba8c01737403be9b66328edcb35db1e5ebfc0bea7",
+              "max_abs_record_header_s": 0.070298528
+            },
+            "/rtk/fixed": {
+              "count": 1204,
+              "median_interval_s": 0.9999998280000001,
+              "min_interval_s": 0.998123932,
+              "max_interval_s": 1.025062154,
+              "cdr_sha256": "e3aafa0a4476658e4d6c0efb5666ef55382c2ad985692b666446e2f81bd2d9b4",
+              "max_abs_record_header_s": 0.025061477000000002
+            },
+            "/lio/odom": {
+              "count": 12032,
+              "median_interval_s": 0.10000085900000001,
+              "min_interval_s": 0.069892406,
+              "max_interval_s": 0.11436367,
+              "cdr_sha256": "e13bf3169bbcc662aea8cd8cc95b344b6e59e8a642e77cc8aaaf777429d91a38",
+              "max_abs_record_header_s": 0.19613518300000002
+            }
+          }
+        },
+        "formal_admission": false
+      },
+      "summary": {
+        "lio_received": 12032,
+        "lio_submitted": 12030,
+        "gnss_submitted": 1107,
+        "global_samples": 22162,
+        "heading_locked": true,
+        "gnss_seen": 1204,
+        "gnss_rejected": 1,
+        "gnss_waiting": 0,
+        "gnss_admitted": 1203,
+        "gnss_matched": 1202,
+        "strict_rejected": 0,
+        "gnss_nonmonotonic": 0,
+        "gnss_queue_drop": 0,
+        "gnss_pending_at_shutdown": 0,
+        "lio_pending_at_shutdown": 0
+      },
+      "extended_policy": {
+        "profile": "standalone_1hz",
+        "motion_heading_policy": "covariance_weighted_v1",
+        "quality_mode": "off",
+        "synthetic_only": false,
+        "standalone_time_only_continuity": true,
+        "formal_admission": false
+      },
+      "factor_counts": {
+        "LioAbsolute": 12029
+      },
+      "factor_max_abs_s": {
+        "LioAbsolute": 0.010941744
+      },
+      "association_errors": 2,
+      "first_errors": [
+        "HF_E2BR_ASSOC,LioAbsolute,1772092980.081955194,1772092980.111582279,0.029627085,0.025000000,0",
+        "HF_DIAG_FACTOR,LioAbsolute,1772092980.081955194,association_rejected,nan,nan"
+      ],
+      "actual_raw_equal": true,
+      "tail_lio_epochs": [],
+      "tail_gnss_epochs": [],
+      "trajectory": {
+        "lio": {
+          "rows": 12032,
+          "span": 1203.0977070331573,
+          "finite": true,
+          "monotonic": true,
+          "gap_max_s": 0.1143636703491211,
+          "step_max_m": 0.16927177904773824
+        },
+        "local": {
+          "rows": 24061,
+          "span": 1203.018942117691,
+          "finite": true,
+          "monotonic": true,
+          "gap_max_s": 0.056062936782836914,
+          "step_max_m": 0.09580134471099383
+        },
+        "global": {
+          "rows": 22162,
+          "span": 1108.0598330497742,
+          "finite": true,
+          "monotonic": true,
+          "gap_max_s": 0.050736427307128906,
+          "step_max_m": 0.09580134505031332
+        }
+      },
+      "motion_compensated_continuity": {
+        "local": {
+          "pairs": 24057,
+          "max_m": 0.07081946680766864,
+          "p95_m": 0.006190475968510692,
+          "p99_m": 0.008596341231995666,
+          "rotation_fit": "full_overlap_only_diagnostic_not_absolute_truth"
+        },
+        "global": {
+          "pairs": 22158,
+          "max_m": 0.0706817234072082,
+          "p95_m": 0.0062387306109481806,
+          "p99_m": 0.008726191037939889,
+          "rotation_fit": "full_overlap_only_diagnostic_not_absolute_truth"
+        }
+      },
+      "reference_diagnostic": {
+        "full_local": {
+          "samples": 12027,
+          "span_s": 1202.6007282733917,
+          "metrics": {
+            "lio": {
+              "se3": {
+                "rmse": 1.2117188523025066,
+                "horizontal": 0.8890356110560431,
+                "vertical": 0.8233336257553872
+              },
+              "first_30s": {
+                "rmse": 5.301185991592312,
+                "horizontal": 4.194310149960636,
+                "vertical": 3.241964725809296
+              }
+            },
+            "local": {
+              "se3": {
+                "rmse": 0.8019013251913593,
+                "horizontal": 0.7924604876253021,
+                "vertical": 0.12268704453334366
+              },
+              "first_30s": {
+                "rmse": 2.929131201354395,
+                "horizontal": 2.8711672057255417,
+                "vertical": 0.5798348657281875
+              }
+            }
+          }
+        },
+        "common_global": {
+          "samples": 11078,
+          "span_s": 1107.7001831531525,
+          "metrics": {
+            "lio": {
+              "se3": {
+                "rmse": 0.6588879016825949,
+                "horizontal": 0.5048430066756239,
+                "vertical": 0.42339910910913453
+              },
+              "first_30s": {
+                "rmse": 6.897960346769032,
+                "horizontal": 4.179725728287311,
+                "vertical": 5.487417405473275
+              }
+            },
+            "local": {
+              "se3": {
+                "rmse": 0.6134257729326992,
+                "horizontal": 0.6034354234032901,
+                "vertical": 0.11025819098902084
+              },
+              "first_30s": {
+                "rmse": 22.35843030601573,
+                "horizontal": 4.074028553294725,
+                "vertical": 21.984123750923118
+              }
+            },
+            "global": {
+              "se3": {
+                "rmse": 0.6134257729331818,
+                "horizontal": 0.603435423403406,
+                "vertical": 0.11025819099107177
+              },
+              "first_30s": {
+                "rmse": 22.358430335013963,
+                "horizontal": 4.074028555080411,
+                "vertical": 21.98412378008416
+              }
+            }
+          }
+        },
+        "independent_truth": false,
+        "pose_frame_verified": false,
+        "absolute_geographic": false
+      },
+      "formal_admission": false,
+      "lever_verified": false,
+      "reference_used_by_estimator": false,
+      "promotion": false,
+      "runtime_receipt": {
+        "executables": {
+          "rtk_hf_estimator": "6dd68dfeeeaba68231728977595bd7eefaaccb7563cedc18874d78e4d2849ab4",
+          "super_lio_node": "e62212f890ad40ff5cf4f7fb11211a3c681f78095cd5d57eb69878f2ad1fba3e"
+        },
+        "unchanged_linked_objects": 147,
+        "before_after_equal": true
+      },
+      "admission_diagnosis": {
+        "sigma_min": [
+          3.357,
+          3.357,
+          5.53
+        ],
+        "sigma_median": [
+          4.5,
+          4.5,
+          6.449
+        ],
+        "sigma_max": [
+          35.223,
+          35.223,
+          74.018
+        ],
+        "requested": 1107,
+        "actual_buffered": 0,
+        "legacy_10m_eligible_counterfactual": 1032,
+        "actual_HF_covariance_violation_log": true
+      }
+    },
+    "campus/no_gnss": {
+      "stage": "P2-D2",
+      "scene": "campus",
+      "arm": "no_gnss",
+      "passed": false,
+      "checks": {
+        "exact_callbacks": true,
+        "immutable": true,
+        "execution": true,
+        "paused_start": true,
+        "policy": true,
+        "strict_actual_association": false,
+        "local_coverage": true,
+        "finite_monotonic": true,
+        "expected_lock": true,
+        "gnss_accounting": true,
+        "covariance_admission": true,
+        "explicit_tail": true
+      },
+      "callbacks": {
+        "/livox/imu": {
+          "actual": 240805,
+          "expected": 240805,
+          "exact": true
+        },
+        "/rtk/fixed": {
+          "actual": 0,
+          "expected": 0,
+          "exact": true
+        },
+        "/lio/odom": {
+          "actual": 12032,
+          "expected": 12032,
+          "exact": true
+        }
+      },
+      "input": {
+        "arm": "no_gnss",
+        "scene": "campus",
+        "tape": {
+          "db_sha256": "6991f1856a4985908cc41508b1bd4780e783ae26dece944ac604fb6b7458fc8d",
+          "canonical_cdr_sha256": "281141c58e1a4fa9c9ce66f718a472d0a860b77c2fa8430164db24a705a87214",
+          "topics": {
+            "/livox/imu": {
+              "count": 240805,
+              "median_interval_s": 0.004926235000000001,
+              "min_interval_s": 0.0029129420000000004,
+              "max_interval_s": 0.015893954000000002,
+              "cdr_sha256": "dbe9cc1576145a3b0c90bdfba8c01737403be9b66328edcb35db1e5ebfc0bea7",
+              "max_abs_record_header_s": 0.070298528
+            },
+            "/lio/odom": {
+              "count": 12032,
+              "median_interval_s": 0.10000085900000001,
+              "min_interval_s": 0.069892406,
+              "max_interval_s": 0.11436367,
+              "cdr_sha256": "e13bf3169bbcc662aea8cd8cc95b344b6e59e8a642e77cc8aaaf777429d91a38",
+              "max_abs_record_header_s": 0.19613518300000002
+            }
+          }
+        },
+        "formal_admission": false
+      },
+      "summary": {
+        "lio_received": 12032,
+        "lio_submitted": 12030,
+        "gnss_submitted": 0,
+        "global_samples": 0,
+        "heading_locked": false,
+        "gnss_seen": 0,
+        "gnss_rejected": 0,
+        "gnss_waiting": 0,
+        "gnss_admitted": 0,
+        "gnss_matched": 0,
+        "strict_rejected": 0,
+        "gnss_nonmonotonic": 0,
+        "gnss_queue_drop": 0,
+        "gnss_pending_at_shutdown": 0,
+        "lio_pending_at_shutdown": 0
+      },
+      "extended_policy": {
+        "profile": "standalone_1hz",
+        "motion_heading_policy": "unweighted_legacy",
+        "quality_mode": "off",
+        "synthetic_only": false,
+        "standalone_time_only_continuity": true,
+        "formal_admission": false
+      },
+      "factor_counts": {
+        "LioAbsolute": 12029
+      },
+      "factor_max_abs_s": {
+        "LioAbsolute": 0.010941744
+      },
+      "association_errors": 2,
+      "first_errors": [
+        "HF_E2BR_ASSOC,LioAbsolute,1772092980.081955194,1772092980.111582279,0.029627085,0.025000000,0",
+        "HF_DIAG_FACTOR,LioAbsolute,1772092980.081955194,association_rejected,nan,nan"
+      ],
+      "actual_raw_equal": true,
+      "tail_lio_epochs": [],
+      "tail_gnss_epochs": [],
+      "trajectory": {
+        "lio": {
+          "rows": 12032,
+          "span": 1203.0977070331573,
+          "finite": true,
+          "monotonic": true,
+          "gap_max_s": 0.1143636703491211,
+          "step_max_m": 0.16927177904773824
+        },
+        "local": {
+          "rows": 24061,
+          "span": 1203.018942117691,
+          "finite": true,
+          "monotonic": true,
+          "gap_max_s": 0.056062936782836914,
+          "step_max_m": 0.08867708294749571
+        },
+        "global": {
+          "rows": 0,
+          "span": 0,
+          "finite": true,
+          "monotonic": true
+        }
+      },
+      "motion_compensated_continuity": {
+        "local": {
+          "pairs": 24057,
+          "max_m": 0.07131359485907246,
+          "p95_m": 0.006208697163073463,
+          "p99_m": 0.008562757684430312,
+          "rotation_fit": "full_overlap_only_diagnostic_not_absolute_truth"
+        }
+      },
+      "reference_diagnostic": {
+        "full_local": {
+          "samples": 12027,
+          "span_s": 1202.6007282733917,
+          "metrics": {
+            "lio": {
+              "se3": {
+                "rmse": 1.2117188523025066,
+                "horizontal": 0.8890356110560431,
+                "vertical": 0.8233336257553872
+              },
+              "first_30s": {
+                "rmse": 5.301185991592312,
+                "horizontal": 4.194310149960636,
+                "vertical": 3.241964725809296
+              }
+            },
+            "local": {
+              "se3": {
+                "rmse": 0.8019242967764333,
+                "horizontal": 0.7925335638745005,
+                "vertical": 0.12236473304330865
+              },
+              "first_30s": {
+                "rmse": 2.9307554729183316,
+                "horizontal": 2.87253334519202,
+                "vertical": 0.5812743094277409
+              }
+            }
+          }
+        },
+        "common_global": null,
+        "independent_truth": false,
+        "pose_frame_verified": false,
+        "absolute_geographic": false
+      },
+      "formal_admission": false,
+      "lever_verified": false,
+      "reference_used_by_estimator": false,
+      "promotion": false,
+      "runtime_receipt": {
+        "executables": {
+          "rtk_hf_estimator": "6dd68dfeeeaba68231728977595bd7eefaaccb7563cedc18874d78e4d2849ab4",
+          "super_lio_node": "e62212f890ad40ff5cf4f7fb11211a3c681f78095cd5d57eb69878f2ad1fba3e"
+        },
+        "unchanged_linked_objects": 147,
+        "before_after_equal": true
+      }
+    },
+    "circle/unweighted": {
+      "stage": "P2-D2",
+      "scene": "circle",
+      "arm": "unweighted",
+      "passed": true,
+      "checks": {
+        "exact_callbacks": true,
+        "immutable": true,
+        "execution": true,
+        "paused_start": true,
+        "policy": true,
+        "strict_actual_association": true,
+        "local_coverage": true,
+        "finite_monotonic": true,
+        "expected_lock": true,
+        "gnss_accounting": true,
+        "covariance_admission": true,
+        "explicit_tail": true
+      },
+      "callbacks": {
+        "/livox/imu": {
+          "actual": 152603,
+          "expected": 152603,
+          "exact": true
+        },
+        "/rtk/fixed": {
+          "actual": 1288,
+          "expected": 1288,
+          "exact": true
+        },
+        "/lio/odom": {
+          "actual": 7623,
+          "expected": 7623,
+          "exact": true
+        }
+      },
+      "input": {
+        "arm": "unweighted",
+        "scene": "circle",
+        "tape": {
+          "db_sha256": "e550b9f0a7e67feef9c3907bd0ef78c38a3d54dd39872005c6b35e30774e9fb9",
+          "canonical_cdr_sha256": "28acc60dc32b70ba522333142ec8ff55187557d4d5107129180fab08fcc67ffe",
+          "topics": {
+            "/livox/imu": {
+              "count": 152603,
+              "median_interval_s": 0.0049995575,
+              "min_interval_s": 0.0031959400000000004,
+              "max_interval_s": 0.024480695,
+              "cdr_sha256": "c51a21667e1d246c4d64bdbeb7245d8880a1fc2f555c94384606ea0f80542e43",
+              "max_abs_record_header_s": 0.073475317
+            },
+            "/rtk/fixed": {
+              "count": 1288,
+              "median_interval_s": 0.651957129,
+              "min_interval_s": 0.318479868,
+              "max_interval_s": 1.002144335,
+              "cdr_sha256": "67955e677ef1bb688d751b65d0779c78b8cae53e8b1a8cc9b8732074d6e6bc39",
+              "max_abs_record_header_s": 0.0006827760000000001
+            },
+            "/lio/odom": {
+              "count": 7623,
+              "median_interval_s": 0.10003829,
+              "min_interval_s": 0.044427157,
+              "max_interval_s": 0.154275655,
+              "cdr_sha256": "39d386152ecf8ca82a6c44235878b98499167b5e50084d02292a112f5712993b",
+              "max_abs_record_header_s": 0.201903888
+            }
+          }
+        },
+        "formal_admission": false
+      },
+      "summary": {
+        "lio_received": 7623,
+        "lio_submitted": 7621,
+        "gnss_submitted": 0,
+        "global_samples": 0,
+        "heading_locked": false,
+        "gnss_seen": 1288,
+        "gnss_rejected": 1064,
+        "gnss_waiting": 0,
+        "gnss_admitted": 224,
+        "gnss_matched": 224,
+        "strict_rejected": 0,
+        "gnss_nonmonotonic": 0,
+        "gnss_queue_drop": 0,
+        "gnss_pending_at_shutdown": 0,
+        "lio_pending_at_shutdown": 0
+      },
+      "extended_policy": {
+        "profile": "standalone_1hz",
+        "motion_heading_policy": "unweighted_legacy",
+        "quality_mode": "off",
+        "synthetic_only": false,
+        "standalone_time_only_continuity": true,
+        "formal_admission": false
+      },
+      "factor_counts": {
+        "LioAbsolute": 7621
+      },
+      "factor_max_abs_s": {
+        "LioAbsolute": 0.015554905
+      },
+      "association_errors": 0,
+      "first_errors": [],
+      "actual_raw_equal": true,
+      "tail_lio_epochs": [],
+      "tail_gnss_epochs": [],
+      "trajectory": {
+        "lio": {
+          "rows": 7623,
+          "span": 762.1965818405151,
+          "finite": true,
+          "monotonic": true,
+          "gap_max_s": 0.15427565574645996,
+          "step_max_m": 0.24437318958421828
+        },
+        "local": {
+          "rows": 15241,
+          "span": 762.0568943023682,
+          "finite": true,
+          "monotonic": true,
+          "gap_max_s": 0.0645148754119873,
+          "step_max_m": 0.08772931943154119
+        },
+        "global": {
+          "rows": 0,
+          "span": 0,
+          "finite": true,
+          "monotonic": true
+        }
+      },
+      "motion_compensated_continuity": {
+        "local": {
+          "pairs": 15238,
+          "max_m": 0.021301526841870987,
+          "p95_m": 0.007894596597502631,
+          "p99_m": 0.010388295461234643,
+          "rotation_fit": "full_overlap_only_diagnostic_not_absolute_truth"
+        }
+      },
+      "reference_diagnostic": {
+        "full_local": {
+          "samples": 7619,
+          "span_s": 761.7992689609528,
+          "metrics": {
+            "lio": {
+              "se3": {
+                "rmse": 0.10179718053457497,
+                "horizontal": 0.09385721514880492,
+                "vertical": 0.0394143264473693
+              },
+              "first_30s": {
+                "rmse": 0.890406372943197,
+                "horizontal": 0.2174135115299742,
+                "vertical": 0.8634551951213598
+              }
+            },
+            "local": {
+              "se3": {
+                "rmse": 0.18887989425050022,
+                "horizontal": 0.16365458029044166,
+                "vertical": 0.09430160551146267
+              },
+              "first_30s": {
+                "rmse": 1.6702453192414217,
+                "horizontal": 1.0674528517021706,
+                "vertical": 1.2846259517232177
+              }
+            }
+          }
+        },
+        "common_global": null,
+        "independent_truth": false,
+        "pose_frame_verified": false,
+        "absolute_geographic": false
+      },
+      "formal_admission": false,
+      "lever_verified": false,
+      "reference_used_by_estimator": false,
+      "promotion": false,
+      "runtime_receipt": {
+        "executables": {
+          "rtk_hf_estimator": "6dd68dfeeeaba68231728977595bd7eefaaccb7563cedc18874d78e4d2849ab4",
+          "super_lio_node": "e62212f890ad40ff5cf4f7fb11211a3c681f78095cd5d57eb69878f2ad1fba3e"
+        },
+        "unchanged_linked_objects": 147,
+        "before_after_equal": true
+      }
+    },
+    "circle/weighted": {
+      "stage": "P2-D2",
+      "scene": "circle",
+      "arm": "weighted",
+      "passed": true,
+      "checks": {
+        "exact_callbacks": true,
+        "immutable": true,
+        "execution": true,
+        "paused_start": true,
+        "policy": true,
+        "strict_actual_association": true,
+        "local_coverage": true,
+        "finite_monotonic": true,
+        "expected_lock": true,
+        "gnss_accounting": true,
+        "covariance_admission": true,
+        "explicit_tail": true
+      },
+      "callbacks": {
+        "/livox/imu": {
+          "actual": 152603,
+          "expected": 152603,
+          "exact": true
+        },
+        "/rtk/fixed": {
+          "actual": 1288,
+          "expected": 1288,
+          "exact": true
+        },
+        "/lio/odom": {
+          "actual": 7623,
+          "expected": 7623,
+          "exact": true
+        }
+      },
+      "input": {
+        "arm": "weighted",
+        "scene": "circle",
+        "tape": {
+          "db_sha256": "e550b9f0a7e67feef9c3907bd0ef78c38a3d54dd39872005c6b35e30774e9fb9",
+          "canonical_cdr_sha256": "28acc60dc32b70ba522333142ec8ff55187557d4d5107129180fab08fcc67ffe",
+          "topics": {
+            "/livox/imu": {
+              "count": 152603,
+              "median_interval_s": 0.0049995575,
+              "min_interval_s": 0.0031959400000000004,
+              "max_interval_s": 0.024480695,
+              "cdr_sha256": "c51a21667e1d246c4d64bdbeb7245d8880a1fc2f555c94384606ea0f80542e43",
+              "max_abs_record_header_s": 0.073475317
+            },
+            "/rtk/fixed": {
+              "count": 1288,
+              "median_interval_s": 0.651957129,
+              "min_interval_s": 0.318479868,
+              "max_interval_s": 1.002144335,
+              "cdr_sha256": "67955e677ef1bb688d751b65d0779c78b8cae53e8b1a8cc9b8732074d6e6bc39",
+              "max_abs_record_header_s": 0.0006827760000000001
+            },
+            "/lio/odom": {
+              "count": 7623,
+              "median_interval_s": 0.10003829,
+              "min_interval_s": 0.044427157,
+              "max_interval_s": 0.154275655,
+              "cdr_sha256": "39d386152ecf8ca82a6c44235878b98499167b5e50084d02292a112f5712993b",
+              "max_abs_record_header_s": 0.201903888
+            }
+          }
+        },
+        "formal_admission": false
+      },
+      "summary": {
+        "lio_received": 7623,
+        "lio_submitted": 7621,
+        "gnss_submitted": 0,
+        "global_samples": 0,
+        "heading_locked": false,
+        "gnss_seen": 1288,
+        "gnss_rejected": 1064,
+        "gnss_waiting": 0,
+        "gnss_admitted": 224,
+        "gnss_matched": 224,
+        "strict_rejected": 0,
+        "gnss_nonmonotonic": 0,
+        "gnss_queue_drop": 0,
+        "gnss_pending_at_shutdown": 0,
+        "lio_pending_at_shutdown": 0
+      },
+      "extended_policy": {
+        "profile": "standalone_1hz",
+        "motion_heading_policy": "covariance_weighted_v1",
+        "quality_mode": "off",
+        "synthetic_only": false,
+        "standalone_time_only_continuity": true,
+        "formal_admission": false
+      },
+      "factor_counts": {
+        "LioAbsolute": 7621
+      },
+      "factor_max_abs_s": {
+        "LioAbsolute": 0.01115346
+      },
+      "association_errors": 0,
+      "first_errors": [],
+      "actual_raw_equal": true,
+      "tail_lio_epochs": [],
+      "tail_gnss_epochs": [],
+      "trajectory": {
+        "lio": {
+          "rows": 7623,
+          "span": 762.1965818405151,
+          "finite": true,
+          "monotonic": true,
+          "gap_max_s": 0.15427565574645996,
+          "step_max_m": 0.24437318958421828
+        },
+        "local": {
+          "rows": 15241,
+          "span": 762.0626809597015,
+          "finite": true,
+          "monotonic": true,
+          "gap_max_s": 0.0645148754119873,
+          "step_max_m": 0.08773119432006724
+        },
+        "global": {
+          "rows": 0,
+          "span": 0,
+          "finite": true,
+          "monotonic": true
+        }
+      },
+      "motion_compensated_continuity": {
+        "local": {
+          "pairs": 15238,
+          "max_m": 0.021301699489127572,
+          "p95_m": 0.007878799330006356,
+          "p99_m": 0.010271892714154685,
+          "rotation_fit": "full_overlap_only_diagnostic_not_absolute_truth"
+        }
+      },
+      "reference_diagnostic": {
+        "full_local": {
+          "samples": 7619,
+          "span_s": 761.7992689609528,
+          "metrics": {
+            "lio": {
+              "se3": {
+                "rmse": 0.10179718053457497,
+                "horizontal": 0.09385721514880492,
+                "vertical": 0.0394143264473693
+              },
+              "first_30s": {
+                "rmse": 0.890406372943197,
+                "horizontal": 0.2174135115299742,
+                "vertical": 0.8634551951213598
+              }
+            },
+            "local": {
+              "se3": {
+                "rmse": 0.18872276590518167,
+                "horizontal": 0.16376065669067577,
+                "vertical": 0.09380154418313508
+              },
+              "first_30s": {
+                "rmse": 1.667470524528602,
+                "horizontal": 1.0671816946326917,
+                "vertical": 1.2812420461460776
+              }
+            }
+          }
+        },
+        "common_global": null,
+        "independent_truth": false,
+        "pose_frame_verified": false,
+        "absolute_geographic": false
+      },
+      "formal_admission": false,
+      "lever_verified": false,
+      "reference_used_by_estimator": false,
+      "promotion": false,
+      "runtime_receipt": {
+        "executables": {
+          "rtk_hf_estimator": "6dd68dfeeeaba68231728977595bd7eefaaccb7563cedc18874d78e4d2849ab4",
+          "super_lio_node": "e62212f890ad40ff5cf4f7fb11211a3c681f78095cd5d57eb69878f2ad1fba3e"
+        },
+        "unchanged_linked_objects": 147,
+        "before_after_equal": true
+      }
+    },
+    "circle/no_gnss": {
+      "stage": "P2-D2",
+      "scene": "circle",
+      "arm": "no_gnss",
+      "passed": true,
+      "checks": {
+        "exact_callbacks": true,
+        "immutable": true,
+        "execution": true,
+        "paused_start": true,
+        "policy": true,
+        "strict_actual_association": true,
+        "local_coverage": true,
+        "finite_monotonic": true,
+        "expected_lock": true,
+        "gnss_accounting": true,
+        "covariance_admission": true,
+        "explicit_tail": true
+      },
+      "callbacks": {
+        "/livox/imu": {
+          "actual": 152603,
+          "expected": 152603,
+          "exact": true
+        },
+        "/rtk/fixed": {
+          "actual": 0,
+          "expected": 0,
+          "exact": true
+        },
+        "/lio/odom": {
+          "actual": 7623,
+          "expected": 7623,
+          "exact": true
+        }
+      },
+      "input": {
+        "arm": "no_gnss",
+        "scene": "circle",
+        "tape": {
+          "db_sha256": "b26eb12419487986a3e4242dccb92c3b4c2f46ede462af874ad9b437732841b6",
+          "canonical_cdr_sha256": "3bf4403eae60b7f76cf53cc83fd65adf2fedaa15c03c3923ed09d867574284dc",
+          "topics": {
+            "/livox/imu": {
+              "count": 152603,
+              "median_interval_s": 0.0049995575,
+              "min_interval_s": 0.0031959400000000004,
+              "max_interval_s": 0.024480695,
+              "cdr_sha256": "c51a21667e1d246c4d64bdbeb7245d8880a1fc2f555c94384606ea0f80542e43",
+              "max_abs_record_header_s": 0.073475317
+            },
+            "/lio/odom": {
+              "count": 7623,
+              "median_interval_s": 0.10003829,
+              "min_interval_s": 0.044427157,
+              "max_interval_s": 0.154275655,
+              "cdr_sha256": "39d386152ecf8ca82a6c44235878b98499167b5e50084d02292a112f5712993b",
+              "max_abs_record_header_s": 0.201903888
+            }
+          }
+        },
+        "formal_admission": false
+      },
+      "summary": {
+        "lio_received": 7623,
+        "lio_submitted": 7621,
+        "gnss_submitted": 0,
+        "global_samples": 0,
+        "heading_locked": false,
+        "gnss_seen": 0,
+        "gnss_rejected": 0,
+        "gnss_waiting": 0,
+        "gnss_admitted": 0,
+        "gnss_matched": 0,
+        "strict_rejected": 0,
+        "gnss_nonmonotonic": 0,
+        "gnss_queue_drop": 0,
+        "gnss_pending_at_shutdown": 0,
+        "lio_pending_at_shutdown": 0
+      },
+      "extended_policy": {
+        "profile": "standalone_1hz",
+        "motion_heading_policy": "unweighted_legacy",
+        "quality_mode": "off",
+        "synthetic_only": false,
+        "standalone_time_only_continuity": true,
+        "formal_admission": false
+      },
+      "factor_counts": {
+        "LioAbsolute": 7621
+      },
+      "factor_max_abs_s": {
+        "LioAbsolute": 0.015554905
+      },
+      "association_errors": 0,
+      "first_errors": [],
+      "actual_raw_equal": true,
+      "tail_lio_epochs": [],
+      "tail_gnss_epochs": [],
+      "trajectory": {
+        "lio": {
+          "rows": 7623,
+          "span": 762.1965818405151,
+          "finite": true,
+          "monotonic": true,
+          "gap_max_s": 0.15427565574645996,
+          "step_max_m": 0.24437318958421828
+        },
+        "local": {
+          "rows": 15241,
+          "span": 762.0568943023682,
+          "finite": true,
+          "monotonic": true,
+          "gap_max_s": 0.0645148754119873,
+          "step_max_m": 0.0877293206564972
+        },
+        "global": {
+          "rows": 0,
+          "span": 0,
+          "finite": true,
+          "monotonic": true
+        }
+      },
+      "motion_compensated_continuity": {
+        "local": {
+          "pairs": 15238,
+          "max_m": 0.019337097964312364,
+          "p95_m": 0.007881159199739368,
+          "p99_m": 0.010494035781165492,
+          "rotation_fit": "full_overlap_only_diagnostic_not_absolute_truth"
+        }
+      },
+      "reference_diagnostic": {
+        "full_local": {
+          "samples": 7619,
+          "span_s": 761.7992689609528,
+          "metrics": {
+            "lio": {
+              "se3": {
+                "rmse": 0.10179718053457497,
+                "horizontal": 0.09385721514880492,
+                "vertical": 0.0394143264473693
+              },
+              "first_30s": {
+                "rmse": 0.890406372943197,
+                "horizontal": 0.2174135115299742,
+                "vertical": 0.8634551951213598
+              }
+            },
+            "local": {
+              "se3": {
+                "rmse": 0.18889835900562366,
+                "horizontal": 0.16365397504923523,
+                "vertical": 0.09433963369444343
+              },
+              "first_30s": {
+                "rmse": 1.6697314214673165,
+                "horizontal": 1.066775420611628,
+                "vertical": 1.2845206194585392
+              }
+            }
+          }
+        },
+        "common_global": null,
+        "independent_truth": false,
+        "pose_frame_verified": false,
+        "absolute_geographic": false
+      },
+      "formal_admission": false,
+      "lever_verified": false,
+      "reference_used_by_estimator": false,
+      "promotion": false,
+      "runtime_receipt": {
+        "executables": {
+          "rtk_hf_estimator": "6dd68dfeeeaba68231728977595bd7eefaaccb7563cedc18874d78e4d2849ab4",
+          "super_lio_node": "e62212f890ad40ff5cf4f7fb11211a3c681f78095cd5d57eb69878f2ad1fba3e"
+        },
+        "unchanged_linked_objects": 147,
+        "before_after_equal": true
+      }
+    }
+  },
+  "paired": {
+    "stage": "P2-D2",
+    "cases": {
+      "campus": {
+        "reports": {
+          "unweighted": false,
+          "weighted": false,
+          "no_gnss": false
+        },
+        "all_three": true,
+        "same_full_tape": true,
+        "same_lio_imu_tapes": true,
+        "no_gnss_physical": true,
+        "same_lio_trajectory": true,
+        "full_local_paired": {
+          "samples": 12027,
+          "span_s": 1202.6007282733917,
+          "metrics": {
+            "unweighted/lio": {
+              "rmse": 1.2117188523020812,
+              "xy": 0.8890356110554631,
+              "z": 0.823333625755387
+            },
+            "unweighted/local": {
+              "rmse": 0.8016904997158957,
+              "xy": 0.7923113235217707,
+              "z": 0.12227192627051638
+            },
+            "weighted/local": {
+              "rmse": 0.8019013251914506,
+              "xy": 0.7924604876253944,
+              "z": 0.12268704453334361
+            },
+            "no_gnss/local": {
+              "rmse": 0.8019242967756944,
+              "xy": 0.7925335638737527,
+              "z": 0.12236473304330865
+            }
+          }
+        },
+        "global_paired": {
+          "samples": 11078,
+          "span_s": 1107.7001831531525,
+          "metrics": {
+            "unweighted/lio": {
+              "rmse": 0.6588879016823579,
+              "xy": 0.5048430066753145,
+              "z": 0.42339910910913464
+            },
+            "unweighted/local": {
+              "rmse": 0.6134491682998684,
+              "xy": 0.6035551582166074,
+              "z": 0.1097317323199
+            },
+            "weighted/local": {
+              "rmse": 0.6134257729326504,
+              "xy": 0.6034354234032406,
+              "z": 0.1102581909890209
+            },
+            "no_gnss/local": {
+              "rmse": 0.6134372009294997,
+              "xy": 0.6035203220593074,
+              "z": 0.1098563623357759
+            },
+            "unweighted/global": {
+              "rmse": 0.6134491683058712,
+              "xy": 0.6035551582222463,
+              "z": 0.10973173232244289
+            },
+            "weighted/global": {
+              "rmse": 0.6134257729332707,
+              "xy": 0.6034354234034964,
+              "z": 0.11025819099107177
+            }
+          }
+        },
+        "passed": false
+      },
+      "circle": {
+        "reports": {
+          "unweighted": true,
+          "weighted": true,
+          "no_gnss": true
+        },
+        "all_three": true,
+        "same_full_tape": true,
+        "same_lio_imu_tapes": true,
+        "no_gnss_physical": true,
+        "same_lio_trajectory": true,
+        "full_local_paired": {
+          "samples": 7619,
+          "span_s": 761.7992689609528,
+          "metrics": {
+            "unweighted/lio": {
+              "rmse": 0.10179718053757084,
+              "xy": 0.0938572151520542,
+              "z": 0.039414326447369356
+            },
+            "unweighted/local": {
+              "rmse": 0.188879894249316,
+              "xy": 0.16365458028907492,
+              "z": 0.09430160551146274
+            },
+            "weighted/local": {
+              "rmse": 0.18872276590504666,
+              "xy": 0.16376065669052006,
+              "z": 0.09380154418313517
+            },
+            "no_gnss/local": {
+              "rmse": 0.18889835900518412,
+              "xy": 0.16365397504872792,
+              "z": 0.09433963369444345
+            }
+          }
+        },
+        "global_paired": null,
+        "passed": true
+      }
+    },
+    "passed": false,
+    "diagnostic_reference_only": true,
+    "formal_admission": false,
+    "promotion": false
+  },
+  "promotion": false,
+  "formal_admission": false,
+  "root_causes": [
+    {
+      "name": "initial LIO not supported by graph",
+      "epoch_s": 1772092980.0819552,
+      "first_graph_state_s": 1772092980.1115823,
+      "association_error_s": 0.029627085,
+      "strict_budget_s": 0.025
+    },
+    {
+      "name": "Hz vs sigma gate",
+      "constructor_argument": "covarianceViolationThreshold",
+      "used": 1.0,
+      "unit": "m (HF compares unaryMeasurementNoiseDensity components)",
+      "legacy_gate": 10.0,
+      "source_commit": "6e2b3a8841d022552f83cfa90149ff2044645723",
+      "source_path": "holistic_fusion/src/lib/HolisticFusionHolistic.cpp",
+      "proof": "actual HF covariance violation log; all submitted sigma components exceed threshold; no standalone factors"
+    }
+  ]
+}

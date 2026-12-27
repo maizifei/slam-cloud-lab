@@ -7,6 +7,7 @@
 #include "long_alignment.h"
 #include "compatibility_profile.h"
 #include "fix_admission.h"
+#include "standalone_factor_policy.h"
 #include "motion_heading.h"
 #include "hf_observation_capabilities.h"
 #include "hold_clock.h"
@@ -98,6 +99,10 @@ class Estimator : public HolisticFusionRos2 {
     if(synthetic!=(compatibility_.quality==rtk_quality::Profile::Synthetic5Hz))throw std::runtime_error("5 Hz is synthetic-only; explicit input declaration required");
     const auto heading=declare_parameter("adapter.motion_heading_policy",std::string("unweighted_legacy"));
     standalone_=compatibility_.evidence==unified_fusion::FixEvidence::StandaloneCovariance;
+    if(standalone_){
+      standalone_sigma_cap_=declare_parameter("adapter.standalone_max_sigma_m",unified_fusion::kStandaloneDefaultSigmaCapM);
+      if(!std::isfinite(standalone_sigma_cap_)||standalone_sigma_cap_<=0.)throw std::runtime_error("invalid standalone sigma cap in metres");
+    }
     if(heading=="covariance_weighted_v1" && standalone_)weighted_heading_=true;
     else if(heading!="unweighted_legacy")throw std::runtime_error("weighted heading requires standalone covariance evidence");
     strict_cov_=declare_parameter("adapter.i2nav_strict_cov",false);
@@ -181,6 +186,14 @@ class Estimator : public HolisticFusionRos2 {
       if(!p)throw std::runtime_error("extended policy receipt failed");
     }
     if(standalone_){
+      std::ofstream p(dir+"/standalone_factor_policy.json");
+      p<<std::setprecision(17)<<"{\"rate_hz\":"<<compatibility_.rate_hz<<",\"sigma_cap_m\":"<<standalone_sigma_cap_<<",\"association_budget_s\":"<<unified_fusion::kAbsoluteAssociationBudgetS<<",\"formal_admission\":false}\n";
+      if(!p)throw std::runtime_error("standalone factor policy receipt failed");
+      standalone_factor_trace_.open(dir+"/standalone_factor_admission.csv");
+      standalone_startup_trace_.open(dir+"/standalone_startup.csv");
+      standalone_factor_trace_<<std::setprecision(17)<<"timestamp,sx,sy,sz,decision\n";
+      standalone_startup_trace_<<std::setprecision(17)<<"timestamp,first_graph_state_t,delta_s\n";
+      if(!standalone_factor_trace_||!standalone_startup_trace_)throw std::runtime_error("standalone admission receipt failed");
       heading_candidates_.open(dir+"/heading_candidates.csv");
       heading_candidates_<<std::setprecision(17)<<"timestamp,weighted,n,span,rmse,valid,yaw_sigma,effective_n,first_valid,first_yaw_sigma,second_valid,second_yaw_sigma,yaw_delta\n";
       if(!heading_candidates_)throw std::runtime_error("heading candidate trace failed");
@@ -282,7 +295,12 @@ class Estimator : public HolisticFusionRos2 {
      <<",\"gnss_waiting\":"<<gnss_waiting_<<",\"gnss_admitted\":"<<gnss_admitted_
      <<",\"gnss_matched\":"<<gnss_matched_<<",\"strict_rejected\":"<<strict_rejected_
      <<",\"gnss_nonmonotonic\":"<<gnss_nonmonotonic_<<",\"gnss_queue_drop\":"<<gnss_queue_drop_
-     <<",\"gnss_pending_at_shutdown\":"<<pending_.size()<<",\"lio_pending_at_shutdown\":"<<pending_lio_.size()<<"}\n";
+     <<",\"gnss_pending_at_shutdown\":"<<pending_.size()<<",\"lio_pending_at_shutdown\":"<<pending_lio_.size();
+    if(standalone_)s<<std::setprecision(17)<<",\"standalone_first_graph_state_t\":"<<standalone_first_graph_state_t_
+                     <<",\"standalone_lio_pregraph_rejected\":"<<standalone_lio_pregraph_rejected_
+                     <<",\"standalone_factor_candidates\":"<<standalone_factor_candidates_
+                     <<",\"standalone_sigma_rejected\":"<<standalone_sigma_rejected_;
+    s<<"}\n";
   }
  protected:
   void publishState(const std::shared_ptr<SafeIntegratedNavState>& st,
@@ -291,6 +309,7 @@ class Estimator : public HolisticFusionRos2 {
     double ts=st->getTimeK();Pose T=st->getT_W_Ik();
     if(!T.matrix().allFinite())throw std::runtime_error("nonfinite HF pose");
     if(!history_.empty()&&ts<=history_.back().first)return;
+    if(standalone_&&standalone_first_graph_state_t_<0.)standalone_first_graph_state_t_=ts;
     history_.push_back({ts,T});
     while(history_.size()>2 && ts-history_.front().first>3.)history_.pop_front();
     drainLio();
@@ -359,6 +378,11 @@ class Estimator : public HolisticFusionRos2 {
     }
   }
   void submitLio(double t,const Pose& T){
+    if(standalone_&&isGraphInited()&&unified_fusion::standaloneBeforeGraphSupport(t,standalone_first_graph_state_t_)){
+      ++standalone_lio_pregraph_rejected_;
+      standalone_startup_trace_<<t<<","<<standalone_first_graph_state_t_<<","<<standalone_first_graph_state_t_-t<<"\n";standalone_startup_trace_.flush();
+      return;
+    }
     // Delayed pre-lock measurements must keep the startup model.
     const V6& effective_walk=(locked_ && t>heading_lock_t_) ? post_lock_walk_ : walk_;
     UnaryMeasurementXDAbsolute<Pose,6> obs("LioAbsolute",10,"imu","imu_corrected",
@@ -467,6 +491,17 @@ class Estimator : public HolisticFusionRos2 {
         csvVector(c1_pairs_,raw_sigma);csvVector(c1_pairs_,sigma);
         c1_pairs_<<","<<int(c1_first_hold_started_)<<"\n";c1_pairs_.flush();
       };
+      if(standalone_){
+        ++standalone_factor_candidates_;
+        const bool valid=unified_fusion::standaloneFactorSigmaAccepted(sigma.x(),sigma.y(),sigma.z(),standalone_sigma_cap_);
+        standalone_factor_trace_<<g.t;csvVector(standalone_factor_trace_,sigma);
+        standalone_factor_trace_<<","<<(valid?"submit":"sigma_rejected")<<"\n";standalone_factor_trace_.flush();
+        if(!valid){
+          ++standalone_sigma_rejected_;
+          if(c1_diagnostics_){V3 lo=V3::Zero();double age=-1.;const bool paired=lioAntennaAt(g.t,lo,age);c1_log(lo,age,paired,false,false,false,false,"standalone_sigma_cap");}
+          continue;
+        }
+      }
       if(quality_.mode!=rtk_quality::Mode::Off){
         V3 lo=V3::Zero();double lio_age=-1.;
         if(quality_.mode==rtk_quality::Mode::Recovery && !lioAntennaAt(g.t,lo,lio_age)){
@@ -514,7 +549,7 @@ class Estimator : public HolisticFusionRos2 {
         V3 lo=V3::Zero();double age=-1.;const bool valid=lioAntennaAt(g.t,lo,age);
         c1_log(lo,age,valid,true,false,true,false,"raw");
       }
-      UnaryMeasurementXDAbsolute<V3,3> obs(std::string(compatibility_.factor_label),static_cast<int>(compatibility_.rate_hz),"gnss_antenna","gnss_antenna_corrected",RobustNorm::Huber(gnss_huber_),g.t,standalone_?1.:10.,z,sigma,"hf_world","hf_world");
+      UnaryMeasurementXDAbsolute<V3,3> obs(std::string(compatibility_.factor_label),static_cast<int>(compatibility_.rate_hz),"gnss_antenna","gnss_antenna_corrected",RobustNorm::Huber(gnss_huber_),g.t,standalone_?standalone_sigma_cap_:10.,z,sigma,"hf_world","hf_world");
       addUnaryPosition3AbsoluteMeasurement(obs);++gnss_submitted_;
       last_submitted_fix_=g.t;
       diag_<<std::setprecision(15)<<g.t<<",gnss_submitted,"<<(z-w).norm()<<"\n";diag_.flush();
@@ -561,6 +596,9 @@ class Estimator : public HolisticFusionRos2 {
   double last_lio_=-1,last_fix_=-1,last_export_=-1,min_span_,max_rmse_,max_yaw_delta_,max_dt_,lio_huber_,gnss_huber_;
   unified_fusion::CompatibilityProfile compatibility_{};
   bool strict_cov_=false,standalone_=false,weighted_heading_=false;
+  double standalone_first_graph_state_t_=-1.,standalone_sigma_cap_=unified_fusion::kStandaloneDefaultSigmaCapM;
+  size_t standalone_lio_pregraph_rejected_=0,standalone_factor_candidates_=0,standalone_sigma_rejected_=0;
+  std::ofstream standalone_factor_trace_,standalone_startup_trace_;
   size_t gnss_seen_=0,gnss_rejected_=0,gnss_waiting_=0,gnss_admitted_=0,gnss_matched_=0,strict_rejected_=0;
   size_t gnss_nonmonotonic_=0,gnss_queue_drop_=0;
   double last_opt_=-1.,factor_delay_=0.;
