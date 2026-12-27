@@ -72,5 +72,24 @@ def check():
     assert [len(tally[k]) for k in ('algorithms','datasets','experiments')]==[28,23,16]
     assert all(len(tally[k])==len(set(row['id'] for row in tally[k])) for k in ('algorithms','datasets','experiments'))
     assert read('runs.json')['promotion'] is False
+    hard=read('koide.json')
+    assert hard['complete'] and hard['audit_complete'] and hard['online'] is hard['promotion'] is False
+    assert hard['points_to_reference']['n']==hard['points_to_custom']['n']==5147
+    assert hard['custom_to_reference']['n']==5225
+    table=rows('koide.csv');features=rows('koide_flags.csv')
+    assert len(features)==len(set(x['ns'] for x in features))==hard['query']['used']
+    assert len(table)==6 and {x['mode'] for x in table}==set(data['results'])
+    times=rows('koide_ms.csv')
+    assert [x['ns'] for x in features]==[x['ns'] for x in times]
+    for row in table:
+        m=row['mode']
+        assert sum(float(x[m])>250 for x in times)==int(row['over_250_ms'])
+        assert sum(float(x[m])<=250 and y[m]=='G' for x,y in zip(times,features))==int(row['good_le250_ms'])
+        assert sum(float(x[m])>1000 and y[m]=='R' for x,y in zip(times,features))==int(row['rejected_over_1000ms'])
+        assert all(i[m] in ('G','A','D','R') for i in features)
+        for label,code in [('correct','G'),('danger','D'),('accepted','GAD')]:
+            assert sum(i[m] in code for i in features)==int(row[label])==hard['methods'][m][label]
+    assert len(read('runs.json')['runs'])==7
+    print('D04',len(features),'queries x 6 methods OK')
     print('Verified',len(hashes),'evidence files')
 if __name__=='__main__':check()
