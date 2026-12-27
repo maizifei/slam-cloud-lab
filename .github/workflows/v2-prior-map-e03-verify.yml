@@ -1,0 +1,23 @@
+name: V2 Prior Map E03 evidence
+run-name: V2 Prior Map · E03-D independent evidence closeout
+on:
+  push:
+    branches: [experiment/v2-prior-map-benchmark]
+    paths:
+      - 'v2/prior_map_benchmark/evidence/e03/**'
+      - 'v2/prior_map_benchmark/verify_e03.py'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Recompute committed masks, scores, source identity and boundary coverage
+        run: |
+          python3 -m compileall -q v2/prior_map_benchmark
+          python3 v2/prior_map_benchmark/verify_e03.py
+          python3 v2/prior_map_benchmark/verify.py
