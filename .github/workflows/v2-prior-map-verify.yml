@@ -1,0 +1,23 @@
+name: V2 Prior Map evidence
+run-name: V2 Prior Map · verify retained evaluation evidence
+on:
+  push:
+    branches: [experiment/v2-prior-map-benchmark]
+    paths:
+      - 'v2/prior_map_benchmark/evidence/**'
+      - 'v2/prior_map_benchmark/verify.py'
+      - 'v2/prior_map_benchmark/protocol.json'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate committed masks, scores, runs and checksums
+        run: |
+          python3 -m compileall -q v2/prior_map_benchmark
+          python3 v2/prior_map_benchmark/verify.py

@@ -1,0 +1,789 @@
+{
+  "name": "prior_map_benchmark",
+  "date": "2026-12-27",
+  "status": "design_catalog_not_results",
+  "repository": "maizifei/slam-cloud-lab",
+  "review_commit": "f9ceea0cb677dbe39b88fd71d42682efa22aba14",
+  "promotion": false,
+  "upstream_contract_path": "v2/unified_fusion/map0/benchmark-contract.json",
+  "arms": {
+    "L": {
+      "lio": true,
+      "hf": false,
+      "gnss": false,
+      "map": "off"
+    },
+    "H": {
+      "lio": true,
+      "hf": true,
+      "gnss": false,
+      "map": "off"
+    },
+    "G": {
+      "lio": true,
+      "hf": true,
+      "gnss": true,
+      "map": "off"
+    },
+    "M": {
+      "lio": true,
+      "hf": true,
+      "gnss": false,
+      "map": "full"
+    },
+    "F": {
+      "lio": true,
+      "hf": true,
+      "gnss": true,
+      "map": "full"
+    },
+    "S": {
+      "lio": true,
+      "hf": true,
+      "gnss": true,
+      "map": "light"
+    }
+  },
+  "startup": {
+    "gnss_first": {
+      "paired_arms": [
+        "L",
+        "H",
+        "G",
+        "F",
+        "S"
+      ],
+      "same_start_certificate": true,
+      "L_H_registration_evaluator_only": true
+    },
+    "map_first": {
+      "paired_arms": [
+        "L",
+        "H",
+        "M",
+        "F"
+      ],
+      "same_start_certificate": true,
+      "L_H_registration_evaluator_only": true,
+      "M_independent_no_gnss": true
+    },
+    "cold_start": {
+      "separate_from_fixed_gauge_accuracy": true,
+      "coarse_prior_scope_declared": true
+    }
+  },
+  "track": {
+    "B1": "same scans, frozen common seeds, no feedback",
+    "B2": "native localizer incl. odometry and recovery",
+    "B3": "failure, recovery and integrity",
+    "B4": "map inventory, scheduling, memory, change over time",
+    "B5": "same LIO, single HF, paired GNSS and map",
+    "I": "global startup and return to map"
+  },
+  "pilot": {
+    "dataset": "D01",
+    "modes": [
+      "pp",
+      "pl",
+      "gc"
+    ],
+    "reps": 3,
+    "inputs": "one fixed motion-init then local LIO only",
+    "library": "NumPy/SciPy reference",
+    "formal": false,
+    "note": "previous independent Python pilot, not used for native timings"
+  },
+  "screening_proposal": {
+    "xy_good_m": 0.15,
+    "xy_bad_m": 0.3,
+    "attitude_good_deg": 2,
+    "attitude_bad_deg": 5,
+    "full_pose_if_valid": true,
+    "stable_lock_duration_s": 2,
+    "min_epochs_for_lock": 3,
+    "max_gap_per_lock_s": 1.5,
+    "source_age_ms": 250,
+    "rate_hz": [
+      1,
+      2,
+      5
+    ],
+    "cpu_threads": [
+      1,
+      2,
+      4
+    ],
+    "negatives_require_zero_wrong_lock": true,
+    "association_ms": 25,
+    "geometry_requires_fresh_coverage": true,
+    "default_product_sla": null
+  },
+  "sweep": {
+    "independent_axes": true,
+    "xy_m": [
+      0,
+      0.1,
+      0.25,
+      0.5,
+      1,
+      2,
+      5
+    ],
+    "yaw_deg": [
+      0,
+      1,
+      3,
+      5,
+      10,
+      20,
+      45,
+      90,
+      180
+    ],
+    "z_m": [
+      0.1,
+      0.3,
+      0.5
+    ],
+    "tilt_deg": [
+      0.5,
+      1,
+      3,
+      5
+    ],
+    "azimuth_deg": [
+      0,
+      45,
+      90,
+      135,
+      180,
+      225,
+      270,
+      315
+    ],
+    "source_voxel_m": [
+      0.1,
+      0.2,
+      0.3
+    ],
+    "target_sample_m": [
+      0.1,
+      0.2,
+      0.4
+    ],
+    "ndt_cell_m": [
+      0.5,
+      1,
+      2
+    ],
+    "vgicp_cell_m": [
+      0.25,
+      0.5,
+      1
+    ],
+    "tile_m": [
+      10,
+      20,
+      40
+    ],
+    "outage_s": [
+      5,
+      20,
+      60,
+      150
+    ],
+    "event_delays_ms": [
+      0,
+      50,
+      100,
+      200,
+      250,
+      400,
+      2200
+    ],
+    "seed": 20261227
+  },
+  "required_locks": [
+    "build",
+    "binary",
+    "profile",
+    "map",
+    "map_registration",
+    "sensor_tapes",
+    "deskew",
+    "seed",
+    "schedule",
+    "extrinsic",
+    "timescale",
+    "reference",
+    "reference_mask",
+    "hardware",
+    "license_and_access"
+  ],
+  "experiments": [
+    {
+      "id": "E01",
+      "track": "B1",
+      "datasets": "D01",
+      "methods": "K0 K1 K2 K3 K4",
+      "test": "native, 566, fixed single-scan inputs",
+      "requires": "no P2 dependency, offline only"
+    },
+    {
+      "id": "E02",
+      "track": "B1",
+      "datasets": "D03 D04",
+      "methods": "K0 K1 K2 K3 K4",
+      "test": "EIL_Box + hard01",
+      "requires": "approve asset hashes and clocks"
+    },
+    {
+      "id": "E03",
+      "track": "B1",
+      "datasets": "D03 D04",
+      "methods": "K1 K2 K3 K4 K5",
+      "test": "sparse perturbation and adaptive boundary",
+      "requires": "freeze initial-pose source"
+    },
+    {
+      "id": "E04",
+      "track": "B3",
+      "datasets": "D01 D03 D04",
+      "methods": "K0 K1 K2 K3 K4",
+      "test": "wrong tile, version, floor, confidence and ambiguity",
+      "requires": "freeze negatives before run"
+    },
+    {
+      "id": "E05",
+      "track": "I",
+      "datasets": "D03 D04 D07",
+      "methods": "I1 I2 K5",
+      "test": "bounded, global, kidnapped",
+      "requires": "distinct protocols"
+    },
+    {
+      "id": "E06",
+      "track": "B2",
+      "datasets": "D03 D04",
+      "methods": "S1 S2 S3 S4 S5",
+      "test": "native read-only, coarse and cold",
+      "requires": "freeze maps, no extra inputs"
+    },
+    {
+      "id": "E07",
+      "track": "B4",
+      "datasets": "D01 D06",
+      "methods": "K0 finalists",
+      "test": "full/light × continual/on-demand × reload/cache",
+      "requires": "pair matches by ns, hold scheduling fixed for cache"
+    },
+    {
+      "id": "E08",
+      "track": "B5",
+      "datasets": "D01",
+      "methods": "L H G",
+      "test": "Map-1 off-equivalence",
+      "requires": "frozen P2-E"
+    },
+    {
+      "id": "E09",
+      "track": "B5",
+      "datasets": "D01 D03 D04",
+      "methods": "L H M",
+      "test": "Map-2 map-first qualified, then fixed tape and live",
+      "requires": "map start certificate"
+    },
+    {
+      "id": "E10",
+      "track": "B5",
+      "datasets": "D01",
+      "methods": "L H G F S",
+      "test": "Map-3 gnss-first",
+      "requires": "same build, same gauge"
+    },
+    {
+      "id": "E11",
+      "track": "B5",
+      "datasets": "D01",
+      "methods": "L H M F",
+      "test": "Map-3 map-first",
+      "requires": "same map certificate"
+    },
+    {
+      "id": "E12",
+      "track": "B5",
+      "datasets": "D02",
+      "methods": "L H G M F S",
+      "test": "Map-4 holdout, split by startup",
+      "requires": "GT, coverage and datum approved"
+    },
+    {
+      "id": "E13",
+      "track": "B4",
+      "datasets": "D05 D06 D07",
+      "methods": "finalists",
+      "test": "heterogeneous and cross-session",
+      "requires": "D07 diagnostic until map provenance"
+    },
+    {
+      "id": "E14",
+      "track": "B2",
+      "datasets": "D08 D09 D10 D13 D15",
+      "methods": "finalists",
+      "test": "cross-site stress and resource testing",
+      "requires": "usage authorization and sensor clocks"
+    },
+    {
+      "id": "E15",
+      "track": "B5",
+      "datasets": "D11 D12",
+      "methods": "L H G",
+      "test": "map-off regression",
+      "requires": "authorized runs only"
+    },
+    {
+      "id": "E16",
+      "track": "B3",
+      "datasets": "D14",
+      "methods": "finalists",
+      "test": "quadruped vibration and natural boundary",
+      "requires": "access and independent reference windows"
+    }
+  ],
+  "datasets": [
+    {
+      "id": "D01",
+      "dataset": "RTK-SLAM · Construction",
+      "stage": "开发，已试测",
+      "split": "01 建图 → 02 反向查询。手持 MID360、内置 IMU、RTK",
+      "reference": "独立全站仪，16 个 base_center 位置点，13 个在固定解缺口",
+      "restriction": "约 461.4 s 无固定解。测 M 与 G/F/S、长间隔、MS0008。Hugging Face 标 CC BY 4.0",
+      "url": "https://rtk-slam-dataset.github.io/"
+    },
+    {
+      "id": "D02",
+      "dataset": "RTK-SLAM · Stadtgarten",
+      "stage": "首轮，候选留出",
+      "split": "01 → 02。公园、树荫、建筑遮挡、约 30 m 下穿",
+      "reference": "全站仪，建图 36、查询 19 点",
+      "restriction": "19 处物理共点不证明有点云覆盖。按坐标配对，验方向与重叠后锁测试。与 D01 仍属同设备",
+      "url": "https://huggingface.co/datasets/Willyzw/rtk-slam-dataset"
+    },
+    {
+      "id": "D03",
+      "dataset": "JEPLO",
+      "stage": "开发，EIL_Mix → EIL_Box 参考初值受控扰动，尚未证明动捕世界系一致",
+      "split": "Go2 倒装 Mid360。EIL_Mix 建图 → EIL_Box、EIL_Stairs、EIL_Mask1、EIL_Mask2",
+      "reference": "室内 100 Hz 动捕，约 10×4 m，LiDAR 6DoF",
+      "restriction": "核同一动捕世界系与有效窗。Mix 的 GT 只可给建图轨对齐，测试禁拟合。另测 Box → Mix。Hugging Face 标 GPL-3.0",
+      "url": "https://huggingface.co/datasets/ASIG-Lab/JEPLO-Dataset"
+    },
+    {
+      "id": "D04",
+      "dataset": "Koide Hard",
+      "stage": "开发，Hard01 原始包与时钟核对，不能视作独立真值",
+      "split": "官方 PLY，手持 MID360，hard_01a+b 开发，02a+b 留测，kidnap_a+b 故障",
+      "reference": "LiDAR 配准及 IMU 批优化的相关参考，TUM 雷达位姿",
+      "restriction": "a/b 保持状态。遮挡期核参考可靠性。室内 Azure Kinect 另列。Zenodo，CC BY 4.0",
+      "url": "https://zenodo.org/records/10122133"
+    },
+    {
+      "id": "D05",
+      "dataset": "TIERS Multi-Modal LiDAR",
+      "stage": "仅公开说明和话题清单，实包待验",
+      "split": "IndoorOffice1、2 各含 OS0-128、Avia、Mid-360。优先独立 Ouster 建图、Mid-360 查询",
+      "reference": "室内 MoCap，先验明机体到雷达变换。室外 RTK 分轨",
+      "restriction": "预发布。1/2 可能不同场地，禁止直接假定跨包重叠。同包异雷达须按不重叠时段分割并标同次采集。OneDrive 或百度",
+      "url": "https://github.com/TIERS/multi_modal_lidar_dataset"
+    },
+    {
+      "id": "D06",
+      "dataset": "FusionPortableV2",
+      "stage": "首轮，四足扩展",
+      "split": "官方 Underground Parking 图 → legged_underground00 优先。legged_transition00、ugv_transition00/01 各核覆盖。A1、Ouster OS1-128",
+      "reference": "逐序列核参考生成、传感器参考点和有效区，按来源拆分",
+      "restriction": "Google Drive，复用已有通道。补齐原始 Ouster、逐点时间和对应标定。UGV Campus 图不直接套所有场景",
+      "url": "https://fusionportable.github.io/dataset/fusionportable_v2_data/"
+    },
+    {
+      "id": "D07",
+      "dataset": "Mag4D",
+      "stage": "首轮，诊断",
+      "split": "Mid-360。circle_day_fwd_rev_06 图候选 → 02、10 或 night_00，library_day_fwd_03 作同名自检",
+      "reference": "ICP 对参考图精化，几何相关。单点 GPS 1 Hz",
+      "restriction": "Google Drive。先核是否混入查询、坐标原点和点类型。夜间为跨次标签，不能单独归因光照",
+      "url": "https://mag4d-dataset.github.io/Mag4d-Dataset/"
+    },
+    {
+      "id": "D08",
+      "dataset": "Oxford Spires",
+      "stage": "第二轮，测绘图",
+      "split": "Leica RTC360 TLS → 背包 QT64。先查 2024-03-12-keble-college-01/02 是否为有轨迹的核心序列",
+      "reference": "Hesai 对 TLS 配准，GT 为 base，相关",
+      "restriction": "24 条中只选 GT 完整的核心序列。Google Drive，CC BY-NC-SA 4.0，非商业学术",
+      "url": "https://dynamic.robots.ox.ac.uk/datasets/oxford-spires/"
+    },
+    {
+      "id": "D09",
+      "dataset": "Newer College 原版",
+      "stage": "第二轮，测绘图",
+      "split": "BLK360 → Ouster，Short、Quad with dynamics、Dynamic spinning",
+      "reference": "Ouster 对同一 TLS 地图 ICP，相关",
+      "restriction": "重点测大角速度、去畸变、墙角。区分原版与 Multi-Cam，官网限非商业学术",
+      "url": "https://ori-drs.github.io/newer-college-dataset/ground-truth/"
+    },
+    {
+      "id": "D10",
+      "dataset": "MCD",
+      "stage": "第二轮，大图异构",
+      "split": "校园测绘图 → ntu_day_02 先 Mid-70 再 Ouster，同轨对照。跨次加 ntu_night_04",
+      "reference": "连续时间参考，核对测绘配准依赖、时间与外参",
+      "restriction": "按传感器分包，Mid-70 约 196 MB，另取 IMU、图与 GT。Mid-70 不等同于 Mid-360。非商业学术",
+      "url": "https://mcdviral.github.io/Download"
+    },
+    {
+      "id": "D11",
+      "dataset": "i2Nav-Robot",
+      "stage": "条件，跨次",
+      "split": "Building00 → 01/02 或 Street 跨次候选。自建独立图，Mid-360 查询",
+      "reference": "室外优质 GNSS/INS，室内或弱区 AT128 匹配加 INS，ADIS16465 中心",
+      "restriction": "官方预建图未公开。OneDrive，仅学术用途。按区间拆参考，未准入先做无图回归",
+      "url": "https://github.com/i2Nav-WHU/i2Nav-Robot"
+    },
+    {
+      "id": "D12",
+      "dataset": "MSN-DE",
+      "stage": "条件，无图回归",
+      "split": "保留既有 Campus06/07、Open-sky 的 GNSS、失图和不触发试验",
+      "reference": "室外高等级组合导航、室内动捕，逐条核对",
+      "restriction": "原有 Kaggle 等来源可复用。未锁独立图、重叠与统一坐标前不算地图精度",
+      "url": "https://github.com/lizhipro/MSN-DE"
+    },
+    {
+      "id": "D13",
+      "dataset": "NarrowWide",
+      "stage": "第二轮，退化",
+      "split": "Tracked-01 → 02 或 Handheld-B-01 → 02。窄通道与开阔区反复切换",
+      "reference": "BLK360 地图配准参考，相关",
+      "restriction": "官方有 bag、标定与轨迹。TLS 文件获取待核，必要时用独立 01 建图并先查重叠",
+      "url": "https://github.com/cocel-postech/NarrowWide"
+    },
+    {
+      "id": "D14",
+      "dataset": "ANYmal GrandTour",
+      "stage": "第二轮，实机外推",
+      "split": "选具备重复覆盖和所需雷达、IMU 流的不同 Mission。ANYmal 实际运动",
+      "reference": "按 Mission 核全站仪棱镜、惯导与 RTK 后处理区间",
+      "restriction": "需申请。CC BY-SA 4.0。优先楼梯、非平地、急转及强振动，棱镜位置单独打分",
+      "url": "https://grandtour.leggedrobotics.com/"
+    },
+    {
+      "id": "D15",
+      "dataset": "Boreas-RT",
+      "stage": "第二轮，跨季大图",
+      "split": "公开 metric localization 的参考遍历建图，选同一路段不同季节。Velodyne 与 DMU41",
+      "reference": "Applanix 后处理，区分公开验证和隐藏榜单",
+      "restriction": "按 pyboreas 的坐标和划分。考察长程加载、吞吐、地图失配。车载数据独立报告",
+      "url": "https://github.com/utiasASRL/pyboreas/blob/master/DATA_RT_REFERENCE.md"
+    },
+    {
+      "id": "D16",
+      "dataset": "BotanicGarden",
+      "stage": "条件，植被",
+      "split": "VLP16 与 Avia，测绘图或跨次建图，丛林场景",
+      "reference": "图内定位生成的相关轨迹",
+      "restriction": "核测绘图获取和使用范围，若只有序列，验重叠后跨次建图。禁输入包内 gt_poses",
+      "url": "https://github.com/robot-pesg/BotanicGarden"
+    },
+    {
+      "id": "D17",
+      "dataset": "Hilti–Oxford 2022",
+      "stage": "条件，工业控制点",
+      "split": "工地、楼层、弱几何，选公开参考扫描与控制点同系的子集",
+      "reference": "测量点，按开放范围评分",
+      "restriction": "验证控制点停靠、遮挡与楼层，若同系参考图缺失则不入地图绝对榜",
+      "url": "https://hilti-challenge.com/dataset-2022"
+    },
+    {
+      "id": "D18",
+      "dataset": "NTU VIRAL",
+      "stage": "条件，独立位置",
+      "split": "多段航线跨次建图，重叠与跨次测站坐标先验明",
+      "reference": "测站跟踪棱镜位置，特别核 IMU 到棱镜约 0.4 m 杆臂",
+      "restriction": "可用来查三维运动、姿态外参与高程耦合。飞行平台另报",
+      "url": "https://ntu-aris.github.io/ntu_viral_dataset/"
+    },
+    {
+      "id": "D19",
+      "dataset": "MulRan",
+      "stage": "条件，重复路线",
+      "split": "KAIST02 → KAIST01/03 作自主划分候选",
+      "reference": "按官方轨迹质量分段，核跨次对齐",
+      "restriction": "先测跨次检索及长距离回归，缺原始逐点时序时降为离线配准",
+      "url": "https://sites.google.com/view/mulran-pr/dataset"
+    },
+    {
+      "id": "D20",
+      "dataset": "HeLiPR",
+      "stage": "专项，异构检索",
+      "split": "多型雷达、跨时段场景，以官方对应关系生成子图",
+      "reference": "地点检索标签及轨迹按任务使用",
+      "restriction": "考察不同视场与扫描模式的 Recall@K。加入独立地图与同步位姿后才可升格",
+      "url": "https://arxiv.org/abs/2309.14590"
+    },
+    {
+      "id": "D21",
+      "dataset": "WHU-PCPR",
+      "stage": "专项，跨平台",
+      "split": "跨平台异构点云库与查询",
+      "reference": "地点识别任务",
+      "restriction": "验证候选召回和域差，不把检索对当连续 6DoF 跟踪",
+      "url": "https://arxiv.org/abs/2601.06442"
+    },
+    {
+      "id": "D22",
+      "dataset": "Wild-Places",
+      "stage": "专项，自然环境",
+      "split": "非结构化自然环境跨期检索",
+      "reference": "以官方地点任务为准",
+      "restriction": "测试季节变化和重复植被的混淆。注册层另设有真值的细配准",
+      "url": "https://arxiv.org/abs/2211.12732"
+    },
+    {
+      "id": "D23",
+      "dataset": "LILocBench",
+      "stage": "协议参考",
+      "split": "办公室长期变化，二维激光",
+      "reference": "顶置相机和 AprilTag",
+      "restriction": "借鉴静态、短时动态、长期变化及组合分层。排除出三维点云榜",
+      "url": "https://www.ipb.uni-bonn.de/html/projects/localization_benchmark/"
+    }
+  ],
+  "algorithms": [
+    {
+      "id": "K0",
+      "algorithm": "仓库 P09B ICP",
+      "stage": "基线，必跑",
+      "method": "PCL 点到点 SVD，单帧，统一几何复核",
+      "limits": "复现 0.2 m 体素及原门限。用于核迁移差异，弱结构可能收敛到错误极值",
+      "url": "https://github.com/maizifei/slam-cloud-lab/blob/f9ceea0cb677dbe39b88fd71d42682efa22aba14/v2/map/p09b/worker.cpp"
+    },
+    {
+      "id": "K1",
+      "algorithm": "鲁棒点到平面 ICP",
+      "stage": "首轮，推荐",
+      "method": "本项目点到平面实现。运行启动时预计算法向，0.10 m Huber。",
+      "limits": "适合结构面。查边沿法向、走廊滑移和法向估计开销。另跑关闭 Huber 的消融",
+      "url": "https://github.com/maizifei/slam-cloud-lab/blob/9bb54c827efa9268bb9333f3b05e9a380a471622/v2/prior_map_benchmark/main.cpp"
+    },
+    {
+      "id": "K2",
+      "algorithm": "small_gicp GICP",
+      "stage": "首轮",
+      "method": "用源与目标邻域协方差共同加权，复用目标预处理",
+      "limits": "候选精度基准。拆来源协方差开销，记录对应数、迭代和 Hessian",
+      "url": "https://github.com/koide3/small_gicp"
+    },
+    {
+      "id": "K3",
+      "algorithm": "small_gicp VGICP",
+      "stage": "首轮",
+      "method": "用体素高斯减少邻域成本，离线构建目标结构",
+      "limits": "候选实时方案。记录体素尺度、邻域、合并策略与跨块协方差一致性",
+      "url": "https://github.com/koide3/small_gicp"
+    },
+    {
+      "id": "K4",
+      "algorithm": "NDT-OMP",
+      "stage": "首轮",
+      "method": "以目标体素高斯似然优化位姿，先用 DIRECT7，格宽与点云采样分别扫",
+      "limits": "与 Lightning-LM 路线对照。格子稀疏或重复容易产生多峰。锁定 ROS2 移植、导数和终止定义",
+      "url": "https://github.com/koide3/ndt_omp"
+    },
+    {
+      "id": "K5",
+      "algorithm": "粗 NDT → 精 K1 或 K3",
+      "stage": "二轮，有界恢复",
+      "method": "只在初值不确定度大、入口及重定位时增加粗阶段",
+      "limits": "比较同总时限下相对单级召回、错误接受、超时，两级只送一个结果",
+      "url": "https://github.com/gaoxiang12/lightning-lm/blob/master/src/core/localization/lidar_loc/lidar_loc.h"
+    },
+    {
+      "id": "K6",
+      "algorithm": "fast_gicp / CUDA VGICP",
+      "stage": "二轮，硬件专项",
+      "method": "并行 GICP、体素化与 CUDA 路径",
+      "limits": "独立 GPU 组，含传输、同步、首帧编译、显存和并发感知任务。禁止混报 CPU 榜",
+      "url": "https://github.com/koide3/fast_gicp"
+    },
+    {
+      "id": "K7",
+      "algorithm": "Autoware NDT",
+      "stage": "二轮，工程对照",
+      "method": "动态地图、初始位姿、多初值和协方差诊断",
+      "limits": "拆取几何时关闭 GNSS 正则，二维实时协方差不能补成可信六维",
+      "url": "https://autowarefoundation.github.io/autoware_core/main/localization/autoware_ndt_scan_matcher/"
+    },
+    {
+      "id": "K8",
+      "algorithm": "X-ICP / DCReg",
+      "stage": "二轮，退化增强",
+      "method": "检验各方向几何约束，比较整帧拒绝、受限优化和可观子空间",
+      "limits": "先作旁路诊断。带先验的受限解不能当独立六维测量",
+      "url": "https://arxiv.org/abs/2211.16335"
+    },
+    {
+      "id": "K9",
+      "algorithm": "Lightning-LM LidarLoc",
+      "stage": "二轮，抽取",
+      "method": "仅抽 NDT 匹配与 PCD 分块读图，输入换统一点云和初值",
+      "limits": "禁动态图、禁内部 PGO 输出、禁强制二维，查隐式预测与历史帧依赖",
+      "url": "https://github.com/gaoxiang12/lightning-lm/blob/master/src/core/localization/localization.cpp"
+    },
+    {
+      "id": "S1",
+      "algorithm": "lidar_localization_ros2",
+      "stage": "首轮，组合对照",
+      "method": "RKO-LIO 等里程计预测、NDT 或 small_gicp 地图校正，公开回放可参考",
+      "limits": "先复核原生预设，再改统一 Super-LIO，分别计启动、拒绝、桥接和健康状态",
+      "url": "https://github.com/rsasaki0109/lidar_localization_ros2"
+    },
+    {
+      "id": "S2",
+      "algorithm": "Lightning-LM 原生",
+      "stage": "首轮，系统对照",
+      "method": "自身 LIO、分块图、LidarLoc、PGO",
+      "limits": "静态层只读，检查退出写图。分别记录匹配位姿和最终平滑位姿",
+      "url": "https://github.com/gaoxiang12/lightning-lm"
+    },
+    {
+      "id": "S3",
+      "algorithm": "Super-LIO ReLoc",
+      "stage": "首轮，系统对照",
+      "method": "原生预建图定位，保留本项目历史失败用例",
+      "limits": "关闭更新，初值扰动回归。与独立 Odom 组合严格分开",
+      "url": "https://github.com/Liansheng-Wang/Super-LIO"
+    },
+    {
+      "id": "S4",
+      "algorithm": "MOLA 定位模式",
+      "stage": "二轮",
+      "method": "将统一几何转为 .mm，关闭建图与地图扩展",
+      "limits": "查层名、坐标和重采样。若依赖关键帧或额外地图层，进入增强图组",
+      "url": "https://docs.mola-slam.org/latest/localization.html"
+    },
+    {
+      "id": "S5",
+      "algorithm": "glim_localization",
+      "stage": "二轮，紧耦合",
+      "method": "GLIM 库加固定子图 VGICP 一元因子与激光惯性定滞后优化，支持 PCD/PLY 编译",
+      "limits": "有 ROS 2 Jazzy 路线。只作整机对照，确认未额外使用原建图轨迹",
+      "url": "https://github.com/atinfinity/glim_localization"
+    },
+    {
+      "id": "S6",
+      "algorithm": "2Fast-2Lamaa",
+      "stage": "二轮，连续场",
+      "method": "点云生成连续距离场，localization_only 固定地图，关注缓存",
+      "limits": "核 PLY 格式、体素及预计算支持，记录 GP 缓存开销和冷启动",
+      "url": "https://github.com/clegenti/2fast2lamaa"
+    },
+    {
+      "id": "S7",
+      "algorithm": "FAST_LIO_LOCALIZATION",
+      "stage": "二轮，简单组合",
+      "method": "FAST-LIO 配局部图 ICP",
+      "limits": "原生 ROS1，移植与原版分开，核地图到里程计修正方向",
+      "url": "https://github.com/HViktorTsoi/FAST_LIO_LOCALIZATION"
+    },
+    {
+      "id": "S8",
+      "algorithm": "FAST-LIO-Localization-QN",
+      "stage": "二轮，有界启动",
+      "method": "FAST-LIO2，Quatro 粗配准与 Nano-GICP 精配准",
+      "limits": "将粗配准开关做消融，核 ROS、地图与依赖授权",
+      "url": "https://github.com/engcang/FAST-LIO-Localization-QN"
+    },
+    {
+      "id": "S9",
+      "algorithm": "hdl_localization",
+      "stage": "参考",
+      "method": "IMU 预测与 NDT 校正，可配外部里程计或全局服务",
+      "limits": "ROS1 UKF 对照。独立给出预测源，禁止同源后验回灌",
+      "url": "https://github.com/koide3/hdl_localization"
+    },
+    {
+      "id": "S10",
+      "algorithm": "leggedrobotics icp_localization",
+      "stage": "参考",
+      "method": "libpointmatcher 读预建图，结合里程计或惯性预测",
+      "limits": "适合借鉴四足运动先验与过滤器设计，ROS1 迁移单列",
+      "url": "https://github.com/leggedrobotics/icp_localization"
+    },
+    {
+      "id": "S11",
+      "algorithm": "LL-Localizer",
+      "stage": "扩展，可变地图",
+      "method": "动态 i-Octree 与跨次持续定位",
+      "limits": "只有能禁止插入并证明目标不变才进固定图组，否则按地图维护评价",
+      "url": "https://github.com/M-Evanovic/LL-Localizer"
+    },
+    {
+      "id": "R1",
+      "algorithm": "GLIL",
+      "stage": "研究",
+      "method": "滑窗联合帧间、帧图与 IMU 约束",
+      "limits": "官方闭源，作为架构参考，不能用 GLIM 或第三方移植代替原实现报告",
+      "url": "https://koide3.github.io/glil_pubdoc/"
+    },
+    {
+      "id": "R2",
+      "algorithm": "LP-LIL",
+      "stage": "研究",
+      "method": "不完整图约束、局部里程计回退及返图重定位",
+      "limits": "借鉴出入图策略，论文结果与本仓实测分栏，未验证可复现代码",
+      "url": "https://arxiv.org/abs/2611.41363"
+    },
+    {
+      "id": "R3",
+      "algorithm": "G-Loc / Graph-Loc",
+      "stage": "研究，结构地图",
+      "method": "拓扑度量图融合或紧凑结构先验",
+      "limits": "受限观测、遮挡与地图压缩。另算地图编译、依赖特征和信息量",
+      "url": "https://arxiv.org/abs/2405.05059"
+    },
+    {
+      "id": "R4",
+      "algorithm": "Range-MCL / GroundLoc",
+      "stage": "研究，表征转换",
+      "method": "网格渲染、距离图粒子观测，或 BEV 结构定位",
+      "limits": "多假设与对称环境有价值，核姿态自由度和地图转换误差",
+      "url": "https://github.com/PRBonn/range-mcl"
+    },
+    {
+      "id": "R5",
+      "algorithm": "LCDNet / GeoTransformer",
+      "stage": "研究，学习路线",
+      "method": "候选召回、粗配准或学习对应关系",
+      "limits": "独立记录训练场景、模型大小、显存、跨雷达域差及置信度校准",
+      "url": "https://arxiv.org/abs/2103.05056"
+    },
+    {
+      "id": "I1",
+      "algorithm": "3D-BBS",
+      "stage": "独立启动",
+      "method": "分支定界搜索占据匹配，重力、空间和角度范围显式声明",
+      "limits": "测搜索区域、最优候选、真锁时延和错锁。全向未知位置与有界搜索分开",
+      "url": "https://arxiv.org/abs/2310.10023"
+    },
+    {
+      "id": "I2",
+      "algorithm": "Scan Context / KISS-Matcher / Quatro",
+      "stage": "独立启动",
+      "method": "检索候选子图，再做鲁棒粗配准、统一局部细配准与独立帧验证",
+      "limits": "仅几何主榜只用冻结图生成虚拟子图。原始关键帧及轨迹属增强组",
+      "url": "https://github.com/MIT-SPARK/KISS-Matcher"
+    }
+  ],
+  "results": "README.md"
+}
