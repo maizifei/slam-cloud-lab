@@ -33,7 +33,9 @@ def preflight(seq,i2=False):
         else:baseline=None # earlier P2-C2 locked, verified receipt
     else:
         baseline=p.artifact(L[seq]['archive'])
-        qualification=p.artifact(p.read(p.HERE/'rtk-qualification-lock.json')[seq]) if a['dataset']=='rtk-slam' else p.read(p.V2/'benchmark_pair/c3/msn-source-lock.json')['cases'][seq]
+        if a['dataset']=='rtk-slam':qualification=p.artifact(p.read(p.HERE/'rtk-qualification-lock.json')[seq])
+        elif seq.startswith('03_'):qualification=p.read(p.V2/'benchmark_pair/c3/msn-campus03-lock.json')
+        else:qualification=p.read(p.V2/'benchmark_pair/c3/msn-source-lock.json')['cases'][seq]
     write(E/'p2e-b1-preflight.json',dict(sequence=seq,runtime=runtime,historical_paired=hist,historical_compact=baseline,qualification=qualification,promotion=False))
 def rt(path):return read(path)==C['runtime_binaries']
 def helpers():
@@ -50,7 +52,12 @@ def input_check(seq):
     cache=read(N/'cache-receipt.json');assert cache['verified_payload'] and cache['reference_excluded']
     db=next(k for k in m['files'] if k.endswith('.db3'))
     dbmatch=m['files'][db]==l['files'][db]
-    if m['dataset']=='msn-de':assert dbmatch,'exact MSN DB required'
+    if m['dataset']=='msn-de':
+        assert dbmatch,'exact MSN DB required'
+        if seq.startswith('03_'):q=read(H.parents[1]/'benchmark_pair/c3/msn-campus03-lock.json')
+        else:q=read(H.parents[1]/'benchmark_pair/c3/msn-source-lock.json')['cases'][seq]
+        assert m['files'][db]==q['db_sha256'] and m['files']['sensors/metadata.yaml']==q['metadata_sha256']
+        assert {t[0]:t[2] for t in q['topics']}=={k:v['count'] for k,v in m['topic_inventory'].items()}
     else:
         p=read('qualified/source-lock.json');q=read('qualified/qualification.json');b=Path('runner-store')/m['contract_key']
         assert p['sequence']==seq and q['sequence']==seq and q['conversion_pass']
@@ -76,7 +83,7 @@ def near(a,b):
     return a==b
 def native(seq):
     old=helpers();prior=old.prior;ds=case(seq)['dataset'];h=L[seq]
-    q=dict(stage='P2-E-B1',dataset=ds,sequence=seq,checks={},errors={},promotion=False,covariance_policy='causal_report_history')
+    q=dict(stage='P2-E-'+os.getenv('P2E_BATCH','B1'),dataset=ds,sequence=seq,checks={},errors={},promotion=False,covariance_policy='causal_report_history')
     checks=q['checks']
     def gate(k,fn):
         try:checks[k]=bool(fn())
@@ -133,10 +140,12 @@ def i2nav(seq):
     q['structural_pass']=all(v for k,v in r['checks'].items() if k!='historical_rmse') and all(q[k] for k in ('runtime_identity','immutable_sensor_payload','startup_pass','legacy_zero_delay_preserved'))
     a=q['historical_accuracy'] or {};q['pass']=q['structural_pass'] and a.get('lio_symmetric_pass',False) and a.get('hf_non_regression_pass',False)
     write(E/'p2e-b1.json',q);print(json.dumps(q,indent=2));return 0 if q['pass'] else 2
-def summary():
+def summary(batch='B1'):
     rows=[]
-    for seq in list(L)+list(R):
-        ds=case(seq)['dataset'];kind='i2nav' if ds=='i2nav-robot' else 'native';p=Path('results')/f'p2e-b1-{kind}-{seq}'
+    b2={'01_0705_outdoor_open-sky','02_0702_outdoor_open-sky','03_1128_outdoor_campus'}
+    seqs=sorted(b2) if batch=='B2' else [x for x in L if x not in b2]+list(R)
+    for seq in seqs:
+        ds=case(seq)['dataset'];kind='i2nav' if ds=='i2nav-robot' else 'native';p=Path('results')/f'p2e-{batch.lower()}-{kind}-{seq}'
         files=list(p.rglob('p2e-b1.json'))
         if len(files)!=1:rows.append(dict(sequence=seq,dataset=ds,status='missing_or_blocked_before_score',pass_case=False));continue
         q=read(files[0]);assert (q['sequence'],q['dataset'])==(seq,ds)
@@ -144,9 +153,9 @@ def summary():
             trace=list(p.rglob('p2e-covariance-run.json'));trace_pass=len(trace)==1 and read(trace[0])['integrity_pass']
         else:trace_pass=None
         rows.append(dict(sequence=seq,dataset=ds,status='scored',pass_case=q['pass'] and trace_pass is not False,covariance_trace_pass=trace_pass,structural_pass=q['structural_pass'],historical_accuracy=q.get('historical_accuracy'),policy=q.get('covariance_policy'),continuity=q.get('motion_compensated_continuity')))
-    deferred=[x['sequence'] for x in REG['cases'] if x['sequence'] not in set(L)|set(R)|{'07_1128_outdoor_campus'}]
-    q=dict(stage='P2-E-B1',cases=rows,expected=len(rows),scored=sum(x['status']=='scored' for x in rows),passed=sum(x['pass_case'] for x in rows),deferred=deferred,campus07_prior_r3r1=True,full_17_case_admission=False,promotion=False)
-    write('p2e-b1-summary.json',q);print(json.dumps(q,indent=2));return 0 if all(x['pass_case'] for x in rows) else 2
+    deferred=sorted(b2) if batch=='B1' else []
+    q=dict(stage='P2-E-'+batch,cases=rows,expected=len(rows),scored=sum(x['status']=='scored' for x in rows),passed=sum(x['pass_case'] for x in rows),deferred=deferred,campus07_prior_r3r1=True,full_17_case_admission=False,promotion=False)
+    write('p2e-'+batch.lower()+'-summary.json',q);print(json.dumps(q,indent=2));return 0 if all(x['pass_case'] for x in rows) else 2
 if __name__=='__main__':
     mode=sys.argv[1];seq=os.getenv('SEQUENCE')
     if mode=='preflight':preflight(seq)
@@ -156,4 +165,5 @@ if __name__=='__main__':
     elif mode=='native':sys.exit(native(seq))
     elif mode=='i2nav':sys.exit(i2nav(seq))
     elif mode=='summary':sys.exit(summary())
+    elif mode=='summary-b2':sys.exit(summary('B2'))
     else:raise ValueError(mode)
