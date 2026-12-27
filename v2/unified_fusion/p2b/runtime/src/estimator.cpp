@@ -8,6 +8,8 @@
 #include "compatibility_profile.h"
 #include "fix_admission.h"
 #include "standalone_factor_policy.h"
+#include "startup_lio_gate.h"
+#include "holistic_fusion/core/GraphManager.h"
 #include "motion_heading.h"
 #include "hf_observation_capabilities.h"
 #include "hold_clock.h"
@@ -113,6 +115,7 @@ class Estimator : public HolisticFusionRos2 {
     factor_delay_=declare_parameter("adapter.factor_delay_s",0.0);
     if(!std::isfinite(factor_delay_)||factor_delay_<0.||factor_delay_>.2)
       throw std::runtime_error("invalid factor delay");
+    startup_gate_enabled_=(compatibility_.name==std::string("i2nav_1hz_legacy") && factor_delay_==0.);
     alignment_policy_=declare_parameter("adapter.alignment_policy",std::string("baseline"));
     anchor_window_=declare_parameter("adapter.anchor_window_s",60.);
     reserve_fixes_=(alignment_policy_=="split_hold" || alignment_policy_=="long");
@@ -156,6 +159,11 @@ class Estimator : public HolisticFusionRos2 {
     if(min_samples_<6||recovery_<1||min_span_<=0||max_dt_<=0||max_rmse_<=0)throw std::runtime_error("invalid adapter parameters");
     const auto dir=declare_parameter("adapter.output_dir",std::string("evidence"));
     std::filesystem::create_directories(dir); outdir_=dir;
+    if(startup_gate_enabled_){
+      startup_trace_.open(dir+"/startup_lio_gate.csv");
+      startup_trace_<<std::setprecision(17)<<"event,observation_t,state_t,key_id,key_t,previous_key_id,previous_key_t,witness_t,pending\n";
+      if(!startup_trace_)throw std::runtime_error("startup readiness trace open failed");
+    }
     // Receipt is emitted by the actual C++ process after all policy validation.
     {
       const auto lim=rtk_quality::limits(compatibility_.quality);
@@ -244,7 +252,12 @@ class Estimator : public HolisticFusionRos2 {
       }
       if(!areRollAndPitchInited())return;
       if(!areYawAndPositionInited())initHeadingAndPositionAsIdentity();
-      if(factor_delay_>0. && isGraphInited()){
+      if(startup_gate_enabled_ && isGraphInited() && !startup_gate_.finished){
+        pending_lio_.emplace_back(ts,T);++startup_enqueued_;
+        traceStartup("enqueue",ts,-1.);
+        if(pending_lio_.size()>200)throw std::runtime_error("startup LIO queue overflow");
+        drainLio();
+      }else if(factor_delay_>0. && isGraphInited()){
         pending_lio_.emplace_back(ts,T);
         if(pending_lio_.size()>200) throw std::runtime_error("LIO scheduling queue overflow");
         drainLio();
@@ -296,6 +309,9 @@ class Estimator : public HolisticFusionRos2 {
      <<",\"gnss_matched\":"<<gnss_matched_<<",\"strict_rejected\":"<<strict_rejected_
      <<",\"gnss_nonmonotonic\":"<<gnss_nonmonotonic_<<",\"gnss_queue_drop\":"<<gnss_queue_drop_
      <<",\"gnss_pending_at_shutdown\":"<<pending_.size()<<",\"lio_pending_at_shutdown\":"<<pending_lio_.size();
+    if(startup_gate_enabled_)s<<",\"startup_lio_enqueued\":"<<startup_enqueued_
+                     <<",\"startup_lio_released\":"<<startup_released_
+                     <<",\"startup_lio_finished\":"<<(startup_gate_.finished?"true":"false");
     if(standalone_)s<<std::setprecision(17)<<",\"standalone_first_graph_state_t\":"<<standalone_first_graph_state_t_
                      <<",\"standalone_lio_pregraph_rejected\":"<<standalone_lio_pregraph_rejected_
                      <<",\"standalone_factor_candidates\":"<<standalone_factor_candidates_
@@ -312,6 +328,9 @@ class Estimator : public HolisticFusionRos2 {
     if(standalone_&&standalone_first_graph_state_t_<0.)standalone_first_graph_state_t_=ts;
     history_.push_back({ts,T});
     while(history_.size()>2 && ts-history_.front().first>3.)history_.pop_front();
+    // Single rclcpp::spin executor: sample graph key after IMU state creation.
+    if(startup_gate_enabled_&&!startup_gate_.finished)
+      startup_gate_.observe(graphMgrPtr_->getPropagatedStateKey(),ts);
     drainLio();
     processFixes();
     recordOptimized(opt,ts);
@@ -416,7 +435,28 @@ class Estimator : public HolisticFusionRos2 {
     addUnaryPose3AbsoluteMeasurement(obs);
     if(isGraphInited())++lio_submitted_;
   }
+  void traceStartup(const char* event,double t,double witness){
+    startup_trace_<<event<<","<<t<<","<<startup_gate_.state_t<<","<<startup_gate_.key<<","
+                  <<startup_gate_.key_t<<","<<startup_gate_.previous_key<<","<<startup_gate_.previous_t
+                  <<","<<witness<<","<<pending_lio_.size()<<"\n";
+    startup_trace_.flush();if(!startup_trace_)throw std::runtime_error("startup readiness trace failed");
+  }
   void drainLio(){
+    if(startup_gate_enabled_&&!startup_gate_.finished){
+      while(!pending_lio_.empty()){
+        const auto& a=pending_lio_.front();
+        const double w=startup_gate_.witness(a.first);
+        if(w<0.){
+          if(startup_gate_.overdue(a.first))throw std::runtime_error("startup LIO graph readiness deadline; no silent drop");
+          return;
+        }
+        auto value=a;pending_lio_.pop_front();
+        traceStartup("release",value.first,w);
+        submitLio(value.first,value.second);++startup_released_;
+      }
+      if(startup_enqueued_>0)startup_gate_.finished=true;
+      return;
+    }
     while(!pending_lio_.empty()&&!history_.empty()&&pending_lio_.front().first+factor_delay_<=history_.back().first){
       auto a=pending_lio_.front();pending_lio_.pop_front();submitLio(a.first,a.second);
     }
@@ -586,6 +626,10 @@ class Estimator : public HolisticFusionRos2 {
   double anchor_window_=60.,last_reliable_fix_=-1.,last_reserved_fix_=-1.;
   Eigen::Matrix3d last_healthy_rotation_=Eigen::Matrix3d::Identity();
   bool reserve_fixes_=false,healthy_rotation_valid_=false,in_outage_=false,force_boundary_key_=false;
+  unified_fusion::StartupLioGate startup_gate_;
+  bool startup_gate_enabled_=false;
+  size_t startup_enqueued_=0,startup_released_=0;
+  std::ofstream startup_trace_;
   std::deque<std::pair<double,Pose>> pending_lio_;
   std::deque<Pending> pending_;std::deque<std::pair<double,Pose>> history_;std::deque<Pair> pairs_;
   rclcpp::Subscription<Odom>::SharedPtr odom_sub_;rclcpp::Subscription<Fix>::SharedPtr gnss_sub_;

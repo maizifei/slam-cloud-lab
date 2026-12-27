@@ -16,6 +16,9 @@ def write(p,q):Path(p).write_text(json.dumps(q,indent=2,allow_nan=False)+'\n')
 def row(ds,seq):return next(c for c in LOCK['cases'] if c['dataset']==ds and c['sequence']==seq)
 def runtime(a):
     a=read(a);b=read(HERE/'r2-runtime-binaries.json')
+    if os.environ.get('P2E_STARTUP_CANDIDATE')=='1':
+        c=read(ROOT/'candidate-build/runtime-binaries.json')
+        return a==c and a['executables']['super_lio_node']==b['executables']['super_lio_node'] and a['executables']['rtk_hf_estimator']!=b['executables']['rtk_hf_estimator'] and a['linked_objects']==b['linked_objects'] and len(a['linked_objects'])==147
     return a['executables']==b['executables'] and a['linked_objects']==b['linked_objects'] and len(a['linked_objects'])==147
 def fingerprint():
     m=read(VIEW/'input-manifest.json');f=next(k for k in m['files'] if k.startswith('sensors/') and k.endswith('.db3'));rtkr1.DB=f
