@@ -1,0 +1,52 @@
+name: V2 Prior Map B1
+run-name: V2 Prior Map · E01-A native build and D03-D05 admission
+on:
+  push:
+    branches: [experiment/v2-prior-map-benchmark]
+    paths: ['v2/prior_map_benchmark/request.json']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install PCL
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -y -qq --no-install-recommends install libpcl-dev > "$RUNNER_TEMP/packages.log"
+      - name: Compile K0 to K4 and test geometry
+        run: |
+          mkdir -p evidence
+          bash v2/prior_map_benchmark/build.sh 2>&1 | tee evidence/build.log
+          test -x "$RUNNER_TEMP/pm/match"
+          "$RUNNER_TEMP/pm/match" --self-test
+          cp "$RUNNER_TEMP/pm/match" evidence/match
+          ldd evidence/match > evidence/link.txt
+          dpkg-query -W 'libpcl*' libeigen3-dev g++ > evidence/packages.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e01-build
+          path: evidence
+          retention-days: 14
+  datasets:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 v2/prior_map_benchmark/probe.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-data-probes
+          path: evidence
+          retention-days: 14
+      - name: Check all three probes
+        run: python3 -c 'import json,pathlib; assert all(json.loads(pathlib.Path("evidence",k+".json").read_text())["passed"] for k in ["D03","D04","D05"])'
