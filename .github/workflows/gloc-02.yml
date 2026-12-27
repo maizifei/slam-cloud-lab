@@ -1,0 +1,180 @@
+name: GLoc-0C source admission + GLoc-2A real geometry pilot
+on:
+  push:
+    branches: [experiment/v2-gloc]
+    paths:
+      - 'v2/gloc2/**'
+      - '.github/workflows/gloc-02.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: gloc-02-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  OMP_NUM_THREADS: '2'
+  OPENBLAS_NUM_THREADS: '2'
+  MKL_NUM_THREADS: '2'
+  PYTHONUNBUFFERED: '1'
+jobs:
+  admission:
+    name: GLoc-0C ${{ matrix.dataset }}
+    runs-on: ubuntu-24.04
+    if: github.ref == 'refs/heads/experiment/v2-gloc'
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        dataset: [jeplo, koide-outdoor, koide-indoor]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install numeric and ROS2 SQLite CDR reader
+        run: python -m pip install 'numpy==1.26.4' 'scipy==1.13.1' 'rosbags==0.10.11' 'plyfile==1.1' requests
+      - name: Download complete selected source bags and qualify formats
+        run: |
+          df -h .
+          python v2/gloc2/data_sources.py '${{ matrix.dataset }}' "$RUNNER_TEMP/gloc-source" gloc-evidence gloc-data gloc-reference
+      - name: Preserve admission evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gloc-0c-${{ matrix.dataset }}-evidence
+          path: gloc-evidence/
+          if-no-files-found: warn
+          retention-days: 90
+      - name: Preserve compact blind geometry
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gloc-0c-${{ matrix.dataset }}-geometry
+          path: gloc-data/
+          if-no-files-found: warn
+          retention-days: 90
+      - name: Preserve evaluator-only reference
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gloc-0c-${{ matrix.dataset }}-evaluator-only
+          path: gloc-reference/
+          if-no-files-found: warn
+          retention-days: 90
+  prepare:
+    name: GLoc-2A0 immutable blind Construction case preparation
+    runs-on: ubuntu-24.04
+    if: github.ref == 'refs/heads/experiment/v2-gloc'
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify exact historical artifact provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import json,os,urllib.request
+          u='https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/artifacts/17985711753'
+          r=urllib.request.Request(u,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','User-Agent':'gloc2'})
+          with urllib.request.urlopen(r,timeout=30) as f:d=json.load(f)
+          assert d['id']==17985711753 and d['name']=='gloc-0a-construction-blind-xyz' and d['workflow_run']['id']==52133061098
+          assert d['digest']=='sha256:7f9a32322bc959b999b8342177afc639e685a3cc828a58fa7ede5b791fa10140' and not d['expired']
+          print('Verified immutable geometry-only artifact:',d['id'],d['digest'])
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52133061098
+          name: gloc-0a-construction-blind-xyz
+          path: restored
+      - run: python -m pip install 'numpy==1.26.4' 'scipy==1.13.1'
+      - name: Prepare map-only anchors and fixed point-disjoint witnesses
+        run: python v2/gloc2/prepare.py restored gloc-input gloc-witness
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gloc-2a-construction-input
+          path: gloc-input/
+          if-no-files-found: error
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gloc-2a-construction-witness
+          path: gloc-witness/
+          if-no-files-found: error
+          retention-days: 90
+  native:
+    name: GLoc-2A ${{ matrix.method }} real map
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        method: [bbs, sc-kiss, inlier, bev]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: gloc-2a-construction-input
+          path: gloc-input
+      - name: Native geometry-only map search (no witness or truth)
+        run: bash v2/gloc2/run_real.sh '${{ matrix.method }}' gloc-results gloc-input
+      - name: Preserve predictions and build evidence even on negative results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gloc-2a-${{ matrix.method }}-predictions
+          path: gloc-results/
+          if-no-files-found: warn
+          retention-days: 90
+  assess:
+    name: GLoc-2A5 independent process geometry witness scoring
+    needs: [prepare, native]
+    if: always() && needs.prepare.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: gloc-2a-construction-input
+          path: gloc-input
+      - uses: actions/download-artifact@v4
+        with:
+          name: gloc-2a-construction-witness
+          path: gloc-witness
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: gloc-2a-*-predictions
+          path: gloc-predictions
+          merge-multiple: false
+      - run: python -m pip install 'numpy==1.26.4' 'scipy==1.13.1'
+      - name: Score point-disjoint support (no independent GT)
+        run: python v2/gloc2/score.py gloc-input gloc-witness gloc-predictions gloc-scores
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gloc-2a-geometry-witness-evidence
+          path: gloc-scores/
+          if-no-files-found: warn
+          retention-days: 90
