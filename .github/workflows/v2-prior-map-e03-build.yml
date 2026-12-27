@@ -1,0 +1,31 @@
+name: V2 Prior Map E03 cascade
+run-name: V2 Prior Map · E03-B native NDT plus fine registration build
+on:
+  push:
+    branches: [experiment/v2-prior-map-benchmark]
+    paths: ['v2/prior_map_benchmark/e03_match.cpp']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install locked-family PCL and compile
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -y -qq --no-install-recommends install libpcl-dev > "$RUNNER_TEMP/install.log"
+          mkdir -p evidence/build
+          bash v2/prior_map_benchmark/e03_build.sh 2>&1 | tee evidence/build/build.log
+          "$RUNNER_TEMP/pm/match" --self-test
+          cp "$RUNNER_TEMP/pm/match" evidence/build/match
+          (cd evidence/build && sha256sum match > binary.sha256)
+          dpkg-query -W 'libpcl*' libeigen3-dev g++ > evidence/build/packages.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pm-e03-build
+          path: evidence/build
+          retention-days: 21
