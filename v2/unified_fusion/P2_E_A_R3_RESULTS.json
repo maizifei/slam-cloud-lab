@@ -1,0 +1,24 @@
+{
+  "stage": "P2-E-A-R3",
+  "run_id": 52084390561,
+  "head_sha": "af1c1b03b1fb932f7a5c7d443a4e4a3f7fec7dca",
+  "status": "blocked_before_adapter_build",
+  "failure_step": "Verify archived parent E-A-R2 runtime artifact",
+  "failure": "SHA-256 literal one-character transcription error (a2 vs a3); AssertionError in archived metadata precheck; ROS ABI/timer smoke passed. No new adapter build, no replays, no repeatability or accuracy conclusion.",
+  "build_evidence_artifact_id": 17965604573,
+  "build_evidence_digest": "sha256:8bc14061d6cfe4bef5cf807e0c9d2b185e55cddb0a18d6fb3b7187bd6f50a4bd",
+  "incorrect_digest": "sha256:876d220f8c5c96b433fe44722a5794a2b1646913cf303821baacbfaf82",
+  "verified_parent": {
+    "artifact_id": 17959789350,
+    "name": "p2ear2-common-runtime",
+    "digest": "sha256:876d220f8c5c96b433fe44722a5794a3fba4c2b1646913cf303821baacbfaf82",
+    "run_id": 52071501884,
+    "head_sha": "f9ceea0cb677dbe39b88fd71d42682efa22aba14",
+    "size_in_bytes": 10718170,
+    "expired": false
+  },
+  "verified_inner_files": 11,
+  "repair": "R3-R1 correct verified centralized artifact lock, assert explicit non-secret metadata identity and retain all inner checksum and binary receipts. Same source, two policies x3; no threshold/default/admission change.",
+  "promotion": false,
+  "acceptance": false
+}
