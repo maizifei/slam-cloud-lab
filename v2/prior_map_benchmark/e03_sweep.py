@@ -99,8 +99,9 @@ def grid():
     return g
 def bracket(screen):
     # Choose adjacent levels around the first loss of 80% raw-solver retention among
-    # that method's zero-success screen frames. This is a descriptive boundary, no gate tuning.
-    zero={r['ns'] for r in screen if r['axis']=='zero' and r['solver_good']}
+    # that method's zero-3D-success screen frames. This is a descriptive boundary, no gate tuning.
+    def full(r):return int(r['solver_good']) and math.hypot(float(r['xy_m']),float(r['z_m']))<=.15
+    zero={r['ns'] for r in screen if r['axis']=='zero' and full(r)}
     result={};cases=[('zero','zero',0)]
     for axis,levels in AXES.items():
         record=dict(zero_good=len(zero),rates=[],interval=None)
@@ -109,7 +110,7 @@ def bracket(screen):
             for level in levels:
                 branch=[r for r in screen if r['axis']==axis and json.loads(r['magnitude'])==level and r['ns'] in zero]
                 assert len(branch)==len(zero)
-                rate=sum(r['solver_good'] for r in branch)/len(zero)
+                rate=sum(full(r) for r in branch)/len(zero)
                 record['rates'].append([level,rate])
             for level,rate in record['rates']:
                 if rate<.8:
