@@ -1,0 +1,28 @@
+name: V2 Prior Map data
+run-name: V2 Prior Map · E02-A immutable development bags and clock audit
+on:
+  push:
+    branches: [experiment/v2-prior-map-benchmark]
+    paths: ['v2/prior_map_benchmark/data-request.json']
+permissions:
+  contents: read
+jobs:
+  admission:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        seq: [EIL_Mix, EIL_Box, hard01]
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: /usr/bin/python3 v2/prior_map_benchmark/bags.py ${{ matrix.seq }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-clock-${{ matrix.seq }}
+          path: evidence
+          retention-days: 21
