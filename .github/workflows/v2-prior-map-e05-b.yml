@@ -1,0 +1,68 @@
+name: V2 Prior Map E05 B
+run-name: V2 Prior Map · E05-B independent bounded matrix rescore
+on:
+  push:
+    branches: [experiment/v2-prior-map-benchmark]
+    paths: ['v2/prior_map_benchmark/evidence/e05/runs.json']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  rescore:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52186048676
+          pattern: pm-e05-bounded-*
+          path: ${{ runner.temp }}/native_raw
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52186926532
+          name: pm-e05-bounded-D03-K5V
+          path: ${{ runner.temp }}/retry
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52126537843
+          pattern: pm-e03-D03-K*
+          path: ${{ runner.temp }}/old_raw
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52127428992
+          pattern: pm-e03-D04-K*
+          path: ${{ runner.temp }}/old_raw
+      - name: Independent score and durable evidence recheck
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy > "$RUNNER_TEMP/install.log"
+          /usr/bin/python3 - <<'PY'
+          import os,pathlib as P
+          p=P.Path(os.environ['RUNNER_TEMP'])
+          for x in (p/'native_raw').iterdir():
+              _,_,_,ds,mode=x.name.split('-')
+              if (ds,mode)==('D03','K5V'):continue
+              d=p/'native'/ds/mode;d.parent.mkdir(exist_ok=True,parents=True);x.rename(d)
+          (p/'retry').rename(p/'native'/'D03'/'K5V')
+          for x in (p/'old_raw').iterdir():
+              _,_,ds,mode=x.name.split('-')
+              d=p/'old'/ds/mode;d.parent.mkdir(exist_ok=True,parents=True);x.rename(d)
+          PY
+          /usr/bin/python3 v2/prior_map_benchmark/test_e05.py
+          /usr/bin/python3 v2/prior_map_benchmark/e05_score.py "$RUNNER_TEMP/native" "$RUNNER_TEMP/old" evidence/e05-rescore
+          /usr/bin/python3 v2/prior_map_benchmark/e05_recheck.py evidence/e05-rescore/results.json "$RUNNER_TEMP/native" "$RUNNER_TEMP/recheck"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pm-e05-bounded-rescore
+          path: evidence/e05-rescore/results.json
+          retention-days: 21
