@@ -1,0 +1,1199 @@
+{
+  "stage": "P2-E-B1",
+  "run_id": 52117228547,
+  "summary_artifact": {
+    "artifact_id": 17986752678,
+    "digest": "sha256:7cd69789e55f9fbb3699b9bf8c3b64c6c72ae7198435dc7999128d635e64629c"
+  },
+  "scored": 13,
+  "passed": 12,
+  "unique_failure": "building01",
+  "building01": {
+    "original_failed_check": "no_lio_submission_loss_and_admission_accounted",
+    "summary": {
+      "lio_received": 15239,
+      "lio_submitted": 15235,
+      "gnss_submitted": 937,
+      "global_samples": 29271,
+      "heading_locked": true,
+      "gnss_seen": 1525,
+      "gnss_rejected": 13,
+      "gnss_waiting": 57,
+      "gnss_admitted": 1455,
+      "gnss_matched": 1454,
+      "strict_rejected": 0,
+      "gnss_nonmonotonic": 0,
+      "gnss_queue_drop": 0,
+      "gnss_pending_at_shutdown": 0,
+      "lio_pending_at_shutdown": 0,
+      "startup_lio_enqueued": 1,
+      "startup_lio_released": 1,
+      "startup_lio_finished": true
+    },
+    "historical_same_count_gap": true,
+    "first_hf_local_time": 1745722633.0060205,
+    "likely_first_unsupported_fix_time": 1745722633.0,
+    "hypothesis_not_terminal_trace_proven": true
+  },
+  "cases": [
+    {
+      "sequence": "construction_seq1",
+      "dataset": "rtk-slam",
+      "pass_case": true,
+      "structural_pass": true,
+      "historical_accuracy": {
+        "checks": [
+          {
+            "arm": "lio",
+            "metric": "rmse_3d_m",
+            "value": 0.31292918967423033,
+            "baseline": 0.3129245676542884,
+            "tolerance": 0.01564622838271442,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 4.6220199419466645e-06
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_horizontal_m",
+            "value": 0.22475724449249065,
+            "baseline": 0.22475191751160487,
+            "tolerance": 0.011237595875580243,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 5.326980885789201e-06
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_vertical_m",
+            "value": 0.21773575452440785,
+            "baseline": 0.21773461051582976,
+            "tolerance": 0.01088673052579149,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 1.1440085780911602e-06
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_3d_m",
+            "value": 0.2942637096410353,
+            "baseline": 0.29426806310368986,
+            "tolerance": 0.014713403155184494,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": -4.353462654538287e-06
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_horizontal_m",
+            "value": 0.14337941861441472,
+            "baseline": 0.14338466582081769,
+            "tolerance": 0.01,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": -5.247206402964055e-06
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_vertical_m",
+            "value": 0.2569697903051951,
+            "baseline": 0.2569718478165451,
+            "tolerance": 0.012848592390827255,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": -2.0575113499621267e-06
+          }
+        ],
+        "exact_sample_count": true,
+        "passed": true,
+        "lio_symmetric_pass": true,
+        "hf_non_regression_pass": true,
+        "fusion_beats_lio": {
+          "rmse_3d_m": true,
+          "rmse_horizontal_m": true,
+          "rmse_vertical_m": false
+        }
+      },
+      "policy": "causal_report_history",
+      "covariance_trace_pass": true,
+      "continuity_global": {
+        "samples": 14398,
+        "max_m": 0.04016397967977203,
+        "max_time_s": 1764589778.5278184,
+        "p95_m": 0.00919844171419701,
+        "p99_m": 0.012653502618712899,
+        "rms_m": 0.004922932594154807
+      }
+    },
+    {
+      "sequence": "construction_seq2",
+      "dataset": "rtk-slam",
+      "pass_case": true,
+      "structural_pass": true,
+      "historical_accuracy": {
+        "checks": [
+          {
+            "arm": "lio",
+            "metric": "rmse_3d_m",
+            "value": 0.2842440686120824,
+            "baseline": 0.2846353250582062,
+            "tolerance": 0.01423176625291031,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": -0.00039125644612381105
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_horizontal_m",
+            "value": 0.23960922111540975,
+            "baseline": 0.24008057231344068,
+            "tolerance": 0.012004028615672034,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": -0.0004713511980309337
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_vertical_m",
+            "value": 0.15291210448364406,
+            "baseline": 0.15290057903304843,
+            "tolerance": 0.01,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 1.1525450595628595e-05
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_3d_m",
+            "value": 0.13937486493155113,
+            "baseline": 0.13942804808615714,
+            "tolerance": 0.01,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": -5.3183154606006866e-05
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_horizontal_m",
+            "value": 0.06857030842631037,
+            "baseline": 0.06859135263304149,
+            "tolerance": 0.01,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": -2.1044206731116177e-05
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_vertical_m",
+            "value": 0.12134028917473696,
+            "baseline": 0.12138948445843857,
+            "tolerance": 0.01,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": -4.919528370160575e-05
+          }
+        ],
+        "exact_sample_count": true,
+        "passed": true,
+        "lio_symmetric_pass": true,
+        "hf_non_regression_pass": true,
+        "fusion_beats_lio": {
+          "rmse_3d_m": true,
+          "rmse_horizontal_m": true,
+          "rmse_vertical_m": true
+        }
+      },
+      "policy": "causal_report_history",
+      "covariance_trace_pass": true,
+      "continuity_global": {
+        "samples": 11443,
+        "max_m": 0.04583133293954787,
+        "max_time_s": 1764590942.681446,
+        "p95_m": 0.010560669646078222,
+        "p99_m": 0.01464566070496551,
+        "rms_m": 0.005446629775748365
+      }
+    },
+    {
+      "sequence": "stadtgarten_seq1",
+      "dataset": "rtk-slam",
+      "pass_case": true,
+      "structural_pass": true,
+      "historical_accuracy": {
+        "checks": [
+          {
+            "arm": "lio",
+            "metric": "rmse_3d_m",
+            "value": 1.1352038336320311,
+            "baseline": 1.1350458778228751,
+            "tolerance": 0.05675229389114376,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 0.00015795580915600738
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_horizontal_m",
+            "value": 1.1037420263101305,
+            "baseline": 1.103579459214126,
+            "tolerance": 0.0551789729607063,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 0.0001625670960045955
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_vertical_m",
+            "value": 0.2654077678774065,
+            "baseline": 0.26540821758822575,
+            "tolerance": 0.013270410879411288,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": -4.497108192502708e-07
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_3d_m",
+            "value": 0.7421752559269837,
+            "baseline": 0.7303513513703641,
+            "tolerance": 0.036517567568518206,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 0.011823904556619635
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_horizontal_m",
+            "value": 0.7203096387475683,
+            "baseline": 0.7097771529966106,
+            "tolerance": 0.03548885764983053,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 0.010532485750957665
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_vertical_m",
+            "value": 0.17882431276991248,
+            "baseline": 0.17213218621903134,
+            "tolerance": 0.01,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 0.006692126550881139
+          }
+        ],
+        "exact_sample_count": true,
+        "passed": true,
+        "lio_symmetric_pass": true,
+        "hf_non_regression_pass": true,
+        "fusion_beats_lio": {
+          "rmse_3d_m": true,
+          "rmse_horizontal_m": true,
+          "rmse_vertical_m": true
+        }
+      },
+      "policy": "causal_report_history",
+      "covariance_trace_pass": true,
+      "continuity_global": {
+        "samples": 31588,
+        "max_m": 1.003428273236904,
+        "max_time_s": 1762268488.9626818,
+        "p95_m": 0.010290945591396266,
+        "p99_m": 0.018197003305943284,
+        "rms_m": 0.00901090495118746
+      }
+    },
+    {
+      "sequence": "stadtgarten_seq2",
+      "dataset": "rtk-slam",
+      "pass_case": true,
+      "structural_pass": true,
+      "historical_accuracy": {
+        "checks": [
+          {
+            "arm": "lio",
+            "metric": "rmse_3d_m",
+            "value": 1.7852701702142202,
+            "baseline": 1.7857859745750582,
+            "tolerance": 0.08928929872875291,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": -0.0005158043608379792
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_horizontal_m",
+            "value": 0.9358014498063496,
+            "baseline": 0.9368013566137297,
+            "tolerance": 0.046840067830686484,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": -0.0009999068073800466
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_vertical_m",
+            "value": 1.5203503633034872,
+            "baseline": 1.5203403451976356,
+            "tolerance": 0.07601701725988179,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 1.0018105851550274e-05
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_3d_m",
+            "value": 0.8500949000135217,
+            "baseline": 0.8501043230102667,
+            "tolerance": 0.042505216150513336,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": -9.422996745001022e-06
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_horizontal_m",
+            "value": 0.7904488523224296,
+            "baseline": 0.7904586444662133,
+            "tolerance": 0.039522932223310665,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": -9.792143783715623e-06
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_vertical_m",
+            "value": 0.31281296471078884,
+            "baseline": 0.3128138286415429,
+            "tolerance": 0.015640691432077147,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": -8.639307540470043e-07
+          }
+        ],
+        "exact_sample_count": true,
+        "passed": true,
+        "lio_symmetric_pass": true,
+        "hf_non_regression_pass": true,
+        "fusion_beats_lio": {
+          "rmse_3d_m": true,
+          "rmse_horizontal_m": true,
+          "rmse_vertical_m": true
+        }
+      },
+      "policy": "causal_report_history",
+      "covariance_trace_pass": true,
+      "continuity_global": {
+        "samples": 16787,
+        "max_m": 1.5436649498676946,
+        "max_time_s": 1762269944.227594,
+        "p95_m": 0.010048415598355445,
+        "p99_m": 0.020702064174503394,
+        "rms_m": 0.01330961132862843
+      }
+    },
+    {
+      "sequence": "06_1128_outdoor_campus",
+      "dataset": "msn-de",
+      "pass_case": true,
+      "structural_pass": true,
+      "historical_accuracy": {
+        "checks": [
+          {
+            "arm": "lio",
+            "metric": "rmse_3d_m",
+            "value": 2.9630616036240136,
+            "baseline": 2.9632628469645477,
+            "tolerance": 0.1481631423482274,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": -0.000201243340534063
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_horizontal_m",
+            "value": 1.7303127020830513,
+            "baseline": 1.7306264616797749,
+            "tolerance": 0.08653132308398875,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": -0.0003137595967235285
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_vertical_m",
+            "value": 2.4053590209947795,
+            "baseline": 2.405381206863931,
+            "tolerance": 0.12026906034319657,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": -2.218586915159193e-05
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_3d_m",
+            "value": 0.8832996189069879,
+            "baseline": 0.8760019400453934,
+            "tolerance": 0.043800097002269674,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 0.007297678861594492
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_horizontal_m",
+            "value": 0.8651610769269225,
+            "baseline": 0.8593018178812063,
+            "tolerance": 0.042965090894060316,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 0.005859259045716159
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_vertical_m",
+            "value": 0.17808573141012127,
+            "baseline": 0.1702344992924387,
+            "tolerance": 0.01,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 0.007851232117682572
+          }
+        ],
+        "exact_sample_count": true,
+        "passed": true,
+        "lio_symmetric_pass": true,
+        "hf_non_regression_pass": true,
+        "fusion_beats_lio": {
+          "rmse_3d_m": true,
+          "rmse_horizontal_m": true,
+          "rmse_vertical_m": true
+        }
+      },
+      "policy": "causal_report_history",
+      "covariance_trace_pass": true,
+      "continuity_global": {
+        "samples": 11639,
+        "max_m": 0.2714994061435345,
+        "max_time_s": 1732781607.209829,
+        "p95_m": 0.007348459818728936,
+        "p99_m": 0.02597791304214052,
+        "rms_m": 0.007923780901564563
+      }
+    },
+    {
+      "sequence": "parking00",
+      "dataset": "i2nav-robot",
+      "pass_case": true,
+      "structural_pass": true,
+      "historical_accuracy": {
+        "checks": [
+          {
+            "arm": "lio",
+            "metric": "rmse_3d_m",
+            "value": 1.183758345016916,
+            "baseline": 1.183758345016916,
+            "tolerance": 0.0591879172508458,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 0.0
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_horizontal_m",
+            "value": 1.0486418026299449,
+            "baseline": 1.0486418026299449,
+            "tolerance": 0.052432090131497244,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 0.0
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_vertical_m",
+            "value": 0.5492123352349318,
+            "baseline": 0.5492123352349318,
+            "tolerance": 0.027460616761746593,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 0.0
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_3d_m",
+            "value": 0.5970132746538155,
+            "baseline": 0.6080051394626252,
+            "tolerance": 0.030400256973131264,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": -0.01099186480880976
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_horizontal_m",
+            "value": 0.5257966656428231,
+            "baseline": 0.538467225526572,
+            "tolerance": 0.026923361276328602,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": -0.012670559883748878
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_vertical_m",
+            "value": 0.2827767962753689,
+            "baseline": 0.28235314173333054,
+            "tolerance": 0.014117657086666527,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 0.0004236545420383542
+          }
+        ],
+        "exact_sample_count": true,
+        "passed": true,
+        "lio_symmetric_pass": true,
+        "hf_non_regression_pass": true,
+        "fusion_beats_lio": {
+          "rmse_3d_m": true,
+          "rmse_horizontal_m": true,
+          "rmse_vertical_m": true
+        }
+      },
+      "policy": "legacy_latest",
+      "covariance_trace_pass": null,
+      "continuity_global": {
+        "samples": 22953,
+        "max_m": 0.9946529992880644,
+        "max_time_s": 1745897188.0231001,
+        "p95_m": 0.00817500486339121,
+        "p99_m": 0.0169155137467551,
+        "rms_m": 0.011794535327023892
+      }
+    },
+    {
+      "sequence": "street02",
+      "dataset": "i2nav-robot",
+      "pass_case": true,
+      "structural_pass": true,
+      "historical_accuracy": {
+        "checks": [
+          {
+            "arm": "lio",
+            "metric": "rmse_3d_m",
+            "value": 17.810982796301538,
+            "baseline": 17.810982796301538,
+            "tolerance": 0.8905491398150769,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 0.0
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_horizontal_m",
+            "value": 14.468458700722413,
+            "baseline": 14.468458700722413,
+            "tolerance": 0.7234229350361208,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 0.0
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_vertical_m",
+            "value": 10.387242704184745,
+            "baseline": 10.387242704184745,
+            "tolerance": 0.5193621352092372,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 0.0
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_3d_m",
+            "value": 0.34273837806317126,
+            "baseline": 0.3462635074151336,
+            "tolerance": 0.017313175370756682,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": -0.003525129351962364
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_horizontal_m",
+            "value": 0.29555536619015826,
+            "baseline": 0.29952949376093296,
+            "tolerance": 0.01497647468804665,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": -0.003974127570774699
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_vertical_m",
+            "value": 0.17354141094728592,
+            "baseline": 0.17372535489890228,
+            "tolerance": 0.01,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": -0.000183943951616361
+          }
+        ],
+        "exact_sample_count": true,
+        "passed": true,
+        "lio_symmetric_pass": true,
+        "hf_non_regression_pass": true,
+        "fusion_beats_lio": {
+          "rmse_3d_m": true,
+          "rmse_horizontal_m": true,
+          "rmse_vertical_m": true
+        }
+      },
+      "policy": "legacy_latest",
+      "covariance_trace_pass": null,
+      "continuity_global": {
+        "samples": 28737,
+        "max_m": 0.09099310907400988,
+        "max_time_s": 1745824116.1134033,
+        "p95_m": 0.009669558874329975,
+        "p99_m": 0.020974616495159363,
+        "rms_m": 0.006433937918972026
+      }
+    },
+    {
+      "sequence": "building00",
+      "dataset": "i2nav-robot",
+      "pass_case": true,
+      "structural_pass": true,
+      "historical_accuracy": {
+        "checks": [
+          {
+            "arm": "lio",
+            "metric": "rmse_3d_m",
+            "value": 8.181415090057424,
+            "baseline": 8.181415090057424,
+            "tolerance": 0.4090707545028712,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 0.0
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_horizontal_m",
+            "value": 7.718373700414323,
+            "baseline": 7.718373700414323,
+            "tolerance": 0.38591868502071613,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 0.0
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_vertical_m",
+            "value": 2.7133485394567054,
+            "baseline": 2.7133485394567054,
+            "tolerance": 0.13566742697283526,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 0.0
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_3d_m",
+            "value": 2.230606817666925,
+            "baseline": 2.2240427389013115,
+            "tolerance": 0.11120213694506559,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 0.006564078765613601
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_horizontal_m",
+            "value": 0.9896936979316069,
+            "baseline": 0.9849867423724075,
+            "tolerance": 0.049249337118620375,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 0.004706955559199422
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_vertical_m",
+            "value": 1.9990280536542324,
+            "baseline": 1.9940329038935742,
+            "tolerance": 0.09970164519467872,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 0.00499514976065818
+          }
+        ],
+        "exact_sample_count": true,
+        "passed": true,
+        "lio_symmetric_pass": true,
+        "hf_non_regression_pass": true,
+        "fusion_beats_lio": {
+          "rmse_3d_m": true,
+          "rmse_horizontal_m": true,
+          "rmse_vertical_m": true
+        }
+      },
+      "policy": "legacy_latest",
+      "covariance_trace_pass": null,
+      "continuity_global": {
+        "samples": 23789,
+        "max_m": 0.5459643917577589,
+        "max_time_s": 1745721658.1141322,
+        "p95_m": 0.011008958677780319,
+        "p99_m": 0.05704591727092859,
+        "rms_m": 0.014094991724779845
+      }
+    },
+    {
+      "sequence": "building01",
+      "dataset": "i2nav-robot",
+      "pass_case": false,
+      "structural_pass": false,
+      "historical_accuracy": {
+        "checks": [
+          {
+            "arm": "lio",
+            "metric": "rmse_3d_m",
+            "value": 2.9690159455144793,
+            "baseline": 2.9690159455144793,
+            "tolerance": 0.14845079727572397,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 0.0
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_horizontal_m",
+            "value": 1.87691689705994,
+            "baseline": 1.87691689705994,
+            "tolerance": 0.093845844852997,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 0.0
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_vertical_m",
+            "value": 2.3004866107521957,
+            "baseline": 2.3004866107521957,
+            "tolerance": 0.1150243305376098,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 0.0
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_3d_m",
+            "value": 0.6366613599189791,
+            "baseline": 0.6393726574823723,
+            "tolerance": 0.031968632874118615,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": -0.002711297563393167
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_horizontal_m",
+            "value": 0.4684079661480457,
+            "baseline": 0.47256808912757975,
+            "tolerance": 0.02362840445637899,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": -0.004160122979534053
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_vertical_m",
+            "value": 0.4311979411626813,
+            "baseline": 0.4306701710989266,
+            "tolerance": 0.021533508554946332,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 0.0005277700637547067
+          }
+        ],
+        "exact_sample_count": true,
+        "passed": true,
+        "lio_symmetric_pass": true,
+        "hf_non_regression_pass": true,
+        "fusion_beats_lio": {
+          "rmse_3d_m": true,
+          "rmse_horizontal_m": true,
+          "rmse_vertical_m": true
+        }
+      },
+      "policy": "legacy_latest",
+      "covariance_trace_pass": null,
+      "continuity_global": {
+        "samples": 29269,
+        "max_m": 0.6680048799051979,
+        "max_time_s": 1745723596.0634103,
+        "p95_m": 0.007337042390130274,
+        "p99_m": 0.021016899288285783,
+        "rms_m": 0.009576979297367321
+      }
+    },
+    {
+      "sequence": "building02",
+      "dataset": "i2nav-robot",
+      "pass_case": true,
+      "structural_pass": true,
+      "historical_accuracy": {
+        "checks": [
+          {
+            "arm": "lio",
+            "metric": "rmse_3d_m",
+            "value": 25.096295382543467,
+            "baseline": 25.096295382543467,
+            "tolerance": 1.2548147691271734,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 0.0
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_horizontal_m",
+            "value": 23.61404740305477,
+            "baseline": 23.61404740305477,
+            "tolerance": 1.1807023701527386,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 0.0
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_vertical_m",
+            "value": 8.497105811636981,
+            "baseline": 8.497105811636981,
+            "tolerance": 0.42485529058184907,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 0.0
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_3d_m",
+            "value": 1.2357540169926915,
+            "baseline": 1.2267675342440574,
+            "tolerance": 0.06133837671220287,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 0.008986482748634117
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_horizontal_m",
+            "value": 1.1269552014225175,
+            "baseline": 1.1164522347995178,
+            "tolerance": 0.055822611739975894,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 0.010502966622999654
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_vertical_m",
+            "value": 0.5070108130013667,
+            "baseline": 0.5084220594018384,
+            "tolerance": 0.02542110297009192,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": -0.001411246400471633
+          }
+        ],
+        "exact_sample_count": true,
+        "passed": true,
+        "lio_symmetric_pass": true,
+        "hf_non_regression_pass": true,
+        "fusion_beats_lio": {
+          "rmse_3d_m": true,
+          "rmse_horizontal_m": true,
+          "rmse_vertical_m": true
+        }
+      },
+      "policy": "legacy_latest",
+      "covariance_trace_pass": null,
+      "continuity_global": {
+        "samples": 35621,
+        "max_m": 0.8319616429402893,
+        "max_time_s": 1745894175.067165,
+        "p95_m": 0.014408994007688443,
+        "p99_m": 0.031097389008706598,
+        "rms_m": 0.013935671067177068
+      }
+    },
+    {
+      "sequence": "playground00",
+      "dataset": "i2nav-robot",
+      "pass_case": true,
+      "structural_pass": true,
+      "historical_accuracy": {
+        "checks": [
+          {
+            "arm": "lio",
+            "metric": "rmse_3d_m",
+            "value": 4.523523067343331,
+            "baseline": 4.523523067343331,
+            "tolerance": 0.22617615336716657,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 0.0
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_horizontal_m",
+            "value": 4.065790135208635,
+            "baseline": 4.065790135208635,
+            "tolerance": 0.20328950676043178,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 0.0
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_vertical_m",
+            "value": 1.9828291699557383,
+            "baseline": 1.9828291699557383,
+            "tolerance": 0.09914145849778692,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 0.0
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_3d_m",
+            "value": 0.2127961898149842,
+            "baseline": 0.21330525833825847,
+            "tolerance": 0.010665262916912924,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": -0.0005090685232742864
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_horizontal_m",
+            "value": 0.06608156174317573,
+            "baseline": 0.0684290015150518,
+            "tolerance": 0.01,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": -0.0023474397718760698
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_vertical_m",
+            "value": 0.20227566733880184,
+            "baseline": 0.20203119805219247,
+            "tolerance": 0.010101559902609624,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 0.0002444692866093723
+          }
+        ],
+        "exact_sample_count": true,
+        "passed": true,
+        "lio_symmetric_pass": true,
+        "hf_non_regression_pass": true,
+        "fusion_beats_lio": {
+          "rmse_3d_m": true,
+          "rmse_horizontal_m": true,
+          "rmse_vertical_m": true
+        }
+      },
+      "policy": "legacy_latest",
+      "covariance_trace_pass": null,
+      "continuity_global": {
+        "samples": 25391,
+        "max_m": 0.048153464736436224,
+        "max_time_s": 1745306109.1046934,
+        "p95_m": 0.009085418331424806,
+        "p99_m": 0.014209256134933564,
+        "rms_m": 0.005236186620224592
+      }
+    },
+    {
+      "sequence": "street00",
+      "dataset": "i2nav-robot",
+      "pass_case": true,
+      "structural_pass": true,
+      "historical_accuracy": {
+        "checks": [
+          {
+            "arm": "lio",
+            "metric": "rmse_3d_m",
+            "value": 11.157045858588608,
+            "baseline": 11.157045858588608,
+            "tolerance": 0.5578522929294304,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 0.0
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_horizontal_m",
+            "value": 10.979531470481701,
+            "baseline": 10.979531470481701,
+            "tolerance": 0.5489765735240851,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 0.0
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_vertical_m",
+            "value": 1.9823120287561136,
+            "baseline": 1.9823120287561136,
+            "tolerance": 0.09911560143780568,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 0.0
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_3d_m",
+            "value": 0.23204684714873694,
+            "baseline": 0.23408065539334147,
+            "tolerance": 0.011704032769667074,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": -0.002033808244604529
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_horizontal_m",
+            "value": 0.14808867096092554,
+            "baseline": 0.15110532652802844,
+            "tolerance": 0.01,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": -0.0030166555671028994
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_vertical_m",
+            "value": 0.17864905486650642,
+            "baseline": 0.17877621073351507,
+            "tolerance": 0.01,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": -0.00012715586700864923
+          }
+        ],
+        "exact_sample_count": true,
+        "passed": true,
+        "lio_symmetric_pass": true,
+        "hf_non_regression_pass": true,
+        "fusion_beats_lio": {
+          "rmse_3d_m": true,
+          "rmse_horizontal_m": true,
+          "rmse_vertical_m": true
+        }
+      },
+      "policy": "legacy_latest",
+      "covariance_trace_pass": null,
+      "continuity_global": {
+        "samples": 26775,
+        "max_m": 0.06483619904682285,
+        "max_time_s": 1745808838.062093,
+        "p95_m": 0.009081516584346932,
+        "p99_m": 0.015552002647915666,
+        "rms_m": 0.005796238625751496
+      }
+    },
+    {
+      "sequence": "street01",
+      "dataset": "i2nav-robot",
+      "pass_case": true,
+      "structural_pass": true,
+      "historical_accuracy": {
+        "checks": [
+          {
+            "arm": "lio",
+            "metric": "rmse_3d_m",
+            "value": 16.709419992938674,
+            "baseline": 16.709419992938674,
+            "tolerance": 0.8354709996469337,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 0.0
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_horizontal_m",
+            "value": 13.542717233581149,
+            "baseline": 13.542717233581149,
+            "tolerance": 0.6771358616790575,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 0.0
+          },
+          {
+            "arm": "lio",
+            "metric": "rmse_vertical_m",
+            "value": 9.787723250668812,
+            "baseline": 9.787723250668812,
+            "tolerance": 0.4893861625334406,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 0.0
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_3d_m",
+            "value": 0.34490540083061344,
+            "baseline": 0.3345368341657297,
+            "tolerance": 0.016726841708286488,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 0.010368566664883727
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_horizontal_m",
+            "value": 0.32563544449351806,
+            "baseline": 0.3146986777081858,
+            "tolerance": 0.01573493388540929,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 0.01093676678533223
+          },
+          {
+            "arm": "hf",
+            "metric": "rmse_vertical_m",
+            "value": 0.1136718646439611,
+            "baseline": 0.11348848250967286,
+            "tolerance": 0.01,
+            "pass_metric": true,
+            "non_regression": true,
+            "delta": 0.00018338213428824301
+          }
+        ],
+        "exact_sample_count": true,
+        "passed": true,
+        "lio_symmetric_pass": true,
+        "hf_non_regression_pass": true,
+        "fusion_beats_lio": {
+          "rmse_3d_m": true,
+          "rmse_horizontal_m": true,
+          "rmse_vertical_m": true
+        }
+      },
+      "policy": "legacy_latest",
+      "covariance_trace_pass": null,
+      "continuity_global": {
+        "samples": 24649,
+        "max_m": 0.1515973879145524,
+        "max_time_s": 1745822667.0752614,
+        "p95_m": 0.00872899759995531,
+        "p99_m": 0.021688496591411106,
+        "rms_m": 0.006345160685674487
+      }
+    }
+  ],
+  "full_17_case_admission": false,
+  "promotion": false
+}
