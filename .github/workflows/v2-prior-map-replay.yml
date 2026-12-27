@@ -1,0 +1,81 @@
+name: V2 Prior Map Replay
+run-name: V2 Prior Map · E01-B fixed-seed CPU sweep
+on:
+  push:
+    branches: [experiment/v2-prior-map-benchmark]
+    paths: ['v2/prior_map_benchmark/replay-request.json']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  paired:
+    name: D01 K0-K4 plus Huber ablation on one CPU
+    timeout-minutes: 40
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52080610641
+          name: pm-e01-build
+          path: ${{ runner.temp }}/pm
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51068330665
+          name: v2-p09b2r-map-full
+          path: ${{ runner.temp }}/raw/full
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51009202693
+          name: v2-p1-07-a2-c0-b3-c1-full-source-attempt-1
+          path: ${{ runner.temp }}/raw/source
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51068330665
+          name: v2-p09b2r-live-query
+          path: ${{ runner.temp }}/raw/query
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51068330665
+          name: v2-p09b2r-native-full
+          path: ${{ runner.temp }}/raw/full_native
+      - name: Install only runtime packages and validate native executable
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq -y --no-install-recommends install libpcl-io1.14 libpcl-registration1.14 libpcl-filters1.14 python3-scipy python3-numpy > "$RUNNER_TEMP/install.log"
+          chmod +x "$RUNNER_TEMP/pm/match"
+          mkdir -p evidence/rep1
+          sha256sum "$RUNNER_TEMP/pm/match"
+          lscpu > evidence/rep1/cpu.txt
+          dpkg-query -W 'libpcl*' python3-numpy python3-scipy > evidence/rep1/packages.txt
+      - name: Trial 1 · 566 frames per algorithm and 128 controlled perturbations
+        run: /usr/bin/python3 -u v2/prior_map_benchmark/run.py "$RUNNER_TEMP/raw" "$RUNNER_TEMP/pm" evidence/rep1 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e01-rep1
+          path: evidence/rep1
+          retention-days: 21
+      - name: Trial 2 · 566 frames per algorithm
+        run: /usr/bin/python3 -u v2/prior_map_benchmark/run.py "$RUNNER_TEMP/raw" "$RUNNER_TEMP/pm" evidence/rep2 2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e01-rep2
+          path: evidence/rep2
+          retention-days: 21
+      - name: Trial 3 · 566 frames per algorithm
+        run: /usr/bin/python3 -u v2/prior_map_benchmark/run.py "$RUNNER_TEMP/raw" "$RUNNER_TEMP/pm" evidence/rep3 3
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e01-rep3
+          path: evidence/rep3
+          retention-days: 21
