@@ -1,0 +1,37 @@
+name: V2 Prior Map E03 fixture
+run-name: V2 Prior Map · E03-A sparse E02 fixtures and new cascade build
+on:
+  push:
+    branches: [experiment/v2-prior-map-benchmark]
+    paths: ['v2/prior_map_benchmark/e03-request.json']
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 32
+    strategy:
+      fail-fast: false
+      matrix:
+        dataset: [D03, D04]
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get -qq update
+          sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy > "$RUNNER_TEMP/install.log"
+          /usr/bin/python3 -u v2/prior_map_benchmark/e03_prepare.py ${{ matrix.dataset }} "$RUNNER_TEMP/fixture"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pm-e03-fixture-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/fixture/fixture
+          retention-days: 21
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pm-e03-reference-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/fixture/reference
+          retention-days: 21
