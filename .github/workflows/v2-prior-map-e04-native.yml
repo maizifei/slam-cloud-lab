@@ -1,0 +1,82 @@
+name: V2 Prior Map E04 native
+run-name: V2 Prior Map · E04-B integrity stress and wrong-lock matrix
+on:
+  push:
+    branches: [experiment/v2-prior-map-benchmark]
+    paths: ['v2/prior_map_benchmark/e04-run.json']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  stress:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        dataset: [D01, D03, D04]
+        mode: [K0, K1, K2, K3, K4]
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      OMP_DYNAMIC: 'FALSE'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        if: matrix.dataset == 'D01'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52132634157
+          name: pm-e04-fixture-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/fixture/fixture
+      - uses: actions/download-artifact@v4
+        if: matrix.dataset != 'D01'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52126146165
+          name: pm-e03-fixture-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/fixture/fixture
+      - uses: actions/download-artifact@v4
+        if: matrix.dataset == 'D01'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52132634157
+          name: pm-e04-reference-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/fixture/reference
+      - uses: actions/download-artifact@v4
+        if: matrix.dataset != 'D01'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52126146165
+          name: pm-e03-reference-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/fixture/reference
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52132634157
+          name: pm-e04-manifest-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/frozen
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52126251615
+          name: pm-e03-build
+          path: ${{ runner.temp }}/bin
+      - name: Runtime and binary identity
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -y -qq --no-install-recommends install libpcl-io1.14 libpcl-registration1.14 libpcl-filters1.14 python3-numpy python3-scipy > "$RUNNER_TEMP/install.log"
+          chmod +x "$RUNNER_TEMP/bin/match"
+          (cd "$RUNNER_TEMP/bin" && sha256sum -c binary.sha256)
+          "$RUNNER_TEMP/bin/match" --self-test
+      - name: Match every frozen geometry case
+        run: /usr/bin/python3 -u v2/prior_map_benchmark/e04_native.py ${{ matrix.dataset }} ${{ matrix.mode }} "$RUNNER_TEMP/fixture" "$RUNNER_TEMP/bin/match" "$RUNNER_TEMP/frozen" evidence/e04
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pm-e04-${{ matrix.dataset }}-${{ matrix.mode }}
+          path: evidence/e04
+          retention-days: 21
