@@ -1,0 +1,1086 @@
+{
+  "stage": "P2-C2-A-R2",
+  "profile": "i2nav_1hz_legacy",
+  "rate": 1,
+  "cases": {
+    "parking00": {
+      "expected_n": 10909,
+      "historical_metrics": [
+        {
+          "arm": "lio",
+          "metric": "rmse_3d_m",
+          "baseline": 1.183758,
+          "tolerance": 0.05918790000000001
+        },
+        {
+          "arm": "lio",
+          "metric": "rmse_horizontal_m",
+          "baseline": 1.048642,
+          "tolerance": 0.05243210000000001
+        },
+        {
+          "arm": "lio",
+          "metric": "rmse_vertical_m",
+          "baseline": 0.549212,
+          "tolerance": 0.0274606
+        },
+        {
+          "arm": "hf",
+          "metric": "rmse_3d_m",
+          "baseline": 0.608005,
+          "tolerance": 0.030400250000000004
+        },
+        {
+          "arm": "hf",
+          "metric": "rmse_horizontal_m",
+          "baseline": 0.538467,
+          "tolerance": 0.026923350000000002
+        },
+        {
+          "arm": "hf",
+          "metric": "rmse_vertical_m",
+          "baseline": 0.282353,
+          "tolerance": 0.014117650000000002
+        }
+      ],
+      "historical_summary": {
+        "lio_received": 12234,
+        "lio_submitted": 12230,
+        "gnss_submitted": 737,
+        "global_samples": 22955,
+        "heading_locked": true,
+        "gnss_seen": 1224,
+        "gnss_rejected": 0,
+        "gnss_waiting": 4,
+        "gnss_admitted": 1220,
+        "gnss_matched": 1220,
+        "strict_rejected": 0,
+        "gnss_nonmonotonic": 0,
+        "gnss_queue_drop": 0,
+        "gnss_pending_at_shutdown": 0,
+        "lio_pending_at_shutdown": 0
+      },
+      "historical_adapter_params": {
+        "adapter": {
+          "align_sigma": [
+            0.05,
+            0.05,
+            0.1,
+            0.3,
+            0.3,
+            0.5
+          ],
+          "antenna": [
+            -0.010551002630613999,
+            0.047601323343888495,
+            0.24981447889489145
+          ],
+          "base": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "fallback_sigma": [
+            1.0,
+            1.0,
+            2.0
+          ],
+          "gnss_gate_profile": "i2nav_1hz_legacy",
+          "gnss_huber": 3.0,
+          "gnss_quality_mode": "recovery",
+          "gnss_rate_hz": 1.0,
+          "lio_huber": 3.0,
+          "max_dt": 0.035,
+          "max_rmse": 0.6,
+          "max_yaw_delta_deg": 12.0,
+          "min_samples": 10,
+          "min_sigma": [
+            0.1,
+            0.1,
+            0.3
+          ],
+          "min_span": 5.0,
+          "pose_sigma": [
+            0.03,
+            0.03,
+            0.03,
+            0.1,
+            0.1,
+            0.15
+          ],
+          "recovery": 2,
+          "walk": [
+            0.005,
+            0.005,
+            0.01,
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "common_params": {
+          "logLatencyAndUpdateDurationToMemory": false,
+          "logRealTimeStateToMemory": false,
+          "odomNotJumpAtStart": false,
+          "verbosity": 0
+        },
+        "extrinsics": {
+          "baseLinkFrame": "base_center",
+          "imuFrame": "imu",
+          "initializeZeroYawAndPositionOfFrame": "imu",
+          "odomFrame": "hf_odom",
+          "worldFrame": "hf_world"
+        },
+        "name_ids": {
+          "referenceFrameAligned": "_holistic_fusion_aligned",
+          "sensorFrameCorrected": "_corrected"
+        }
+      },
+      "historical_artifact_id": 17901517362,
+      "historical_artifact_sha256": "53de88a36c9d01c4736fa494fe896922c6da42924539d91e335b0b4315e09ae3",
+      "known_previous_association_excess_ms": null
+    },
+    "building00": {
+      "expected_n": 11539,
+      "historical_metrics": [
+        {
+          "arm": "lio",
+          "metric": "rmse_3d_m",
+          "baseline": 8.181415090057424,
+          "tolerance": 0.4090707545028712
+        },
+        {
+          "arm": "lio",
+          "metric": "rmse_horizontal_m",
+          "baseline": 7.718373700414323,
+          "tolerance": 0.38591868502071613
+        },
+        {
+          "arm": "lio",
+          "metric": "rmse_vertical_m",
+          "baseline": 2.7133485394567054,
+          "tolerance": 0.13566742697283526
+        },
+        {
+          "arm": "hf",
+          "metric": "rmse_3d_m",
+          "baseline": 2.2240427389013115,
+          "tolerance": 0.11120213694506559
+        },
+        {
+          "arm": "hf",
+          "metric": "rmse_horizontal_m",
+          "baseline": 0.9849867423724075,
+          "tolerance": 0.049249337118620375
+        },
+        {
+          "arm": "hf",
+          "metric": "rmse_vertical_m",
+          "baseline": 1.9940329038935742,
+          "tolerance": 0.09970164519467872
+        }
+      ],
+      "historical_summary": {
+        "lio_received": 12436,
+        "lio_submitted": 12432,
+        "gnss_submitted": 880,
+        "global_samples": 23790,
+        "heading_locked": true,
+        "gnss_seen": 1244,
+        "gnss_rejected": 18,
+        "gnss_waiting": 73,
+        "gnss_admitted": 1153,
+        "gnss_matched": 1153,
+        "strict_rejected": 0
+      },
+      "historical_adapter_params": {
+        "adapter": {
+          "align_sigma": [
+            0.05,
+            0.05,
+            0.1,
+            0.3,
+            0.3,
+            0.5
+          ],
+          "antenna": [
+            -0.010551002630613999,
+            0.04760132334388849,
+            0.24981447889489145
+          ],
+          "base": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "fallback_sigma": [
+            1.0,
+            1.0,
+            2.0
+          ],
+          "gnss_huber": 3.0,
+          "gnss_quality_mode": "recovery",
+          "lio_huber": 3.0,
+          "max_dt": 0.035,
+          "max_rmse": 0.6,
+          "max_yaw_delta_deg": 12.0,
+          "min_samples": 10,
+          "min_sigma": [
+            0.1,
+            0.1,
+            0.3
+          ],
+          "min_span": 5.0,
+          "pose_sigma": [
+            0.03,
+            0.03,
+            0.03,
+            0.1,
+            0.1,
+            0.15
+          ],
+          "recovery": 2,
+          "walk": [
+            0.005,
+            0.005,
+            0.01,
+            0.03,
+            0.03,
+            0.05
+          ],
+          "gnss_gate_profile": "i2nav_1hz_legacy",
+          "gnss_rate_hz": 1.0
+        },
+        "common_params": {
+          "logLatencyAndUpdateDurationToMemory": false,
+          "logRealTimeStateToMemory": false,
+          "odomNotJumpAtStart": false,
+          "verbosity": 0
+        },
+        "extrinsics": {
+          "baseLinkFrame": "base_center",
+          "imuFrame": "imu",
+          "initializeZeroYawAndPositionOfFrame": "imu",
+          "odomFrame": "hf_odom",
+          "worldFrame": "hf_world"
+        },
+        "name_ids": {
+          "referenceFrameAligned": "_holistic_fusion_aligned",
+          "sensorFrameCorrected": "_corrected"
+        }
+      },
+      "historical_artifact_id": 17815170362,
+      "historical_artifact_sha256": "a8018acfa02de437a5eaada438f9f2f559c3b9c362d7fd167b3e368f4d468a86",
+      "known_previous_association_excess_ms": 75.9
+    },
+    "street02": {
+      "expected_n": 13249,
+      "historical_metrics": [
+        {
+          "arm": "lio",
+          "metric": "rmse_3d_m",
+          "baseline": 17.810982796301538,
+          "tolerance": 0.8905491398150769
+        },
+        {
+          "arm": "lio",
+          "metric": "rmse_horizontal_m",
+          "baseline": 14.468458700722413,
+          "tolerance": 0.7234229350361208
+        },
+        {
+          "arm": "lio",
+          "metric": "rmse_vertical_m",
+          "baseline": 10.387242704184745,
+          "tolerance": 0.5193621352092372
+        },
+        {
+          "arm": "hf",
+          "metric": "rmse_3d_m",
+          "baseline": 0.3462635074151336,
+          "tolerance": 0.017313175370756682
+        },
+        {
+          "arm": "hf",
+          "metric": "rmse_horizontal_m",
+          "baseline": 0.29952949376093296,
+          "tolerance": 0.01497647468804665
+        },
+        {
+          "arm": "hf",
+          "metric": "rmse_vertical_m",
+          "baseline": 0.17372535489890228,
+          "tolerance": 0.01
+        }
+      ],
+      "historical_summary": {
+        "lio_received": 14867,
+        "lio_submitted": 14863,
+        "gnss_submitted": 1425,
+        "global_samples": 28739,
+        "heading_locked": true,
+        "gnss_seen": 1487,
+        "gnss_rejected": 0,
+        "gnss_waiting": 1,
+        "gnss_admitted": 1486,
+        "gnss_matched": 1486,
+        "strict_rejected": 0
+      },
+      "historical_adapter_params": {
+        "adapter": {
+          "align_sigma": [
+            0.05,
+            0.05,
+            0.1,
+            0.3,
+            0.3,
+            0.5
+          ],
+          "antenna": [
+            -0.010551002630613999,
+            0.04760132334388849,
+            0.24981447889489145
+          ],
+          "base": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "fallback_sigma": [
+            1.0,
+            1.0,
+            2.0
+          ],
+          "gnss_huber": 3.0,
+          "gnss_quality_mode": "recovery",
+          "lio_huber": 3.0,
+          "max_dt": 0.035,
+          "max_rmse": 0.6,
+          "max_yaw_delta_deg": 12.0,
+          "min_samples": 10,
+          "min_sigma": [
+            0.1,
+            0.1,
+            0.3
+          ],
+          "min_span": 5.0,
+          "pose_sigma": [
+            0.03,
+            0.03,
+            0.03,
+            0.1,
+            0.1,
+            0.15
+          ],
+          "recovery": 2,
+          "walk": [
+            0.005,
+            0.005,
+            0.01,
+            0.03,
+            0.03,
+            0.05
+          ],
+          "gnss_gate_profile": "i2nav_1hz_legacy",
+          "gnss_rate_hz": 1.0
+        },
+        "common_params": {
+          "logLatencyAndUpdateDurationToMemory": false,
+          "logRealTimeStateToMemory": false,
+          "odomNotJumpAtStart": false,
+          "verbosity": 0
+        },
+        "extrinsics": {
+          "baseLinkFrame": "base_center",
+          "imuFrame": "imu",
+          "initializeZeroYawAndPositionOfFrame": "imu",
+          "odomFrame": "hf_odom",
+          "worldFrame": "hf_world"
+        },
+        "name_ids": {
+          "referenceFrameAligned": "_holistic_fusion_aligned",
+          "sensorFrameCorrected": "_corrected"
+        }
+      },
+      "historical_artifact_id": 17815657002,
+      "historical_artifact_sha256": "02c7f0210ca7b1ee62c44b77a2b026ea51c2fc9817ce2f94535f2ba249951527",
+      "known_previous_association_excess_ms": 44.37
+    },
+    "building01": {
+      "expected_n": 13189,
+      "historical_metrics": [
+        {
+          "arm": "lio",
+          "metric": "rmse_3d_m",
+          "baseline": 2.9690159455144793,
+          "tolerance": 0.14845079727572397
+        },
+        {
+          "arm": "lio",
+          "metric": "rmse_horizontal_m",
+          "baseline": 1.87691689705994,
+          "tolerance": 0.093845844852997
+        },
+        {
+          "arm": "lio",
+          "metric": "rmse_vertical_m",
+          "baseline": 2.3004866107521957,
+          "tolerance": 0.1150243305376098
+        },
+        {
+          "arm": "hf",
+          "metric": "rmse_3d_m",
+          "baseline": 0.6393726574823723,
+          "tolerance": 0.031968632874118615
+        },
+        {
+          "arm": "hf",
+          "metric": "rmse_horizontal_m",
+          "baseline": 0.47256808912757975,
+          "tolerance": 0.02362840445637899
+        },
+        {
+          "arm": "hf",
+          "metric": "rmse_vertical_m",
+          "baseline": 0.4306701710989266,
+          "tolerance": 0.021533508554946332
+        }
+      ],
+      "historical_summary": {
+        "lio_received": 15239,
+        "lio_submitted": 15235,
+        "gnss_submitted": 937,
+        "global_samples": 29271,
+        "heading_locked": true,
+        "gnss_seen": 1525,
+        "gnss_rejected": 13,
+        "gnss_waiting": 57,
+        "gnss_admitted": 1455,
+        "gnss_matched": 1454,
+        "strict_rejected": 0
+      },
+      "historical_adapter_params": {
+        "adapter": {
+          "align_sigma": [
+            0.05,
+            0.05,
+            0.1,
+            0.3,
+            0.3,
+            0.5
+          ],
+          "antenna": [
+            -0.010551002630613999,
+            0.04760132334388849,
+            0.24981447889489145
+          ],
+          "base": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "fallback_sigma": [
+            1.0,
+            1.0,
+            2.0
+          ],
+          "gnss_huber": 3.0,
+          "gnss_quality_mode": "recovery",
+          "lio_huber": 3.0,
+          "max_dt": 0.035,
+          "max_rmse": 0.6,
+          "max_yaw_delta_deg": 12.0,
+          "min_samples": 10,
+          "min_sigma": [
+            0.1,
+            0.1,
+            0.3
+          ],
+          "min_span": 5.0,
+          "pose_sigma": [
+            0.03,
+            0.03,
+            0.03,
+            0.1,
+            0.1,
+            0.15
+          ],
+          "recovery": 2,
+          "walk": [
+            0.005,
+            0.005,
+            0.01,
+            0.03,
+            0.03,
+            0.05
+          ],
+          "gnss_gate_profile": "i2nav_1hz_legacy",
+          "gnss_rate_hz": 1.0
+        },
+        "common_params": {
+          "logLatencyAndUpdateDurationToMemory": false,
+          "logRealTimeStateToMemory": false,
+          "odomNotJumpAtStart": false,
+          "verbosity": 0
+        },
+        "extrinsics": {
+          "baseLinkFrame": "base_center",
+          "imuFrame": "imu",
+          "initializeZeroYawAndPositionOfFrame": "imu",
+          "odomFrame": "hf_odom",
+          "worldFrame": "hf_world"
+        },
+        "name_ids": {
+          "referenceFrameAligned": "_holistic_fusion_aligned",
+          "sensorFrameCorrected": "_corrected"
+        }
+      },
+      "historical_artifact_id": 17814548308,
+      "historical_artifact_sha256": "e5ca1acd09cac07b5f76b6fcc99c7d7d631bd356a05ec97892ad853fbc07b6b4",
+      "known_previous_association_excess_ms": null
+    },
+    "building02": {
+      "expected_n": 17610,
+      "historical_metrics": [
+        {
+          "arm": "lio",
+          "metric": "rmse_3d_m",
+          "baseline": 25.096295382543467,
+          "tolerance": 1.2548147691271734
+        },
+        {
+          "arm": "lio",
+          "metric": "rmse_horizontal_m",
+          "baseline": 23.61404740305477,
+          "tolerance": 1.1807023701527386
+        },
+        {
+          "arm": "lio",
+          "metric": "rmse_vertical_m",
+          "baseline": 8.497105811636981,
+          "tolerance": 0.42485529058184907
+        },
+        {
+          "arm": "hf",
+          "metric": "rmse_3d_m",
+          "baseline": 1.2267675342440574,
+          "tolerance": 0.06133837671220287
+        },
+        {
+          "arm": "hf",
+          "metric": "rmse_horizontal_m",
+          "baseline": 1.1164522347995178,
+          "tolerance": 0.055822611739975894
+        },
+        {
+          "arm": "hf",
+          "metric": "rmse_vertical_m",
+          "baseline": 0.5084220594018384,
+          "tolerance": 0.02542110297009192
+        }
+      ],
+      "historical_summary": {
+        "lio_received": 18707,
+        "lio_submitted": 18702,
+        "gnss_submitted": 1724,
+        "global_samples": 35623,
+        "heading_locked": true,
+        "gnss_seen": 1872,
+        "gnss_rejected": 0,
+        "gnss_waiting": 9,
+        "gnss_admitted": 1863,
+        "gnss_matched": 1863,
+        "strict_rejected": 0
+      },
+      "historical_adapter_params": {
+        "adapter": {
+          "align_sigma": [
+            0.05,
+            0.05,
+            0.1,
+            0.3,
+            0.3,
+            0.5
+          ],
+          "antenna": [
+            -0.010551002630613999,
+            0.047601323343888495,
+            0.24981447889489145
+          ],
+          "base": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "fallback_sigma": [
+            1.0,
+            1.0,
+            2.0
+          ],
+          "gnss_huber": 3.0,
+          "gnss_quality_mode": "recovery",
+          "lio_huber": 3.0,
+          "max_dt": 0.035,
+          "max_rmse": 0.6,
+          "max_yaw_delta_deg": 12.0,
+          "min_samples": 10,
+          "min_sigma": [
+            0.1,
+            0.1,
+            0.3
+          ],
+          "min_span": 5.0,
+          "pose_sigma": [
+            0.03,
+            0.03,
+            0.03,
+            0.1,
+            0.1,
+            0.15
+          ],
+          "recovery": 2,
+          "walk": [
+            0.005,
+            0.005,
+            0.01,
+            0.03,
+            0.03,
+            0.05
+          ],
+          "gnss_gate_profile": "i2nav_1hz_legacy",
+          "gnss_rate_hz": 1.0
+        },
+        "common_params": {
+          "logLatencyAndUpdateDurationToMemory": false,
+          "logRealTimeStateToMemory": false,
+          "odomNotJumpAtStart": false,
+          "verbosity": 0
+        },
+        "extrinsics": {
+          "baseLinkFrame": "base_center",
+          "imuFrame": "imu",
+          "initializeZeroYawAndPositionOfFrame": "imu",
+          "odomFrame": "hf_odom",
+          "worldFrame": "hf_world"
+        },
+        "name_ids": {
+          "referenceFrameAligned": "_holistic_fusion_aligned",
+          "sensorFrameCorrected": "_corrected"
+        }
+      },
+      "historical_artifact_id": 17769966825,
+      "historical_artifact_sha256": "3eed4b05c2844a0f2d645189e43d620a0c8c93ee9a6b70347928ffb96acf551f",
+      "known_previous_association_excess_ms": null
+    },
+    "playground00": {
+      "expected_n": 12496,
+      "historical_metrics": [
+        {
+          "arm": "lio",
+          "metric": "rmse_3d_m",
+          "baseline": 4.523523067343331,
+          "tolerance": 0.22617615336716657
+        },
+        {
+          "arm": "lio",
+          "metric": "rmse_horizontal_m",
+          "baseline": 4.065790135208635,
+          "tolerance": 0.20328950676043178
+        },
+        {
+          "arm": "lio",
+          "metric": "rmse_vertical_m",
+          "baseline": 1.9828291699557383,
+          "tolerance": 0.09914145849778692
+        },
+        {
+          "arm": "hf",
+          "metric": "rmse_3d_m",
+          "baseline": 0.21330525833825847,
+          "tolerance": 0.010665262916912924
+        },
+        {
+          "arm": "hf",
+          "metric": "rmse_horizontal_m",
+          "baseline": 0.0684290015150518,
+          "tolerance": 0.01
+        },
+        {
+          "arm": "hf",
+          "metric": "rmse_vertical_m",
+          "baseline": 0.20203119805219247,
+          "tolerance": 0.010101559902609624
+        }
+      ],
+      "historical_summary": {
+        "lio_received": 13257,
+        "lio_submitted": 13254,
+        "gnss_submitted": 1269,
+        "global_samples": 25394,
+        "heading_locked": true,
+        "gnss_seen": 1326,
+        "gnss_rejected": 0,
+        "gnss_waiting": 1,
+        "gnss_admitted": 1325,
+        "gnss_matched": 1325,
+        "strict_rejected": 0
+      },
+      "historical_adapter_params": {
+        "adapter": {
+          "align_sigma": [
+            0.05,
+            0.05,
+            0.1,
+            0.3,
+            0.3,
+            0.5
+          ],
+          "antenna": [
+            -0.010551002630613999,
+            0.04760132334388849,
+            0.24981447889489145
+          ],
+          "base": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "fallback_sigma": [
+            1.0,
+            1.0,
+            2.0
+          ],
+          "gnss_huber": 3.0,
+          "gnss_quality_mode": "recovery",
+          "lio_huber": 3.0,
+          "max_dt": 0.035,
+          "max_rmse": 0.6,
+          "max_yaw_delta_deg": 12.0,
+          "min_samples": 10,
+          "min_sigma": [
+            0.1,
+            0.1,
+            0.3
+          ],
+          "min_span": 5.0,
+          "pose_sigma": [
+            0.03,
+            0.03,
+            0.03,
+            0.1,
+            0.1,
+            0.15
+          ],
+          "recovery": 2,
+          "walk": [
+            0.005,
+            0.005,
+            0.01,
+            0.03,
+            0.03,
+            0.05
+          ],
+          "gnss_gate_profile": "i2nav_1hz_legacy",
+          "gnss_rate_hz": 1.0
+        },
+        "common_params": {
+          "logLatencyAndUpdateDurationToMemory": false,
+          "logRealTimeStateToMemory": false,
+          "odomNotJumpAtStart": false,
+          "verbosity": 0
+        },
+        "extrinsics": {
+          "baseLinkFrame": "base_center",
+          "imuFrame": "imu",
+          "initializeZeroYawAndPositionOfFrame": "imu",
+          "odomFrame": "hf_odom",
+          "worldFrame": "hf_world"
+        },
+        "name_ids": {
+          "referenceFrameAligned": "_holistic_fusion_aligned",
+          "sensorFrameCorrected": "_corrected"
+        }
+      },
+      "historical_artifact_id": 17813624529,
+      "historical_artifact_sha256": "2b7fb48591e8bc08a00c4f270e07e515b71c3000db523ee6a7b50e9fcc0c7e04",
+      "known_previous_association_excess_ms": null
+    },
+    "street00": {
+      "expected_n": 13188,
+      "historical_metrics": [
+        {
+          "arm": "lio",
+          "metric": "rmse_3d_m",
+          "baseline": 11.157045858588608,
+          "tolerance": 0.5578522929294304
+        },
+        {
+          "arm": "lio",
+          "metric": "rmse_horizontal_m",
+          "baseline": 10.979531470481701,
+          "tolerance": 0.5489765735240851
+        },
+        {
+          "arm": "lio",
+          "metric": "rmse_vertical_m",
+          "baseline": 1.9823120287561136,
+          "tolerance": 0.09911560143780568
+        },
+        {
+          "arm": "hf",
+          "metric": "rmse_3d_m",
+          "baseline": 0.23408065539334147,
+          "tolerance": 0.011704032769667074
+        },
+        {
+          "arm": "hf",
+          "metric": "rmse_horizontal_m",
+          "baseline": 0.15110532652802844,
+          "tolerance": 0.01
+        },
+        {
+          "arm": "hf",
+          "metric": "rmse_vertical_m",
+          "baseline": 0.17877621073351507,
+          "tolerance": 0.01
+        }
+      ],
+      "historical_summary": {
+        "lio_received": 14003,
+        "lio_submitted": 13999,
+        "gnss_submitted": 1338,
+        "global_samples": 26777,
+        "heading_locked": true,
+        "gnss_seen": 1401,
+        "gnss_rejected": 0,
+        "gnss_waiting": 1,
+        "gnss_admitted": 1400,
+        "gnss_matched": 1400,
+        "strict_rejected": 0
+      },
+      "historical_adapter_params": {
+        "adapter": {
+          "align_sigma": [
+            0.05,
+            0.05,
+            0.1,
+            0.3,
+            0.3,
+            0.5
+          ],
+          "antenna": [
+            -0.010551002630613999,
+            0.047601323343888495,
+            0.24981447889489145
+          ],
+          "base": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "fallback_sigma": [
+            1.0,
+            1.0,
+            2.0
+          ],
+          "gnss_huber": 3.0,
+          "gnss_quality_mode": "recovery",
+          "lio_huber": 3.0,
+          "max_dt": 0.035,
+          "max_rmse": 0.6,
+          "max_yaw_delta_deg": 12.0,
+          "min_samples": 10,
+          "min_sigma": [
+            0.1,
+            0.1,
+            0.3
+          ],
+          "min_span": 5.0,
+          "pose_sigma": [
+            0.03,
+            0.03,
+            0.03,
+            0.1,
+            0.1,
+            0.15
+          ],
+          "recovery": 2,
+          "walk": [
+            0.005,
+            0.005,
+            0.01,
+            0.03,
+            0.03,
+            0.05
+          ],
+          "gnss_gate_profile": "i2nav_1hz_legacy",
+          "gnss_rate_hz": 1.0
+        },
+        "common_params": {
+          "logLatencyAndUpdateDurationToMemory": false,
+          "logRealTimeStateToMemory": false,
+          "odomNotJumpAtStart": false,
+          "verbosity": 0
+        },
+        "extrinsics": {
+          "baseLinkFrame": "base_center",
+          "imuFrame": "imu",
+          "initializeZeroYawAndPositionOfFrame": "imu",
+          "odomFrame": "hf_odom",
+          "worldFrame": "hf_world"
+        },
+        "name_ids": {
+          "referenceFrameAligned": "_holistic_fusion_aligned",
+          "sensorFrameCorrected": "_corrected"
+        }
+      },
+      "historical_artifact_id": 17769477700,
+      "historical_artifact_sha256": "a529a51a65d32c509296eb3702cbec3f26ff096477365ab42a94fc6c7e55a578",
+      "known_previous_association_excess_ms": null
+    },
+    "street01": {
+      "expected_n": 12124,
+      "historical_metrics": [
+        {
+          "arm": "lio",
+          "metric": "rmse_3d_m",
+          "baseline": 16.709419992938674,
+          "tolerance": 0.8354709996469337
+        },
+        {
+          "arm": "lio",
+          "metric": "rmse_horizontal_m",
+          "baseline": 13.542717233581149,
+          "tolerance": 0.6771358616790575
+        },
+        {
+          "arm": "lio",
+          "metric": "rmse_vertical_m",
+          "baseline": 9.787723250668812,
+          "tolerance": 0.4893861625334406
+        },
+        {
+          "arm": "hf",
+          "metric": "rmse_3d_m",
+          "baseline": 0.3345368341657297,
+          "tolerance": 0.016726841708286488
+        },
+        {
+          "arm": "hf",
+          "metric": "rmse_horizontal_m",
+          "baseline": 0.3146986777081858,
+          "tolerance": 0.01573493388540929
+        },
+        {
+          "arm": "hf",
+          "metric": "rmse_vertical_m",
+          "baseline": 0.11348848250967286,
+          "tolerance": 0.01
+        }
+      ],
+      "historical_summary": {
+        "lio_received": 12475,
+        "lio_submitted": 12472,
+        "gnss_submitted": 1232,
+        "global_samples": 24650,
+        "heading_locked": true,
+        "gnss_seen": 1248,
+        "gnss_rejected": 0,
+        "gnss_waiting": 1,
+        "gnss_admitted": 1247,
+        "gnss_matched": 1247,
+        "strict_rejected": 0
+      },
+      "historical_adapter_params": {
+        "adapter": {
+          "align_sigma": [
+            0.05,
+            0.05,
+            0.1,
+            0.3,
+            0.3,
+            0.5
+          ],
+          "antenna": [
+            -0.010551002630613999,
+            0.047601323343888495,
+            0.24981447889489145
+          ],
+          "base": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "fallback_sigma": [
+            1.0,
+            1.0,
+            2.0
+          ],
+          "gnss_huber": 3.0,
+          "gnss_quality_mode": "recovery",
+          "lio_huber": 3.0,
+          "max_dt": 0.035,
+          "max_rmse": 0.6,
+          "max_yaw_delta_deg": 12.0,
+          "min_samples": 10,
+          "min_sigma": [
+            0.1,
+            0.1,
+            0.3
+          ],
+          "min_span": 5.0,
+          "pose_sigma": [
+            0.03,
+            0.03,
+            0.03,
+            0.1,
+            0.1,
+            0.15
+          ],
+          "recovery": 2,
+          "walk": [
+            0.005,
+            0.005,
+            0.01,
+            0.03,
+            0.03,
+            0.05
+          ],
+          "gnss_gate_profile": "i2nav_1hz_legacy",
+          "gnss_rate_hz": 1.0
+        },
+        "common_params": {
+          "logLatencyAndUpdateDurationToMemory": false,
+          "logRealTimeStateToMemory": false,
+          "odomNotJumpAtStart": false,
+          "verbosity": 0
+        },
+        "extrinsics": {
+          "baseLinkFrame": "base_center",
+          "imuFrame": "imu",
+          "initializeZeroYawAndPositionOfFrame": "imu",
+          "odomFrame": "hf_odom",
+          "worldFrame": "hf_world"
+        },
+        "name_ids": {
+          "referenceFrameAligned": "_holistic_fusion_aligned",
+          "sensorFrameCorrected": "_corrected"
+        }
+      },
+      "historical_artifact_id": 17814508892,
+      "historical_artifact_sha256": "d9b96f3f423399aa87a241d3bb8ac6be812fcb114ddd5be6008953f57ce6ab80",
+      "known_previous_association_excess_ms": null
+    }
+  },
+  "graph": {
+    "imu_rate": 200,
+    "stride": 5,
+    "delay_s": 0.0,
+    "alignment": "baseline",
+    "factor_max_dt_s": 0.025
+  },
+  "migration": "common_backend_plus_OEM7_strict_label",
+  "transport": "common_HF_reliable_bag_with_exact_callback_audit",
+  "promotion": false,
+  "hf_core_sha256": "93f11fa49068babf2bcea79ecdccee35455ffd164abb887faea6892cc21e227d"
+}
