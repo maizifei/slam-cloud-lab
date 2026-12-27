@@ -1,0 +1,10 @@
+# P2-E-B2-R1: PointCloud2 receipt-only repair
+
+B2 52117496384: verified OpenSky01/02 scores, exact original DB and callback receipts, historical non-regression and causal covariance trace. Campus03 actual replay generated 6258 LIO and 315 GNSS factors but failed before paired scoring: absent `lio_lidar_received_ns.txt`. The previous C3-B4-B Campus03 route explicitly inserted the existing Livox receipt block into the PointCloud2 handler. Frozen R3 library has Livox/IMU receipt symbols but no PC2 receipt symbol. Offline raw/buffered factor match and covariance trace are diagnostic evidence only, not official admission. See `b2-results-lock.json`.
+
+## Scope
+- Restore SHA-verified R3 runtime artifact 17965977687; source pins, gravity/QoS/startup patches and compiler mode remain the historical ones.
+- Copy the existing Livox stamp receipt insertion to `ROSWrapper::stdMsgHandler` only. Preserve the parent install tree except `liblio.so`. Compile Super-LIO package in a scratch install; copy only its rebuilt shared library. Require the original executable hashes, exact other 146 linked-object receipts, unchanged SONAME/NEEDED and actual receipt symbols. Retain before/after source, patch, build logs, binary identity and new runtime archive.
+- Two independent original-speed full native replays in parallel from this one repaired archive: Campus03 PC2 (previously blocked) and OpenSky01 CustomMsg (previously passed). Keep original input, exact historical DB/header receipts, evaluator, algorithm profiles, reference isolation, 25 ms gate and factor/covariance/accuracy gates. No tuning.
+- CustomMsg additional reference: actual B2 OpenSky01 receipt-derived score, exact factor counts, exact canonical CDR and <=1 cm per metric difference from actual B2 evaluation. This is a deliberately separate sentinel check, not a relaxation of the existing historical gates.
+- On success, report repaired PC2 acceptance and sentinel qualification separately. Do not claim old B1/B2 cases were run on the new library hash; retain old archive lineage and decide admission via explicit scoped equivalence review, not implicit promotion. No default or HF backend change.
