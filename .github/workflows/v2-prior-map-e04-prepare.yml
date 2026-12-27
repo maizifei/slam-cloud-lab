@@ -1,0 +1,91 @@
+name: V2 Prior Map E04 prepare
+run-name: V2 Prior Map · E04-A freeze negative scenarios and D01 windows
+on:
+  push:
+    branches: [experiment/v2-prior-map-benchmark]
+    paths: ['v2/prior_map_benchmark/e04-request.json']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  freeze:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        dataset: [D01, D03, D04]
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        if: matrix.dataset == 'D01'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51068330665
+          name: v2-p09b2r-map-full
+          path: ${{ runner.temp }}/raw/full
+      - uses: actions/download-artifact@v4
+        if: matrix.dataset == 'D01'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51068330665
+          name: v2-p09b2r-live-query
+          path: ${{ runner.temp }}/raw/query
+      - uses: actions/download-artifact@v4
+        if: matrix.dataset == 'D01'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51009202693
+          name: v2-p1-07-a2-c0-b3-c1-full-source-attempt-1
+          path: ${{ runner.temp }}/raw/source
+      - uses: actions/download-artifact@v4
+        if: matrix.dataset == 'D01'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51068330665
+          name: v2-p09b2r-native-full
+          path: ${{ runner.temp }}/raw/full_native
+      - uses: actions/download-artifact@v4
+        if: matrix.dataset != 'D01'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52126146165
+          name: pm-e03-fixture-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/fixture/fixture
+      - uses: actions/download-artifact@v4
+        if: matrix.dataset != 'D01'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52126146165
+          name: pm-e03-reference-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/fixture/reference
+      - name: Freeze negative geometry and target hashes
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy > "$RUNNER_TEMP/install.log"
+          if [ "${{ matrix.dataset }}" = D01 ]; then
+            /usr/bin/python3 -u v2/prior_map_benchmark/e04_d01.py "$RUNNER_TEMP/raw" "$RUNNER_TEMP/fixture"
+          fi
+          /usr/bin/python3 -u v2/prior_map_benchmark/e04_mutate.py ${{ matrix.dataset }} "$RUNNER_TEMP/fixture" "$RUNNER_TEMP/manifest"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pm-e04-manifest-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/manifest
+          retention-days: 21
+      - uses: actions/upload-artifact@v4
+        if: matrix.dataset == 'D01'
+        with:
+          name: pm-e04-fixture-D01
+          path: ${{ runner.temp }}/fixture/fixture
+          retention-days: 21
+      - uses: actions/upload-artifact@v4
+        if: matrix.dataset == 'D01'
+        with:
+          name: pm-e04-reference-D01
+          path: ${{ runner.temp }}/fixture/reference
+          retention-days: 21

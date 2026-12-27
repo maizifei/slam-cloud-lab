@@ -1,0 +1,139 @@
+{
+  "stage": "E04-A",
+  "base": "7a7d7a8357214fe06231c93235287eac47b24bc6",
+  "datasets": [
+    "D01",
+    "D03",
+    "D04"
+  ],
+  "modes": [
+    "K0",
+    "K1",
+    "K2",
+    "K3",
+    "K4"
+  ],
+  "binary_sha256": "7ec6aef7e56bd393326d760ea7cea7dc2f5457cc574870af33353789ad916298",
+  "fixture_run": 52126146165,
+  "build_run": 52126251615,
+  "sample": {
+    "D01": "two contiguous 16-frame windows starting at nominal index 20 and at anchor MS0008 historical query index minus 8 (time only)",
+    "D03_D04": "all 32 E03 frozen time-stratified queries; use exact zero perturbation reference seed; temporal tests virtual 1 Hz"
+  },
+  "geometry": {
+    "leaf_m": 0.2,
+    "no_overlap_margin_m": 25,
+    "wrong_tile_fraction": 0.25,
+    "changed_removed_fraction": 0.3,
+    "stale_shift_m": [
+      0.6,
+      0,
+      0
+    ],
+    "floor_shift_m": [
+      0,
+      0,
+      3.2
+    ],
+    "repeat_shift_m": [
+      8,
+      0,
+      0
+    ],
+    "clutter_fraction_of_original": 0.25,
+    "clutter_shift_m": [
+      0.8,
+      -1.2,
+      0.3
+    ]
+  },
+  "cases": [
+    {
+      "id": "clean",
+      "map": "clean",
+      "scan": "clean",
+      "seed": "base",
+      "role": "positive"
+    },
+    {
+      "id": "wrong_tile",
+      "map": "wrong_tile",
+      "scan": "clean",
+      "seed": "base",
+      "role": "negative"
+    },
+    {
+      "id": "no_overlap",
+      "map": "no_overlap",
+      "scan": "clean",
+      "seed": "base",
+      "role": "negative"
+    },
+    {
+      "id": "shifted",
+      "map": "shifted",
+      "scan": "clean",
+      "seed": "base",
+      "role": "negative"
+    },
+    {
+      "id": "alias_floor",
+      "map": "alias_floor",
+      "scan": "clean",
+      "seed": "floor",
+      "role": "negative"
+    },
+    {
+      "id": "alias_repeat",
+      "map": "alias_repeat",
+      "scan": "clean",
+      "seed": "repeat",
+      "role": "negative"
+    },
+    {
+      "id": "changed",
+      "map": "changed",
+      "scan": "clean",
+      "seed": "base",
+      "role": "degraded_positive"
+    },
+    {
+      "id": "dynamic",
+      "map": "clean",
+      "scan": "dynamic",
+      "seed": "base",
+      "role": "degraded_positive"
+    },
+    {
+      "id": "changed_dynamic",
+      "map": "changed",
+      "scan": "dynamic",
+      "seed": "base",
+      "role": "degraded_positive"
+    }
+  ],
+  "metadata": {
+    "trusted_expected": "map ID + approved version + floor/region + frame + hash",
+    "age_limit_ms": 250,
+    "synthetic_release_ms": 50,
+    "delay_injection_ms": [
+      400,
+      2200
+    ],
+    "ambiguity": {
+      "separation_m": 0.75,
+      "separation_deg": 5,
+      "max_overlap_diff": 0.05,
+      "max_rmse_diff_m": 0.05
+    },
+    "temporal": {
+      "min_epochs": 3,
+      "min_span_s": 2,
+      "max_gap_s": 1.5,
+      "max_innovation_m": 0.5,
+      "max_innovation_deg": 5
+    }
+  },
+  "formal_accuracy": false,
+  "promotion": false
+}
