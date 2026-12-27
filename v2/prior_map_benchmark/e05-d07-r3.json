@@ -1,0 +1,60 @@
+{
+  "stage": "E05-A-D07-R3",
+  "prior_run": 52186809289,
+  "expected_lidar_count": 8222,
+  "expected_reference_rows": 8221,
+  "files": [
+    {
+      "path": "maps/circle_day_fwd_rev_06.ply",
+      "bytes": 43305192,
+      "md5": "48231cc2972eb8e03dceda82a8b0b9e3",
+      "sha256": "a7b2b40136d992bbb43c17a3134b5e566e27e7578475e44a084beed5fe80953a"
+    },
+    {
+      "path": "poses/circle_day_fwd_rev_06.csv",
+      "bytes": 1135276,
+      "md5": "8f006dd2969ec04dae8885def98b814c",
+      "sha256": "cf0822923d2319080cbbb7806d91f7a65d0d022b18a3314da7437a8633ee406a"
+    },
+    {
+      "path": "poses/circle_day_fwd_rev_02.csv",
+      "bytes": 1225957,
+      "md5": "62dd2c2124661a733418ead417c9915d",
+      "sha256": "398710227fdbef0b59e292673df19c3afd75029beede0eedc53b6133acdc38e0"
+    },
+    {
+      "path": "bags/circle_day_fwd_rev_02/metadata.yaml",
+      "bytes": 2987,
+      "md5": "6cb6852521b49b3d172b010106c9b0c9",
+      "sha256": "dbbc60dc512b7de8bda7ef50479200b50d91ef7bd28057d86b11c52b9b2dd3c8"
+    },
+    {
+      "path": "bags/circle_day_fwd_rev_02/circle_day_fwd_rev_02_0.db3",
+      "bytes": 9801646080,
+      "md5": "6e1aa862e7e091446d657fc658905e16",
+      "sha256": "0764b72be07daaf5741531588488eb5a40a460591184a988b7d97e681087297a"
+    }
+  ],
+  "provider_code_sha256": "d705175892543ef72fb0d73f599fe110b24dd3cf2f51931571df6d01e32037a8",
+  "disk_headroom_bytes": 2147483648,
+  "download_timeout_s": 2700,
+  "association_tolerance_s": 2e-06,
+  "expected_unmatched_scan_count": 1,
+  "query_samples": 32,
+  "output_scope": "candidate map + raw undeskewed scans with opaque IDs, isolated reference; no formal scoring until pose frame verified",
+  "promotion": false,
+  "strict_threshold_unchanged": true,
+  "diagnostic_tolerances_s": [
+    2e-06,
+    0.0001,
+    0.0005,
+    0.001,
+    0.002,
+    0.005,
+    0.01,
+    0.025
+  ],
+  "candidate_tolerance_s": 0.002,
+  "candidate_min_ref_fraction": 0.99,
+  "note": "post-R2 diagnostic only; scan start vs end mutual nearest, no auto timing or pose-frame qualification"
+}

@@ -1,0 +1,56 @@
+name: V2 Prior Map E05 D07 R3
+run-name: V2 Prior Map · E05-A-D07-R3 scan-start/end association sensitivity
+on:
+  push:
+    branches: [experiment/v2-prior-map-benchmark]
+    paths: ['v2/prior_map_benchmark/e05-d07-r3.json']
+permissions:
+  contents: read
+jobs:
+  mag4d_scan_end:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 952f537ce5113e52831050d87b30f15d50e5c0fe
+          path: mag4d-provider
+          persist-credentials: false
+      - name: Runtime
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -y -qq --no-install-recommends install rclone python3-numpy python3-scipy python3-yaml python3-venv > "$RUNNER_TEMP/install.log"
+          python3 -m venv --system-site-packages "$RUNNER_TEMP/e05-venv"
+          "$RUNNER_TEMP/e05-venv/bin/python" -m pip install 'rosbags==0.10.11'
+      - name: Recheck exact source SHA and compare timestamp hypotheses
+        env:
+          RCLONE_SECRET: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+        run: |
+          test "$(git -C mag4d-provider rev-parse HEAD)" = "952f537ce5113e52831050d87b30f15d50e5c0fe"
+          "$RUNNER_TEMP/e05-venv/bin/python" -u v2/prior_map_benchmark/e05_d07_scan.py mag4d-provider evidence/e05-d07 v2/prior_map_benchmark/e05-d07-r3.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e05-D07-r3-association
+          path: evidence/e05-d07/evidence
+          retention-days: 21
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: pm-e05-D07-r3-diagnostic-consumer
+          path: evidence/e05-d07/consumer
+          if-no-files-found: ignore
+          retention-days: 21
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: pm-e05-D07-r3-diagnostic-evaluator
+          path: evidence/e05-d07/evaluator
+          if-no-files-found: ignore
+          retention-days: 21

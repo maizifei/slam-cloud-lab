@@ -23,7 +23,14 @@ def scaninfo(m):
     lo,hi=int(t.min()),int(t.max())
     h=int(m.header.stamp.sec)*10**9+int(m.header.stamp.nanosec)
     return lo,hi,h
-def main(provider,out):
+def mutual(scan,ref,tol):
+    idx,d,ok=match(scan,ref,tol)
+    back,bd,bok=match(ref,scan,tol)
+    ok=ok & bok[idx] & (back[idx]==np.arange(len(scan)))
+    return idx,d,ok
+def main(provider,out,request=None):
+    Q=read(request) if request else read(HERE/'e05-d07-r2.json')
+    r3=Q['stage']=='E05-A-D07-R3'
     from rosbags.typesys import Stores,get_typestore
     store=get_typestore(Stores.ROS2_JAZZY)
     sys.path.insert(0,str(provider/'v2/data/plugins'))
@@ -78,7 +85,33 @@ def main(provider,out):
                 header_start_max_error_ns=int(st.max()),point_span_ns=[int(span.min()),int(span.max())],reference_count_mismatch_handled_by_association=True,
                 original_scan_end_order_monotonic=inc,point_time='float64 epoch ns',reference_time='raw CSV seconds matched to point scan_end')
             save()
-            if not timing:
+            if r3:
+                metrics={}
+                for label,tt in [('scan_start',scan[:,2].astype(np.float64)*1e-9),('scan_end',ends),('header',scan[:,4].astype(np.float64)*1e-9)]:
+                    vv=[]
+                    for tol in Q['diagnostic_tolerances_s']:
+                        ii,dd,oo=mutual(tt,qp[:,0],tol)
+                        signed=(tt[oo]-qp[ii[oo],0])*1e3
+                        vv.append(dict(tolerance_ms=tol*1e3,matched=int(oo.sum()),unmatched_scans=len(tt)-int(oo.sum()),
+                            unmatched_references=len(qp)-int(oo.sum()),signed_offset_ms_quantiles=[float(np.percentile(signed,p)) for p in (0,1,50,95,99,100)] if len(signed) else None))
+                    metrics[label]=vv
+                tol=Q['candidate_tolerance_s']
+                st_idx,st_delta,st_ok=mutual(scan[:,2].astype(float)*1e-9,qp[:,0],tol)
+                idx,delta,ok=mutual(ends,qp[:,0],tol)
+                reverse_s={int(j):i for i,j in enumerate(st_idx) if st_ok[i]}
+                reverse_e={int(j):i for i,j in enumerate(idx) if ok[i]}
+                common=set(reverse_s)&set(reverse_e)
+                offsets=[reverse_s[j]-reverse_e[j] for j in common]
+                result.update(diagnostic_tolerance_curve=metrics,diagnostic_candidate_tolerance_ms=tol*1e3,
+                    diagnostic_end_matches=int(ok.sum()),diagnostic_end_unmatched_scan_indices=np.flatnonzero(~ok).tolist(),
+                    diagnostic_unmatched_reference_indices=sorted(set(range(len(qp)))-set(idx[ok].tolist())),
+                    diagnostic_common_start_end_references=len(common),
+                    scan_start_minus_end_index_shift_histogram={str(key):offsets.count(key) for key in sorted(set(offsets))},
+                    strict_timing_qualification_unchanged=True,diagnostic_only=True)
+                save()
+                if int(ok.sum())<Q['candidate_min_ref_fraction']*len(qp) or int(st.max())>2000000 or int(span.min())<90000000 or int(span.max())>110000000:
+                    print('D07 diagnostic candidate blocked; evidence only');return
+            elif not timing:
                 print('D07 scan-end qualification blocked; evidence only');return
             # Store only derived geometry; reference dataset frame remains unqualified.
             consumer=out/'consumer';evaluator=out/'evaluator';(consumer/'queries').mkdir(parents=True);evaluator.mkdir()
@@ -98,11 +131,11 @@ def main(provider,out):
                 b.append(dict(query_id=ident,rank=rank,source_end_ns=str(scan[i,3]),reference_pose=v[1:].tolist(),raw_points=int(m.width),finite_points=len(points),delta_s=float(delta[i])))
             a.sort(key=lambda p:p['query_id']);b.sort(key=lambda p:p['query_id'])
             (consumer/'index.json').write_text(json.dumps(dict(dataset='D07',map='map.pcd',map_sha256=digest(consumer/'map.pcd'),queries=a,
-                query_count=len(a),scan_preparation='raw finite XYZ, no deskew',promotion=False,formal_accuracy=False),indent=2)+'\n')
+                query_count=len(a),scan_preparation='raw finite XYZ, no deskew',diagnostic_only=r3,promotion=False,formal_accuracy=False),indent=2)+'\n')
             (evaluator/'index.json').write_text(json.dumps(dict(dataset='D07',consumer_index_sha256=digest(consumer/'index.json'),reference=b,
-                reference_pose_frame_unresolved=True,reference_independence_unverified=True,map_origin_policy='map minimum floor 100m',formal_accuracy=False,promotion=False),indent=2)+'\n')
+                reference_pose_frame_unresolved=True,reference_independence_unverified=True,diagnostic_only=r3,map_origin_policy='map minimum floor 100m',formal_accuracy=False,promotion=False),indent=2)+'\n')
             result.update(candidate_fixture=True,query_samples=len(a),consumer_index_sha256=digest(consumer/'index.json'),evaluator_index_sha256=digest(evaluator/'index.json'),
-                          raw_query_scan_uncompensated=True)
+                          raw_query_scan_uncompensated=True,diagnostic_only=r3)
             save()
-    print('D07 timing-qualified candidate only; pose frame and map independence still unresolved')
+    print('D07 derived candidate only; strict timing, pose frame and map independence status in receipt')
 if __name__=='__main__':main(*map(Path,sys.argv[1:]))
