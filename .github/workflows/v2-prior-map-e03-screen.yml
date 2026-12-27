@@ -1,0 +1,82 @@
+name: V2 Prior Map E03 screen
+run-name: V2 Prior Map · E03-C paired capture boundaries
+on:
+  push:
+    branches: [experiment/v2-prior-map-benchmark]
+    paths: ['v2/prior_map_benchmark/e03-screen.json']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  config:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    outputs:
+      dataset: ${{ steps.cfg.outputs.dataset }}
+      fixture_run: ${{ steps.cfg.outputs.fixture_run }}
+      build_run: ${{ steps.cfg.outputs.build_run }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: cfg
+        run: |
+          python3 - <<'PY'
+          import json,os
+          d=json.load(open('v2/prior_map_benchmark/e03-screen.json'))
+          assert d['dataset'] in ['D03','D04']
+          assert all(isinstance(d[k],int) for k in ['fixture_run','build_run'])
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              for k in ['dataset','fixture_run','build_run']:f.write(f'{k}={d[k]}\n')
+          PY
+  sweep:
+    needs: config
+    runs-on: ubuntu-24.04
+    timeout-minutes: 48
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      OMP_DYNAMIC: 'FALSE'
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        mode: [K1, K2, K3, K4, K5P, K5V]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.config.outputs.fixture_run }}
+          name: pm-e03-fixture-${{ needs.config.outputs.dataset }}
+          path: ${{ runner.temp }}/e03/fixture
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.config.outputs.fixture_run }}
+          name: pm-e03-reference-${{ needs.config.outputs.dataset }}
+          path: ${{ runner.temp }}/e03/reference
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.config.outputs.build_run }}
+          name: pm-e03-build
+          path: ${{ runner.temp }}/bin
+      - name: Native runtime and SE3 fixtures
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -y -qq --no-install-recommends install libpcl-io1.14 libpcl-registration1.14 libpcl-filters1.14 python3-numpy python3-scipy > "$RUNNER_TEMP/install.log"
+          chmod +x "$RUNNER_TEMP/bin/match"
+          (cd "$RUNNER_TEMP/bin" && sha256sum -c binary.sha256)
+          "$RUNNER_TEMP/bin/match" --self-test
+          /usr/bin/python3 v2/prior_map_benchmark/test_e03.py
+      - name: Screen and independent temporal-stratum midpoint checks
+        run: /usr/bin/python3 -u v2/prior_map_benchmark/e03_sweep.py ${{ needs.config.outputs.dataset }} ${{ matrix.mode }} "$RUNNER_TEMP/e03" evidence/e03 "$RUNNER_TEMP/bin/match"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pm-e03-${{ needs.config.outputs.dataset }}-${{ matrix.mode }}
+          path: evidence/e03
+          retention-days: 21
