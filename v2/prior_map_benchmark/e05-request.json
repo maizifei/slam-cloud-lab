@@ -1,0 +1,112 @@
+{
+  "stage": "E05-A",
+  "base": "a037a0147c96922780563c0fc7c0cb9f1303770d",
+  "date": "2026-12-28",
+  "promotion": false,
+  "formal_accuracy": false,
+  "build_run": 52126251615,
+  "fixture_run": 52126146165,
+  "binary_sha256": "7ec6aef7e56bd393326d760ea7cea7dc2f5457cc574870af33353789ad916298",
+  "datasets": [
+    "D03",
+    "D04"
+  ],
+  "modes": [
+    "K1",
+    "K2",
+    "K3",
+    "K4",
+    "K5P",
+    "K5V"
+  ],
+  "locks": {
+    "D03": {
+      "fixture": "b2c00c5e565286f6eb6beb9136cef169104034a3dc0d45b038ddb1bccb311892",
+      "reference": "3ef9a111d4781273aaff9483c9bab975aedbb2f02568b6475545233abc22c2de"
+    },
+    "D04": {
+      "fixture": "2f61a9f37268fe4100eb1c4f5732576686d19870a1af04d25071a8eb37590f20",
+      "reference": "e46e263752588b98e47888f71a6af946c8f57393fa915931252e7c76114e3fbd"
+    }
+  },
+  "levels": [
+    {
+      "id": "L1",
+      "xy_m": 0.75,
+      "z_m": 0.15,
+      "yaw_deg": 12,
+      "roll_deg": 3,
+      "pitch_deg": 2,
+      "bound_m": 1.25,
+      "bound_deg": 20
+    },
+    {
+      "id": "L2",
+      "xy_m": 2.5,
+      "z_m": 0.35,
+      "yaw_deg": 30,
+      "roll_deg": 5,
+      "pitch_deg": 3,
+      "bound_m": 3.2,
+      "bound_deg": 40
+    },
+    {
+      "id": "L3",
+      "xy_m": 5,
+      "z_m": 0.5,
+      "yaw_deg": 60,
+      "roll_deg": 8,
+      "pitch_deg": 5,
+      "bound_m": 6,
+      "bound_deg": 75
+    }
+  ],
+  "directions": 2,
+  "zero_bound": [
+    2,
+    15
+  ],
+  "kidnap": {
+    "delta_rank": 16,
+    "eligible_translation_m": 5,
+    "eligible_angle_deg": 45,
+    "semantics": "simulated formerly valid anchor at other time stratum; not live displacement nor blind global"
+  },
+  "budget_ms": [
+    250,
+    1000
+  ],
+  "release_ms": 50,
+  "thresholds": {
+    "good_xyz_m": 0.15,
+    "good_angle_deg": 2,
+    "danger_xyz_m": 0.3,
+    "danger_angle_deg": 5
+  },
+  "global": {
+    "track": "I",
+    "owner_branch": "experiment/v2-gloc",
+    "external_smoke_ref": "0bc951df2073adc5938f439613c614074d6e3bd6",
+    "no_prior": "consumer receives map and opaque scan IDs only, independent evaluator artifact; I1 3D-BBS / I2 descriptor+registration integration later",
+    "negative": "cross-dataset map/query pairing, plus E04 admitted aliases in separate integrity test"
+  },
+  "D07": {
+    "source_ref": "952f537ce5113e52831050d87b30f15d50e5c0fe",
+    "map": "maps/circle_day_fwd_rev_06.ply",
+    "map_bytes": 43305192,
+    "map_md5": "48231cc2972eb8e03dceda82a8b0b9e3",
+    "map_sha256": "a7b2b40136d992bbb43c17a3134b5e566e27e7578475e44a084beed5fe80953a",
+    "query": "circle_day_fwd_rev_02",
+    "query_bag_bytes": 9801646080,
+    "provider": "gdrive-rclone",
+    "directory": "IROS26_Mag4D",
+    "remote": "gdrive",
+    "qualification": "small assets and metadata only; do not download large query DB until pose/map/time/source qualification and budget plan",
+    "map_origin": "floor map minimum to 100m grid in float64, no query poses used"
+  },
+  "notes": [
+    "Inherited samples are development fixtures, not independent product holdout.",
+    "Only native Bounded + wrong-anchor diagnostic here; true no-prior I1/I2 have independent workflow.",
+    "Actual matcher calls include unsuccessful attempts; budget based on measured warm map per-epoch availability, not enforced deadline."
+  ]
+}

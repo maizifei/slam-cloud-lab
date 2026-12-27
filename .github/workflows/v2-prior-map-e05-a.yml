@@ -1,0 +1,125 @@
+name: V2 Prior Map E05-A
+run-name: V2 Prior Map · E05-A bounded recovery, blind data handoff and Mag4D preflight
+on:
+  push:
+    branches: [experiment/v2-prior-map-benchmark]
+    paths: ['v2/prior_map_benchmark/e05-request.json']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  bounded:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        dataset: [D03, D04]
+        mode: [K1, K2, K3, K4, K5P, K5V]
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      OMP_DYNAMIC: 'FALSE'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52126146165
+          name: pm-e03-fixture-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/fixture/fixture
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52126146165
+          name: pm-e03-reference-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/fixture/reference
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52126251615
+          name: pm-e03-build
+          path: ${{ runner.temp }}/bin
+      - name: Runtime and binary witness
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -y -qq --no-install-recommends install libpcl-io1.14 libpcl-registration1.14 libpcl-filters1.14 python3-numpy python3-scipy > "$RUNNER_TEMP/install.log"
+          chmod +x "$RUNNER_TEMP/bin/match"
+          (cd "$RUNNER_TEMP/bin" && sha256sum -c binary.sha256)
+          "$RUNNER_TEMP/bin/match" --self-test
+          /usr/bin/python3 v2/prior_map_benchmark/test_e05.py
+      - name: Paired bounded uncertainty and separate wrong-anchor diagnostic
+        run: /usr/bin/python3 -u v2/prior_map_benchmark/e05_bounded.py ${{ matrix.dataset }} ${{ matrix.mode }} "$RUNNER_TEMP/fixture" "$RUNNER_TEMP/bin/match" evidence/e05
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pm-e05-bounded-${{ matrix.dataset }}-${{ matrix.mode }}
+          path: evidence/e05
+          retention-days: 21
+  global_handoff:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        dataset: [D03, D04]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52126146165
+          name: pm-e03-fixture-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/fixture/fixture
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52126146165
+          name: pm-e03-reference-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/fixture/reference
+      - name: Export blind geometry and isolated evaluator
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy > "$RUNNER_TEMP/install.log"
+          /usr/bin/python3 -u v2/prior_map_benchmark/e05_blind.py ${{ matrix.dataset }} "$RUNNER_TEMP/fixture" "$RUNNER_TEMP/blind"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pm-e05-global-consumer-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/blind/consumer
+          retention-days: 21
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pm-e05-global-evaluator-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/blind/evaluator
+          retention-days: 21
+  mag4d_preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 952f537ce5113e52831050d87b30f15d50e5c0fe
+          path: mag4d-provider
+          persist-credentials: false
+      - name: Mag4D scoped source and cross-session checks
+        env:
+          RCLONE_SECRET: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -y -qq --no-install-recommends install rclone python3-numpy python3-scipy python3-yaml > "$RUNNER_TEMP/install.log"
+          test "$(git -C mag4d-provider rev-parse HEAD)" = "952f537ce5113e52831050d87b30f15d50e5c0fe"
+          /usr/bin/python3 -u v2/prior_map_benchmark/e05_mag4d.py mag4d-provider evidence/e05-mag4d
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e05-D07-preflight
+          path: evidence/e05-mag4d
+          retention-days: 21
