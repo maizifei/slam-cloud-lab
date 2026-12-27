@@ -37,6 +37,13 @@ def main(provider,out):
     mref='poses/circle_day_fwd_rev_06.csv';qref='poses/'+bs+'.csv'
     paths=[path,mref,qref,meta,bag]
     locked={x['path']:x for x in ref_lock['files']}
+    r1=HERE/'e05-d07-r1.json'
+    if r1.exists():
+        prior=read(r1)
+        assert digest(Path(gdrive.__file__))==prior['provider_code_sha256']
+        for x in prior['files']:
+            if x['path'] in locked:assert all(x[k]==locked[x['path']][k] for k in ('bytes','md5','sha256'))
+            locked[x['path']]=x
     assert locked[path]['bytes']==S['map_bytes'] and locked[path]['sha256']==S['map_sha256']
     out.mkdir(parents=True,exist_ok=True)
     receipt=dict(stage='E05-A-D07',query=bs,map_track='circle_day_fwd_rev_06',source_revision=S['source_ref'],
@@ -78,7 +85,14 @@ def main(provider,out):
         md=yaml.safe_load(files[meta].read_text())['rosbag2_bagfile_information']
         sensor=next(v for v in md['topics_with_message_count'] if v['topic_metadata']['name']=='/livox/lidar')
         assert md['storage_identifier']=='sqlite3' and sensor['topic_metadata']['type']=='sensor_msgs/msg/PointCloud2'
-        assert sensor['message_count']==len(qp)
+        n=int(sensor['message_count']);delta=len(qp)-n
+        receipt.update(reference_rows=len(qp),query_lidar_count=n,reference_minus_lidar_count=delta,reference_count_matches_metadata=(delta==0))
+        start=int(md['starting_time']['nanoseconds_since_epoch'])*1e-9
+        duration=int(md['duration']['nanoseconds'])*1e-9
+        receipt.update(metadata_duration_s=duration,reference_first_offset_from_bag_start_s=float(qp[0,0]-start),
+                       reference_last_offset_from_bag_end_s=float(qp[-1,0]-(start+duration)),
+                       reference_dt_s_quantiles=[float(np.percentile(np.diff(qp[:,0]),p)) for p in (0,50,95,100)])
+        save()
         origin=np.floor(a.min(axis=0)/100)*100;local=a-origin
         lo=local.min(axis=0);hi=local.max(axis=0)
         tree=cKDTree(local[::8])
@@ -90,8 +104,9 @@ def main(provider,out):
                         sampled_sparse_map_point_distance_m=[float(np.percentile(z,q)) for q in (50,95,99)])
         receipt.update(geometry_preflight=True,map_vertices=len(local),extent_m=(hi-lo).tolist(),float32_local_max_error_m=float(np.max(abs(local.astype('float32').astype('float64')-local))),
                 mapping_ref=check(mp),query_ref=check(qp),max_quaternion_norm_error=max(mq,qq),query_lidar_count=int(sensor['message_count']),
-                reference_count_matches_metadata=True,pose_origin_policy='map-only float64 floor minimum to 100m; coordinates suppressed',
+                reference_count_matches_metadata=(delta==0),pose_origin_policy='map-only float64 floor minimum to 100m; coordinates suppressed',
                 same_frame_spatial_plausibility_only=True,query_scan_end_verified=False,pose_frame_verified=False,map_independent_of_query_verified=False)
         save()
-    print('D07 cross-session preflight: source and metadata verified; full query still needs qualification')
+    print('D07 cross-session preflight: source access verified, reference vs metadata count delta',delta,
+          '; actual scan-end association and registration remain blocked')
 if __name__=='__main__':main(*map(Path,sys.argv[1:]))
