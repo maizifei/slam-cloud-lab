@@ -1,0 +1,56 @@
+name: V2 Prior Map E05 A R1
+run-name: V2 Prior Map · E05-A-R1 D03 K5V isolated runtime retry
+on:
+  push:
+    branches: [experiment/v2-prior-map-benchmark]
+    paths: ['v2/prior_map_benchmark/e05-a-r1.json']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  retry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      OMP_DYNAMIC: 'FALSE'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52126146165
+          name: pm-e03-fixture-D03
+          path: ${{ runner.temp }}/fixture/fixture
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52126146165
+          name: pm-e03-reference-D03
+          path: ${{ runner.temp }}/fixture/reference
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52126251615
+          name: pm-e03-build
+          path: ${{ runner.temp }}/bin
+      - name: Bounded runtime install and binary witness
+        timeout-minutes: 5
+        run: |
+          sudo apt-get -qq -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update
+          sudo apt-get -y -qq --no-install-recommends -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install libpcl-io1.14 libpcl-registration1.14 libpcl-filters1.14 python3-numpy python3-scipy
+          chmod +x "$RUNNER_TEMP/bin/match"
+          (cd "$RUNNER_TEMP/bin" && sha256sum -c binary.sha256)
+          "$RUNNER_TEMP/bin/match" --self-test
+          /usr/bin/python3 v2/prior_map_benchmark/test_e05.py
+      - name: Original frozen D03 K5V
+        run: /usr/bin/python3 -u v2/prior_map_benchmark/e05_bounded.py D03 K5V "$RUNNER_TEMP/fixture" "$RUNNER_TEMP/bin/match" evidence/e05
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pm-e05-bounded-D03-K5V
+          path: evidence/e05
+          retention-days: 21
