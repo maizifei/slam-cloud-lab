@@ -2,7 +2,7 @@
 
 可使用浏览器查找实验名、Run ID、分支、SHA、Artifact ID 或数据集。所有时间为 UTC。每次归档更新此页。
 
-执行次数：797；产物数：980；已提取紧凑证据：507。
+执行次数：802；产物数：1015；已提取紧凑证据：507。
 
 工作流成功仅表示该工作流的检查通过，算法精度需看证据中的指标和资格记录。
 
@@ -10,6 +10,11 @@
 
 | Run / Attempt | 工作流 | 实验 ID | 状态 | 分支 | 提交 | 作业和产物 |
 |---|---|---|---|---|---|---|
+| [52058254356/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/52058254356) | V2 Unified P2-E-A-R1 | — | success | feature/v2-unified-fusion-baseline | `1b27c6e336` | [记录](runs/52058254356/attempt-1.json) · 4 产物 · 0 文件 |
+| [52049426284/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/52049426284) | V2 Unified P2-E-A | — | failure | feature/v2-unified-fusion-baseline | `afccafffd9` | [记录](runs/52049426284/attempt-1.json) · 9 产物 · 0 文件 |
+| [52032919603/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/52032919603) | V2 Unified P2-D2-R2 | — | success | feature/v2-unified-fusion-baseline | `9bdaffa006` | [记录](runs/52032919603/attempt-1.json) · 9 产物 · 0 文件 |
+| [52023587734/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/52023587734) | V2 Unified P2-D2-R1 | — | failure | feature/v2-unified-fusion-baseline | `e9f97164ff` | [记录](runs/52023587734/attempt-1.json) · 11 产物 · 0 文件 |
+| [52020641743/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/52020641743) | SLAM Cloud Lab v2 - evidence ledger | — | success | main | `2d4100b338` | [记录](runs/52020641743/attempt-1.json) · 0 产物 · 0 文件 |
 | [51993154304/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/51993154304) | V2 Unified P2-D2 | — | failure | feature/v2-unified-fusion-baseline | `fc4a00d3ee` | [记录](runs/51993154304/attempt-1.json) · 9 产物 · 0 文件 |
 | [51987693999/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/51987693999) | SLAM Cloud Lab v2 - evidence ledger | — | success | main | `2d4100b338` | [记录](runs/51987693999/attempt-1.json) · 0 产物 · 0 文件 |
 | [51964046689/1](https://github.com/maizifei/slam-cloud-lab/actions/runs/51964046689) | V2 Unified Map-0-A-R1 | — | success | feature/v2-unified-fusion-baseline | `93d215dc94` | [记录](runs/51964046689/attempt-1.json) · 1 产物 · 0 文件 |
@@ -923,6 +928,8 @@
 | [17319658486](https://github.com/maizifei/slam-cloud-lab/actions/runs/50507208060/artifacts/17319658486) run13rp1-construction_seq2 | 50507208060 | [ compact_saved ](artifacts/17319658486/manifest.json) | 44 | 2027-01-02T16:49:13Z | yes |
 | [17320800360](https://github.com/maizifei/slam-cloud-lab/actions/runs/50507208060/artifacts/17320800360) run13rp1-construction_seq1 | 50507208060 | [ compact_saved ](artifacts/17320800360/manifest.json) | 44 | 2027-01-02T17:02:31Z | yes |
 | [17323173635](https://github.com/maizifei/slam-cloud-lab/actions/runs/50507208060/artifacts/17323173635) run13rp1-stadtgarten_seq1 | 50507208060 | [ compact_saved ](artifacts/17323173635/manifest.json) | 44 | 2027-01-02T18:13:55Z | yes |
+| [17941942586](https://github.com/maizifei/slam-cloud-lab/actions/runs/52023587734/artifacts/17941942586) p2d2-tape-circle | 52023587734 | [ metadata_only_unclassified ](artifacts/17941942586/manifest.json) | 0 | 2027-01-02T23:39:39Z | yes |
+| [17943036761](https://github.com/maizifei/slam-cloud-lab/actions/runs/52023587734/artifacts/17943036761) p2d2-tape-campus | 52023587734 | [ metadata_only_unclassified ](artifacts/17943036761/manifest.json) | 0 | 2027-01-02T23:51:42Z | yes |
 | [17339717735](https://github.com/maizifei/slam-cloud-lab/actions/runs/50562308822/artifacts/17339717735) rp2-cache-warm | 50562308822 | [ compact_saved ](artifacts/17339717735/manifest.json) | 22 | 2027-01-03T01:02:43Z | yes |
 | [17339602940](https://github.com/maizifei/slam-cloud-lab/actions/runs/50562789561/artifacts/17339602940) benchmark-v1-b2-equivalence | 50562789561 | [ compact_saved ](artifacts/17339602940/manifest.json) | 6 | 2027-01-03T01:04:20Z | yes |
 | [17339786953](https://github.com/maizifei/slam-cloud-lab/actions/runs/50562789561/artifacts/17339786953) benchmark-v1-b2-i2nav-overlay | 50562789561 | [ compact_saved ](artifacts/17339786953/manifest.json) | 10 | 2027-01-03T01:06:36Z | yes |
@@ -1173,6 +1180,26 @@
 | [17929764404](https://github.com/maizifei/slam-cloud-lab/actions/runs/51993154304/artifacts/17929764404) p2d2-campus-weighted | 51993154304 | [ metadata_only_unclassified ](artifacts/17929764404/manifest.json) | 0 | 2027-01-25T19:04:49Z | yes |
 | [17929078713](https://github.com/maizifei/slam-cloud-lab/actions/runs/51993154304/artifacts/17929078713) p2d2-circle-weighted | 51993154304 | [ metadata_only_unclassified ](artifacts/17929078713/manifest.json) | 0 | 2027-01-25T19:05:39Z | yes |
 | [17930410699](https://github.com/maizifei/slam-cloud-lab/actions/runs/51993154304/artifacts/17930410699) p2d2-paired | 51993154304 | [ metadata_only_unclassified ](artifacts/17930410699/manifest.json) | 0 | 2027-01-25T19:06:11Z | yes |
+| [17942072260](https://github.com/maizifei/slam-cloud-lab/actions/runs/52023587734/artifacts/17942072260) p2d2-frontend-circle | 52023587734 | [ metadata_only_unclassified ](artifacts/17942072260/manifest.json) | 0 | 2027-01-25T23:39:41Z | yes |
+| [17942912083](https://github.com/maizifei/slam-cloud-lab/actions/runs/52023587734/artifacts/17942912083) p2d2-frontend-campus | 52023587734 | [ metadata_only_unclassified ](artifacts/17942912083/manifest.json) | 0 | 2027-01-25T23:51:46Z | yes |
+| [17942794689](https://github.com/maizifei/slam-cloud-lab/actions/runs/52023587734/artifacts/17942794689) p2d2-circle-weighted | 52023587734 | [ metadata_only_unclassified ](artifacts/17942794689/manifest.json) | 0 | 2027-01-26T00:07:08Z | yes |
+| [17943946392](https://github.com/maizifei/slam-cloud-lab/actions/runs/52023587734/artifacts/17943946392) p2d2-circle-no_gnss | 52023587734 | [ metadata_only_unclassified ](artifacts/17943946392/manifest.json) | 0 | 2027-01-26T00:07:19Z | yes |
+| [17942968131](https://github.com/maizifei/slam-cloud-lab/actions/runs/52023587734/artifacts/17942968131) p2d2-circle-unweighted | 52023587734 | [ metadata_only_unclassified ](artifacts/17942968131/manifest.json) | 0 | 2027-01-26T00:07:46Z | yes |
+| [17943986223](https://github.com/maizifei/slam-cloud-lab/actions/runs/52023587734/artifacts/17943986223) p2d2-campus-unweighted | 52023587734 | [ metadata_only_unclassified ](artifacts/17943986223/manifest.json) | 0 | 2027-01-26T00:14:39Z | yes |
+| [17943843401](https://github.com/maizifei/slam-cloud-lab/actions/runs/52023587734/artifacts/17943843401) p2d2-campus-weighted | 52023587734 | [ metadata_only_unclassified ](artifacts/17943843401/manifest.json) | 0 | 2027-01-26T00:14:45Z | yes |
+| [17942983955](https://github.com/maizifei/slam-cloud-lab/actions/runs/52023587734/artifacts/17942983955) p2d2-campus-no_gnss | 52023587734 | [ metadata_only_unclassified ](artifacts/17942983955/manifest.json) | 0 | 2027-01-26T00:14:59Z | yes |
+| [17944116509](https://github.com/maizifei/slam-cloud-lab/actions/runs/52023587734/artifacts/17944116509) p2d2-paired | 52023587734 | [ metadata_only_unclassified ](artifacts/17944116509/manifest.json) | 0 | 2027-01-26T00:15:38Z | yes |
+| [17945196338](https://github.com/maizifei/slam-cloud-lab/actions/runs/52032919603/artifacts/17945196338) p2d2r2-common-runtime | 52032919603 | [ metadata_only_unclassified ](artifacts/17945196338/manifest.json) | 0 | 2027-01-26T00:42:57Z | yes |
+| [17945625173](https://github.com/maizifei/slam-cloud-lab/actions/runs/52032919603/artifacts/17945625173) p2d2r2-build-evidence | 52032919603 | [ metadata_only_unclassified ](artifacts/17945625173/manifest.json) | 0 | 2027-01-26T00:42:58Z | yes |
+| [17945494589](https://github.com/maizifei/slam-cloud-lab/actions/runs/52032919603/artifacts/17945494589) p2d2-circle-no_gnss | 52032919603 | [ metadata_only_unclassified ](artifacts/17945494589/manifest.json) | 0 | 2027-01-26T00:58:26Z | yes |
+| [17946231240](https://github.com/maizifei/slam-cloud-lab/actions/runs/52032919603/artifacts/17946231240) p2d2-circle-unweighted | 52032919603 | [ metadata_only_unclassified ](artifacts/17946231240/manifest.json) | 0 | 2027-01-26T00:58:48Z | yes |
+| [17945992415](https://github.com/maizifei/slam-cloud-lab/actions/runs/52032919603/artifacts/17945992415) p2d2-circle-weighted | 52032919603 | [ metadata_only_unclassified ](artifacts/17945992415/manifest.json) | 0 | 2027-01-26T00:59:28Z | yes |
+| [17946525353](https://github.com/maizifei/slam-cloud-lab/actions/runs/52032919603/artifacts/17946525353) p2d2-campus-unweighted | 52032919603 | [ metadata_only_unclassified ](artifacts/17946525353/manifest.json) | 0 | 2027-01-26T01:05:32Z | yes |
+| [17945119373](https://github.com/maizifei/slam-cloud-lab/actions/runs/52032919603/artifacts/17945119373) p2d2-campus-weighted | 52032919603 | [ metadata_only_unclassified ](artifacts/17945119373/manifest.json) | 0 | 2027-01-26T01:05:44Z | yes |
+| [17945868026](https://github.com/maizifei/slam-cloud-lab/actions/runs/52032919603/artifacts/17945868026) p2d2-campus-no_gnss | 52032919603 | [ metadata_only_unclassified ](artifacts/17945868026/manifest.json) | 0 | 2027-01-26T01:05:46Z | yes |
+| [17946590557](https://github.com/maizifei/slam-cloud-lab/actions/runs/52032919603/artifacts/17946590557) p2d2-paired | 52032919603 | [ metadata_only_unclassified ](artifacts/17946590557/manifest.json) | 0 | 2027-01-26T01:06:26Z | yes |
+| [17959789350](https://github.com/maizifei/slam-cloud-lab/actions/runs/52071501884/artifacts/17959789350) p2ear2-common-runtime | 52071501884 | [ metadata_only_unclassified ](artifacts/17959789350/manifest.json) | 0 | 2027-01-26T06:56:20Z | yes |
+| [17960637621](https://github.com/maizifei/slam-cloud-lab/actions/runs/52071501884/artifacts/17960637621) p2ear2-build-evidence | 52071501884 | [ metadata_only_unclassified ](artifacts/17960637621/manifest.json) | 0 | 2027-01-26T06:56:21Z | yes |
 | [17214126762](https://github.com/maizifei/slam-cloud-lab/actions/runs/50263814248/artifacts/17214126762) rp1-summary | 50263814248 | [ compact_saved ](artifacts/17214126762/manifest.json) | 1 | 2027-03-18T09:11:55Z | yes |
 | [17225657254](https://github.com/maizifei/slam-cloud-lab/actions/runs/50272214737/artifacts/17225657254) rp1r-summary | 50272214737 | [ compact_saved ](artifacts/17225657254/manifest.json) | 1 | 2027-03-18T10:03:50Z | yes |
 | [17231833421](https://github.com/maizifei/slam-cloud-lab/actions/runs/50297367483/artifacts/17231833421) rp2-summary | 50297367483 | [ compact_saved ](artifacts/17231833421/manifest.json) | 1 | 2027-03-18T12:41:09Z | yes |
@@ -1792,5 +1819,18 @@
 | [17917742399](https://github.com/maizifei/slam-cloud-lab/actions/runs/51963819234/artifacts/17917742399) v2-unified-map0-stadtgarten | 51963819234 | [ no_allowed_members ](artifacts/17917742399/manifest.json) | 0 | 2027-03-26T14:50:59Z | yes |
 | [17917782377](https://github.com/maizifei/slam-cloud-lab/actions/runs/51963819234/artifacts/17917782377) v2-unified-map0-mag4d | 51963819234 | [ no_allowed_members ](artifacts/17917782377/manifest.json) | 0 | 2027-03-26T14:50:59Z | yes |
 | [17917794720](https://github.com/maizifei/slam-cloud-lab/actions/runs/51964046689/artifacts/17917794720) v2-unified-map0-construction-r1 | 51964046689 | [ no_allowed_members ](artifacts/17917794720/manifest.json) | 0 | 2027-03-26T14:52:59Z | yes |
+| [17951217913](https://github.com/maizifei/slam-cloud-lab/actions/runs/52049426284/artifacts/17951217913) p2e-a-preflight-rtk-slam | 52049426284 | [ metadata_only_unclassified ](artifacts/17951217913/manifest.json) | 0 | 2027-03-27T03:16:13Z | yes |
+| [17951418419](https://github.com/maizifei/slam-cloud-lab/actions/runs/52049426284/artifacts/17951418419) p2e-a-preflight-i2nav-robot | 52049426284 | [ metadata_only_unclassified ](artifacts/17951418419/manifest.json) | 0 | 2027-03-27T03:16:13Z | yes |
+| [17952215616](https://github.com/maizifei/slam-cloud-lab/actions/runs/52049426284/artifacts/17952215616) p2e-a-preflight-msn-de | 52049426284 | [ metadata_only_unclassified ](artifacts/17952215616/manifest.json) | 0 | 2027-03-27T03:16:13Z | yes |
+| [17952643081](https://github.com/maizifei/slam-cloud-lab/actions/runs/52049426284/artifacts/17952643081) p2e-a-native-06_1128_outdoor_campus | 52049426284 | [ metadata_only_unclassified ](artifacts/17952643081/manifest.json) | 0 | 2027-03-27T03:16:13Z | yes |
+| [17952747821](https://github.com/maizifei/slam-cloud-lab/actions/runs/52049426284/artifacts/17952747821) p2e-a-native-construction_seq1 | 52049426284 | [ metadata_only_unclassified ](artifacts/17952747821/manifest.json) | 0 | 2027-03-27T03:16:13Z | yes |
+| [17953875320](https://github.com/maizifei/slam-cloud-lab/actions/runs/52049426284/artifacts/17953875320) p2e-a-native-07_1128_outdoor_campus | 52049426284 | [ metadata_only_unclassified ](artifacts/17953875320/manifest.json) | 0 | 2027-03-27T03:16:13Z | yes |
+| [17954320301](https://github.com/maizifei/slam-cloud-lab/actions/runs/52049426284/artifacts/17954320301) p2e-a-i2nav-parking00 | 52049426284 | [ metadata_only_unclassified ](artifacts/17954320301/manifest.json) | 0 | 2027-03-27T03:16:13Z | yes |
+| [17954630899](https://github.com/maizifei/slam-cloud-lab/actions/runs/52049426284/artifacts/17954630899) p2e-a-i2nav-building00 | 52049426284 | [ metadata_only_unclassified ](artifacts/17954630899/manifest.json) | 0 | 2027-03-27T03:16:13Z | yes |
+| [17954651192](https://github.com/maizifei/slam-cloud-lab/actions/runs/52049426284/artifacts/17954651192) p2e-a-i2nav-street02 | 52049426284 | [ metadata_only_unclassified ](artifacts/17954651192/manifest.json) | 0 | 2027-03-27T03:16:13Z | yes |
+| [17956459054](https://github.com/maizifei/slam-cloud-lab/actions/runs/52058254356/artifacts/17956459054) p2e-a-r1-native-07_1128_outdoor_campus | 52058254356 | [ metadata_only_unclassified ](artifacts/17956459054/manifest.json) | 0 | 2027-03-27T04:42:30Z | yes |
+| [17958636904](https://github.com/maizifei/slam-cloud-lab/actions/runs/52058254356/artifacts/17958636904) p2e-a-r1-i2nav-street02 | 52058254356 | [ metadata_only_unclassified ](artifacts/17958636904/manifest.json) | 0 | 2027-03-27T04:42:30Z | yes |
+| [17958715585](https://github.com/maizifei/slam-cloud-lab/actions/runs/52058254356/artifacts/17958715585) p2e-a-r1-i2nav-parking00 | 52058254356 | [ metadata_only_unclassified ](artifacts/17958715585/manifest.json) | 0 | 2027-03-27T04:42:30Z | yes |
+| [17959148608](https://github.com/maizifei/slam-cloud-lab/actions/runs/52058254356/artifacts/17959148608) p2e-a-r1-i2nav-building00 | 52058254356 | [ metadata_only_unclassified ](artifacts/17959148608/manifest.json) | 0 | 2027-03-27T04:42:30Z | yes |
 
 JSON 全量索引为 [index.json](index.json)。归档清单给出每个已保存文件的 SHA-256、大小和相对路径；在相应 Artifact 文件夹的 files 目录中查看。
