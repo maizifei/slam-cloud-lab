@@ -40,11 +40,11 @@ case "$METHOD" in
 bbs)
   clone bbs
   stage=dependencies
-  apt libeigen3-dev libboost-dev
+  apt libeigen3-dev libboost-dev libboost-filesystem-dev libboost-system-dev
   stage=build
   cmake -S "$WORK/bbs" -B "$WORK/build" -DCMAKE_BUILD_TYPE=Release -DBUILD_CUDA=OFF
   cmake --build "$WORK/build" -j2
-  g++ -std=c++17 -O2 -I/usr/include/eigen3 -I"$WORK/bbs/bbs3d/include" "$HERE/bbs_smoke.cpp" -L"$WORK/build" -lcpu_bbs3d -Wl,-rpath,"$WORK/build" -o "$WORK/bbs-smoke"
+  g++ -std=c++17 -O2 -fopenmp -I"$WORK/bbs/thirdparty/Eigen" -I/usr/include/eigen3 -I"$WORK/bbs/bbs3d/include" "$HERE/bbs_smoke.cpp" -L"$WORK/build" -lcpu_bbs3d -lboost_filesystem -lboost_system -Wl,-rpath,"$WORK/build" -o "$WORK/bbs-smoke"
   stage=synthetic
   set +e
   /usr/bin/time -v -o "$OUT/time.txt" timeout 90 "$WORK/bbs-smoke" | tee "$OUT/native-result.txt"

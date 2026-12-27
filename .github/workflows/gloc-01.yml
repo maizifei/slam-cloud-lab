@@ -14,6 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   construction:
+    if: ${{ !contains(github.event.head_commit.message, '[GLoc-BBS-R2]') }}
     name: GLoc-0A Construction geometry admission
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -60,6 +61,7 @@ jobs:
           path: gloc-blind/
           retention-days: 90
   public-data:
+    if: ${{ !contains(github.event.head_commit.message, '[GLoc-BBS-R2]') }}
     name: GLoc-0B public datasets access and admission
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -100,10 +102,10 @@ jobs:
         with:
           python-version: '3.11'
       - name: Build locked source and run native smoke
-        if: matrix.method != 'sc-kiss' || !contains(github.event.head_commit.message, '[GLoc-R1]')
+        if: (matrix.method != 'sc-kiss' || !contains(github.event.head_commit.message, '[GLoc-R1]')) && (matrix.method == 'bbs' || !contains(github.event.head_commit.message, '[GLoc-BBS-R2]'))
         run: bash v2/gloc/run_native.sh '${{ matrix.method }}' gloc-results
       - name: Preserve logs, patches, versions and result even on failure
-        if: always() && (matrix.method != 'sc-kiss' || !contains(github.event.head_commit.message, '[GLoc-R1]'))
+        if: always() && ((matrix.method != 'sc-kiss' || !contains(github.event.head_commit.message, '[GLoc-R1]')) && (matrix.method == 'bbs' || !contains(github.event.head_commit.message, '[GLoc-BBS-R2]')))
         uses: actions/upload-artifact@v4
         with:
           name: gloc-1-${{ matrix.method }}-evidence
