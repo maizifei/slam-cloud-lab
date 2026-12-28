@@ -1,0 +1,52 @@
+name: V2 Prior Map E05 D07 rescore
+run-name: V2 Prior Map · E05-D07-R4 independent artifact rescore
+on:
+  push:
+    branches: [experiment/v2-prior-map-benchmark]
+    paths: ['v2/prior_map_benchmark/evidence/e05/D07/runs-r4.json']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  rescore:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52193830819
+          pattern: pm-e05-D07-r4-*
+          path: ${{ runner.temp }}/r4-raw
+      - name: Verify R4 numerical and provenance witnesses
+        run: |
+          sudo apt-get -qq -o Acquire::Retries=2 update
+          sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy
+          mkdir -p "$RUNNER_TEMP/r4" evidence
+          for dir in "$RUNNER_TEMP"/r4-raw/*; do mv "$dir" "$RUNNER_TEMP/r4/${dir##*r4-}"; done
+          /usr/bin/python3 v2/prior_map_benchmark/e05_d07_rescore.py "$RUNNER_TEMP/r4" evidence/r4-rescore.json
+          /usr/bin/python3 - <<'PY'
+          import json,math
+          from pathlib import Path
+          a=json.loads(Path('v2/prior_map_benchmark/evidence/e05/D07/results-r4.json').read_text())
+          b=json.loads(Path('evidence/r4-rescore.json').read_text())
+          def equal(x,y):
+              if type(x)!=type(y): return False
+              if isinstance(x,dict):return x.keys()==y.keys() and all(equal(x[k],y[k]) for k in x)
+              if isinstance(x,list):return len(x)==len(y) and all(equal(i,j) for i,j in zip(x,y))
+              if isinstance(x,float):return math.isclose(x,y,rel_tol=1e-10,abs_tol=2e-8)
+              return x==y
+          assert equal(a,b),'independent summary discrepancy'
+          print('R4 artifact rescoring agrees with committed summary')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pm-e05-D07-r4-rescore
+          path: evidence/r4-rescore.json
+          retention-days: 21

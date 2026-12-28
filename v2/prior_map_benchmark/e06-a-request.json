@@ -1,0 +1,86 @@
+{
+  "stage": "E06-A",
+  "date": "2026-12-28",
+  "promotion": false,
+  "formal_accuracy": false,
+  "source_pins": [
+    {
+      "id": "S1",
+      "repository": "rsasaki0109/lidar_localization_ros2",
+      "branch": "main",
+      "sha": "35245ddbbd0ce1d3cf0a56b05f65ea836562c075"
+    },
+    {
+      "id": "S2",
+      "repository": "gaoxiang12/lightning-lm",
+      "branch": "master",
+      "sha": "46a7b8884f1ac845f6b13fd4d12f0f6b55daee3c"
+    },
+    {
+      "id": "S3",
+      "repository": "Liansheng-Wang/Super-LIO",
+      "branch": "ros2",
+      "sha": "c13c5de2b7c714f1a7242fb9867d41a9ead53c74"
+    },
+    {
+      "id": "S4",
+      "repository": "MOLAorg/mola",
+      "branch": "develop",
+      "sha": "349a2d10be25042574874b75378f5eaa3707ebd8"
+    },
+    {
+      "id": "S5",
+      "repository": "atinfinity/glim_localization",
+      "branch": "main",
+      "sha": "df7c548796f749e069fc9ece57271f9ab733b4ad"
+    }
+  ],
+  "S1_dependencies": [
+    {
+      "repository": "rsasaki0109/ndt_omp_ros2",
+      "branch": "humble",
+      "sha": "f8baeefe5cb8d4b3c379618cc4c6da5b28c12990"
+    }
+  ],
+  "ros": "Jazzy",
+  "runner": "ubuntu-24.04",
+  "build_scope": "S1 upstream full ROS2 native build and C++ unit tests; S2-S5 source/dependency audits; no accuracy claim",
+  "data": {
+    "D03": {
+      "mapping": "EIL_Mix + separate mapping session mocap",
+      "query": "EIL_Box",
+      "map_sha256": "0934237c00731289ec0102b62ebd200fcd6fa18e7d9fd2811f40ddc107751c1d",
+      "custom_count": 2111,
+      "reference_count": 10371,
+      "consumer_run": 52186048676
+    },
+    "D04": {
+      "mapping": "Koide official outdoor_hard map",
+      "query": "outdoor_hard_01a + 01b",
+      "custom_count": 5225,
+      "pointcloud2_count": 5147,
+      "reference_count": 5147,
+      "consumer_run": 52186048676,
+      "map_sha256": "d80854cdcb6c6cf7bbb57fa69e4ced11770bda6a154253b21781d0e757eace08"
+    }
+  },
+  "timing": {
+    "source": "native header and bag record kept separately",
+    "clip_rule": "first 60 seconds from first lidar header (only sensor timeline, no truth-based frame selection); entire source retained for later replay",
+    "clip_seconds": 60,
+    "imu_gap_ns": 20000000,
+    "clock_association_ns": 1000000
+  },
+  "gates": {
+    "runtime_no_gt": true,
+    "read_only_static_map": true,
+    "no_per_frame_reference_seed": true,
+    "seed_policy": [
+      "fixed declared one-time seed",
+      "bounded one-time initial disturbance",
+      "separate no-prior/cold startup, no false locks"
+    ],
+    "reference_scope": "evaluator-only, D03 mocap frame and D04 reference provenance still unresolved",
+    "no_gnss": true
+  }
+}
