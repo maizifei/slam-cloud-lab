@@ -1,0 +1,16 @@
+{
+  "stage": "E06-B2-B",
+  "parent_run": 52217667272,
+  "runtime_run": 52207020837,
+  "datasets": ["D03", "D04"],
+  "scope": "native Lightning continuous known-seed localization and Super-LIO startup/causal availability audit",
+  "isolation": "no HF/GLoc/main changes; no evaluator reference in native jobs",
+  "native_source": "gaoxiang12/lightning-lm@46a7b8884f1ac845f6b13fd4d12f0f6b55daee3c",
+  "native_entry_delta": "only src/app/run_loc_online.cc; one seed file calls the existing SetInitPose",
+  "playback": "same B2-A frozen post-seed CustomMsg/IMU CDR at 1x; fixed 20s drain",
+  "map": "reuse B2-A exact immutable XYZ tiles",
+  "score": "map absolute diagnostic; both lidar and IMU-center interpretations of native TF recorded, no selection by scores",
+  "causal_audit": "no future source timestamp or arrival for each S1 cloud; audit only, not S1 coupled localization",
+  "formal_accuracy": false,
+  "promotion": false
+}
