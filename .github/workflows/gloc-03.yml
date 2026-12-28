@@ -1,0 +1,183 @@
+name: GLoc-0D gravity qualification + GLoc-2B reference-labeled pilot
+on:
+  push:
+    branches: [experiment/v2-gloc]
+    paths:
+      - 'v2/gloc3/**'
+      - '.github/workflows/gloc-03.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: gloc-03-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  OMP_NUM_THREADS: '2'
+  OPENBLAS_NUM_THREADS: '2'
+  MKL_NUM_THREADS: '2'
+  PYTHONUNBUFFERED: '1'
+jobs:
+  prepare:
+    name: GLoc-0D-2B0 ${{ matrix.dataset }} causal gravity and map index
+    if: github.ref == 'refs/heads/experiment/v2-gloc'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        dataset: [jeplo, koide-outdoor, koide-indoor]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify previous geometry artifact identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python v2/gloc3/artifact_check.py '${{ matrix.dataset }}' geometry
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52186550082
+          name: gloc-0c-${{ matrix.dataset }}-geometry
+          path: geometry
+      - run: python -m pip install 'numpy==1.26.4' 'scipy==1.13.1' 'rosbags==0.10.11'
+      - name: Derive causal IMU gravity, verify raw scans and build map-only DB
+        run: |
+          df -h .
+          python v2/gloc3/imu_prepare.py '${{ matrix.dataset }}' geometry "$RUNNER_TEMP/gloc-raw" solver-input witness prep-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gloc-2b-${{ matrix.dataset }}-prep-evidence
+          path: prep-evidence/
+          if-no-files-found: warn
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: gloc-2b-${{ matrix.dataset }}-solver-input
+          path: solver-input/
+          if-no-files-found: error
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: gloc-2b-${{ matrix.dataset }}-witness
+          path: witness/
+          if-no-files-found: error
+          retention-days: 90
+  native:
+    name: GLoc-2B ${{ matrix.method }} three datasets
+    needs: prepare
+    if: always() && github.ref == 'refs/heads/experiment/v2-gloc'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        method: [bbs, sc-kiss, inlier, bev]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: gloc-2b-*-solver-input
+          path: downloaded
+          merge-multiple: false
+      - name: Real native search and common geometry refinement without reference
+        run: |
+          mkdir -p inputs
+          for d in jeplo koide-outdoor koide-indoor; do
+            if [[ -d downloaded/gloc-2b-$d-solver-input ]]; then
+              mv downloaded/gloc-2b-$d-solver-input inputs/$d
+            fi
+          done
+          test -n "$(ls -A inputs)"
+          bash v2/gloc3/run_native.sh '${{ matrix.method }}' predictions inputs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gloc-2b-${{ matrix.method }}-predictions
+          path: predictions/
+          if-no-files-found: warn
+          retention-days: 90
+  assess:
+    name: GLoc-2B5 evaluator-only reference and robustness scoring
+    needs: [prepare,native]
+    if: always() && github.ref == 'refs/heads/experiment/v2-gloc'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify exact previous evaluator references
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for d in jeplo koide-outdoor koide-indoor; do python v2/gloc3/artifact_check.py "$d" reference; done
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52186550082
+          name: gloc-0c-jeplo-evaluator-only
+          path: refs/jeplo
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52186550082
+          name: gloc-0c-koide-outdoor-evaluator-only
+          path: refs/koide-outdoor
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52186550082
+          name: gloc-0c-koide-indoor-evaluator-only
+          path: refs/koide-indoor
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: gloc-2b-*-solver-input
+          path: downloaded
+          merge-multiple: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: gloc-2b-*-witness
+          path: downloaded
+          merge-multiple: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: gloc-2b-*-predictions
+          path: downloaded
+          merge-multiple: false
+      - run: python -m pip install 'numpy==1.26.4' 'scipy==1.13.1'
+      - name: Reference assessment with no pose alignment or oracle selection
+        run: |
+          mkdir -p inputs witness preds results
+          for d in jeplo koide-outdoor koide-indoor; do
+            if [[ -d downloaded/gloc-2b-$d-solver-input ]]; then mv downloaded/gloc-2b-$d-solver-input inputs/$d; fi
+            if [[ -d downloaded/gloc-2b-$d-witness ]]; then mv downloaded/gloc-2b-$d-witness witness/$d; fi
+          done
+          for m in bbs sc-kiss inlier bev; do
+            if [[ -d downloaded/gloc-2b-$m-predictions ]]; then mv downloaded/gloc-2b-$m-predictions preds/$m; fi
+          done
+          python v2/gloc3/assess.py inputs witness refs preds results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gloc-2b-reference-diagnostic-evidence
+          path: results/
+          if-no-files-found: warn
+          retention-days: 90
