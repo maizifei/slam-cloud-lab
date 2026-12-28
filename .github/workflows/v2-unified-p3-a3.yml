@@ -1,0 +1,46 @@
+name: V2 Unified P3-A3 · reference-blind standalone quality diagnosis
+'on':
+  push:
+    branches: [feature/v2-unified-fusion-baseline]
+    paths: [.github/workflows/v2-unified-p3-a3.yml]
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diagnose:
+    strategy:
+      fail-fast: false
+      matrix:
+        scene: [campus, circle]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Verify immutable archive metadata
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: python3 v2/unified_fusion/p3a/verify.py metadata ${{ matrix.scene }} metadata.json
+    - run: sudo apt-get update && sudo apt-get install -y python3-numpy
+    - uses: actions/download-artifact@v4
+      with:
+        github-token: ${{ github.token }}
+        run-id: 52023587734
+        name: p2d2-tape-${{ matrix.scene }}
+        path: tape
+    - name: Verify exact tape and run reference-blind scoring before evaluation
+      run: |
+        set -eo pipefail
+        python3 v2/unified_fusion/p3a/verify.py tree ${{ matrix.scene }} tape
+        /usr/bin/python3 v2/unified_fusion/p3a3/diagnose.py tape evidence
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: p3a3-${{ matrix.scene }}
+        path: |
+          evidence/
+          metadata.json
+        retention-days: 90
+        if-no-files-found: error

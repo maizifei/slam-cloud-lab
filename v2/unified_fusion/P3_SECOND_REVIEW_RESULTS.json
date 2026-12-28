@@ -1,0 +1,481 @@
+{
+  "date": "2026-12-28",
+  "reviewed_parent": "2ac887bef9ad7b5e21b934fae0ad5d892f259cd4",
+  "verified_artifacts": [
+    {
+      "id": 18048152654,
+      "name": "p3ar1-summary",
+      "digest": "sha256:7b395aeb04d4d589bbb845bcb327ab6149d7cd25476471d0b5a743e2f49102ee",
+      "size_in_bytes": 9940,
+      "expired": false,
+      "run_id": 52288926582,
+      "head_sha": "2ac887bef9ad7b5e21b934fae0ad5d892f259cd4"
+    },
+    {
+      "id": 18047212904,
+      "name": "p3a2-campus-diagnostic",
+      "digest": "sha256:a94a64e5d9bb8378aee8f57eb20c755a4f56af2291be524a0c80c3ad4103756f",
+      "size_in_bytes": 3163,
+      "expired": false,
+      "run_id": 52288926530,
+      "head_sha": "2ac887bef9ad7b5e21b934fae0ad5d892f259cd4"
+    },
+    {
+      "id": 18053941024,
+      "name": "map1b-summary",
+      "digest": "sha256:524d20e3222eaaddbde50ac410b3af78cf1c888774068a461870ce9dc663c290",
+      "size_in_bytes": 1796,
+      "expired": false,
+      "run_id": 52288926472,
+      "head_sha": "2ac887bef9ad7b5e21b934fae0ad5d892f259cd4"
+    },
+    {
+      "id": 18050393185,
+      "name": "p3q2-causal_report_history",
+      "digest": "sha256:8aed431721ee4bee1f15a0563be3c7133e1599f27eaebf0fc5c673fb687fbd7f",
+      "size_in_bytes": 141858,
+      "expired": false,
+      "run_id": 52288926492,
+      "head_sha": "2ac887bef9ad7b5e21b934fae0ad5d892f259cd4"
+    },
+    {
+      "id": 18050212264,
+      "name": "p3q2-legacy_trace",
+      "digest": "sha256:1f2345482ebf7a507eae74389c799b679b2c06f4188cf255c638f965fe04f335",
+      "size_in_bytes": 141950,
+      "expired": false,
+      "run_id": 52288926492,
+      "head_sha": "2ac887bef9ad7b5e21b934fae0ad5d892f259cd4"
+    }
+  ],
+  "exact_members": {
+    "P3-A-R1": {
+      "sha256": "8c812a9636ba6d42d8765b72a994cfd70447c2e2b21b2307484421cacc874ecd",
+      "member": "p3ar1-summary.json",
+      "bytes": 80302
+    },
+    "P3-A2": {
+      "sha256": "a588c1c476b5c011b1befeb3c4ff0b1051f6f919b948a041a24229cbd2dfd9fa",
+      "member": "p3a2-campus-diagnostic.json",
+      "bytes": 10823
+    },
+    "Map-1-B": {
+      "sha256": "beb631b8ab12f05930a004c291cc898051e9ce1233917936fbce0d0fa887ce23",
+      "member": "map1b-summary.json",
+      "bytes": 8985
+    },
+    "P3-Q2-legacy-paused": {
+      "sha256": "b23f4b3246d761a68bd4a8d6e2150f7664ceae318119d52bdf6301677bd726b1",
+      "member": "evidence/candidate-build/paused-launcher-receipt.json",
+      "bytes": 344
+    },
+    "P3-Q2-causal-paused": {
+      "sha256": "b23f4b3246d761a68bd4a8d6e2150f7664ceae318119d52bdf6301677bd726b1",
+      "member": "evidence/candidate-build/paused-launcher-receipt.json",
+      "bytes": 344
+    }
+  },
+  "P3-A-R1": {
+    "passed": 8,
+    "recorded_hf_functional_pass": true,
+    "formal_admission": false,
+    "original_17_scope_unchanged": true,
+    "cases": [
+      {
+        "dataset": "fpv2",
+        "sequence": "ugv_transition00",
+        "arm": "off",
+        "passed": true,
+        "factors": {
+          "LioAbsolute": 4908,
+          "GNSS_fixed": 188
+        }
+      },
+      {
+        "dataset": "fpv2",
+        "sequence": "ugv_transition00",
+        "arm": "recovery",
+        "passed": true,
+        "factors": {
+          "LioAbsolute": 4909,
+          "GNSS_fixed": 183
+        }
+      },
+      {
+        "dataset": "mag4d",
+        "sequence": "campus",
+        "arm": "unweighted",
+        "passed": true,
+        "factors": {
+          "LioAbsolute": 12029,
+          "GNSS_standalone": 1048
+        }
+      },
+      {
+        "dataset": "mag4d",
+        "sequence": "campus",
+        "arm": "weighted",
+        "passed": true,
+        "factors": {
+          "LioAbsolute": 12029,
+          "GNSS_standalone": 1032
+        }
+      },
+      {
+        "dataset": "mag4d",
+        "sequence": "campus",
+        "arm": "no_gnss",
+        "passed": true,
+        "factors": {
+          "LioAbsolute": 12029
+        }
+      },
+      {
+        "dataset": "mag4d",
+        "sequence": "circle",
+        "arm": "unweighted",
+        "passed": true,
+        "factors": {
+          "LioAbsolute": 7621
+        }
+      },
+      {
+        "dataset": "mag4d",
+        "sequence": "circle",
+        "arm": "weighted",
+        "passed": true,
+        "factors": {
+          "LioAbsolute": 7621
+        }
+      },
+      {
+        "dataset": "mag4d",
+        "sequence": "circle",
+        "arm": "no_gnss",
+        "passed": true,
+        "factors": {
+          "LioAbsolute": 7621
+        }
+      }
+    ]
+  },
+  "P3-A2": {
+    "raw": 1204,
+    "common": 1202,
+    "gnss_reference_se3_all_fit_rmse_m": 54.99388424767912,
+    "gnss_lio_se3_all_fit_rmse_m": 54.92089849598406,
+    "lio_reference_se3_all_fit_rmse_m": 1.214999727272576,
+    "reference_independent": false,
+    "crs_verified": false,
+    "lever_verified": false
+  },
+  "Map-1-B": {
+    "stage": "Map-1-B",
+    "expected": 4,
+    "passed": 4,
+    "cases": [
+      {
+        "kind": "native",
+        "sequence": "construction_seq1",
+        "passed": true,
+        "metrics": {
+          "lio": {
+            "candidate": 0.31307214854252136,
+            "r4": 0.31312081822628185,
+            "delta": -4.8669683760493854e-05,
+            "tolerance": 0.015656040911314093
+          },
+          "hf": {
+            "candidate": 0.2942826660637481,
+            "r4": 0.29426121924643284,
+            "delta": 2.1446817315251554e-05,
+            "tolerance": 0.014713060962321643
+          }
+        },
+        "original_historical": {
+          "checks": [
+            {
+              "arm": "lio",
+              "metric": "rmse_3d_m",
+              "value": 0.31307214854252136,
+              "baseline": 0.3129245676542884,
+              "tolerance": 0.01564622838271442,
+              "pass_metric": true,
+              "non_regression": true,
+              "delta": 0.00014758088823296767
+            },
+            {
+              "arm": "lio",
+              "metric": "rmse_horizontal_m",
+              "value": 0.22495574589438025,
+              "baseline": 0.22475191751160487,
+              "tolerance": 0.011237595875580243,
+              "pass_metric": true,
+              "non_regression": true,
+              "delta": 0.00020382838277538395
+            },
+            {
+              "arm": "lio",
+              "metric": "rmse_vertical_m",
+              "value": 0.21773626841234686,
+              "baseline": 0.21773461051582976,
+              "tolerance": 0.01088673052579149,
+              "pass_metric": true,
+              "non_regression": true,
+              "delta": 1.6578965170988003e-06
+            },
+            {
+              "arm": "hf",
+              "metric": "rmse_3d_m",
+              "value": 0.2942826660637481,
+              "baseline": 0.29426806310368986,
+              "tolerance": 0.014713403155184494,
+              "pass_metric": true,
+              "non_regression": true,
+              "delta": 1.4602960058229808e-05
+            },
+            {
+              "arm": "hf",
+              "metric": "rmse_horizontal_m",
+              "value": 0.1434205095050903,
+              "baseline": 0.14338466582081769,
+              "tolerance": 0.01,
+              "pass_metric": true,
+              "non_regression": true,
+              "delta": 3.5843684272618415e-05
+            },
+            {
+              "arm": "hf",
+              "metric": "rmse_vertical_m",
+              "value": 0.2569685681146388,
+              "baseline": 0.2569718478165451,
+              "tolerance": 0.012848592390827255,
+              "pass_metric": true,
+              "non_regression": true,
+              "delta": -3.279701906278021e-06
+            }
+          ],
+          "exact_sample_count": true,
+          "passed": true,
+          "lio_symmetric_pass": true,
+          "hf_non_regression_pass": true,
+          "fusion_beats_lio": {
+            "rmse_3d_m": true,
+            "rmse_horizontal_m": true,
+            "rmse_vertical_m": false
+          }
+        }
+      },
+      {
+        "kind": "native",
+        "sequence": "stadtgarten_seq2",
+        "passed": true,
+        "metrics": {
+          "lio": {
+            "candidate": 1.785634262086356,
+            "r4": 1.7849445642097126,
+            "delta": 0.0006896978766433026,
+            "tolerance": 0.08924722821048564
+          },
+          "hf": {
+            "candidate": 0.8496937405458017,
+            "r4": 0.8500612493500088,
+            "delta": -0.0003675088042071062,
+            "tolerance": 0.04250306246750044
+          }
+        },
+        "original_historical": {
+          "checks": [
+            {
+              "arm": "lio",
+              "metric": "rmse_3d_m",
+              "value": 1.785634262086356,
+              "baseline": 1.7857859745750582,
+              "tolerance": 0.08928929872875291,
+              "pass_metric": true,
+              "non_regression": true,
+              "delta": -0.00015171248870227139
+            },
+            {
+              "arm": "lio",
+              "metric": "rmse_horizontal_m",
+              "value": 0.9365253716038876,
+              "baseline": 0.9368013566137297,
+              "tolerance": 0.046840067830686484,
+              "pass_metric": true,
+              "non_regression": true,
+              "delta": -0.0002759850098420502
+            },
+            {
+              "arm": "lio",
+              "metric": "rmse_vertical_m",
+              "value": 1.5203321828728367,
+              "baseline": 1.5203403451976356,
+              "tolerance": 0.07601701725988179,
+              "pass_metric": true,
+              "non_regression": true,
+              "delta": -8.162324798943743e-06
+            },
+            {
+              "arm": "hf",
+              "metric": "rmse_3d_m",
+              "value": 0.8496937405458017,
+              "baseline": 0.8501043230102667,
+              "tolerance": 0.042505216150513336,
+              "pass_metric": true,
+              "non_regression": true,
+              "delta": -0.0004105824644650147
+            },
+            {
+              "arm": "hf",
+              "metric": "rmse_horizontal_m",
+              "value": 0.7900174489263321,
+              "baseline": 0.7904586444662133,
+              "tolerance": 0.039522932223310665,
+              "pass_metric": true,
+              "non_regression": true,
+              "delta": -0.00044119553988120064
+            },
+            {
+              "arm": "hf",
+              "metric": "rmse_vertical_m",
+              "value": 0.3128128563768545,
+              "baseline": 0.3128138286415429,
+              "tolerance": 0.015640691432077147,
+              "pass_metric": true,
+              "non_regression": true,
+              "delta": -9.722646883703057e-07
+            }
+          ],
+          "exact_sample_count": true,
+          "passed": true,
+          "lio_symmetric_pass": true,
+          "hf_non_regression_pass": true,
+          "fusion_beats_lio": {
+            "rmse_3d_m": true,
+            "rmse_horizontal_m": true,
+            "rmse_vertical_m": true
+          }
+        }
+      },
+      {
+        "kind": "i2nav",
+        "sequence": "street02",
+        "passed": true,
+        "metrics": {
+          "lio": {
+            "candidate": 17.810982796301538,
+            "r4": 17.810982796301538,
+            "delta": 0.0,
+            "tolerance": 0.8905491398150769
+          },
+          "hf": {
+            "candidate": 0.34201348545145205,
+            "r4": 0.3426751817615339,
+            "delta": -0.0006616963100818385,
+            "tolerance": 0.017133759088076694
+          }
+        },
+        "original_historical": {
+          "checks": [
+            {
+              "arm": "lio",
+              "metric": "rmse_3d_m",
+              "value": 17.810982796301538,
+              "baseline": 17.810982796301538,
+              "tolerance": 0.8905491398150769,
+              "pass_metric": true,
+              "non_regression": true,
+              "delta": 0.0
+            },
+            {
+              "arm": "lio",
+              "metric": "rmse_horizontal_m",
+              "value": 14.468458700722413,
+              "baseline": 14.468458700722413,
+              "tolerance": 0.7234229350361208,
+              "pass_metric": true,
+              "non_regression": true,
+              "delta": 0.0
+            },
+            {
+              "arm": "lio",
+              "metric": "rmse_vertical_m",
+              "value": 10.387242704184745,
+              "baseline": 10.387242704184745,
+              "tolerance": 0.5193621352092372,
+              "pass_metric": true,
+              "non_regression": true,
+              "delta": 0.0
+            },
+            {
+              "arm": "hf",
+              "metric": "rmse_3d_m",
+              "value": 0.34201348545145205,
+              "baseline": 0.3462635074151336,
+              "tolerance": 0.017313175370756682,
+              "pass_metric": true,
+              "non_regression": true,
+              "delta": -0.004250021963681572
+            },
+            {
+              "arm": "hf",
+              "metric": "rmse_horizontal_m",
+              "value": 0.29470514470989184,
+              "baseline": 0.29952949376093296,
+              "tolerance": 0.01497647468804665,
+              "pass_metric": true,
+              "non_regression": true,
+              "delta": -0.004824349051041121
+            },
+            {
+              "arm": "hf",
+              "metric": "rmse_vertical_m",
+              "value": 0.17355720069237207,
+              "baseline": 0.17372535489890228,
+              "tolerance": 0.01,
+              "pass_metric": true,
+              "non_regression": true,
+              "delta": -0.0001681542065302133
+            }
+          ],
+          "exact_sample_count": true,
+          "passed": true,
+          "lio_symmetric_pass": true,
+          "hf_non_regression_pass": true,
+          "fusion_beats_lio": {
+            "rmse_3d_m": true,
+            "rmse_horizontal_m": true,
+            "rmse_vertical_m": true
+          }
+        }
+      },
+      {
+        "kind": "circle",
+        "sequence": "no-gnss",
+        "passed": true,
+        "candidate_3d": 0.18886697408463388,
+        "r4_3d": 0.18890832771331525,
+        "factor_counts": {
+          "LioAbsolute": 7621
+        },
+        "gnss_callbacks": 0,
+        "gnss_factors": 0
+      }
+    ],
+    "representative_equivalence": true,
+    "full_17_equivalence": false,
+    "live_map": false,
+    "promotion": false,
+    "production_admission": false
+  },
+  "P3-Q2": {
+    "replay_started": false,
+    "algorithm_result": false,
+    "root_cause": "generic param_path.write_text(yaml.safe_dump(params)) appears twice in the byte-identical previously generated launcher, not a covariance/core error",
+    "exact_reconstructed_paused_launcher_sha256": "6dce829270858de7fa97d5cb86df7dfdc963f1ab5d2c143aac40322aece01c3d",
+    "both_policies_reversible_compile_pass": true
+  },
+  "promotion": false,
+  "production_admission": false
+}

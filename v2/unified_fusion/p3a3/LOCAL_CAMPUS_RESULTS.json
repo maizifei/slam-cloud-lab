@@ -1,0 +1,169 @@
+{
+  "stage": "P3-A3",
+  "reference_blind_scores_sha256": "9b15338fbf93283c0b463dbf00913c2063af51ce88dc553885fb895310d57b54",
+  "epoch_count": 1204,
+  "valid_cov_status": 1203,
+  "synthetic_controls": {
+    "clean_pass": true,
+    "spike_rejected": true,
+    "large_covariance_masks_spike": true,
+    "future_invariant": true
+  },
+  "hypothesis_only": true,
+  "source_admitted": false,
+  "formal_accuracy_admission": false,
+  "reference_independence_verified": false,
+  "crs_verified": false,
+  "physical_lever_verified": false,
+  "recorded_lio_not_live": true,
+  "windows": {
+    "1": {
+      "gnss_displacement_m": {
+        "n": 1201,
+        "rms": 1.3731642902823837,
+        "median": 1.1917844508644893,
+        "p95": 2.04991869990469,
+        "maximum": 7.741866950378162
+      },
+      "lio_displacement_m": {
+        "n": 1201,
+        "rms": 1.149255895978882,
+        "median": 1.1602555288187433,
+        "p95": 1.3683413933178852,
+        "maximum": 1.57924544326088
+      },
+      "abs_difference_m": {
+        "n": 1201,
+        "rms": 0.5290042530079544,
+        "median": 0.1841907890722032,
+        "p95": 0.9954834624101742,
+        "maximum": 6.495807628914314
+      },
+      "cov_proxy_m": {
+        "n": 1201,
+        "rms": 16.376632177626313,
+        "median": 13.088551065721523,
+        "p95": 24.592898792131034,
+        "maximum": 111.7801952494269
+      },
+      "score": {
+        "n": 1201,
+        "rms": 0.03160115267247542,
+        "median": 0.013164342559817712,
+        "p95": 0.06326232915466612,
+        "maximum": 0.30950167800276634
+      }
+    },
+    "5": {
+      "gnss_displacement_m": {
+        "n": 1197,
+        "rms": 9.802924473500585,
+        "median": 5.962605594814958,
+        "p95": 9.867666233604643,
+        "maximum": 126.60488777707316
+      },
+      "lio_displacement_m": {
+        "n": 1197,
+        "rms": 5.724189725250511,
+        "median": 5.743372883818922,
+        "p95": 6.7373063810250615,
+        "maximum": 7.695874938877415
+      },
+      "abs_difference_m": {
+        "n": 1197,
+        "rms": 7.150590603778661,
+        "median": 0.8224273192621192,
+        "p95": 4.493139900503342,
+        "maximum": 119.95381094376062
+      },
+      "cov_proxy_m": {
+        "n": 1197,
+        "rms": 16.464236292011787,
+        "median": 13.101274785302381,
+        "p95": 24.97551340367279,
+        "maximum": 94.8344466478294
+      },
+      "score": {
+        "n": 1197,
+        "rms": 0.17619057326814022,
+        "median": 0.05937664620357522,
+        "p95": 0.2846603959306903,
+        "maximum": 2.550430372503
+      }
+    },
+    "10": {
+      "gnss_displacement_m": {
+        "n": 1192,
+        "rms": 17.15175857187426,
+        "median": 12.016088107366613,
+        "p95": 19.577441180243067,
+        "maximum": 129.4634613814606
+      },
+      "lio_displacement_m": {
+        "n": 1192,
+        "rms": 11.418827312049125,
+        "median": 11.477327899583273,
+        "p95": 13.117237746089884,
+        "maximum": 14.686440627152168
+      },
+      "abs_difference_m": {
+        "n": 1192,
+        "rms": 10.632789809597918,
+        "median": 1.5103316551109458,
+        "p95": 9.395597511888047,
+        "maximum": 116.49671113120834
+      },
+      "cov_proxy_m": {
+        "n": 1192,
+        "rms": 16.396161073238982,
+        "median": 13.108074360693584,
+        "p95": 26.055513107270112,
+        "maximum": 91.5991130142645
+      },
+      "score": {
+        "n": 1192,
+        "rms": 0.3554001931770525,
+        "median": 0.10989478146597495,
+        "p95": 0.6742701237471357,
+        "maximum": 4.2622741610817885
+      }
+    }
+  },
+  "holdout": {
+    "unobservable": {
+      "all_epochs": 14,
+      "holdout_n": 3,
+      "diagnostic_reference_error_m": {
+        "n": 3,
+        "rms": 16.69952379240136,
+        "median": 16.73889298899015,
+        "p95": 17.49417905194737,
+        "maximum": 17.578099725609285
+      }
+    },
+    "reject": {
+      "all_epochs": 4,
+      "holdout_n": 4,
+      "diagnostic_reference_error_m": {
+        "n": 4,
+        "rms": 16.008903340315445,
+        "median": 15.902807821950578,
+        "p95": 16.396954754450444,
+        "maximum": 16.46602538862173
+      }
+    },
+    "consistent_not_qualified": {
+      "all_epochs": 1186,
+      "holdout_n": 1105,
+      "diagnostic_reference_error_m": {
+        "n": 1105,
+        "rms": 354.2104370836031,
+        "median": 302.9657746327464,
+        "p95": 555.509655495481,
+        "maximum": 561.3272382339612
+      }
+    }
+  },
+  "local_only": true,
+  "notes": "Covariance-inflation control and slow drift/heading/CRS blindness; header-epoch-causal, not same-run receipt causal. Diagnostic reference not qualified. No tuning."
+}
