@@ -1,0 +1,12 @@
+{
+  "stage": "E06-B2-E2-A",
+  "parent_runs": [52276710466, 52276710468],
+  "dataset": "D04",
+  "methods": ["S1 NDT causal frozen LIO", "S4 MOLA point-to-point header time", "S5 GLIM native CPU"],
+  "profiles": {"EXACT":{"map_x_m":0,"map_yaw_deg":0},"TX05":{"map_x_m":0.5,"map_yaw_deg":0},"TX20":{"map_x_m":2,"map_yaw_deg":0},"YAW10":{"map_x_m":0,"map_yaw_deg":10},"YAW30":{"map_x_m":0,"map_yaw_deg":30}},
+  "policy": "apply only at single admitted source seed, map X translation or left map-Z rotation at fixed LiDAR origin, no map/tape/reference/parameter changes; same original seed bytes preserved and hash verified; no forced relocalization or second seed",
+  "scoring": "strict postseed 432 reference epochs; full expected/matched/correct/danger/missing; pairwise exact-vs-perturbed common errors; initial capture requires 5 consecutive correct epochs, max reference gap 350ms; time from original seed to first confirming epoch, no rank",
+  "scope": "positive-axis screening on a 60-second clip, not full capture basin, dynamic kidnapping, or formal performance",
+  "formal_accuracy": false,
+  "promotion": false
+}

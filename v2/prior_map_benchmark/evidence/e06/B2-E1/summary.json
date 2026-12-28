@@ -1,0 +1,1189 @@
+{
+  "pm-e06-b2-e1-S2-score-D03": {
+    "stage": "E06-B2-E1",
+    "dataset": "D03",
+    "method": "S2",
+    "transport_gate": true,
+    "expected": 1108,
+    "prefix": {
+      "stage": "E06-B2-E1-gyro-bias-only",
+      "dataset": "D03",
+      "profile": "COLD",
+      "manifest_sha256": "f5592c5fd01eb7326ddeab134ed389e867ed5d14ae046b06836a913da668cfd3",
+      "tape_sha256": "d96db9dc6ac27979e7a65f1697a42809b0145f90852c7398ef00112a6b7afbdc",
+      "seed_stamp_ns": 1787732221497510685,
+      "source_count": 50,
+      "first_stamp_ns": 1787732217468262771,
+      "last_stamp_ns": 1787732217712396533,
+      "last_bag_ns": 1787732217712553460,
+      "first_post_seed_cloud_bag_ns": 1787732221550069456,
+      "raw_sample_sha256": "bad04274c733710a1b47cdcebd62cf42e5c77be12d5c88bf66d8976213d58b64",
+      "gyro_rms_rad_s": 0.010803921830996726,
+      "raw_acc_norm_mean": 1.0016818139592858,
+      "raw_acc_norm_std": 0.011977891202447452,
+      "causal_prefix_bias_rad_s": [
+        -0.0006112240068614483,
+        -0.008200154229998589,
+        0.0017646007239818574
+      ],
+      "qualified": true,
+      "intervention": "native initializer unchanged",
+      "no_pose_or_map_or_reference_read": true,
+      "formal_accuracy": false,
+      "promotion": false
+    },
+    "intervention_diagnostics": {
+      "COLD": {
+        "initializer_override_events": 0,
+        "bias_intervention_exercised": false,
+        "marker_samples": [],
+        "native_imu_init_messages": [
+          "I20261228 10:42:37.167505  7261 imu_processing.hpp:380] imu init done, bg: -0.832444  0.136196  0.123737, grav: -0.0354949    2.51628    9.48173, acc scale: 9.81, mean: 0.00252594  -0.179067  -0.674753, -0.832444  0.136196  0.123737"
+        ],
+        "native_unique": 0,
+        "rss_kib": 151788,
+        "native_cpu_s": 14.53,
+        "receipt_sha256": "0ecc66ee452d1d60a60ac0a7873e4c873ac627607d7a6d178df0fe7aa4433873",
+        "smoke_pass": false
+      },
+      "BIAS": {
+        "initializer_override_events": 2,
+        "bias_intervention_exercised": true,
+        "marker_samples": [
+          "I20261228 10:42:36.483804  7261 imu_processing.hpp:185] E06_INIT_GYRO_BIAS_OVERRIDE native=  0.213983   0.119774 -0.0514276 applied=-0.000611224  -0.00820015    0.0017646",
+          "I20261228 10:42:36.501863  7261 imu_processing.hpp:185] E06_INIT_GYRO_BIAS_OVERRIDE native=-0.832444  0.136196  0.123737 applied=-0.000611224  -0.00820015    0.0017646"
+        ],
+        "native_imu_init_messages": [
+          "I20261228 10:42:36.501891  7261 imu_processing.hpp:380] imu init done, bg: -0.000611224  -0.00820015    0.0017646, grav: -0.0354949    2.51628    9.48173, acc scale: 9.81, mean: 0.00252594  -0.179067  -0.674753, -0.832444  0.136196  0.123737"
+        ],
+        "native_unique": 3498,
+        "rss_kib": 152752,
+        "native_cpu_s": 14.51,
+        "receipt_sha256": "69c4f7d5d33724e7f666aa5fcfa9a80d8353bf598f5a07dd587615ba19dc8dd9",
+        "smoke_pass": true
+      }
+    },
+    "comparisons": {
+      "lidar": {
+        "common": 0,
+        "cold": {
+          "expected": 1108,
+          "matched": 0,
+          "correct": 0,
+          "danger": 0,
+          "missing": 1108,
+          "intermediate": 0,
+          "coverage": 0.0,
+          "correct_rate_expected": 0.0,
+          "danger_rate_expected": 0.0,
+          "rmse_m": null,
+          "xy_rmse_m": null,
+          "z_rmse_m": null,
+          "position_p50_p95_p99_max_m": null,
+          "angle_p50_p95_p99_max_deg": null,
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 1108,
+              "max_first_last_span_s": 55.899212732
+            },
+            "danger": {
+              "max_consecutive_epochs": 0,
+              "max_first_last_span_s": 0.0
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 1108,
+              "max_first_last_span_s": 55.899212732
+            }
+          }
+        },
+        "bias": {
+          "expected": 1108,
+          "matched": 346,
+          "correct": 0,
+          "danger": 332,
+          "missing": 762,
+          "intermediate": 14,
+          "coverage": 0.31227436823104693,
+          "correct_rate_expected": 0.0,
+          "danger_rate_expected": 0.2996389891696751,
+          "rmse_m": 2.012202232818752,
+          "xy_rmse_m": 2.008517927517005,
+          "z_rmse_m": 0.12171097158254557,
+          "position_p50_p95_p99_max_m": [
+            1.8982204762257502,
+            3.0326616899135175,
+            3.313736239730015,
+            3.374858507621789
+          ],
+          "angle_p50_p95_p99_max_deg": [
+            5.793863532651745,
+            55.061062756443455,
+            56.10586336290699,
+            58.653572278667156
+          ],
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 761,
+              "max_first_last_span_s": 38.399710031
+            },
+            "danger": {
+              "max_consecutive_epochs": 323,
+              "max_first_last_span_s": 16.25019025
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 1108,
+              "max_first_last_span_s": 55.899212732
+            }
+          }
+        },
+        "common_cold": {
+          "expected": 0,
+          "matched": 0,
+          "correct": 0,
+          "danger": 0,
+          "missing": 0,
+          "intermediate": 0,
+          "coverage": null,
+          "correct_rate_expected": null,
+          "danger_rate_expected": null,
+          "rmse_m": null,
+          "xy_rmse_m": null,
+          "z_rmse_m": null,
+          "position_p50_p95_p99_max_m": null,
+          "angle_p50_p95_p99_max_deg": null,
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 0,
+              "max_first_last_span_s": 0.0
+            },
+            "danger": {
+              "max_consecutive_epochs": 0,
+              "max_first_last_span_s": 0.0
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 0,
+              "max_first_last_span_s": 0.0
+            }
+          }
+        },
+        "common_bias": {
+          "expected": 0,
+          "matched": 0,
+          "correct": 0,
+          "danger": 0,
+          "missing": 0,
+          "intermediate": 0,
+          "coverage": null,
+          "correct_rate_expected": null,
+          "danger_rate_expected": null,
+          "rmse_m": null,
+          "xy_rmse_m": null,
+          "z_rmse_m": null,
+          "position_p50_p95_p99_max_m": null,
+          "angle_p50_p95_p99_max_deg": null,
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 0,
+              "max_first_last_span_s": 0.0
+            },
+            "danger": {
+              "max_consecutive_epochs": 0,
+              "max_first_last_span_s": 0.0
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 0,
+              "max_first_last_span_s": 0.0
+            }
+          }
+        }
+      },
+      "imu": {
+        "common": 0,
+        "cold": {
+          "expected": 1108,
+          "matched": 0,
+          "correct": 0,
+          "danger": 0,
+          "missing": 1108,
+          "intermediate": 0,
+          "coverage": 0.0,
+          "correct_rate_expected": 0.0,
+          "danger_rate_expected": 0.0,
+          "rmse_m": null,
+          "xy_rmse_m": null,
+          "z_rmse_m": null,
+          "position_p50_p95_p99_max_m": null,
+          "angle_p50_p95_p99_max_deg": null,
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 1108,
+              "max_first_last_span_s": 55.899212732
+            },
+            "danger": {
+              "max_consecutive_epochs": 0,
+              "max_first_last_span_s": 0.0
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 1108,
+              "max_first_last_span_s": 55.899212732
+            }
+          }
+        },
+        "bias": {
+          "expected": 1108,
+          "matched": 346,
+          "correct": 0,
+          "danger": 332,
+          "missing": 762,
+          "intermediate": 14,
+          "coverage": 0.31227436823104693,
+          "correct_rate_expected": 0.0,
+          "danger_rate_expected": 0.2996389891696751,
+          "rmse_m": 2.015771057134319,
+          "xy_rmse_m": 2.0137184108739126,
+          "z_rmse_m": 0.09094567877504629,
+          "position_p50_p95_p99_max_m": [
+            1.9035690661919586,
+            3.0546407927122528,
+            3.3364051630282043,
+            3.3975537107900817
+          ],
+          "angle_p50_p95_p99_max_deg": [
+            5.793863532651745,
+            55.061062756443455,
+            56.10586336290699,
+            58.653572278667156
+          ],
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 761,
+              "max_first_last_span_s": 38.399710031
+            },
+            "danger": {
+              "max_consecutive_epochs": 323,
+              "max_first_last_span_s": 16.25019025
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 1108,
+              "max_first_last_span_s": 55.899212732
+            }
+          }
+        },
+        "common_cold": {
+          "expected": 0,
+          "matched": 0,
+          "correct": 0,
+          "danger": 0,
+          "missing": 0,
+          "intermediate": 0,
+          "coverage": null,
+          "correct_rate_expected": null,
+          "danger_rate_expected": null,
+          "rmse_m": null,
+          "xy_rmse_m": null,
+          "z_rmse_m": null,
+          "position_p50_p95_p99_max_m": null,
+          "angle_p50_p95_p99_max_deg": null,
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 0,
+              "max_first_last_span_s": 0.0
+            },
+            "danger": {
+              "max_consecutive_epochs": 0,
+              "max_first_last_span_s": 0.0
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 0,
+              "max_first_last_span_s": 0.0
+            }
+          }
+        },
+        "common_bias": {
+          "expected": 0,
+          "matched": 0,
+          "correct": 0,
+          "danger": 0,
+          "missing": 0,
+          "intermediate": 0,
+          "coverage": null,
+          "correct_rate_expected": null,
+          "danger_rate_expected": null,
+          "rmse_m": null,
+          "xy_rmse_m": null,
+          "z_rmse_m": null,
+          "position_p50_p95_p99_max_m": null,
+          "angle_p50_p95_p99_max_deg": null,
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 0,
+              "max_first_last_span_s": 0.0
+            },
+            "danger": {
+              "max_consecutive_epochs": 0,
+              "max_first_last_span_s": 0.0
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 0,
+              "max_first_last_span_s": 0.0
+            }
+          }
+        }
+      }
+    },
+    "qualification": "gyro initial bias-only diagnostic, not a warmed native LIO state; same postseed inputs and seed; native gravity/scale/covariance/registration unchanged; S2 pose hypotheses separate",
+    "formal_accuracy": false,
+    "promotion": false
+  },
+  "pm-e06-b2-e1-S2-score-D04": {
+    "stage": "E06-B2-E1",
+    "dataset": "D04",
+    "method": "S2",
+    "transport_gate": true,
+    "expected": 432,
+    "prefix": {
+      "stage": "E06-B2-E1-gyro-bias-only",
+      "dataset": "D04",
+      "profile": "COLD",
+      "manifest_sha256": "b3ba74b6ac22ba9d558cef2dcf1d1930ab687706612f1abae41490c880479845",
+      "tape_sha256": "5faad408af0eb4653eb869fbd1fd4086a5aecedf88b06cbe840df6ce7f3fc731",
+      "seed_stamp_ns": 1694532829099839183,
+      "source_count": 50,
+      "first_stamp_ns": 1694532825003727366,
+      "last_stamp_ns": 1694532825249552317,
+      "last_bag_ns": 1694532825249674266,
+      "first_post_seed_cloud_bag_ns": 1694532829201013264,
+      "raw_sample_sha256": "af910b91620d1ddc55b62f171c0f5fc95351e0d6c4ada65567d34e233aea5743",
+      "gyro_rms_rad_s": 0.03375791922286076,
+      "raw_acc_norm_mean": 0.9937744292723043,
+      "raw_acc_norm_std": 0.019720323240334247,
+      "causal_prefix_bias_rad_s": [
+        0.013731343671679497,
+        -0.0024457448907196522,
+        0.0089382104575634
+      ],
+      "qualified": true,
+      "intervention": "native initializer unchanged",
+      "no_pose_or_map_or_reference_read": true,
+      "formal_accuracy": false,
+      "promotion": false
+    },
+    "intervention_diagnostics": {
+      "COLD": {
+        "initializer_override_events": 0,
+        "bias_intervention_exercised": false,
+        "marker_samples": [],
+        "native_imu_init_messages": [
+          "I20261228 10:42:30.591477  7261 imu_processing.hpp:380] imu init done, bg:  0.00540098 0.000334595   0.0125068, grav: -0.331216 0.0228067  -9.80438, acc scale: 9.81, mean:   0.0335046 -0.00230704    0.991776,  0.00540098 0.000334595   0.0125068"
+        ],
+        "native_unique": 11076,
+        "rss_kib": 467740,
+        "native_cpu_s": 24.32,
+        "receipt_sha256": "8d6eeb6ba20f389a54a8ad4aa3a2ba3557cd5ac9454d0ad8010636b62936e384",
+        "smoke_pass": true
+      },
+      "BIAS": {
+        "initializer_override_events": 1,
+        "bias_intervention_exercised": true,
+        "marker_samples": [
+          "I20261228 10:42:48.094980  7261 imu_processing.hpp:185] E06_INIT_GYRO_BIAS_OVERRIDE native= 0.00540098 0.000334595   0.0125068 applied=  0.0137313 -0.00244574  0.00893821"
+        ],
+        "native_imu_init_messages": [
+          "I20261228 10:42:48.095005  7261 imu_processing.hpp:380] imu init done, bg:   0.0137313 -0.00244574  0.00893821, grav: -0.331216 0.0228067  -9.80438, acc scale: 9.81, mean:   0.0335046 -0.00230704    0.991776,  0.00540098 0.000334595   0.0125068"
+        ],
+        "native_unique": 11076,
+        "rss_kib": 468176,
+        "native_cpu_s": 24.35,
+        "receipt_sha256": "81496381dbde160fbd99fcd09b40950088829ad4dbf9461ea6e72c68a51f8331",
+        "smoke_pass": true
+      }
+    },
+    "comparisons": {
+      "lidar": {
+        "common": 428,
+        "cold": {
+          "expected": 432,
+          "matched": 428,
+          "correct": 244,
+          "danger": 43,
+          "missing": 4,
+          "intermediate": 141,
+          "coverage": 0.9907407407407407,
+          "correct_rate_expected": 0.5648148148148148,
+          "danger_rate_expected": 0.09953703703703703,
+          "rmse_m": 0.18396600245600672,
+          "xy_rmse_m": 0.17411559895231116,
+          "z_rmse_m": 0.059390641191364536,
+          "position_p50_p95_p99_max_m": [
+            0.13226945580383043,
+            0.33363627949560803,
+            0.4077912549203547,
+            0.6273012467437935
+          ],
+          "angle_p50_p95_p99_max_deg": [
+            0.577881017220911,
+            1.274952434111565,
+            1.5388129993862416,
+            1.6732679121732952
+          ],
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 4,
+              "max_first_last_span_s": 0.401090282
+            },
+            "danger": {
+              "max_consecutive_epochs": 15,
+              "max_first_last_span_s": 1.500633173
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 27,
+              "max_first_last_span_s": 3.099099181
+            }
+          }
+        },
+        "bias": {
+          "expected": 432,
+          "matched": 428,
+          "correct": 244,
+          "danger": 42,
+          "missing": 4,
+          "intermediate": 142,
+          "coverage": 0.9907407407407407,
+          "correct_rate_expected": 0.5648148148148148,
+          "danger_rate_expected": 0.09722222222222222,
+          "rmse_m": 0.18467624796818588,
+          "xy_rmse_m": 0.17443679918437624,
+          "z_rmse_m": 0.06063925835559396,
+          "position_p50_p95_p99_max_m": [
+            0.13020516245729186,
+            0.34310564360442886,
+            0.40874275236488117,
+            0.6491052629566934
+          ],
+          "angle_p50_p95_p99_max_deg": [
+            0.5604421736893632,
+            1.2254465221280444,
+            1.45276043140102,
+            1.568627348700701
+          ],
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 4,
+              "max_first_last_span_s": 0.401090282
+            },
+            "danger": {
+              "max_consecutive_epochs": 14,
+              "max_first_last_span_s": 1.399507262
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 29,
+              "max_first_last_span_s": 3.599866676
+            }
+          }
+        },
+        "common_cold": {
+          "expected": 428,
+          "matched": 428,
+          "correct": 244,
+          "danger": 43,
+          "missing": 0,
+          "intermediate": 141,
+          "coverage": 1.0,
+          "correct_rate_expected": 0.5700934579439252,
+          "danger_rate_expected": 0.10046728971962617,
+          "rmse_m": 0.18396600245600672,
+          "xy_rmse_m": 0.17411559895231116,
+          "z_rmse_m": 0.059390641191364536,
+          "position_p50_p95_p99_max_m": [
+            0.13226945580383043,
+            0.33363627949560803,
+            0.4077912549203547,
+            0.6273012467437935
+          ],
+          "angle_p50_p95_p99_max_deg": [
+            0.577881017220911,
+            1.274952434111565,
+            1.5388129993862416,
+            1.6732679121732952
+          ],
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 0,
+              "max_first_last_span_s": 0.0
+            },
+            "danger": {
+              "max_consecutive_epochs": 15,
+              "max_first_last_span_s": 1.500633173
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 27,
+              "max_first_last_span_s": 3.099099181
+            }
+          }
+        },
+        "common_bias": {
+          "expected": 428,
+          "matched": 428,
+          "correct": 244,
+          "danger": 42,
+          "missing": 0,
+          "intermediate": 142,
+          "coverage": 1.0,
+          "correct_rate_expected": 0.5700934579439252,
+          "danger_rate_expected": 0.09813084112149532,
+          "rmse_m": 0.18467624796818588,
+          "xy_rmse_m": 0.17443679918437624,
+          "z_rmse_m": 0.06063925835559396,
+          "position_p50_p95_p99_max_m": [
+            0.13020516245729186,
+            0.34310564360442886,
+            0.40874275236488117,
+            0.6491052629566934
+          ],
+          "angle_p50_p95_p99_max_deg": [
+            0.5604421736893632,
+            1.2254465221280444,
+            1.45276043140102,
+            1.568627348700701
+          ],
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 0,
+              "max_first_last_span_s": 0.0
+            },
+            "danger": {
+              "max_consecutive_epochs": 14,
+              "max_first_last_span_s": 1.399507262
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 29,
+              "max_first_last_span_s": 3.599866676
+            }
+          }
+        }
+      },
+      "imu": {
+        "common": 428,
+        "cold": {
+          "expected": 432,
+          "matched": 428,
+          "correct": 245,
+          "danger": 39,
+          "missing": 4,
+          "intermediate": 144,
+          "coverage": 0.9907407407407407,
+          "correct_rate_expected": 0.5671296296296297,
+          "danger_rate_expected": 0.09027777777777778,
+          "rmse_m": 0.18594160732107806,
+          "xy_rmse_m": 0.1689420772144484,
+          "z_rmse_m": 0.07767146116569036,
+          "position_p50_p95_p99_max_m": [
+            0.13500141916863698,
+            0.3282896670212636,
+            0.4081904209223688,
+            0.6131745654926899
+          ],
+          "angle_p50_p95_p99_max_deg": [
+            0.577881017220911,
+            1.274952434111565,
+            1.5388129993862416,
+            1.6732679121732952
+          ],
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 4,
+              "max_first_last_span_s": 0.401090282
+            },
+            "danger": {
+              "max_consecutive_epochs": 8,
+              "max_first_last_span_s": 0.800591642
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 27,
+              "max_first_last_span_s": 2.999810095
+            }
+          }
+        },
+        "bias": {
+          "expected": 432,
+          "matched": 428,
+          "correct": 232,
+          "danger": 42,
+          "missing": 4,
+          "intermediate": 154,
+          "coverage": 0.9907407407407407,
+          "correct_rate_expected": 0.5370370370370371,
+          "danger_rate_expected": 0.09722222222222222,
+          "rmse_m": 0.18846147475346794,
+          "xy_rmse_m": 0.1693553583035746,
+          "z_rmse_m": 0.08268307009370122,
+          "position_p50_p95_p99_max_m": [
+            0.1399354242805003,
+            0.33171108161192864,
+            0.41310297902842935,
+            0.6391423885929546
+          ],
+          "angle_p50_p95_p99_max_deg": [
+            0.5604421736893632,
+            1.2254465221280444,
+            1.45276043140102,
+            1.568627348700701
+          ],
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 4,
+              "max_first_last_span_s": 0.401090282
+            },
+            "danger": {
+              "max_consecutive_epochs": 13,
+              "max_first_last_span_s": 1.300631763
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 32,
+              "max_first_last_span_s": 4.000091063
+            }
+          }
+        },
+        "common_cold": {
+          "expected": 428,
+          "matched": 428,
+          "correct": 245,
+          "danger": 39,
+          "missing": 0,
+          "intermediate": 144,
+          "coverage": 1.0,
+          "correct_rate_expected": 0.572429906542056,
+          "danger_rate_expected": 0.0911214953271028,
+          "rmse_m": 0.18594160732107806,
+          "xy_rmse_m": 0.1689420772144484,
+          "z_rmse_m": 0.07767146116569036,
+          "position_p50_p95_p99_max_m": [
+            0.13500141916863698,
+            0.3282896670212636,
+            0.4081904209223688,
+            0.6131745654926899
+          ],
+          "angle_p50_p95_p99_max_deg": [
+            0.577881017220911,
+            1.274952434111565,
+            1.5388129993862416,
+            1.6732679121732952
+          ],
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 0,
+              "max_first_last_span_s": 0.0
+            },
+            "danger": {
+              "max_consecutive_epochs": 8,
+              "max_first_last_span_s": 0.800591642
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 27,
+              "max_first_last_span_s": 2.999810095
+            }
+          }
+        },
+        "common_bias": {
+          "expected": 428,
+          "matched": 428,
+          "correct": 232,
+          "danger": 42,
+          "missing": 0,
+          "intermediate": 154,
+          "coverage": 1.0,
+          "correct_rate_expected": 0.5420560747663551,
+          "danger_rate_expected": 0.09813084112149532,
+          "rmse_m": 0.18846147475346794,
+          "xy_rmse_m": 0.1693553583035746,
+          "z_rmse_m": 0.08268307009370122,
+          "position_p50_p95_p99_max_m": [
+            0.1399354242805003,
+            0.33171108161192864,
+            0.41310297902842935,
+            0.6391423885929546
+          ],
+          "angle_p50_p95_p99_max_deg": [
+            0.5604421736893632,
+            1.2254465221280444,
+            1.45276043140102,
+            1.568627348700701
+          ],
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 0,
+              "max_first_last_span_s": 0.0
+            },
+            "danger": {
+              "max_consecutive_epochs": 13,
+              "max_first_last_span_s": 1.300631763
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 32,
+              "max_first_last_span_s": 4.000091063
+            }
+          }
+        }
+      }
+    },
+    "qualification": "gyro initial bias-only diagnostic, not a warmed native LIO state; same postseed inputs and seed; native gravity/scale/covariance/registration unchanged; S2 pose hypotheses separate",
+    "formal_accuracy": false,
+    "promotion": false
+  },
+  "pm-e06-b2-e1-S3-score-D03": {
+    "stage": "E06-B2-E1",
+    "dataset": "D03",
+    "method": "S3",
+    "transport_gate": true,
+    "expected": 1108,
+    "prefix": {
+      "stage": "E06-B2-E1-gyro-bias-only",
+      "dataset": "D03",
+      "profile": "COLD",
+      "manifest_sha256": "f5592c5fd01eb7326ddeab134ed389e867ed5d14ae046b06836a913da668cfd3",
+      "tape_sha256": "d96db9dc6ac27979e7a65f1697a42809b0145f90852c7398ef00112a6b7afbdc",
+      "seed_stamp_ns": 1787732221497510685,
+      "source_count": 50,
+      "first_stamp_ns": 1787732217468262771,
+      "last_stamp_ns": 1787732217712396533,
+      "last_bag_ns": 1787732217712553460,
+      "first_post_seed_cloud_bag_ns": 1787732221550069456,
+      "raw_sample_sha256": "bad04274c733710a1b47cdcebd62cf42e5c77be12d5c88bf66d8976213d58b64",
+      "gyro_rms_rad_s": 0.010803921830996726,
+      "raw_acc_norm_mean": 1.0016818139592858,
+      "raw_acc_norm_std": 0.011977891202447452,
+      "causal_prefix_bias_rad_s": [
+        -0.0006112240068614483,
+        -0.008200154229998589,
+        0.0017646007239818574
+      ],
+      "qualified": true,
+      "intervention": "native initializer unchanged",
+      "no_pose_or_map_or_reference_read": true,
+      "formal_accuracy": false,
+      "promotion": false
+    },
+    "intervention_diagnostics": {
+      "COLD": {
+        "initializer_override_events": 0,
+        "bias_intervention_exercised": false,
+        "marker_samples": [],
+        "native_imu_init_messages": [],
+        "native_unique": 10953,
+        "rss_kib": 131296,
+        "native_cpu_s": 7.6,
+        "receipt_sha256": "7ec818ef507be2aa4867672fd14ff5f4a0da8f62f74c96d10766911ba2dcd990",
+        "smoke_pass": true
+      },
+      "BIAS": {
+        "initializer_override_events": 1,
+        "bias_intervention_exercised": true,
+        "marker_samples": [
+          "I20261228 10:39:06.417764  6612 super_lio_reloc.cpp:277] E06_INIT_GYRO_BIAS_OVERRIDE native= -0.360674   -0.46964 0.00626507 applied=-0.000611224  -0.00820015    0.0017646"
+        ],
+        "native_imu_init_messages": [],
+        "native_unique": 11071,
+        "rss_kib": 130352,
+        "native_cpu_s": 5.88,
+        "receipt_sha256": "7f63c7aebd25dbf4c4243aa0c2dda829aae252499afd4c7316c7d548c8d2dad8",
+        "smoke_pass": true
+      }
+    },
+    "comparisons": {
+      "nominal_imu": {
+        "common": 1083,
+        "cold": {
+          "expected": 1108,
+          "matched": 1083,
+          "correct": 0,
+          "danger": 1083,
+          "missing": 25,
+          "intermediate": 0,
+          "coverage": 0.9774368231046932,
+          "correct_rate_expected": 0.0,
+          "danger_rate_expected": 0.9774368231046932,
+          "rmse_m": 4817.099250987981,
+          "xy_rmse_m": 1072.0918924497719,
+          "z_rmse_m": 4696.281951502958,
+          "position_p50_p95_p99_max_m": [
+            2360.4695871278273,
+            10155.18471828626,
+            11067.871861398555,
+            11307.518781350878
+          ],
+          "angle_p50_p95_p99_max_deg": [
+            153.76684269803516,
+            177.06004566323176,
+            179.24096934244284,
+            179.95332565188477
+          ],
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 13,
+              "max_first_last_span_s": 0.599781726
+            },
+            "danger": {
+              "max_consecutive_epochs": 1077,
+              "max_first_last_span_s": 54.350052025
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 1108,
+              "max_first_last_span_s": 55.899212732
+            }
+          }
+        },
+        "bias": {
+          "expected": 1108,
+          "matched": 1095,
+          "correct": 0,
+          "danger": 1082,
+          "missing": 13,
+          "intermediate": 13,
+          "coverage": 0.9882671480144405,
+          "correct_rate_expected": 0.0,
+          "danger_rate_expected": 0.9765342960288809,
+          "rmse_m": 4400.851404357217,
+          "xy_rmse_m": 4195.737418499318,
+          "z_rmse_m": 1327.8857624952402,
+          "position_p50_p95_p99_max_m": [
+            2147.418134251465,
+            9252.251531832115,
+            10147.084839416659,
+            10382.711638827772
+          ],
+          "angle_p50_p95_p99_max_deg": [
+            50.78843242306912,
+            85.65740202405665,
+            92.71564838435737,
+            94.08321011163011
+          ],
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 11,
+              "max_first_last_span_s": 0.499740309
+            },
+            "danger": {
+              "max_consecutive_epochs": 1071,
+              "max_first_last_span_s": 54.050083994
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 1108,
+              "max_first_last_span_s": 55.899212732
+            }
+          }
+        },
+        "common_cold": {
+          "expected": 1083,
+          "matched": 1083,
+          "correct": 0,
+          "danger": 1083,
+          "missing": 0,
+          "intermediate": 0,
+          "coverage": 1.0,
+          "correct_rate_expected": 0.0,
+          "danger_rate_expected": 1.0,
+          "rmse_m": 4817.099250987981,
+          "xy_rmse_m": 1072.0918924497719,
+          "z_rmse_m": 4696.281951502958,
+          "position_p50_p95_p99_max_m": [
+            2360.4695871278273,
+            10155.18471828626,
+            11067.871861398555,
+            11307.518781350878
+          ],
+          "angle_p50_p95_p99_max_deg": [
+            153.76684269803516,
+            177.06004566323176,
+            179.24096934244284,
+            179.95332565188477
+          ],
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 0,
+              "max_first_last_span_s": 0.0
+            },
+            "danger": {
+              "max_consecutive_epochs": 1083,
+              "max_first_last_span_s": 55.299671708
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 1083,
+              "max_first_last_span_s": 55.299671708
+            }
+          }
+        },
+        "common_bias": {
+          "expected": 1083,
+          "matched": 1083,
+          "correct": 0,
+          "danger": 1077,
+          "missing": 0,
+          "intermediate": 6,
+          "coverage": 1.0,
+          "correct_rate_expected": 0.0,
+          "danger_rate_expected": 0.9944598337950139,
+          "rmse_m": 4425.1656853417,
+          "xy_rmse_m": 4218.918464484645,
+          "z_rmse_m": 1335.2222035137843,
+          "position_p50_p95_p99_max_m": [
+            2200.000403856821,
+            9264.08905001952,
+            10149.671142701272,
+            10382.711638827772
+          ],
+          "angle_p50_p95_p99_max_deg": [
+            50.94813039326055,
+            85.86770706800928,
+            92.74042590665384,
+            94.08321011163011
+          ],
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 0,
+              "max_first_last_span_s": 0.0
+            },
+            "danger": {
+              "max_consecutive_epochs": 1071,
+              "max_first_last_span_s": 54.050083994
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 1083,
+              "max_first_last_span_s": 55.299671708
+            }
+          }
+        }
+      }
+    },
+    "qualification": "gyro initial bias-only diagnostic, not a warmed native LIO state; same postseed inputs and seed; native gravity/scale/covariance/registration unchanged; S2 pose hypotheses separate",
+    "formal_accuracy": false,
+    "promotion": false
+  },
+  "pm-e06-b2-e1-S3-score-D04": {
+    "stage": "E06-B2-E1",
+    "dataset": "D04",
+    "method": "S3",
+    "transport_gate": true,
+    "expected": 432,
+    "prefix": {
+      "stage": "E06-B2-E1-gyro-bias-only",
+      "dataset": "D04",
+      "profile": "COLD",
+      "manifest_sha256": "b3ba74b6ac22ba9d558cef2dcf1d1930ab687706612f1abae41490c880479845",
+      "tape_sha256": "5faad408af0eb4653eb869fbd1fd4086a5aecedf88b06cbe840df6ce7f3fc731",
+      "seed_stamp_ns": 1694532829099839183,
+      "source_count": 50,
+      "first_stamp_ns": 1694532825003727366,
+      "last_stamp_ns": 1694532825249552317,
+      "last_bag_ns": 1694532825249674266,
+      "first_post_seed_cloud_bag_ns": 1694532829201013264,
+      "raw_sample_sha256": "af910b91620d1ddc55b62f171c0f5fc95351e0d6c4ada65567d34e233aea5743",
+      "gyro_rms_rad_s": 0.03375791922286076,
+      "raw_acc_norm_mean": 0.9937744292723043,
+      "raw_acc_norm_std": 0.019720323240334247,
+      "causal_prefix_bias_rad_s": [
+        0.013731343671679497,
+        -0.0024457448907196522,
+        0.0089382104575634
+      ],
+      "qualified": true,
+      "intervention": "native initializer unchanged",
+      "no_pose_or_map_or_reference_read": true,
+      "formal_accuracy": false,
+      "promotion": false
+    },
+    "intervention_diagnostics": {
+      "COLD": {
+        "initializer_override_events": 0,
+        "bias_intervention_exercised": false,
+        "marker_samples": [],
+        "native_imu_init_messages": [],
+        "native_unique": 10788,
+        "rss_kib": 719160,
+        "native_cpu_s": 13.76,
+        "receipt_sha256": "deb836559fce7f9307403e1781e48938899ad8c3b1ffaefba92ef8af023c43bd",
+        "smoke_pass": true
+      },
+      "BIAS": {
+        "initializer_override_events": 1,
+        "bias_intervention_exercised": true,
+        "marker_samples": [
+          "I20261228 10:38:51.775533  6612 super_lio_reloc.cpp:277] E06_INIT_GYRO_BIAS_OVERRIDE native= 0.00333339  -0.0039071 -0.00060559 applied=  0.0137313 -0.00244574  0.00893821"
+        ],
+        "native_imu_init_messages": [],
+        "native_unique": 10610,
+        "rss_kib": 720472,
+        "native_cpu_s": 16.11,
+        "receipt_sha256": "c20aa5f32db9a3697c98ffd8741f4bd1217608d2c32e4c0afcfdff3bf8f9b28d",
+        "smoke_pass": true
+      }
+    },
+    "comparisons": {
+      "nominal_imu": {
+        "common": 405,
+        "cold": {
+          "expected": 432,
+          "matched": 415,
+          "correct": 386,
+          "danger": 8,
+          "missing": 17,
+          "intermediate": 21,
+          "coverage": 0.9606481481481481,
+          "correct_rate_expected": 0.8935185185185185,
+          "danger_rate_expected": 0.018518518518518517,
+          "rmse_m": 0.14952268433182841,
+          "xy_rmse_m": 0.14547892633679962,
+          "z_rmse_m": 0.03453860335461809,
+          "position_p50_p95_p99_max_m": [
+            0.08035624469848732,
+            0.1497885264872527,
+            0.7854128284788722,
+            1.1578409886568124
+          ],
+          "angle_p50_p95_p99_max_deg": [
+            0.23574491070753179,
+            0.6096867471201228,
+            8.72056644557363,
+            9.036665897287907
+          ],
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 17,
+              "max_first_last_span_s": 1.701169498
+            },
+            "danger": {
+              "max_consecutive_epochs": 8,
+              "max_first_last_span_s": 0.701113361
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 25,
+              "max_first_last_span_s": 2.501251233
+            }
+          }
+        },
+        "bias": {
+          "expected": 432,
+          "matched": 405,
+          "correct": 384,
+          "danger": 5,
+          "missing": 27,
+          "intermediate": 16,
+          "coverage": 0.9375,
+          "correct_rate_expected": 0.8888888888888888,
+          "danger_rate_expected": 0.011574074074074073,
+          "rmse_m": 0.19030068350728954,
+          "xy_rmse_m": 0.1864686860951692,
+          "z_rmse_m": 0.03799709527428147,
+          "position_p50_p95_p99_max_m": [
+            0.07861690253355255,
+            0.14442327063483296,
+            0.37449879659792024,
+            2.0936437900128944
+          ],
+          "angle_p50_p95_p99_max_deg": [
+            0.2564312455516237,
+            0.5479402390683964,
+            3.469021329608867,
+            9.937729852685242
+          ],
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 26,
+              "max_first_last_span_s": 2.599861476
+            },
+            "danger": {
+              "max_consecutive_epochs": 3,
+              "max_first_last_span_s": 0.200411159
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 30,
+              "max_first_last_span_s": 3.000258867
+            }
+          }
+        },
+        "common_cold": {
+          "expected": 405,
+          "matched": 405,
+          "correct": 385,
+          "danger": 0,
+          "missing": 0,
+          "intermediate": 20,
+          "coverage": 1.0,
+          "correct_rate_expected": 0.9506172839506173,
+          "danger_rate_expected": 0.0,
+          "rmse_m": 0.0894700917515824,
+          "xy_rmse_m": 0.08482840290383242,
+          "z_rmse_m": 0.02844361754105212,
+          "position_p50_p95_p99_max_m": [
+            0.0791393739242725,
+            0.14095764092323457,
+            0.16016426952343513,
+            0.16744238648367693
+          ],
+          "angle_p50_p95_p99_max_deg": [
+            0.23266464743644075,
+            0.5046683435513011,
+            2.2328104315376613,
+            3.255254326594317
+          ],
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 0,
+              "max_first_last_span_s": 0.0
+            },
+            "danger": {
+              "max_consecutive_epochs": 0,
+              "max_first_last_span_s": 0.0
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 7,
+              "max_first_last_span_s": 0.799029572
+            }
+          }
+        },
+        "common_bias": {
+          "expected": 405,
+          "matched": 405,
+          "correct": 384,
+          "danger": 5,
+          "missing": 0,
+          "intermediate": 16,
+          "coverage": 1.0,
+          "correct_rate_expected": 0.9481481481481482,
+          "danger_rate_expected": 0.012345679012345678,
+          "rmse_m": 0.19030068350728954,
+          "xy_rmse_m": 0.1864686860951692,
+          "z_rmse_m": 0.03799709527428147,
+          "position_p50_p95_p99_max_m": [
+            0.07861690253355255,
+            0.14442327063483296,
+            0.37449879659792024,
+            2.0936437900128944
+          ],
+          "angle_p50_p95_p99_max_deg": [
+            0.2564312455516237,
+            0.5479402390683964,
+            3.469021329608867,
+            9.937729852685242
+          ],
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 0,
+              "max_first_last_span_s": 0.0
+            },
+            "danger": {
+              "max_consecutive_epochs": 3,
+              "max_first_last_span_s": 0.200411159
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 6,
+              "max_first_last_span_s": 1.099668688
+            }
+          }
+        }
+      }
+    },
+    "qualification": "gyro initial bias-only diagnostic, not a warmed native LIO state; same postseed inputs and seed; native gravity/scale/covariance/registration unchanged; S2 pose hypotheses separate",
+    "formal_accuracy": false,
+    "promotion": false
+  }
+}

@@ -6,6 +6,7 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 from rosbags.typesys import Stores,get_typestore
 from e06_b2d_geometry import sha,write,snapshot
+from e06_b2e2a_seed import maybe_seed
 MANIFEST={'D03':'f5592c5fd01eb7326ddeab134ed389e867ed5d14ae046b06836a913da668cfd3','D04':'b3ba74b6ac22ba9d558cef2dcf1d1930ab687706612f1abae41490c880479845'}
 EXE_SHA='ce10ccd1b58d62d00027b5ce423d6ea1b935fcc789513d11575c35d9ab8011bb'
 TLI=np.array([.011,.02329,-.04412])
@@ -35,6 +36,7 @@ def main(ds):
     m=json.loads((rt/'manifest.json').read_text());s=json.loads((rt/'seed.json').read_text())
     for f,k in [('map.pcd','map_sha256'),('tape.sqlite','tape_sha256'),('seed.json','seed_sha256')]:
         assert sha(rt/f)==m[k]
+    s,intervention=maybe_seed(s,rt/'seed.json',ev)
     lock=json.loads((Path(__file__).parent/'evidence/e06/B2-D1-R1-D2-A/summary.json').read_text())['glim_geometry'][ds]
     assert lock['geometry_pass'] and lock['source_sha256']==m['map_sha256'] and snapshot(mp)==lock['native_files']
     exe=install/'lib/glim_localization/glim_localization_replay'
@@ -51,6 +53,7 @@ def main(ds):
       init_pose_world_imu=seed,nominal_T_lidar_imu=[*TLI.tolist(),0,0,0,1],
       converter_sha256=sha(src/'scripts/bag_to_replay.py'),complete=False,
       native_pose_semantics='T_world_imu at normalized first-point stamp; native replay, not online or formal accuracy')
+    if intervention is not None:r.update(stage='E06-B2-E2-A-S5',seed_intervention=intervention)
     write(ev/'receipt.json',r);shutil.copytree(cfg,ev/'config')
     sys.path.insert(0,str(src/'scripts'))
     from bag_to_replay import Converter,parse_args,decode_cloud

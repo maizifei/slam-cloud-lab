@@ -8,6 +8,7 @@ from rclpy.serialization import deserialize_message,serialize_message
 from sensor_msgs.msg import Imu, PointCloud2
 from e06_b1_r1_s1 import cloud, ns
 from e06_b2d_geometry import sha,write,snapshot
+from e06_b2e2a_seed import maybe_seed
 
 MANIFEST={'D03':'f5592c5fd01eb7326ddeab134ed389e867ed5d14ae046b06836a913da668cfd3','D04':'b3ba74b6ac22ba9d558cef2dcf1d1930ab687706612f1abae41490c880479845'}
 BINARY='baf96ef4098cee402557a9d32009d6afbca700246526a3cd468eb19892f70ed5'
@@ -21,6 +22,7 @@ def main(ds,runtime,maps,out,work):
     m=json.loads((runtime/'manifest.json').read_text());seed=json.loads((runtime/'seed.json').read_text())
     for name,key in [('map.pcd','map_sha256'),('seed.json','seed_sha256'),('tape.sqlite','tape_sha256')]:
         assert sha(runtime/name)==m[key]
+    seed,intervention=maybe_seed(seed,runtime/'seed.json',out)
     src_map=maps/'native/map.mm'
     frozen=json.loads((Path(__file__).parent/'evidence/e06/B2-D1/summary.json').read_text())['maps']['S4-'+ds]
     assert frozen['geometry_pass'] and frozen['source_map_sha256']==m['map_sha256']
@@ -42,6 +44,7 @@ def main(ds,runtime,maps,out,work):
            reference_access=False,complete=False,mode='offline point-to-point fixed-pose map localization with IMU feed; linear deskew; not certified LIO',
            seed_policy='constructor fixed SE3 at first post-seed cloud; never replay earlier scans',
            imu_acc_scale=9.80665,imu_gyro_scale=1.0,nominal_T_lidar_imu_translation_m=[.011,.02329,-.04412])
+    if intervention is not None:r.update(stage='E06-B2-E2-A-S4',seed_intervention=intervention)
     write(out/'receipt.json',r)
     bag=work/'input'
     writer=rb.SequentialWriter()
