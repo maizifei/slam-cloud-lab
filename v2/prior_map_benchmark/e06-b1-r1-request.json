@@ -1,0 +1,37 @@
+{
+  "stage": "E06-B1-R1",
+  "date": "2026-12-28",
+  "previous_run": 52207020837,
+  "previous_revision": "08519896c2f4627be7576a2f75c2b536790feed1",
+  "formal_accuracy": false,
+  "promotion": false,
+  "scope": "S1 transport/callback repair, same original 60s tape/map/seed and exact previous S1 binary; S3 native LIO-only raw continuous smoke (map and seed deleted before node launch); S2 archived ABI and entry qualification (no localization replay)",
+  "S1": {
+    "run": 52203040083,
+    "install_sha256": "a02c7a39ebba0aa0257795453a4d7368de187e7f962dcce27bd652b1b2789a44",
+    "fix": "Normalize byte or integer ROS DiagnosticStatus.level, preserve native config, count IMU sends, partial receipts and full expected denominators",
+    "methods": ["NDT_OMP", "SMALL_GICP"],
+    "note": "Native SMALL_GICP config logs 5-scan NDT initializer and automatic local map crop; not a pure small_gicp kernel comparison"
+  },
+  "S2": {
+    "run": 52207020837,
+    "install_sha256": "6cf277b156b9a911739731c8c2e3a6c9829fb8f7766a98315406653380bac30a",
+    "pangolin_sha": "f55cb3e5e81cb7d58511fbc3ebadcf0610cae245",
+    "scope": "Recreate pinned missing shared libs only; qualify exact archived executables using ldd and gflags help"
+  },
+  "S3": {
+    "run": 52207020837,
+    "install_sha256": "e901cc3dcd1668c0d86d1efe70119310b70a539302998be0afb71303cbd6ac64",
+    "scope": "native super_lio_node, no seed, raw IMU with native acceleration normalization, nominal Livox extrinsics under diagnostic assumption; capture lidar-rate /lio/odom and /lio/imu/odom"
+  },
+  "D03_manifest_sha256": "f5592c5fd01eb7326ddeab134ed389e867ed5d14ae046b06836a913da668cfd3",
+  "D04_manifest_sha256": "b3ba74b6ac22ba9d558cef2dcf1d1930ab687706612f1abae41490c880479845",
+  "gates": [
+    "all source SHA locks and no runtime reference tape",
+    "S1 exact scan and IMU publish counts, one seed ACK, non-seed finite pose and alignment status, map unchanged",
+    "S1 full expected post-seed denominators and explicit incomplete gate failure",
+    "S3 exact CustomMsg and IMU publish counts, three finite unique lidar-rate native outputs, no map/seed/GT at node launch",
+    "S2 all native executable dependencies resolved, help entry reached",
+    "not a formal system accuracy ranking"
+  ]
+}
