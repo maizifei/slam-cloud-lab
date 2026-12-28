@@ -10,6 +10,7 @@ from e06_b1_r1_s1 import cloud, ns
 from e06_b2d_geometry import sha,write,snapshot
 from e06_b2e2a_seed import maybe_seed
 from e06_b2e2b_gap import Gap
+from e06_b2e3a_mask import Mask,STAGE as MASK_STAGE
 
 MANIFEST={'D03':'f5592c5fd01eb7326ddeab134ed389e867ed5d14ae046b06836a913da668cfd3','D04':'b3ba74b6ac22ba9d558cef2dcf1d1930ab687706612f1abae41490c880479845'}
 BINARY='baf96ef4098cee402557a9d32009d6afbca700246526a3cd468eb19892f70ed5'
@@ -25,6 +26,7 @@ def main(ds,runtime,maps,out,work):
         assert sha(runtime/name)==m[key]
     seed,intervention=maybe_seed(seed,runtime/'seed.json',out)
     gap=Gap(ds,seed['stamp_ns'],out)
+    mask=Mask(ds,seed['stamp_ns'],out)
     src_map=maps/'native/map.mm'
     frozen=json.loads((Path(__file__).parent/'evidence/e06/B2-D1/summary.json').read_text())['maps']['S4-'+ds]
     assert frozen['geometry_pass'] and frozen['source_map_sha256']==m['map_sha256']
@@ -78,6 +80,9 @@ def main(ds,runtime,maps,out,work):
                 else:
                     msg=deserialize_message(data,PointCloud2);assert ns(msg.header.stamp)==stamp and msg.header.frame_id=='livox_frame'
                     payload=data
+                    if mask.active:
+                        msg,changed=mask.process(msg,stamp,arrival,data)
+                        if changed:payload=serialize_message(msg)
                 if header_mode:
                     field=next(f for f in msg.fields if f.name=='t')
                     assert field.datatype==6 and field.count==1 and not msg.is_bigendian
@@ -89,6 +94,7 @@ def main(ds,runtime,maps,out,work):
                 sends.append((stamp,arrival))
             else:
                 name='/benchmark/imu'
+                mask.observe_imu(stamp,arrival,data)
                 msg=deserialize_message(data,Imu);assert ns(msg.header.stamp)==stamp
                 for axis in ('x','y','z'):
                     setattr(msg.linear_acceleration,axis,getattr(msg.linear_acceleration,axis)*9.80665)
@@ -105,10 +111,11 @@ def main(ds,runtime,maps,out,work):
         with (out/'point-times.csv').open('w') as f:
             w=csv.writer(f);w.writerow(['stamp_ns','min_offset_ns','max_offset_ns','points']);w.writerows(point_times)
         r.update(point_time_field='t',point_time_encoding='uint32 ns',point_times_sha256=sha(out/'point-times.csv'),
-                 original_data_reencoded_only_for_D03_field_alias=True,
+                 original_data_reencoded_only_for_D03_field_alias=not mask.active,
                  deskew_reference='header; native TimestampAdjustMethod::None')
     r.update(input_counts=counts,bag_stream_sha256=inventory.hexdigest(),cloud_inventory_sha256=sha(out/'cloud-inventory.csv'))
     if gap.active:r.update(stage=gap.stage+'-S4',scan_gap=gap.finish())
+    if mask.active:r.update(stage=MASK_STAGE+'-S4',scan_mask=mask.finish())
     write(out/'receipt.json',r)
     pose=seed['pose_xyzw'];angles=Rotation.from_quat(pose[3:]).as_euler('ZYX',degrees=True)
     env=dict(os.environ)

@@ -15,6 +15,7 @@ from tf2_msgs.msg import TFMessage
 from e06_b2c_causal import from_artifact
 from e06_b2e2a_seed import maybe_seed
 from e06_b2e2b_gap import Gap
+from e06_b2e3a_mask import Mask,STAGE as MASK_STAGE
 from diagnostic_msgs.msg import DiagnosticArray
 from rosgraph_msgs.msg import Clock
 from std_msgs.msg import Bool
@@ -46,6 +47,7 @@ def main(ds,method,runtime,install,lio,out):
     for f,k in [('map.pcd','map_sha256'),('tape.sqlite','tape_sha256'),('seed.json','seed_sha256')]:assert sha(runtime/f)==m[k]
     seed,intervention=maybe_seed(seed,runtime/'seed.json',out)
     gap=Gap(ds,seed['stamp_ns'],out)
+    mask=Mask(ds,seed['stamp_ns'],out)
     cloud_topic=m['s1_cloud_topic'];exe=install/'lidar_localization_ros2/lib/lidar_localization_ros2/lidar_localization_node'
     assert exe.is_file()
     params={'use_sim_time':True,'registration_method':method,'use_pcd_map':True,'map_path':str((runtime/'map.pcd').resolve()),'set_initial_pose':False,'global_frame_id':'map','base_frame_id':'livox_frame','publish_initial_map':False,'publish_tf':False,'enable_map_odom_tf':False,'use_odom':False,'use_odom_tf_prediction':False,'use_twist_prediction':False,'use_imu_preintegration':False,'use_imu':False,'use_gtsam_smoother':False,'predict_pose_from_previous_delta':True,'use_continuous_time_deskew':True,'continuous_time_deskew_mode':'imu_pose_history','continuous_time_cloud_stamp_reference':'start','point_timestamp_unit':'auto','imu_preintegration_use_base_frame_transform':False,'scan_period':.05 if ds=='D03' else .1,'voxel_leaf_size':.2,'ndt_resolution':1.,'gicp_max_correspondence_distance':2.,'ndt_num_threads':1,'cloud_queue_depth':10,'cloud_reliable_qos':True,'imu_queue_depth':2000,'enable_local_map_crop':False,'enable_local_reacquisition':False,'enable_stale_reset_replay':False,'enable_rejected_seed_update':False,'enable_timer_publishing':False,'publish_bridge_pose_when_lost':False,'enable_reinitialization_request_output':True,'enable_debug':False,'path_max_poses':2000,'reject_above_score_threshold':True,'score_threshold':2.0,'min_inlier_ratio':.45}
@@ -163,13 +165,16 @@ def main(ds,method,runtime,install,lio,out):
                     if ds=='D03':msg=cloud(data);assert ns(msg.header.stamp)==ts
                     else:
                         # Original serialized PointCloud2 is published verbatim.
-                        if 'pc2_fields' not in receipt:
+                        if 'pc2_fields' not in receipt or mask.active:
                             msg=deserialize_message(data,PointCloud2);assert ns(msg.header.stamp)==ts and msg.header.frame_id=='livox_frame'
                             receipt['pc2_fields']=[dict(name=f.name,offset=f.offset,datatype=f.datatype,count=f.count) for f in msg.fields]
-                        msg=data
+                        if mask.active:
+                            msg,changed=mask.process(msg,ts,arrival,data)
+                            if not changed:msg=data
+                        else:msg=data
                     tm=time.monotonic_ns();pub_cloud.publish(msg);sent.append([int(ts),int(arrival),tm,target,int(receipt['seed_ack'])])
                 else:
-                    pub_imu.publish(data);receipt['sent_imu']+=1
+                    mask.observe_imu(ts,arrival,data);pub_imu.publish(data);receipt['sent_imu']+=1
                 if time.monotonic_ns()>=next_sample:sample();next_sample=time.monotonic_ns()+250_000_000
                 pump()
             receipt['playback_wall_s']=(time.monotonic_ns()-t0)/1e9
@@ -185,6 +190,7 @@ def main(ds,method,runtime,install,lio,out):
         receipt['failure']=dict(type=type(exc).__name__,message=str(exc));raise
     finally:
         if gap.active:receipt.update(stage=gap.stage+'-S1',scan_gap=gap.finish())
+        if mask.active:receipt.update(stage=MASK_STAGE+'-S1',scan_mask=mask.finish())
         receipt['sent_clouds']=len(sent);receipt['native_poses']=sum(not x['seed_ack_phase'] for x in poses);receipt['alignment_status_events']=len(statuses)
         if samples:
             receipt.update(rss_hwm_kib=max(x['hwm_kib'] for x in samples),cpu_ticks=samples[-1]['cpu_ticks'],clock_ticks_per_sec=os.sysconf('SC_CLK_TCK'))

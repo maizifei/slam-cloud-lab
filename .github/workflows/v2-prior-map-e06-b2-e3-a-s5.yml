@@ -1,0 +1,108 @@
+name: V2 Prior Map E06 B2 E3 A S5
+run-name: V2 Prior Map · E06-B2-E3-A S5 D04 partial observation sweep
+on:
+  push:
+    branches: [experiment/v2-prior-map-benchmark]
+    paths: ['v2/prior_map_benchmark/e06-b2-e3-a-request.json']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  S5_native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        dataset: [D04]
+        profile: [CONTROL, DENSITY50, DENSITY25, FOV180, FOV90]
+    env:
+      E06_SEED_PROFILE: EXACT
+      E06_SCAN_MASK_PROFILE: ${{ matrix.profile }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: atinfinity/glim_localization
+          ref: df7c548796f749e069fc9ece57271f9ab733b4ad
+          path: glim-src
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52238723616
+          name: pm-e06-b2-d1-S5-build
+          path: ${{ runner.temp }}/build-artifact
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52238723616
+          name: pm-e06-b2-d1-S5-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/native-map
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52207020837
+          name: pm-e06-b1-runtime-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/runtime
+      - name: Frozen native CPU replay with original point times
+        timeout-minutes: 23
+        run: |
+          mkdir -p "$RUNNER_TEMP/evidence"
+          lscpu > "$RUNNER_TEMP/evidence/cpu.txt"
+          bash v2/prior_map_benchmark/e06_b2d2b_glim.sh ${{ matrix.dataset }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e06-b2-e3-a-S5-${{ matrix.profile }}
+          path: ${{ runner.temp }}/evidence
+          retention-days: 21
+  score:
+    needs: S5_native
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52207020837
+          name: pm-e06-b1-evaluator-D04
+          path: ${{ runner.temp }}/evaluator
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm-e06-b2-e3-a-S5-CONTROL
+          path: ${{ runner.temp }}/native/CONTROL
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm-e06-b2-e3-a-S5-DENSITY50
+          path: ${{ runner.temp }}/native/DENSITY50
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm-e06-b2-e3-a-S5-DENSITY25
+          path: ${{ runner.temp }}/native/DENSITY25
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm-e06-b2-e3-a-S5-FOV180
+          path: ${{ runner.temp }}/native/FOV180
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm-e06-b2-e3-a-S5-FOV90
+          path: ${{ runner.temp }}/native/FOV90
+      - name: Independent partial observation audit
+        run: |
+          sudo apt-get -qq -o Acquire::Retries=2 update
+          sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy
+          /usr/bin/python3 v2/prior_map_benchmark/test_e06_b2e3a.py
+          /usr/bin/python3 -u v2/prior_map_benchmark/e06_b2e3a_score.py S5 "$RUNNER_TEMP/evaluator" "$RUNNER_TEMP/native" "$RUNNER_TEMP/score"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e06-b2-e3-a-S5-score
+          path: ${{ runner.temp }}/score
+          retention-days: 21

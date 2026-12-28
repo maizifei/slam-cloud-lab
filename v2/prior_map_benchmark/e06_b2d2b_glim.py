@@ -8,6 +8,7 @@ from rosbags.typesys import Stores,get_typestore
 from e06_b2d_geometry import sha,write,snapshot
 from e06_b2e2a_seed import maybe_seed
 from e06_b2e2b_gap import Gap
+from e06_b2e3a_mask import Mask,STAGE as MASK_STAGE
 MANIFEST={'D03':'f5592c5fd01eb7326ddeab134ed389e867ed5d14ae046b06836a913da668cfd3','D04':'b3ba74b6ac22ba9d558cef2dcf1d1930ab687706612f1abae41490c880479845'}
 EXE_SHA='ce10ccd1b58d62d00027b5ce423d6ea1b935fcc789513d11575c35d9ab8011bb'
 TLI=np.array([.011,.02329,-.04412])
@@ -39,6 +40,7 @@ def main(ds):
         assert sha(rt/f)==m[k]
     s,intervention=maybe_seed(s,rt/'seed.json',ev)
     gap=Gap(ds,s['stamp_ns'],ev)
+    mask=Mask(ds,s['stamp_ns'],ev)
     lock=json.loads((Path(__file__).parent/'evidence/e06/B2-D1-R1-D2-A/summary.json').read_text())['glim_geometry'][ds]
     assert lock['geometry_pass'] and lock['source_sha256']==m['map_sha256'] and snapshot(mp)==lock['native_files']
     exe=install/'lib/glim_localization/glim_localization_replay'
@@ -66,13 +68,14 @@ def main(ds):
     db=sqlite3.connect((rt/'tape.sqlite').resolve().as_uri()+'?mode=ro&immutable=1',uri=True);db.execute('PRAGMA trusted_schema=OFF')
     for topic,stamp,arrival,data in db.execute("SELECT topic,stamp_ns,bag_ns,data FROM packets WHERE topic IN (?,?) ORDER BY seq",(m['s1_cloud_topic'],'/livox/imu')):
         if topic=='/livox/imu':
-            gap.observe(False,stamp,arrival,data)
+            gap.observe(False,stamp,arrival,data);mask.observe_imu(stamp,arrival,data)
             msg=store.deserialize_cdr(data,'sensor_msgs/msg/Imu');assert ns(msg.header.stamp)==stamp
             conv.add_imu(msg);imu+=1
         elif stamp>=s['stamp_ns'] and arrival>=s['bag_ns']:
             if gap.observe(True,stamp,arrival,data):continue
             msg=custom(data,stamp) if ds=='D03' else store.deserialize_cdr(data,'sensor_msgs/msg/PointCloud2')
             assert ns(msg.header.stamp)==stamp and msg.header.frame_id=='livox_frame'
+            if mask.active:msg,_=mask.process(msg,stamp,arrival,data)
             xyz,t,intensity,field=decode_cloud(msg,'t','intensity')
             assert field.datatype==6 and np.isfinite(t).all() and t.min()>=0 and t.max()<1e9
             keep=np.isfinite(xyz).all(1)&np.isfinite(t)
@@ -96,6 +99,7 @@ def main(ds):
     r.update(cloud_inventory_sha256=sha(ev/'cloud-inventory.csv'),num_frames=len(inventory),imu_rows_raw=imu,num_imu=nimu,
              seed_to_first_point_offset_ns=inventory[0][2]-s['stamp_ns'],meta_sha256=sha(dsout/'meta.json'),imu_sha256=sha(dsout/'imu.csv'))
     if gap.active:r.update(stage=gap.stage+'-S5',scan_gap=gap.finish())
+    if mask.active:r.update(stage=MASK_STAGE+'-S5',scan_mask=mask.finish())
     write(ev/'receipt.json',r)
     native=ev/'native';native.mkdir()
     cmd=[str(exe),'--data',str(dsout),'--config',str(cfg),'--map',str(mp),'--out',str(native),

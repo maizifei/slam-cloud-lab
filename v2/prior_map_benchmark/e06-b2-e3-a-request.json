@@ -1,0 +1,32 @@
+{
+  "stage": "E06-B2-E3-A",
+  "parent_runs": [
+    52287983754,
+    52287983758,
+    52287983761,
+    52287983824
+  ],
+  "dataset": "D04",
+  "methods": [
+    "S1 NDT with full frozen causal LIO",
+    "S4 MOLA header time native offline",
+    "S5 GLIM CPU native offline"
+  ],
+  "profiles": {
+    "CONTROL": "all original records",
+    "DENSITY50": "nested deterministic point-index hash 1/2",
+    "DENSITY25": "nested deterministic point-index hash 1/4",
+    "FOV180": "forward half plane x>=0 in lidar frame",
+    "FOV90": "forward 90 degree wedge x>=abs(y) in lidar frame"
+  },
+  "window": {
+    "start_after_seed_s": 10,
+    "end_after_seed_s": 40
+  },
+  "time_policy": "retain original frame header, arrival, point record bytes/order and raw and finite-valid min/max t via <=4 original anchor points (outside mask if necessary); no synthetic points, no new scans, no reseed",
+  "raw_source_policy": "same D04 tape, map, exact seed, IMU and all cloud timestamps; retained point counts and raw/selected record hashes, indices hash witness; full S1 unmasked external LIO prediction; MOLA/GLIM native internal odometry sees partial scans; no runtime ground truth",
+  "scoring": "all 432 reference epochs; full/pre/during/post metrics, fixed 5s transition windows, retained point fraction actual vs target and paired common; missing/LOST retained; independent time partition and point msg/witness/count audits",
+  "scope": "partial observation proxy, not actual prior-map overlap, not general sensor failure or formal performance ranking; separate native tracks; no production promotion",
+  "formal_accuracy": false,
+  "promotion": false
+}
