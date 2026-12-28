@@ -1,0 +1,525 @@
+{
+  "stage": "P2-E-B1-R3",
+  "run_id": 52205743407,
+  "promotion": false,
+  "paired_pass": false,
+  "cases": {
+    "building01": {
+      "original_checks": {
+        "config_preserved": true,
+        "actual_strict_association": true,
+        "all_callbacks_exact": true,
+        "no_lio_submission_loss_and_admission_accounted": false,
+        "runtime_and_native_evaluator": true,
+        "no_hold": true,
+        "runtime_identity": true,
+        "verified_sensor_payload": true,
+        "paired_metrics_available": true,
+        "exact_historical_sample_count": true,
+        "historical_rmse": true
+      },
+      "r3_checks": {
+        "paused_graph_and_no_pre_resume_callbacks": true,
+        "four_exact_callback_tapes": true,
+        "original_r1_lifecycle_and_b1_sentinel_gates": true
+      },
+      "pass": true,
+      "association": {
+        "raw_counts": {
+          "LioAbsolute": 15235,
+          "OEM7_position": 937
+        },
+        "counts": {
+          "LioAbsolute:buffered": 15235,
+          "OEM7_position:buffered": 937
+        },
+        "submitted_counts": {
+          "LioAbsolute:buffered": 15235,
+          "OEM7_position:buffered": 937
+        },
+        "raw_rejected_or_outside": 0,
+        "buffer_rejected_or_outside": 0,
+        "first_bad_raw": [],
+        "first_bad_buffer": [],
+        "raw_actual_epoch_multiset_equal": true,
+        "accepted_actual_state_multiset_equal": true,
+        "missing_raw_epochs": 0,
+        "missing_buffer_epochs": 0,
+        "max_abs_buffered_dt_s": 0.020059109,
+        "max_abs_by_label": {
+          "LioAbsolute": 0.014915466,
+          "OEM7_position": 0.020059109
+        },
+        "association_pass": true
+      },
+      "summary": {
+        "lio_received": 15239,
+        "lio_submitted": 15235,
+        "gnss_submitted": 937,
+        "global_samples": 29271,
+        "heading_locked": true,
+        "gnss_seen": 1525,
+        "gnss_rejected": 13,
+        "gnss_waiting": 57,
+        "gnss_admitted": 1455,
+        "gnss_matched": 1454,
+        "strict_rejected": 0,
+        "gnss_nonmonotonic": 0,
+        "gnss_queue_drop": 0,
+        "gnss_pending_at_shutdown": 0,
+        "lio_pending_at_shutdown": 0,
+        "startup_lio_enqueued": 1,
+        "startup_lio_released": 1,
+        "startup_lio_finished": true
+      },
+      "callbacks": {
+        "imu_received_ns.txt": {
+          "expected": 304923,
+          "actual": 304923,
+          "exact": true,
+          "trace_present": true,
+          "first_mismatch_index": null,
+          "expected_sha256": "ff8b136696e9ea4295fb1d4fd5cab669863f9a7acb864cb32683fcc08b5e8631",
+          "actual_sha256": "ff8b136696e9ea4295fb1d4fd5cab669863f9a7acb864cb32683fcc08b5e8631"
+        },
+        "lio_imu_received_ns.txt": {
+          "expected": 304923,
+          "actual": 304923,
+          "exact": true,
+          "trace_present": true,
+          "first_mismatch_index": null,
+          "expected_sha256": "ff8b136696e9ea4295fb1d4fd5cab669863f9a7acb864cb32683fcc08b5e8631",
+          "actual_sha256": "ff8b136696e9ea4295fb1d4fd5cab669863f9a7acb864cb32683fcc08b5e8631"
+        },
+        "lio_lidar_received_ns.txt": {
+          "expected": 15245,
+          "actual": 15245,
+          "exact": true,
+          "trace_present": true,
+          "first_mismatch_index": null,
+          "expected_sha256": "9b4fce3995a704cbed490f26aa796d0f9761ae076d0c149f3c6a068c5270ba3c",
+          "actual_sha256": "9b4fce3995a704cbed490f26aa796d0f9761ae076d0c149f3c6a068c5270ba3c"
+        },
+        "gnss_received_ns.txt": {
+          "expected": 1525,
+          "actual": 1525,
+          "exact": true,
+          "trace_present": true,
+          "first_mismatch_index": null,
+          "expected_sha256": "1acbacae77b750c3a1f37a501805cf66dedaf1a3e552f56ae6c250b7d55f5cb5",
+          "actual_sha256": "1acbacae77b750c3a1f37a501805cf66dedaf1a3e552f56ae6c250b7d55f5cb5"
+        }
+      },
+      "lifecycle": {
+        "first_state_t": 1745722633.0116866,
+        "admitted": 1455,
+        "matched": 1454,
+        "prehistory_epochs": [
+          1745722633.0
+        ],
+        "closed": true
+      },
+      "historical_accuracy": [
+        {
+          "arm": "lio",
+          "metric": "rmse_3d_m",
+          "baseline": 2.9690159455144793,
+          "tolerance": 0.14845079727572397,
+          "value": 2.9690159455144793,
+          "pass_metric": true
+        },
+        {
+          "arm": "lio",
+          "metric": "rmse_horizontal_m",
+          "baseline": 1.87691689705994,
+          "tolerance": 0.093845844852997,
+          "value": 1.87691689705994,
+          "pass_metric": true
+        },
+        {
+          "arm": "lio",
+          "metric": "rmse_vertical_m",
+          "baseline": 2.3004866107521957,
+          "tolerance": 0.1150243305376098,
+          "value": 2.3004866107521957,
+          "pass_metric": true
+        },
+        {
+          "arm": "hf",
+          "metric": "rmse_3d_m",
+          "baseline": 0.6393726574823723,
+          "tolerance": 0.031968632874118615,
+          "value": 0.6372016069811888,
+          "pass_metric": true
+        },
+        {
+          "arm": "hf",
+          "metric": "rmse_horizontal_m",
+          "baseline": 0.47256808912757975,
+          "tolerance": 0.02362840445637899,
+          "value": 0.47002843658943044,
+          "pass_metric": true
+        },
+        {
+          "arm": "hf",
+          "metric": "rmse_vertical_m",
+          "baseline": 0.4306701710989266,
+          "tolerance": 0.021533508554946332,
+          "value": 0.43023151527602577,
+          "pass_metric": true
+        }
+      ],
+      "r2_comparison": {
+        "association": {
+          "raw_counts": {
+            "LioAbsolute": 15233,
+            "OEM7_position": 937
+          },
+          "counts": {
+            "LioAbsolute:buffered": 15233,
+            "OEM7_position:buffered": 937
+          },
+          "submitted_counts": {
+            "LioAbsolute:buffered": 15233,
+            "OEM7_position:buffered": 937
+          },
+          "raw_rejected_or_outside": 0,
+          "buffer_rejected_or_outside": 0,
+          "first_bad_raw": [],
+          "first_bad_buffer": [],
+          "raw_actual_epoch_multiset_equal": true,
+          "accepted_actual_state_multiset_equal": true,
+          "missing_raw_epochs": 0,
+          "missing_buffer_epochs": 0,
+          "max_abs_buffered_dt_s": 0.019531727,
+          "max_abs_by_label": {
+            "LioAbsolute": 0.016023397,
+            "OEM7_position": 0.019531727
+          },
+          "association_pass": true
+        },
+        "summary": {
+          "lio_received": 15239,
+          "lio_submitted": 15233,
+          "gnss_submitted": 937,
+          "global_samples": 29271,
+          "heading_locked": true,
+          "gnss_seen": 1524,
+          "gnss_rejected": 13,
+          "gnss_waiting": 57,
+          "gnss_admitted": 1454,
+          "gnss_matched": 1454,
+          "strict_rejected": 0,
+          "gnss_nonmonotonic": 0,
+          "gnss_queue_drop": 0,
+          "gnss_pending_at_shutdown": 0,
+          "lio_pending_at_shutdown": 0,
+          "startup_lio_enqueued": 1,
+          "startup_lio_released": 1,
+          "startup_lio_finished": true
+        },
+        "callbacks": {
+          "imu_received_ns.txt": {
+            "expected": 304923,
+            "actual": 304867,
+            "exact": false,
+            "trace_present": true,
+            "first_mismatch_index": 0,
+            "expected_sha256": "ff8b136696e9ea4295fb1d4fd5cab669863f9a7acb864cb32683fcc08b5e8631",
+            "actual_sha256": "a41cb7eb63f590d842ecc3745942a82c8018218c47ecd4a51e5e946f1a00083d"
+          },
+          "lio_imu_received_ns.txt": {
+            "expected": 304923,
+            "actual": 304923,
+            "exact": true,
+            "trace_present": true,
+            "first_mismatch_index": null,
+            "expected_sha256": "ff8b136696e9ea4295fb1d4fd5cab669863f9a7acb864cb32683fcc08b5e8631",
+            "actual_sha256": "ff8b136696e9ea4295fb1d4fd5cab669863f9a7acb864cb32683fcc08b5e8631"
+          },
+          "lio_lidar_received_ns.txt": {
+            "expected": 15245,
+            "actual": 15245,
+            "exact": true,
+            "trace_present": true,
+            "first_mismatch_index": null,
+            "expected_sha256": "9b4fce3995a704cbed490f26aa796d0f9761ae076d0c149f3c6a068c5270ba3c",
+            "actual_sha256": "9b4fce3995a704cbed490f26aa796d0f9761ae076d0c149f3c6a068c5270ba3c"
+          },
+          "gnss_received_ns.txt": {
+            "expected": 1525,
+            "actual": 1524,
+            "exact": false,
+            "trace_present": true,
+            "first_mismatch_index": 0,
+            "expected_sha256": "1acbacae77b750c3a1f37a501805cf66dedaf1a3e552f56ae6c250b7d55f5cb5",
+            "actual_sha256": "6ac85abc3a6bdbfcad5139c2e54379c9c3ee7bb8b31ed9b645ae091a7e38932b"
+          }
+        }
+      },
+      "diagnostic_hf_postfit_3d_rmse_m": 0.6372016069811888
+    },
+    "parking00": {
+      "original_checks": {
+        "config_preserved": true,
+        "actual_strict_association": false,
+        "all_callbacks_exact": true,
+        "no_lio_submission_loss_and_admission_accounted": true,
+        "runtime_and_native_evaluator": true,
+        "no_hold": true,
+        "runtime_identity": true,
+        "verified_sensor_payload": true,
+        "paired_metrics_available": false,
+        "exact_historical_sample_count": false,
+        "historical_rmse": false
+      },
+      "r3_checks": {
+        "paused_graph_and_no_pre_resume_callbacks": true,
+        "four_exact_callback_tapes": true,
+        "original_r1_lifecycle_and_b1_sentinel_gates": false
+      },
+      "pass": false,
+      "association": {
+        "raw_counts": {
+          "LioAbsolute": 12230,
+          "OEM7_position": 737
+        },
+        "counts": {
+          "LioAbsolute:buffered": 12228,
+          "OEM7_position:buffered": 737,
+          "LioAbsolute:association_rejected": 2
+        },
+        "submitted_counts": {
+          "LioAbsolute:buffered": 12230,
+          "OEM7_position:buffered": 737
+        },
+        "raw_rejected_or_outside": 2,
+        "buffer_rejected_or_outside": 2,
+        "first_bad_raw": [
+          [
+            "LioAbsolute",
+            1745896144.0982747,
+            null,
+            null,
+            0.025,
+            0
+          ],
+          [
+            "LioAbsolute",
+            1745896144.1983788,
+            null,
+            null,
+            0.025,
+            0
+          ]
+        ],
+        "first_bad_buffer": [
+          [
+            "LioAbsolute",
+            1745896144.0982747,
+            "association_rejected",
+            null,
+            null
+          ],
+          [
+            "LioAbsolute",
+            1745896144.1983788,
+            "association_rejected",
+            null,
+            null
+          ]
+        ],
+        "raw_actual_epoch_multiset_equal": true,
+        "accepted_actual_state_multiset_equal": true,
+        "missing_raw_epochs": 0,
+        "missing_buffer_epochs": 0,
+        "max_abs_buffered_dt_s": 0.020165205,
+        "max_abs_by_label": {
+          "LioAbsolute": 0.015617371,
+          "OEM7_position": 0.020165205
+        },
+        "association_pass": false
+      },
+      "summary": {
+        "lio_received": 12234,
+        "lio_submitted": 12230,
+        "gnss_submitted": 737,
+        "global_samples": 22955,
+        "heading_locked": true,
+        "gnss_seen": 1224,
+        "gnss_rejected": 0,
+        "gnss_waiting": 4,
+        "gnss_admitted": 1220,
+        "gnss_matched": 1220,
+        "strict_rejected": 0,
+        "gnss_nonmonotonic": 0,
+        "gnss_queue_drop": 0,
+        "gnss_pending_at_shutdown": 0,
+        "lio_pending_at_shutdown": 0,
+        "startup_lio_enqueued": 1,
+        "startup_lio_released": 1,
+        "startup_lio_finished": true
+      },
+      "callbacks": {
+        "imu_received_ns.txt": {
+          "expected": 244822,
+          "actual": 244822,
+          "exact": true,
+          "trace_present": true,
+          "first_mismatch_index": null,
+          "expected_sha256": "9c6a310f58366d17bddf9c16603f9057544f8adfb5fea26a9e4f4654ca71ab24",
+          "actual_sha256": "9c6a310f58366d17bddf9c16603f9057544f8adfb5fea26a9e4f4654ca71ab24"
+        },
+        "lio_imu_received_ns.txt": {
+          "expected": 244822,
+          "actual": 244822,
+          "exact": true,
+          "trace_present": true,
+          "first_mismatch_index": null,
+          "expected_sha256": "9c6a310f58366d17bddf9c16603f9057544f8adfb5fea26a9e4f4654ca71ab24",
+          "actual_sha256": "9c6a310f58366d17bddf9c16603f9057544f8adfb5fea26a9e4f4654ca71ab24"
+        },
+        "lio_lidar_received_ns.txt": {
+          "expected": 12240,
+          "actual": 12240,
+          "exact": true,
+          "trace_present": true,
+          "first_mismatch_index": null,
+          "expected_sha256": "702a0a685871e6816e31365c4f7bc7c4ce3d6b062cfc67b20d163c2c67337f74",
+          "actual_sha256": "702a0a685871e6816e31365c4f7bc7c4ce3d6b062cfc67b20d163c2c67337f74"
+        },
+        "gnss_received_ns.txt": {
+          "expected": 1224,
+          "actual": 1224,
+          "exact": true,
+          "trace_present": true,
+          "first_mismatch_index": null,
+          "expected_sha256": "c1f6773a210c75e3426903a312b6a80c176dd424208f1125c6d26259f462b5b8",
+          "actual_sha256": "c1f6773a210c75e3426903a312b6a80c176dd424208f1125c6d26259f462b5b8"
+        }
+      },
+      "lifecycle": {
+        "first_state_t": 1745896065.707899,
+        "admitted": 1220,
+        "matched": 1220,
+        "prehistory_epochs": [],
+        "closed": true
+      },
+      "historical_accuracy": null,
+      "r2_comparison": {
+        "association": {
+          "raw_counts": {
+            "LioAbsolute": 12230,
+            "OEM7_position": 737
+          },
+          "counts": {
+            "LioAbsolute:buffered": 12230,
+            "OEM7_position:buffered": 737
+          },
+          "submitted_counts": {
+            "LioAbsolute:buffered": 12230,
+            "OEM7_position:buffered": 737
+          },
+          "raw_rejected_or_outside": 0,
+          "buffer_rejected_or_outside": 0,
+          "first_bad_raw": [],
+          "first_bad_buffer": [],
+          "raw_actual_epoch_multiset_equal": true,
+          "accepted_actual_state_multiset_equal": true,
+          "missing_raw_epochs": 0,
+          "missing_buffer_epochs": 0,
+          "max_abs_buffered_dt_s": 0.020165205,
+          "max_abs_by_label": {
+            "LioAbsolute": 0.015617371,
+            "OEM7_position": 0.020165205
+          },
+          "association_pass": true
+        },
+        "summary": {
+          "lio_received": 12234,
+          "lio_submitted": 12230,
+          "gnss_submitted": 737,
+          "global_samples": 22955,
+          "heading_locked": true,
+          "gnss_seen": 1224,
+          "gnss_rejected": 0,
+          "gnss_waiting": 4,
+          "gnss_admitted": 1220,
+          "gnss_matched": 1220,
+          "strict_rejected": 0,
+          "gnss_nonmonotonic": 0,
+          "gnss_queue_drop": 0,
+          "gnss_pending_at_shutdown": 0,
+          "lio_pending_at_shutdown": 0,
+          "startup_lio_enqueued": 1,
+          "startup_lio_released": 1,
+          "startup_lio_finished": true
+        },
+        "callbacks": {
+          "imu_received_ns.txt": {
+            "expected": 244822,
+            "actual": 244822,
+            "exact": true,
+            "trace_present": true,
+            "first_mismatch_index": null,
+            "expected_sha256": "9c6a310f58366d17bddf9c16603f9057544f8adfb5fea26a9e4f4654ca71ab24",
+            "actual_sha256": "9c6a310f58366d17bddf9c16603f9057544f8adfb5fea26a9e4f4654ca71ab24"
+          },
+          "lio_imu_received_ns.txt": {
+            "expected": 244822,
+            "actual": 244822,
+            "exact": true,
+            "trace_present": true,
+            "first_mismatch_index": null,
+            "expected_sha256": "9c6a310f58366d17bddf9c16603f9057544f8adfb5fea26a9e4f4654ca71ab24",
+            "actual_sha256": "9c6a310f58366d17bddf9c16603f9057544f8adfb5fea26a9e4f4654ca71ab24"
+          },
+          "lio_lidar_received_ns.txt": {
+            "expected": 12240,
+            "actual": 12240,
+            "exact": true,
+            "trace_present": true,
+            "first_mismatch_index": null,
+            "expected_sha256": "702a0a685871e6816e31365c4f7bc7c4ce3d6b062cfc67b20d163c2c67337f74",
+            "actual_sha256": "702a0a685871e6816e31365c4f7bc7c4ce3d6b062cfc67b20d163c2c67337f74"
+          },
+          "gnss_received_ns.txt": {
+            "expected": 1224,
+            "actual": 1224,
+            "exact": true,
+            "trace_present": true,
+            "first_mismatch_index": null,
+            "expected_sha256": "c1f6773a210c75e3426903a312b6a80c176dd424208f1125c6d26259f462b5b8",
+            "actual_sha256": "c1f6773a210c75e3426903a312b6a80c176dd424208f1125c6d26259f462b5b8"
+          }
+        }
+      },
+      "diagnostic_hf_postfit_3d_rmse_m": 0.6055588350995675
+    }
+  },
+  "artifacts": {
+    "building01": {
+      "id": 18018441815,
+      "sha256": "1586aa9e2cfdcb206331d8bf430ad44a709e072bfe50a5d0eb6ae3ad0a4114ea"
+    },
+    "parking00": {
+      "id": 18017701527,
+      "sha256": "6a23c09a25f62d29a98daf5e1ecfdfae2eff5b0a5e37122e241354ed9a99f9f4"
+    },
+    "summary": {
+      "id": 18018308402,
+      "sha256": "f18dcbda662b849d09e8db455c12b73a3b3e096aab8a960ead0a96751ab04832"
+    }
+  },
+  "parking_evidence": {
+    "last_graph_update_end_before_reject": 1745896144.0,
+    "rejected_epochs": [
+      1745896144.0982747,
+      1745896144.1983788
+    ],
+    "next_graph_update_end": 1745896144.148284,
+    "next_accepted_lio_epoch": 1745896144.2984252,
+    "r2_both_same_epoch_accepted_dt_s": 0.0,
+    "interpretation": "Both actual strict lookups rejected before the next recorded graph update; exact raw sensor callback tapes. Future support race is working mechanism, not proof of exhaustive DDS or backend causality. Formal paired scorer skipped because strict association failed."
+  }
+}
