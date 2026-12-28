@@ -1,0 +1,123 @@
+name: V2 Prior Map E05 D07 R4
+run-name: V2 Prior Map · E05-A-D07-R4 scan-start qualification and six-kernel diagnosis
+on:
+  push:
+    branches: [experiment/v2-prior-map-benchmark]
+    paths: ['v2/prior_map_benchmark/e05-d07-r4.json']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 952f537ce5113e52831050d87b30f15d50e5c0fe
+          path: mag4d-provider
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52187556946
+          name: pm-e05-D07-r3-diagnostic-consumer
+          path: ${{ runner.temp }}/r3/consumer
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52187556946
+          name: pm-e05-D07-r3-diagnostic-evaluator
+          path: ${{ runner.temp }}/r3/evaluator
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52187556946
+          name: pm-e05-D07-r3-association
+          path: ${{ runner.temp }}/r3/association
+      - name: Runtime
+        timeout-minutes: 6
+        run: |
+          sudo apt-get -qq -o Acquire::Retries=2 -o Acquire::http::Timeout=30 update
+          sudo apt-get -y -qq --no-install-recommends -o Acquire::Retries=2 -o Acquire::http::Timeout=30 install rclone python3-numpy python3-scipy python3-yaml python3-venv
+          python3 -m venv --system-site-packages "$RUNNER_TEMP/e05-venv"
+          "$RUNNER_TEMP/e05-venv/bin/python" -m pip install 'rosbags==0.10.11'
+      - name: Source identity, one-to-one association, frozen geometry witness
+        env:
+          RCLONE_SECRET: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+        run: |
+          test "$(git -C mag4d-provider rev-parse HEAD)" = "952f537ce5113e52831050d87b30f15d50e5c0fe"
+          "$RUNNER_TEMP/e05-venv/bin/python" -u v2/prior_map_benchmark/e05_d07_r4.py mag4d-provider "$RUNNER_TEMP/r3" evidence/e05-d07
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e05-D07-r4-qualification
+          path: evidence/e05-d07/evidence
+          retention-days: 21
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pm-e05-D07-r4-evaluator
+          path: evidence/e05-d07/evaluator
+          if-no-files-found: error
+          retention-days: 21
+  matrix:
+    needs: qualify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        mode: [K1, K2, K3, K4, K5P, K5V]
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      OMP_DYNAMIC: 'FALSE'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52187556946
+          name: pm-e05-D07-r3-diagnostic-consumer
+          path: ${{ runner.temp }}/data/consumer
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm-e05-D07-r4-evaluator
+          path: ${{ runner.temp }}/data/evaluator
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm-e05-D07-r4-qualification
+          path: ${{ runner.temp }}/data/qualification
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52126251615
+          name: pm-e03-build
+          path: ${{ runner.temp }}/bin
+      - name: Runtime and binary witness
+        timeout-minutes: 6
+        run: |
+          sudo apt-get -qq -o Acquire::Retries=2 -o Acquire::http::Timeout=30 update
+          sudo apt-get -y -qq --no-install-recommends -o Acquire::Retries=2 -o Acquire::http::Timeout=30 install libpcl-io1.14 libpcl-registration1.14 libpcl-filters1.14 python3-numpy python3-scipy
+          chmod +x "$RUNNER_TEMP/bin/match"
+          (cd "$RUNNER_TEMP/bin" && sha256sum -c binary.sha256)
+          "$RUNNER_TEMP/bin/match" --self-test
+          /usr/bin/python3 v2/prior_map_benchmark/test_e05.py
+      - name: Native diagnostic matrix (no formal accuracy claim)
+        run: /usr/bin/python3 -u v2/prior_map_benchmark/e05_d07_matrix.py ${{ matrix.mode }} "$RUNNER_TEMP/data" "$RUNNER_TEMP/bin/match" evidence/e05-d07
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pm-e05-D07-r4-${{ matrix.mode }}
+          path: evidence/e05-d07
+          if-no-files-found: error
+          retention-days: 21
