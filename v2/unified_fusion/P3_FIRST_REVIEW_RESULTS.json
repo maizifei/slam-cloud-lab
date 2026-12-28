@@ -1,0 +1,551 @@
+{
+  "stage": "P3/Map-1-A first parallel review",
+  "p3a": {
+    "artifact": {
+      "id": 18047175527,
+      "name": "p3a-summary",
+      "digest": "sha256:bd521aada6851a295136ac524da86fa77cd83c0fd328d3c86fdf6709775c628a",
+      "size_in_bytes": 9608,
+      "expired": false,
+      "run_id": 52282434454,
+      "head_sha": "4a9ee86b3a56ed639133f9278d477ca57e10d437"
+    },
+    "member": "p3a-summary.json",
+    "member_sha256": "d9522e39a639c0e737e5ef430bf63fb13e07e426bb033612865a88f948f720c6",
+    "passed": 7,
+    "expected": 8,
+    "failed_reason": "workflow YAML converted off string to false; estimator log invalid GNSS quality mode; no replay resumed",
+    "failed_archive": {
+      "id": 18044537575,
+      "name": "p3a-fpv2-false",
+      "digest": "sha256:efb148dd014b9f018148504483a55e4b470e91233f11c3b7b5089bf7c5610751",
+      "size_in_bytes": 107883,
+      "expired": false,
+      "run_id": 52282434454,
+      "head_sha": "4a9ee86b3a56ed639133f9278d477ca57e10d437"
+    },
+    "paired_mag4d_diagnostic": {
+      "stage": "P2-D2",
+      "cases": {
+        "campus": {
+          "reports": {
+            "unweighted": true,
+            "weighted": true,
+            "no_gnss": true
+          },
+          "all_three": true,
+          "same_full_tape": true,
+          "same_lio_imu_tapes": true,
+          "no_gnss_physical": true,
+          "same_lio_trajectory": true,
+          "full_local_paired": {
+            "samples": 12027,
+            "span_s": 1202.6007282733917,
+            "metrics": {
+              "unweighted/lio": {
+                "rmse": 1.2117188523020812,
+                "xy": 0.8890356110554631,
+                "z": 0.823333625755387
+              },
+              "unweighted/local": {
+                "rmse": 50.60369301133539,
+                "xy": 49.77762524470044,
+                "z": 9.106139213938894
+              },
+              "weighted/local": {
+                "rmse": 50.53129600423583,
+                "xy": 49.55942328931476,
+                "z": 9.862831190800433
+              },
+              "no_gnss/local": {
+                "rmse": 0.8016770164304275,
+                "xy": 0.7922276277683198,
+                "z": 0.12272499530809824
+              }
+            }
+          },
+          "global_paired": {
+            "samples": 11078,
+            "span_s": 1107.7001831531525,
+            "metrics": {
+              "unweighted/lio": {
+                "rmse": 0.6588879016823579,
+                "xy": 0.5048430066753145,
+                "z": 0.42339910910913464
+              },
+              "unweighted/local": {
+                "rmse": 51.80516271399714,
+                "xy": 51.06604174611346,
+                "z": 8.719762852733792
+              },
+              "weighted/local": {
+                "rmse": 51.63616422201775,
+                "xy": 50.79217975894247,
+                "z": 9.297737945245643
+              },
+              "no_gnss/local": {
+                "rmse": 0.6133755910574105,
+                "xy": 0.6033858956391139,
+                "z": 0.11025006416692901
+              },
+              "unweighted/global": {
+                "rmse": 51.80516271399492,
+                "xy": 51.06604174611124,
+                "z": 8.719762852733655
+              },
+              "weighted/global": {
+                "rmse": 51.63616422202082,
+                "xy": 50.79217975894504,
+                "z": 9.297737945248645
+              }
+            }
+          },
+          "passed": true
+        },
+        "circle": {
+          "reports": {
+            "unweighted": true,
+            "weighted": true,
+            "no_gnss": true
+          },
+          "all_three": true,
+          "same_full_tape": true,
+          "same_lio_imu_tapes": true,
+          "no_gnss_physical": true,
+          "same_lio_trajectory": true,
+          "full_local_paired": {
+            "samples": 7619,
+            "span_s": 761.7992689609528,
+            "metrics": {
+              "unweighted/lio": {
+                "rmse": 0.10179718053757084,
+                "xy": 0.0938572151520542,
+                "z": 0.039414326447369356
+              },
+              "unweighted/local": {
+                "rmse": 0.18870861632444305,
+                "xy": 0.16372499205511445,
+                "z": 0.09383532837710194
+              },
+              "weighted/local": {
+                "rmse": 0.18889234281424339,
+                "xy": 0.16365677655722802,
+                "z": 0.09432272610962424
+              },
+              "no_gnss/local": {
+                "rmse": 0.1889083277131384,
+                "xy": 0.16367652092996715,
+                "z": 0.0943204790893076
+              }
+            }
+          },
+          "global_paired": null,
+          "passed": true
+        }
+      },
+      "passed": true,
+      "diagnostic_reference_only": true,
+      "formal_admission": false,
+      "promotion": false
+    },
+    "cases": [
+      {
+        "dataset": "fpv2",
+        "sequence": "ugv_transition00",
+        "arm": "off",
+        "passed": false,
+        "factor_counts": null,
+        "factor_max_abs_s": null
+      },
+      {
+        "dataset": "fpv2",
+        "sequence": "ugv_transition00",
+        "arm": "recovery",
+        "passed": true,
+        "factor_counts": {
+          "LioAbsolute": 4909,
+          "GNSS_fixed": 183
+        },
+        "factor_max_abs_s": {
+          "LioAbsolute": 0.024641752,
+          "GNSS_fixed": 0.023295879
+        }
+      },
+      {
+        "dataset": "mag4d",
+        "sequence": "campus",
+        "arm": "unweighted",
+        "passed": true,
+        "factor_counts": {
+          "LioAbsolute": 12029,
+          "GNSS_standalone": 1048
+        },
+        "factor_max_abs_s": {
+          "LioAbsolute": 0.010941744,
+          "GNSS_standalone": 0.009923935
+        }
+      },
+      {
+        "dataset": "mag4d",
+        "sequence": "campus",
+        "arm": "weighted",
+        "passed": true,
+        "factor_counts": {
+          "LioAbsolute": 12029,
+          "GNSS_standalone": 1032
+        },
+        "factor_max_abs_s": {
+          "LioAbsolute": 0.010941744,
+          "GNSS_standalone": 0.009923935
+        }
+      },
+      {
+        "dataset": "mag4d",
+        "sequence": "campus",
+        "arm": "no_gnss",
+        "passed": true,
+        "factor_counts": {
+          "LioAbsolute": 12029
+        },
+        "factor_max_abs_s": {
+          "LioAbsolute": 0.010941744
+        }
+      },
+      {
+        "dataset": "mag4d",
+        "sequence": "circle",
+        "arm": "unweighted",
+        "passed": true,
+        "factor_counts": {
+          "LioAbsolute": 7621
+        },
+        "factor_max_abs_s": {
+          "LioAbsolute": 0.01115346
+        }
+      },
+      {
+        "dataset": "mag4d",
+        "sequence": "circle",
+        "arm": "weighted",
+        "passed": true,
+        "factor_counts": {
+          "LioAbsolute": 7621
+        },
+        "factor_max_abs_s": {
+          "LioAbsolute": 0.015554905
+        }
+      },
+      {
+        "dataset": "mag4d",
+        "sequence": "circle",
+        "arm": "no_gnss",
+        "passed": true,
+        "factor_counts": {
+          "LioAbsolute": 7621
+        },
+        "factor_max_abs_s": {
+          "LioAbsolute": 0.015554905
+        }
+      }
+    ],
+    "formal_admission": false
+  },
+  "map1a": {
+    "artifact": {
+      "id": 18043963624,
+      "name": "map1a-build-evidence",
+      "digest": "sha256:701e64bdc165bd49b59c1ece5747e5d48dbcfdd0cf475916be8e6e19ee4334e0",
+      "size_in_bytes": 152633,
+      "expired": false,
+      "run_id": 52282434417,
+      "head_sha": "4a9ee86b3a56ed639133f9278d477ca57e10d437"
+    },
+    "member": "map1a-endpoints/summary.json",
+    "member_sha256": "9eaf34d6746091ce5ece739d46b4872180dd62f3c9dd16a9f7657483f6275804",
+    "candidate": {
+      "id": 18045810818,
+      "name": "map1a-candidate-runtime",
+      "digest": "sha256:33038d1119c1b64b3a7e6ad07f0d55da0ab7720ea3f20f9c0625e7b9857435cd",
+      "size_in_bytes": 10732064,
+      "expired": false,
+      "run_id": 52282434417,
+      "head_sha": "4a9ee86b3a56ed639133f9278d477ca57e10d437"
+    },
+    "identity": {
+      "parent_artifact": 18019028258,
+      "changed_only": "rtk_hf_estimator",
+      "unchanged_linked_objects": 147,
+      "executables": {
+        "rtk_hf_estimator": "b6ddebe460644b9ee3d85f37619ccaa72d6e332a4c2e29d1b7083dd89ca2a5e5",
+        "super_lio_node": "e62212f890ad40ff5cf4f7fb11211a3c681f78095cd5d57eb69878f2ad1fba3e"
+      },
+      "live_map": false,
+      "promotion": false
+    },
+    "endpoint_checks": {
+      "passed": true,
+      "checks": [
+        {
+          "profile": "native",
+          "mode": "default",
+          "endpoints": {
+            "lio": true,
+            "gnss": true,
+            "enu": true
+          },
+          "read_only": true
+        },
+        {
+          "profile": "native",
+          "mode": "gnss_disabled",
+          "endpoints": {
+            "lio": true,
+            "gnss": false,
+            "enu": false
+          },
+          "read_only": true
+        },
+        {
+          "profile": "native",
+          "mode": "map_requested",
+          "rejected": true
+        },
+        {
+          "profile": "legacy",
+          "mode": "default",
+          "endpoints": {
+            "lio": true,
+            "gnss": true,
+            "enu": true
+          },
+          "read_only": true
+        },
+        {
+          "profile": "legacy",
+          "mode": "gnss_disabled",
+          "endpoints": {
+            "lio": true,
+            "gnss": false,
+            "enu": false
+          },
+          "read_only": true
+        },
+        {
+          "profile": "legacy",
+          "mode": "map_requested",
+          "rejected": true
+        }
+      ],
+      "full_replay_equivalence": false,
+      "live_map": false,
+      "promotion": false
+    },
+    "full_replay_equivalence": false,
+    "live_map": false
+  },
+  "p3q": {
+    "artifact": {
+      "id": 18043218701,
+      "name": "p3q-summary",
+      "digest": "sha256:5efb9fd2847d420d6dde6f2bcdf28cdf26641b1deea1bba47447f0c69cb72687",
+      "size_in_bytes": 20556,
+      "expired": false,
+      "run_id": 52282434394,
+      "head_sha": "4a9ee86b3a56ed639133f9278d477ca57e10d437"
+    },
+    "member": "p3q-summary.json",
+    "member_sha256": "e25bdafd19038df5d201d2466d7cd24fa7ac89f27f311a4642371eafbf1eec0c",
+    "invocations": 19,
+    "sequences": 17,
+    "diagnostic_only": true,
+    "peaks": [
+      {
+        "sequence": "stadtgarten_seq2",
+        "invocation": 1,
+        "correction_m": 1.5472627903683491,
+        "odom_step_m": 0.055365212564203986,
+        "reasons": [
+          "ramp",
+          "recovered",
+          "recovery_window",
+          "soft_recovery"
+        ]
+      },
+      {
+        "sequence": "07_1128_outdoor_campus",
+        "invocation": 1,
+        "correction_m": 1.3781000393278156,
+        "odom_step_m": 0.07215192895924676,
+        "reasons": [
+          "ramp",
+          "recovered"
+        ]
+      },
+      {
+        "sequence": "07_1128_outdoor_campus",
+        "invocation": 3,
+        "correction_m": 1.3779669379086892,
+        "odom_step_m": 0.07177829348249205,
+        "reasons": [
+          "ramp",
+          "recovered"
+        ]
+      },
+      {
+        "sequence": "07_1128_outdoor_campus",
+        "invocation": 2,
+        "correction_m": 1.3777744340248563,
+        "odom_step_m": 0.07150533202646751,
+        "reasons": [
+          "ramp",
+          "recovered"
+        ]
+      },
+      {
+        "sequence": "parking00",
+        "invocation": 1,
+        "correction_m": 1.027726119644705,
+        "odom_step_m": 0.06689305777649679,
+        "reasons": [
+          "ramp",
+          "recovered"
+        ]
+      },
+      {
+        "sequence": "stadtgarten_seq1",
+        "invocation": 1,
+        "correction_m": 1.0082364260803545,
+        "odom_step_m": 0.0508030804413192,
+        "reasons": [
+          "ramp",
+          "recovered",
+          "recovery_window"
+        ]
+      },
+      {
+        "sequence": "building01",
+        "invocation": 1,
+        "correction_m": 0.6720889334878991,
+        "odom_step_m": 0.061603981363332276,
+        "reasons": [
+          "ramp",
+          "recovered"
+        ]
+      },
+      {
+        "sequence": "building02",
+        "invocation": 1,
+        "correction_m": 0.6684320885592773,
+        "odom_step_m": 0.08184410596513794,
+        "reasons": [
+          "recovered",
+          "soft_recovery"
+        ]
+      },
+      {
+        "sequence": "building00",
+        "invocation": 1,
+        "correction_m": 0.5431780973869464,
+        "odom_step_m": 0.058743534286011416,
+        "reasons": [
+          "soft_recovery"
+        ]
+      },
+      {
+        "sequence": "06_1128_outdoor_campus",
+        "invocation": 1,
+        "correction_m": 0.26633311586548464,
+        "odom_step_m": 0.07351551446863291,
+        "reasons": [
+          "innovation_pass"
+        ]
+      },
+      {
+        "sequence": "01_0705_outdoor_open-sky",
+        "invocation": 1,
+        "correction_m": 0.1833299022701976,
+        "odom_step_m": 0.05887543042559668,
+        "reasons": [
+          "innovation_pass"
+        ]
+      },
+      {
+        "sequence": "02_0702_outdoor_open-sky",
+        "invocation": 1,
+        "correction_m": 0.14014249110934143,
+        "odom_step_m": 0.05854617078933416,
+        "reasons": [
+          "innovation_pass"
+        ]
+      },
+      {
+        "sequence": "03_1128_outdoor_campus",
+        "invocation": 1,
+        "correction_m": 0.12979549824607436,
+        "odom_step_m": 0.06584781292560396,
+        "reasons": [
+          "innovation_pass"
+        ]
+      },
+      {
+        "sequence": "street01",
+        "invocation": 1,
+        "correction_m": 0.12952108395497974,
+        "odom_step_m": 0.04856702555798908,
+        "reasons": [
+          "ramp"
+        ]
+      },
+      {
+        "sequence": "street02",
+        "invocation": 1,
+        "correction_m": 0.09294417716289177,
+        "odom_step_m": 0.08852784309434199,
+        "reasons": [
+          "innovation_pass"
+        ]
+      },
+      {
+        "sequence": "street00",
+        "invocation": 1,
+        "correction_m": 0.07073508022784797,
+        "odom_step_m": 0.06393647197269058,
+        "reasons": [
+          "innovation_pass"
+        ]
+      },
+      {
+        "sequence": "playground00",
+        "invocation": 1,
+        "correction_m": 0.04902265658043673,
+        "odom_step_m": 0.054821653110455074,
+        "reasons": [
+          "innovation_pass"
+        ]
+      },
+      {
+        "sequence": "construction_seq2",
+        "invocation": 1,
+        "correction_m": 0.04541306592432408,
+        "odom_step_m": 0.0597686699527402,
+        "reasons": [
+          "ramp",
+          "recovered",
+          "recovery_window"
+        ]
+      },
+      {
+        "sequence": "construction_seq1",
+        "invocation": 1,
+        "correction_m": 0.03916206855220723,
+        "odom_step_m": 0.061847037458501425,
+        "reasons": [
+          "recovered",
+          "recovery_window"
+        ]
+      }
+    ]
+  },
+  "production_admission": false,
+  "promotion": false
+}

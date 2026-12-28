@@ -1,0 +1,388 @@
+{
+  "stage": "P3-A2",
+  "diagnostic_only": true,
+  "formal_accuracy_admission": false,
+  "reference_independent": false,
+  "crs_verified": false,
+  "lever_verified": false,
+  "raw_count": 1204,
+  "common_count": 1202,
+  "record_minus_header_s": {
+    "n": 1204,
+    "rms": 0.017564834991048925,
+    "median": -0.018072962760925293,
+    "p95": 9.18865203857421e-05,
+    "maximum": 0.0008156299591064453,
+    "minimum": -0.025061368942260742,
+    "max_abs": 0.025061368942260742,
+    "p95_abs": 0.022630882263183594
+  },
+  "covariance_diagonal_sigma_m": {
+    "east": {
+      "n": 1202,
+      "rms": 5.904716003320303,
+      "median": 4.6445,
+      "p95": 8.165700000000005,
+      "maximum": 35.223
+    },
+    "north": {
+      "n": 1202,
+      "rms": 5.904716003320303,
+      "median": 4.6445,
+      "p95": 8.165700000000005,
+      "maximum": 35.223
+    },
+    "up": {
+      "n": 1202,
+      "rms": 8.2451471470116,
+      "median": 6.539,
+      "p95": 12.838150000000013,
+      "maximum": 74.018
+    }
+  },
+  "gnss_to_reference": {
+    "all_fit": {
+      "n": 1202,
+      "rms": 54.99388424767906,
+      "median": 46.02764427818698,
+      "p95": 85.61171539028803,
+      "maximum": 124.90237192762281
+    },
+    "early_fit_training": {
+      "n": 90,
+      "rms": 10.577281979515162,
+      "median": 9.738908913680337,
+      "p95": 15.700911765820672,
+      "maximum": 15.917071040699192
+    },
+    "disjoint_holdout": {
+      "n": 1112,
+      "rms": 353.0961768573971,
+      "median": 299.9387380420334,
+      "p95": 555.4658133336995,
+      "maximum": 561.3272382339612
+    },
+    "training_n": 90,
+    "validation_n": 1112
+  },
+  "gnss_to_lio": {
+    "all_fit": {
+      "n": 1202,
+      "rms": 54.92089849598406,
+      "median": 46.217079354739184,
+      "p95": 85.7766848001004,
+      "maximum": 125.35766917385513
+    },
+    "early_fit_training": {
+      "n": 90,
+      "rms": 10.630377151437278,
+      "median": 9.815349673301467,
+      "p95": 15.780068597025481,
+      "maximum": 16.015510148821335
+    },
+    "disjoint_holdout": {
+      "n": 1112,
+      "rms": 354.0710795276874,
+      "median": 300.7956887107649,
+      "p95": 556.3214501797812,
+      "maximum": 562.1352576821392
+    },
+    "training_n": 90,
+    "validation_n": 1112
+  },
+  "lio_to_reference": {
+    "all_fit": {
+      "n": 1202,
+      "rms": 1.2149997272725526,
+      "median": 0.5240372823219739,
+      "p95": 3.186221533012869,
+      "maximum": 4.11568993134651
+    },
+    "early_fit_training": {
+      "n": 90,
+      "rms": 0.06184756326859959,
+      "median": 0.057318703576991245,
+      "p95": 0.09495394740249151,
+      "maximum": 0.10129632577850677
+    },
+    "disjoint_holdout": {
+      "n": 1112,
+      "rms": 5.279903810762385,
+      "median": 4.455339082479356,
+      "p95": 8.053881678049095,
+      "maximum": 8.21861980498769
+    },
+    "training_n": 90,
+    "validation_n": 1112
+  },
+  "arms": {
+    "unweighted": {
+      "summary": {
+        "lio_received": 12032,
+        "lio_submitted": 12029,
+        "gnss_submitted": 1048,
+        "global_samples": 22482,
+        "heading_locked": true,
+        "gnss_seen": 1204,
+        "gnss_rejected": 1,
+        "gnss_waiting": 0,
+        "gnss_admitted": 1203,
+        "gnss_matched": 1202,
+        "strict_rejected": 0,
+        "gnss_nonmonotonic": 0,
+        "gnss_queue_drop": 0,
+        "gnss_pending_at_shutdown": 0,
+        "lio_pending_at_shutdown": 0,
+        "standalone_first_graph_state_t": 1772092980.1115823,
+        "standalone_lio_pregraph_rejected": 1,
+        "standalone_factor_candidates": 1123,
+        "standalone_sigma_rejected": 75
+      },
+      "factors": {
+        "LioAbsolute": 12029,
+        "GNSS_standalone": 1048
+      },
+      "local_diagnostic": {
+        "samples": 12027,
+        "span_s": 1202.6007282733917,
+        "metrics": {
+          "lio": {
+            "se3": {
+              "rmse": 1.2117188523025066,
+              "horizontal": 0.8890356110560431,
+              "vertical": 0.8233336257553872
+            },
+            "first_30s": {
+              "rmse": 5.301185991592312,
+              "horizontal": 4.194310149960636,
+              "vertical": 3.241964725809296
+            }
+          },
+          "local": {
+            "se3": {
+              "rmse": 50.603693011336,
+              "horizontal": 49.77762524470106,
+              "vertical": 9.106139213938894
+            },
+            "first_30s": {
+              "rmse": 66.57084102092062,
+              "horizontal": 65.4350425286,
+              "vertical": 12.244675721022501
+            }
+          }
+        }
+      },
+      "all": {
+        "n": 1123,
+        "gnss_minus_lio_m": {
+          "n": 1123,
+          "rms": 60.14298786895639,
+          "median": 47.01907469302901,
+          "p95": 100.20690091281611,
+          "maximum": 122.50427873617805
+        },
+        "gnss_minus_hf_m": {
+          "n": 1123,
+          "rms": 48.29219952804837,
+          "median": 24.42397368605213,
+          "p95": 95.56270076134943,
+          "maximum": 113.70401365546968
+        },
+        "hf_minus_lio_m": {
+          "n": 1123,
+          "rms": 65.8783173040198,
+          "median": 60.315041510232675,
+          "p95": 98.0459409849045,
+          "maximum": 113.85938625933578
+        }
+      },
+      "submitted": {
+        "n": 1048,
+        "gnss_minus_lio_m": {
+          "n": 1048,
+          "rms": 58.15861792799629,
+          "median": 46.827547283695566,
+          "p95": 92.64032418167534,
+          "maximum": 111.43728141474509
+        },
+        "gnss_minus_hf_m": {
+          "n": 1048,
+          "rms": 44.61770046659167,
+          "median": 23.049364481986693,
+          "p95": 91.04383149350458,
+          "maximum": 109.5831435717754
+        },
+        "hf_minus_lio_m": {
+          "n": 1048,
+          "rms": 62.57427786804963,
+          "median": 58.607422255577774,
+          "p95": 94.76092706996035,
+          "maximum": 111.9673030656702
+        }
+      },
+      "heading_lock": "1772093058.97216 0.498795457598527 7.10885701168889 67.0502762843383"
+    },
+    "weighted": {
+      "summary": {
+        "lio_received": 12032,
+        "lio_submitted": 12029,
+        "gnss_submitted": 1032,
+        "global_samples": 22162,
+        "heading_locked": true,
+        "gnss_seen": 1204,
+        "gnss_rejected": 1,
+        "gnss_waiting": 0,
+        "gnss_admitted": 1203,
+        "gnss_matched": 1202,
+        "strict_rejected": 0,
+        "gnss_nonmonotonic": 0,
+        "gnss_queue_drop": 0,
+        "gnss_pending_at_shutdown": 0,
+        "lio_pending_at_shutdown": 0,
+        "standalone_first_graph_state_t": 1772092980.1115823,
+        "standalone_lio_pregraph_rejected": 1,
+        "standalone_factor_candidates": 1107,
+        "standalone_sigma_rejected": 75
+      },
+      "factors": {
+        "LioAbsolute": 12029,
+        "GNSS_standalone": 1032
+      },
+      "local_diagnostic": {
+        "samples": 12027,
+        "span_s": 1202.6007282733917,
+        "metrics": {
+          "lio": {
+            "se3": {
+              "rmse": 1.2117188523025066,
+              "horizontal": 0.8890356110560431,
+              "vertical": 0.8233336257553872
+            },
+            "first_30s": {
+              "rmse": 5.301185991592312,
+              "horizontal": 4.194310149960636,
+              "vertical": 3.241964725809296
+            }
+          },
+          "local": {
+            "se3": {
+              "rmse": 50.53129600423548,
+              "horizontal": 49.5594232893144,
+              "vertical": 9.862831190800433
+            },
+            "first_30s": {
+              "rmse": 77.8480369069515,
+              "horizontal": 76.52313562460532,
+              "vertical": 14.301278419929623
+            }
+          }
+        }
+      },
+      "all": {
+        "n": 1107,
+        "gnss_minus_lio_m": {
+          "n": 1107,
+          "rms": 66.17710271552815,
+          "median": 63.514682918639345,
+          "p95": 106.60438245371583,
+          "maximum": 115.98720562340236
+        },
+        "gnss_minus_hf_m": {
+          "n": 1107,
+          "rms": 48.73709348105704,
+          "median": 24.988310361032475,
+          "p95": 95.72638508762003,
+          "maximum": 113.97515224309741
+        },
+        "hf_minus_lio_m": {
+          "n": 1107,
+          "rms": 77.4940261008234,
+          "median": 80.455386251896,
+          "p95": 111.47726656933571,
+          "maximum": 115.69083123456463
+        }
+      },
+      "submitted": {
+        "n": 1032,
+        "gnss_minus_lio_m": {
+          "n": 1032,
+          "rms": 65.09703093740384,
+          "median": 63.2904362321149,
+          "p95": 105.4419909370825,
+          "maximum": 112.0680708511873
+        },
+        "gnss_minus_hf_m": {
+          "n": 1032,
+          "rms": 45.06140563619412,
+          "median": 23.374577687234634,
+          "p95": 91.33345516076125,
+          "maximum": 109.89146463211551
+        },
+        "hf_minus_lio_m": {
+          "n": 1032,
+          "rms": 75.84599919865508,
+          "median": 78.97920623273018,
+          "p95": 112.04119262155245,
+          "maximum": 115.69083123456463
+        }
+      },
+      "heading_lock": "1772093074.97228 0.439941367468322 3.36403885112832 70.7908105387677"
+    },
+    "no_gnss": {
+      "summary": {
+        "lio_received": 12032,
+        "lio_submitted": 12029,
+        "gnss_submitted": 0,
+        "global_samples": 0,
+        "heading_locked": false,
+        "gnss_seen": 0,
+        "gnss_rejected": 0,
+        "gnss_waiting": 0,
+        "gnss_admitted": 0,
+        "gnss_matched": 0,
+        "strict_rejected": 0,
+        "gnss_nonmonotonic": 0,
+        "gnss_queue_drop": 0,
+        "gnss_pending_at_shutdown": 0,
+        "lio_pending_at_shutdown": 0,
+        "standalone_first_graph_state_t": 1772092980.1115823,
+        "standalone_lio_pregraph_rejected": 1,
+        "standalone_factor_candidates": 0,
+        "standalone_sigma_rejected": 0
+      },
+      "factors": {
+        "LioAbsolute": 12029
+      },
+      "local_diagnostic": {
+        "samples": 12027,
+        "span_s": 1202.6007282733917,
+        "metrics": {
+          "lio": {
+            "se3": {
+              "rmse": 1.2117188523025066,
+              "horizontal": 0.8890356110560431,
+              "vertical": 0.8233336257553872
+            },
+            "first_30s": {
+              "rmse": 5.301185991592312,
+              "horizontal": 4.194310149960636,
+              "vertical": 3.241964725809296
+            }
+          },
+          "local": {
+            "se3": {
+              "rmse": 0.8016770164304945,
+              "horizontal": 0.7922276277683875,
+              "vertical": 0.12272499530809816
+            },
+            "first_30s": {
+              "rmse": 2.936554044746024,
+              "horizontal": 2.878542058984588,
+              "vertical": 0.5808143183247155
+            }
+          }
+        }
+      }
+    }
+  }
+}

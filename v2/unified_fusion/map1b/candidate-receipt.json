@@ -1,0 +1,72 @@
+{
+  "runtime_binaries_sha256": "c75e0bdbefd970c8e48da094c208b66ba0c29a7378bdbf0dabb41fcea8e2f8ca",
+  "identity": {
+    "parent_artifact": 18019028258,
+    "changed_only": "rtk_hf_estimator",
+    "unchanged_linked_objects": 147,
+    "executables": {
+      "rtk_hf_estimator": "b6ddebe460644b9ee3d85f37619ccaa72d6e332a4c2e29d1b7083dd89ca2a5e5",
+      "super_lio_node": "e62212f890ad40ff5cf4f7fb11211a3c681f78095cd5d57eb69878f2ad1fba3e"
+    },
+    "live_map": false,
+    "promotion": false
+  },
+  "startup_contract": {
+    "passed": true,
+    "checks": [
+      {
+        "profile": "native",
+        "mode": "default",
+        "endpoints": {
+          "lio": true,
+          "gnss": true,
+          "enu": true
+        },
+        "read_only": true
+      },
+      {
+        "profile": "native",
+        "mode": "gnss_disabled",
+        "endpoints": {
+          "lio": true,
+          "gnss": false,
+          "enu": false
+        },
+        "read_only": true
+      },
+      {
+        "profile": "native",
+        "mode": "map_requested",
+        "rejected": true
+      },
+      {
+        "profile": "legacy",
+        "mode": "default",
+        "endpoints": {
+          "lio": true,
+          "gnss": true,
+          "enu": true
+        },
+        "read_only": true
+      },
+      {
+        "profile": "legacy",
+        "mode": "gnss_disabled",
+        "endpoints": {
+          "lio": true,
+          "gnss": false,
+          "enu": false
+        },
+        "read_only": true
+      },
+      {
+        "profile": "legacy",
+        "mode": "map_requested",
+        "rejected": true
+      }
+    ],
+    "full_replay_equivalence": false,
+    "live_map": false,
+    "promotion": false
+  }
+}
