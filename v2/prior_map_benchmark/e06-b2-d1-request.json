@@ -1,0 +1,34 @@
+{
+  "stage": "E06-B2-D1",
+  "parent_run": 52236020835,
+  "scope": "native CPU build/release and map-only roundtrip qualification; no pose scoring, no promotion",
+  "datasets": ["D03", "D04"],
+  "source_map_run": 52186048676,
+  "source_map_sha256": {
+    "D03": "0934237c00731289ec0102b62ebd200fcd6fa18e7d9fd2811f40ddc107751c1d",
+    "D04": "d80854cdcb6c6cf7bbb57fa69e4ced11770bda6a154253b21781d0e757eace08"
+  },
+  "S4": {
+    "track": "official ROS2 Jazzy released apt binaries; not the E06-A development source pin",
+    "packages": ["ros-jazzy-mola-lidar-odometry", "ros-jazzy-mp2p-icp"],
+    "native_map": "metric_map_t/raw XYZ",
+    "source_downsampling": false
+  },
+  "S5": {
+    "repo": "atinfinity/glim_localization",
+    "revision": "df7c548796f749e069fc9ece57271f9ab733b4ad",
+    "track": "upstream CPU Docker input digest and pinned dependency check",
+    "grid_m": 100,
+    "voxel_m": 0,
+    "covariance_neighbors": 10,
+    "threads": 2
+  },
+  "gate": {
+    "same_points": true,
+    "max_abs_component_m": 0.0001,
+    "native_map_immutable_on_reload": true,
+    "no_gt_or_queries": true
+  },
+  "formal_accuracy": false,
+  "promotion": false
+}

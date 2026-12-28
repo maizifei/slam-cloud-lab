@@ -1,0 +1,1210 @@
+{
+  "stage": "E06-B2-C",
+  "formal_accuracy": false,
+  "promotion": false,
+  "artifact_verification": "all ten ZIP SHA256 exact",
+  "pairs": {
+    "D03-NDT_OMP": {
+      "stage": "E06-B2-C-S1-pair",
+      "dataset": "D03",
+      "method": "NDT_OMP",
+      "formal_accuracy": false,
+      "promotion": false,
+      "transport_gate": true,
+      "identical_cloud_inventory": true,
+      "parameter_delta": [
+        "enable_map_odom_tf",
+        "level_map_to_odom",
+        "level_map_to_odom_tf_only",
+        "odom_frame_id",
+        "publish_tf",
+        "use_odom_tf_prediction"
+      ],
+      "common_reference": 357,
+      "denominator": 1109,
+      "common_standalone": {
+        "matches": 357,
+        "rmse_m": 3.537180771734709,
+        "p95_m": 5.808158707395166,
+        "angle_p95_deg": 179.58312044702066,
+        "correct": 65,
+        "danger": 286
+      },
+      "common_external": {
+        "matches": 357,
+        "rmse_m": 3.0043726449630475,
+        "p95_m": 4.714992115387347,
+        "angle_p95_deg": 4.3171581400924515,
+        "correct": 72,
+        "danger": 282
+      },
+      "standalone": {
+        "transport_gate": true,
+        "expected_post_seed_clouds": 1120,
+        "expected_post_seed_reference": 1109,
+        "missing_post_seed_outputs": 759,
+        "correct_rate_of_expected_reference": 0.058611361587015326,
+        "danger_rate_of_expected_reference": 0.25788999098286747,
+        "timely_rate_of_expected_reference": 0.058611361587015326,
+        "sent_imu": 11998,
+        "expected_imu": 11998,
+        "driver_schedule_lag_ms": [
+          0.625719,
+          0.794001,
+          0.876977,
+          6.068667
+        ],
+        "dataset": "D03",
+        "method": "NDT_OMP",
+        "complete": true,
+        "smoke_pass": true,
+        "diagnostic_only": true,
+        "formal_accuracy": false,
+        "promotion": false,
+        "full_clip_clouds": 1201,
+        "sent": 1201,
+        "post_seed_sent": 1120,
+        "full_clip_reference": 1171,
+        "post_seed_reference": 1109,
+        "non_seed_unique_native_poses": 361,
+        "duplicate_outputs": 0,
+        "unexpected_pose_outputs": 0,
+        "reference_scored": 357,
+        "correct": 65,
+        "danger": 286,
+        "correct_by_250ms": 65,
+        "xyz_rmse_m": 3.537180771734709,
+        "xy_rmse_m": 3.5353596024395073,
+        "z_rmse_m": 0.11349138015072797,
+        "xyz_error_m": [
+          2.4954941543277487,
+          5.808158707395166,
+          7.473648727791014,
+          8.66345003654022
+        ],
+        "angle_error_deg": [
+          2.251925761316604,
+          179.58312044702066,
+          179.9185260805315,
+          179.99846820670535
+        ],
+        "send_to_output_ms": [
+          14.918092,
+          56.37776,
+          75.23119239999997,
+          84.962312
+        ],
+        "source_age_ms": [
+          69.643668,
+          110.883552,
+          128.81075119999997,
+          139.510892
+        ],
+        "rss_hwm_kib": 90644,
+        "cpu_s": 12.07,
+        "alignment_status_counts": {
+          "ok": 361,
+          "fitness_score_over_threshold_rejected": 759
+        },
+        "source_map_unchanged": true,
+        "seed_ack": true,
+        "qualification": "no external LIO; gyro-only scan deskew; accepted output only; no map alignment; reject/unprocessed counted as missing",
+        "native_receipt_sha256": "83c44651d1730a1065bb87946c877df2c5a5695145531a3779e4a56c9eae3eca"
+      },
+      "external": {
+        "transport_gate": true,
+        "expected_post_seed_clouds": 1120,
+        "expected_post_seed_reference": 1109,
+        "missing_post_seed_outputs": 86,
+        "correct_rate_of_expected_reference": 0.20919747520288548,
+        "danger_rate_of_expected_reference": 0.6988277727682597,
+        "timely_rate_of_expected_reference": 0.20919747520288548,
+        "sent_imu": 11998,
+        "expected_imu": 11998,
+        "driver_schedule_lag_ms": [
+          6.024218,
+          6.188622,
+          6.308064,
+          11.396091
+        ],
+        "dataset": "D03",
+        "method": "NDT_OMP",
+        "complete": true,
+        "smoke_pass": true,
+        "diagnostic_only": true,
+        "formal_accuracy": false,
+        "promotion": false,
+        "full_clip_clouds": 1201,
+        "sent": 1201,
+        "post_seed_sent": 1120,
+        "full_clip_reference": 1171,
+        "post_seed_reference": 1109,
+        "non_seed_unique_native_poses": 1034,
+        "duplicate_outputs": 0,
+        "unexpected_pose_outputs": 0,
+        "reference_scored": 1025,
+        "correct": 232,
+        "danger": 775,
+        "correct_by_250ms": 232,
+        "xyz_rmse_m": 3.006663697457821,
+        "xy_rmse_m": 3.0065919185305634,
+        "z_rmse_m": 0.02077558753541798,
+        "xyz_error_m": [
+          2.3776119478111197,
+          4.717849108138393,
+          4.87783195481189,
+          5.3387778365571945
+        ],
+        "angle_error_deg": [
+          1.504478926702464,
+          5.755420191933422,
+          30.397414632906465,
+          39.14200432582761
+        ],
+        "send_to_output_ms": [
+          11.886327,
+          48.26045154999999,
+          87.66032508999992,
+          150.844899
+        ],
+        "source_age_ms": [
+          74.159227,
+          109.83141954999994,
+          147.66707318,
+          214.346683
+        ],
+        "rss_hwm_kib": 91504,
+        "cpu_s": 19.46,
+        "alignment_status_counts": {
+          "ok": 1034,
+          "fitness_score_over_threshold_rejected": 86
+        },
+        "source_map_unchanged": true,
+        "seed_ack": true,
+        "qualification": "causal frozen pre-roll S3 LIO TF seeds (ZOH <=100ms), same source/one seed, native gyro-only deskew unchanged; no new measurement at query time",
+        "native_receipt_sha256": "331d0d8aa82020e01851e3a72995614e1c6469ea16c8f3510b953a549daaa507",
+        "native_odom_seed_attempts": 1120
+      },
+      "native_seed_sources": {
+        "odom_tf_prediction": 1120
+      },
+      "causal_prediction_age_ms": [
+        2.876492,
+        5.4244436,
+        5.63775251,
+        5.804504
+      ],
+      "native_receipt_sha256": "331d0d8aa82020e01851e3a72995614e1c6469ea16c8f3510b953a549daaa507",
+      "historical_comparator": "B1-R1 same binary, input, params except native TF prediction wiring; separate Actions runners, not same-hardware resource benchmark"
+    },
+    "D03-SMALL_GICP": {
+      "stage": "E06-B2-C-S1-pair",
+      "dataset": "D03",
+      "method": "SMALL_GICP",
+      "formal_accuracy": false,
+      "promotion": false,
+      "transport_gate": true,
+      "identical_cloud_inventory": true,
+      "parameter_delta": [
+        "enable_map_odom_tf",
+        "level_map_to_odom",
+        "level_map_to_odom_tf_only",
+        "odom_frame_id",
+        "publish_tf",
+        "use_odom_tf_prediction"
+      ],
+      "common_reference": 26,
+      "denominator": 1109,
+      "common_standalone": {
+        "matches": 26,
+        "rmse_m": 2.1363306251916088,
+        "p95_m": 3.6607599237595885,
+        "angle_p95_deg": 10.836356909753412,
+        "correct": 4,
+        "danger": 9
+      },
+      "common_external": {
+        "matches": 26,
+        "rmse_m": 0.8574558471520991,
+        "p95_m": 1.0923514745414207,
+        "angle_p95_deg": 4.014281195961407,
+        "correct": 7,
+        "danger": 2
+      },
+      "standalone": {
+        "transport_gate": true,
+        "expected_post_seed_clouds": 1120,
+        "expected_post_seed_reference": 1109,
+        "missing_post_seed_outputs": 1089,
+        "correct_rate_of_expected_reference": 0.0036068530207394047,
+        "danger_rate_of_expected_reference": 0.011722272317403066,
+        "timely_rate_of_expected_reference": 0.0009017132551848512,
+        "sent_imu": 11998,
+        "expected_imu": 11998,
+        "driver_schedule_lag_ms": [
+          1.134477,
+          1.471094,
+          1.672275,
+          6.558748
+        ],
+        "dataset": "D03",
+        "method": "SMALL_GICP",
+        "complete": true,
+        "smoke_pass": true,
+        "diagnostic_only": true,
+        "formal_accuracy": false,
+        "promotion": false,
+        "full_clip_clouds": 1201,
+        "sent": 1201,
+        "post_seed_sent": 1120,
+        "full_clip_reference": 1171,
+        "post_seed_reference": 1109,
+        "non_seed_unique_native_poses": 31,
+        "duplicate_outputs": 0,
+        "unexpected_pose_outputs": 0,
+        "reference_scored": 31,
+        "correct": 4,
+        "danger": 13,
+        "correct_by_250ms": 1,
+        "xyz_rmse_m": 2.2179100216592404,
+        "xy_rmse_m": 2.206078103556597,
+        "z_rmse_m": 0.22878869112047956,
+        "xyz_error_m": [
+          0.13473150489690894,
+          4.096443760352583,
+          7.244518902672833,
+          8.42072091210586
+        ],
+        "angle_error_deg": [
+          2.5110453039235825,
+          10.539243115999701,
+          41.670149413245845,
+          54.75729743170534
+        ],
+        "send_to_output_ms": [
+          551.809905,
+          592.9840145000001,
+          596.2590518000001,
+          597.416285
+        ],
+        "source_age_ms": [
+          605.649781,
+          646.806788,
+          650.1229643,
+          651.251087
+        ],
+        "rss_hwm_kib": 126032,
+        "cpu_s": 63.21,
+        "alignment_status_counts": {
+          "ok": 31,
+          "registration_not_converged": 3,
+          "fitness_score_over_threshold_rejected": 629
+        },
+        "source_map_unchanged": true,
+        "seed_ack": true,
+        "qualification": "no external LIO; gyro-only scan deskew; accepted output only; no map alignment; reject/unprocessed counted as missing",
+        "native_receipt_sha256": "19dd03ce07591b54f6e5c66307b1a8268b2b8992d560002323fe5fb48c7d3961"
+      },
+      "external": {
+        "transport_gate": true,
+        "expected_post_seed_clouds": 1120,
+        "expected_post_seed_reference": 1109,
+        "missing_post_seed_outputs": 444,
+        "correct_rate_of_expected_reference": 0.009017132551848512,
+        "danger_rate_of_expected_reference": 0.5707844905320109,
+        "timely_rate_of_expected_reference": 0.0009017132551848512,
+        "sent_imu": 11998,
+        "expected_imu": 11998,
+        "driver_schedule_lag_ms": [
+          6.009651,
+          6.472938,
+          6.628022,
+          11.418946
+        ],
+        "dataset": "D03",
+        "method": "SMALL_GICP",
+        "complete": true,
+        "smoke_pass": true,
+        "diagnostic_only": true,
+        "formal_accuracy": false,
+        "promotion": false,
+        "full_clip_clouds": 1201,
+        "sent": 1201,
+        "post_seed_sent": 1120,
+        "full_clip_reference": 1171,
+        "post_seed_reference": 1109,
+        "non_seed_unique_native_poses": 676,
+        "duplicate_outputs": 0,
+        "unexpected_pose_outputs": 0,
+        "reference_scored": 674,
+        "correct": 10,
+        "danger": 633,
+        "correct_by_250ms": 1,
+        "xyz_rmse_m": 3.087255447721134,
+        "xy_rmse_m": 3.0853832300634636,
+        "z_rmse_m": 0.10750127035047873,
+        "xyz_error_m": [
+          2.386718168366899,
+          4.6174542877613565,
+          5.037621936820749,
+          5.836603088045291
+        ],
+        "angle_error_deg": [
+          2.714552985276029,
+          8.920198792433505,
+          12.163818020683555,
+          23.032965316450746
+        ],
+        "send_to_output_ms": [
+          546.46196,
+          574.35139025,
+          596.35293975,
+          770.499711
+        ],
+        "source_age_ms": [
+          608.0322265,
+          636.47586175,
+          659.20600175,
+          834.069644
+        ],
+        "rss_hwm_kib": 127468,
+        "cpu_s": 61.85,
+        "alignment_status_counts": {
+          "ok": 676,
+          "fitness_score_over_threshold_rejected": 52,
+          "registration_not_converged": 58
+        },
+        "source_map_unchanged": true,
+        "seed_ack": true,
+        "qualification": "causal frozen pre-roll S3 LIO TF seeds (ZOH <=100ms), same source/one seed, native gyro-only deskew unchanged; no new measurement at query time",
+        "native_receipt_sha256": "57617b382b2242fcca545ad34445618ab7ff0f24e9265733322de00478c00e3a",
+        "native_odom_seed_attempts": 786
+      },
+      "native_seed_sources": {
+        "odom_tf_prediction": 786
+      },
+      "causal_prediction_age_ms": [
+        2.876492,
+        5.4244436,
+        5.63775251,
+        5.804504
+      ],
+      "native_receipt_sha256": "57617b382b2242fcca545ad34445618ab7ff0f24e9265733322de00478c00e3a",
+      "historical_comparator": "B1-R1 same binary, input, params except native TF prediction wiring; separate Actions runners, not same-hardware resource benchmark"
+    },
+    "D04-NDT_OMP": {
+      "stage": "E06-B2-C-S1-pair",
+      "dataset": "D04",
+      "method": "NDT_OMP",
+      "formal_accuracy": false,
+      "promotion": false,
+      "transport_gate": true,
+      "identical_cloud_inventory": true,
+      "parameter_delta": [
+        "enable_map_odom_tf",
+        "level_map_to_odom",
+        "level_map_to_odom_tf_only",
+        "odom_frame_id",
+        "publish_tf",
+        "use_odom_tf_prediction"
+      ],
+      "common_reference": 310,
+      "denominator": 433,
+      "common_standalone": {
+        "matches": 310,
+        "rmse_m": 0.22569856180121842,
+        "p95_m": 0.12381183411617812,
+        "angle_p95_deg": 2.464150763789328,
+        "correct": 288,
+        "danger": 5
+      },
+      "common_external": {
+        "matches": 310,
+        "rmse_m": 0.07363008681275965,
+        "p95_m": 0.11545878698727813,
+        "angle_p95_deg": 1.9701713168888622,
+        "correct": 293,
+        "danger": 0
+      },
+      "standalone": {
+        "transport_gate": true,
+        "expected_post_seed_clouds": 433,
+        "expected_post_seed_reference": 433,
+        "missing_post_seed_outputs": 91,
+        "correct_rate_of_expected_reference": 0.7113163972286374,
+        "danger_rate_of_expected_reference": 0.011547344110854504,
+        "timely_rate_of_expected_reference": 0.44341801385681295,
+        "sent_imu": 11999,
+        "expected_imu": 11999,
+        "driver_schedule_lag_ms": [
+          0.36648749999999997,
+          0.7363482999999995,
+          1.002509029999998,
+          5.803741
+        ],
+        "dataset": "D04",
+        "method": "NDT_OMP",
+        "complete": true,
+        "smoke_pass": true,
+        "diagnostic_only": true,
+        "formal_accuracy": false,
+        "promotion": false,
+        "full_clip_clouds": 460,
+        "sent": 460,
+        "post_seed_sent": 433,
+        "full_clip_reference": 460,
+        "post_seed_reference": 433,
+        "non_seed_unique_native_poses": 342,
+        "duplicate_outputs": 0,
+        "unexpected_pose_outputs": 0,
+        "reference_scored": 342,
+        "correct": 308,
+        "danger": 5,
+        "correct_by_250ms": 192,
+        "xyz_rmse_m": 0.21711606821456694,
+        "xy_rmse_m": 0.21011274192637686,
+        "z_rmse_m": 0.05469938534510464,
+        "xyz_error_m": [
+          0.07167303803662084,
+          0.1255597215585929,
+          0.760847464229627,
+          2.541054292449611
+        ],
+        "angle_error_deg": [
+          0.4183940110447987,
+          2.656431647042494,
+          9.031308864159136,
+          28.780823764489245
+        ],
+        "send_to_output_ms": [
+          99.015919,
+          603.3576244999999,
+          958.3421225499987,
+          1498.667275
+        ],
+        "source_age_ms": [
+          203.002316,
+          733.2720545999998,
+          1077.4613847899998,
+          1601.869153
+        ],
+        "rss_hwm_kib": 263772,
+        "cpu_s": 49.83,
+        "alignment_status_counts": {
+          "ok": 342,
+          "fitness_score_over_threshold_rejected": 54
+        },
+        "source_map_unchanged": true,
+        "seed_ack": true,
+        "qualification": "no external LIO; gyro-only scan deskew; accepted output only; no map alignment; reject/unprocessed counted as missing",
+        "native_receipt_sha256": "3ea0bc469c21dd0a76f09015d2dd3105da9ab4841c725de7438b6e5024fb50d4"
+      },
+      "external": {
+        "transport_gate": true,
+        "expected_post_seed_clouds": 433,
+        "expected_post_seed_reference": 433,
+        "missing_post_seed_outputs": 49,
+        "correct_rate_of_expected_reference": 0.836027713625866,
+        "danger_rate_of_expected_reference": 0.0023094688221709007,
+        "timely_rate_of_expected_reference": 0.7736720554272517,
+        "sent_imu": 11999,
+        "expected_imu": 11999,
+        "driver_schedule_lag_ms": [
+          5.627256,
+          5.799451349999999,
+          5.85858526,
+          11.319528
+        ],
+        "dataset": "D04",
+        "method": "NDT_OMP",
+        "complete": true,
+        "smoke_pass": true,
+        "diagnostic_only": true,
+        "formal_accuracy": false,
+        "promotion": false,
+        "full_clip_clouds": 460,
+        "sent": 460,
+        "post_seed_sent": 433,
+        "full_clip_reference": 460,
+        "post_seed_reference": 433,
+        "non_seed_unique_native_poses": 384,
+        "duplicate_outputs": 0,
+        "unexpected_pose_outputs": 0,
+        "reference_scored": 384,
+        "correct": 362,
+        "danger": 1,
+        "correct_by_250ms": 335,
+        "xyz_rmse_m": 0.08069845470128509,
+        "xy_rmse_m": 0.06826396679632372,
+        "z_rmse_m": 0.04303802305410615,
+        "xyz_error_m": [
+          0.06928616855457823,
+          0.12175152528660618,
+          0.152629134981634,
+          0.45621132375274026
+        ],
+        "angle_error_deg": [
+          0.34357649330007145,
+          2.053680043183376,
+          3.1996564785629733,
+          4.309266546947033
+        ],
+        "send_to_output_ms": [
+          37.377731,
+          142.81382729999993,
+          222.57234476000028,
+          276.742183
+        ],
+        "source_age_ms": [
+          145.57271,
+          315.23444834999987,
+          506.6464628500005,
+          589.109134
+        ],
+        "rss_hwm_kib": 252672,
+        "cpu_s": 21.79,
+        "alignment_status_counts": {
+          "ok": 384
+        },
+        "source_map_unchanged": true,
+        "seed_ack": true,
+        "qualification": "causal frozen pre-roll S3 LIO TF seeds (ZOH <=100ms), same source/one seed, native gyro-only deskew unchanged; no new measurement at query time",
+        "native_receipt_sha256": "b280cdb5c8462ff9b5cca98a4c56a10ab7d02367c853a5496a56f0f1e427d855",
+        "native_odom_seed_attempts": 384
+      },
+      "native_seed_sources": {
+        "odom_tf_prediction": 384
+      },
+      "causal_prediction_age_ms": [
+        5.007533,
+        5.6973326,
+        5.81280072,
+        6.012317
+      ],
+      "native_receipt_sha256": "b280cdb5c8462ff9b5cca98a4c56a10ab7d02367c853a5496a56f0f1e427d855",
+      "historical_comparator": "B1-R1 same binary, input, params except native TF prediction wiring; separate Actions runners, not same-hardware resource benchmark"
+    },
+    "D04-SMALL_GICP": {
+      "stage": "E06-B2-C-S1-pair",
+      "dataset": "D04",
+      "method": "SMALL_GICP",
+      "formal_accuracy": false,
+      "promotion": false,
+      "transport_gate": true,
+      "identical_cloud_inventory": true,
+      "parameter_delta": [
+        "enable_map_odom_tf",
+        "level_map_to_odom",
+        "level_map_to_odom_tf_only",
+        "odom_frame_id",
+        "publish_tf",
+        "use_odom_tf_prediction"
+      ],
+      "common_reference": 1,
+      "denominator": 433,
+      "common_standalone": {
+        "matches": 1,
+        "rmse_m": 0.04061421677784514,
+        "p95_m": 0.04061421677784514,
+        "angle_p95_deg": 0.10004639397500584,
+        "correct": 1,
+        "danger": 0
+      },
+      "common_external": {
+        "matches": 1,
+        "rmse_m": 0.04061421677784514,
+        "p95_m": 0.04061421677784514,
+        "angle_p95_deg": 0.10004639397500584,
+        "correct": 1,
+        "danger": 0
+      },
+      "standalone": {
+        "transport_gate": true,
+        "expected_post_seed_clouds": 433,
+        "expected_post_seed_reference": 433,
+        "missing_post_seed_outputs": 431,
+        "correct_rate_of_expected_reference": 0.004618937644341801,
+        "danger_rate_of_expected_reference": 0.0,
+        "timely_rate_of_expected_reference": 0.0,
+        "sent_imu": 11999,
+        "expected_imu": 11999,
+        "driver_schedule_lag_ms": [
+          0.40942900000000004,
+          0.7243187999999995,
+          0.9841077799999997,
+          5.82607
+        ],
+        "dataset": "D04",
+        "method": "SMALL_GICP",
+        "complete": true,
+        "smoke_pass": true,
+        "diagnostic_only": true,
+        "formal_accuracy": false,
+        "promotion": false,
+        "full_clip_clouds": 460,
+        "sent": 460,
+        "post_seed_sent": 433,
+        "full_clip_reference": 460,
+        "post_seed_reference": 433,
+        "non_seed_unique_native_poses": 2,
+        "duplicate_outputs": 0,
+        "unexpected_pose_outputs": 0,
+        "reference_scored": 2,
+        "correct": 2,
+        "danger": 0,
+        "correct_by_250ms": 0,
+        "xyz_rmse_m": 0.030615273974665885,
+        "xy_rmse_m": 0.015103126823894955,
+        "z_rmse_m": 0.026630631999357415,
+        "xyz_error_m": [
+          0.027808364893834113,
+          0.039333631589444036,
+          0.04035809974016492,
+          0.04061421677784514
+        ],
+        "angle_error_deg": [
+          0.10545032463498187,
+          0.1103138622289603,
+          0.11074617668175839,
+          0.1108542552949579
+        ],
+        "send_to_output_ms": [
+          5557.3961645,
+          6354.89508035,
+          6425.78387287,
+          6443.506071
+        ],
+        "source_age_ms": [
+          5662.495804,
+          6457.1665045,
+          6527.803900100001,
+          6545.463249
+        ],
+        "rss_hwm_kib": 731900,
+        "cpu_s": 65.44,
+        "alignment_status_counts": {
+          "ok": 2,
+          "fitness_score_over_threshold_rejected": 7,
+          "registration_not_converged": 3
+        },
+        "source_map_unchanged": true,
+        "seed_ack": true,
+        "qualification": "no external LIO; gyro-only scan deskew; accepted output only; no map alignment; reject/unprocessed counted as missing",
+        "native_receipt_sha256": "28408e96f527902b0adec289d410e0695fd663a8160f60c4aba79951661ae26e"
+      },
+      "external": {
+        "transport_gate": true,
+        "expected_post_seed_clouds": 433,
+        "expected_post_seed_reference": 433,
+        "missing_post_seed_outputs": 413,
+        "correct_rate_of_expected_reference": 0.04157043879907621,
+        "danger_rate_of_expected_reference": 0.0,
+        "timely_rate_of_expected_reference": 0.0,
+        "sent_imu": 11999,
+        "expected_imu": 11999,
+        "driver_schedule_lag_ms": [
+          5.6342645000000005,
+          5.80446755,
+          5.89250533,
+          11.231104
+        ],
+        "dataset": "D04",
+        "method": "SMALL_GICP",
+        "complete": true,
+        "smoke_pass": true,
+        "diagnostic_only": true,
+        "formal_accuracy": false,
+        "promotion": false,
+        "full_clip_clouds": 460,
+        "sent": 460,
+        "post_seed_sent": 433,
+        "full_clip_reference": 460,
+        "post_seed_reference": 433,
+        "non_seed_unique_native_poses": 20,
+        "duplicate_outputs": 0,
+        "unexpected_pose_outputs": 0,
+        "reference_scored": 20,
+        "correct": 18,
+        "danger": 0,
+        "correct_by_250ms": 0,
+        "xyz_rmse_m": 0.053881797190790524,
+        "xy_rmse_m": 0.04466049593346892,
+        "z_rmse_m": 0.03014445507031247,
+        "xyz_error_m": [
+          0.036927445252295306,
+          0.0995464337600099,
+          0.12221762414763368,
+          0.12788542174453968
+        ],
+        "angle_error_deg": [
+          0.15030347432429492,
+          4.487844664607936,
+          4.5870176023983396,
+          4.61181083684594
+        ],
+        "send_to_output_ms": [
+          4154.174207,
+          4975.27283685,
+          5127.05576337,
+          5165.001495
+        ],
+        "source_age_ms": [
+          4272.552748,
+          5084.186504650001,
+          5236.07518973,
+          5274.047361
+        ],
+        "rss_hwm_kib": 731472,
+        "cpu_s": 64.58,
+        "alignment_status_counts": {
+          "ok": 20
+        },
+        "source_map_unchanged": true,
+        "seed_ack": true,
+        "qualification": "causal frozen pre-roll S3 LIO TF seeds (ZOH <=100ms), same source/one seed, native gyro-only deskew unchanged; no new measurement at query time",
+        "native_receipt_sha256": "cc1f2a0c13b814a164100d6886d1b2669ad0aeb4ed7bf8c8922b2e2ae06c0fad",
+        "native_odom_seed_attempts": 20
+      },
+      "native_seed_sources": {
+        "odom_tf_prediction": 20
+      },
+      "causal_prediction_age_ms": [
+        5.007533,
+        5.6973326,
+        5.81280072,
+        6.012317
+      ],
+      "native_receipt_sha256": "cc1f2a0c13b814a164100d6886d1b2669ad0aeb4ed7bf8c8922b2e2ae06c0fad",
+      "historical_comparator": "B1-R1 same binary, input, params except native TF prediction wiring; separate Actions runners, not same-hardware resource benchmark"
+    }
+  },
+  "startup": {
+    "D03": {
+      "stage": "E06-B2-C-S3-startup-pair",
+      "dataset": "D03",
+      "formal_accuracy": false,
+      "promotion": false,
+      "expected_reference": 1109,
+      "pre_roll_matches": 1108,
+      "restart_matches": 1098,
+      "common_reference": 1098,
+      "anchor_stamp_ns": 1787732221997285553,
+      "pre_roll_lio": {
+        "matches": 1098,
+        "denominator": 1098,
+        "coverage": 1.0,
+        "rmse_m": 0.32415869703946815,
+        "p50_p95_p99_m": [
+          0.03770193124566622,
+          0.7273868276457982,
+          0.7951109868610561
+        ],
+        "angle_p50_p95_deg": [
+          1.590597407869284,
+          6.542409880348727
+        ],
+        "correct": 685,
+        "danger": 367,
+        "correct_rate_expected": 0.6238615664845173,
+        "timely_correct": 685,
+        "source_age_ms_p50_p95_p99": [
+          3.44506,
+          5.47215145,
+          5.6598286799999995
+        ]
+      },
+      "restart_lio": {
+        "matches": 1098,
+        "denominator": 1098,
+        "coverage": 1.0,
+        "rmse_m": 3441.9787823450347,
+        "p50_p95_p99_m": [
+          2170.5978086063537,
+          6629.648131451681,
+          7062.418063860362
+        ],
+        "angle_p50_p95_deg": [
+          133.36008650710255,
+          170.3491763893061
+        ],
+        "correct": 1,
+        "danger": 1084,
+        "correct_rate_expected": 0.0009107468123861566,
+        "timely_correct": 1,
+        "source_age_ms_p50_p95_p99": [
+          3.6155485,
+          5.718032299999999,
+          6.176121509999999
+        ]
+      },
+      "qualification": "same native binary, two startup policies, initial common-epoch SE3 gauge only, local drift sensitivity not absolute map error"
+    },
+    "D04": {
+      "stage": "E06-B2-C-S3-startup-pair",
+      "dataset": "D04",
+      "formal_accuracy": false,
+      "promotion": false,
+      "expected_reference": 433,
+      "pre_roll_matches": 433,
+      "restart_matches": 424,
+      "common_reference": 424,
+      "anchor_stamp_ns": 1694532830100896377,
+      "pre_roll_lio": {
+        "matches": 424,
+        "denominator": 424,
+        "coverage": 1.0,
+        "rmse_m": 0.30438249604871676,
+        "p50_p95_p99_m": [
+          0.2480638859472687,
+          0.5305314406401109,
+          0.5696281422002004
+        ],
+        "angle_p50_p95_deg": [
+          0.48047433557459596,
+          0.805458212928262
+        ],
+        "correct": 111,
+        "danger": 153,
+        "correct_rate_expected": 0.2617924528301887,
+        "timely_correct": 111,
+        "source_age_ms_p50_p95_p99": [
+          1.490446,
+          5.01566495,
+          7.5234012199999984
+        ]
+      },
+      "restart_lio": {
+        "matches": 424,
+        "denominator": 424,
+        "coverage": 1.0,
+        "rmse_m": 0.3079345940755225,
+        "p50_p95_p99_m": [
+          0.2287493037251306,
+          0.5534770014750808,
+          0.5949081799316781
+        ],
+        "angle_p50_p95_deg": [
+          0.5145661732997446,
+          0.8374503613326535
+        ],
+        "correct": 117,
+        "danger": 148,
+        "correct_rate_expected": 0.2759433962264151,
+        "timely_correct": 117,
+        "source_age_ms_p50_p95_p99": [
+          1.8609865,
+          5.320474,
+          8.85993370999999
+        ]
+      },
+      "qualification": "same native binary, two startup policies, initial common-epoch SE3 gauge only, local drift sensitivity not absolute map error"
+    }
+  },
+  "native": {
+    "pm-e06-b2-c-S1-D03-NDT_OMP": {
+      "stage": "E06-B2-C-S1-LIO-TF",
+      "dataset": "D03",
+      "method": "NDT_OMP",
+      "diagnostic_only": true,
+      "formal_accuracy": false,
+      "promotion": false,
+      "native_build_reused": true,
+      "external_odom": true,
+      "external_source_stage": "E06-B1-R1-S3-LIO-only",
+      "external_pose_policy": "T_world_imu * T_imu_lidar, scan-time bounded ZOH prediction (not source measurement); max 100ms; both source and arrival causal",
+      "imu_gyro_only": true,
+      "reference_runtime_access": false,
+      "manifest_sha256": "f5592c5fd01eb7326ddeab134ed389e867ed5d14ae046b06836a913da668cfd3",
+      "seed_sha256": "5da9d0d09ecdfc380212fcf0b37c334649220a9a1fa9e47e0bc85131d3a96afd",
+      "map_sha256": "0934237c00731289ec0102b62ebd200fcd6fa18e7d9fd2811f40ddc107751c1d",
+      "binary_sha256": "487e6a3d794a15dc52769ec02f55a4a3dcdf9d898e17d561211d7a98a3a7e1fd",
+      "seed_sent": 1,
+      "seed_ack": true,
+      "seed_stamp_ns": 1787732221497510685,
+      "sent_clouds": 1201,
+      "sent_imu": 11998,
+      "complete": true,
+      "odom_expected": 1120,
+      "odom_available": 1120,
+      "odom_missing": 0,
+      "odom_age_ms_p50_p95_p99_max": [
+        2.876492,
+        5.4244436,
+        5.63775251,
+        5.804504
+      ],
+      "lio_receipt_sha256": "7d863b0c8b939b472ae375cfb4dc404fdcd8cc9e5257373cb6e52beb1d8ef96e",
+      "lio_pose_sha256": "4f1355ce2cd4ec3041c86b1e507cf4cd8b1eb14e62afc47025a5490378611c0d",
+      "tf_emitted": 1120,
+      "seed_anchor_tf": true,
+      "schedule_mono_ns": 714910563473,
+      "first_bag_ns": 1787732217468522001,
+      "seed_ack_ms": 5.221234,
+      "playback_wall_s": 60.041791342,
+      "native_poses": 1034,
+      "alignment_status_events": 1120,
+      "reinit_true_events": 0,
+      "map_unchanged": true,
+      "rss_hwm_kib": 91504,
+      "cpu_ticks": 1946,
+      "clock_ticks_per_sec": 100,
+      "smoke_pass": true,
+      "registration_seed_sources": {
+        "odom_tf_prediction": 1120
+      },
+      "native_odom_seed_attempts": 1120,
+      "map_odom_tf_count": 2155
+    },
+    "pm-e06-b2-c-S1-D03-SMALL_GICP": {
+      "stage": "E06-B2-C-S1-LIO-TF",
+      "dataset": "D03",
+      "method": "SMALL_GICP",
+      "diagnostic_only": true,
+      "formal_accuracy": false,
+      "promotion": false,
+      "native_build_reused": true,
+      "external_odom": true,
+      "external_source_stage": "E06-B1-R1-S3-LIO-only",
+      "external_pose_policy": "T_world_imu * T_imu_lidar, scan-time bounded ZOH prediction (not source measurement); max 100ms; both source and arrival causal",
+      "imu_gyro_only": true,
+      "reference_runtime_access": false,
+      "manifest_sha256": "f5592c5fd01eb7326ddeab134ed389e867ed5d14ae046b06836a913da668cfd3",
+      "seed_sha256": "5da9d0d09ecdfc380212fcf0b37c334649220a9a1fa9e47e0bc85131d3a96afd",
+      "map_sha256": "0934237c00731289ec0102b62ebd200fcd6fa18e7d9fd2811f40ddc107751c1d",
+      "binary_sha256": "487e6a3d794a15dc52769ec02f55a4a3dcdf9d898e17d561211d7a98a3a7e1fd",
+      "seed_sent": 1,
+      "seed_ack": true,
+      "seed_stamp_ns": 1787732221497510685,
+      "sent_clouds": 1201,
+      "sent_imu": 11998,
+      "complete": true,
+      "odom_expected": 1120,
+      "odom_available": 1120,
+      "odom_missing": 0,
+      "odom_age_ms_p50_p95_p99_max": [
+        2.876492,
+        5.4244436,
+        5.63775251,
+        5.804504
+      ],
+      "lio_receipt_sha256": "7d863b0c8b939b472ae375cfb4dc404fdcd8cc9e5257373cb6e52beb1d8ef96e",
+      "lio_pose_sha256": "4f1355ce2cd4ec3041c86b1e507cf4cd8b1eb14e62afc47025a5490378611c0d",
+      "tf_emitted": 1120,
+      "seed_anchor_tf": true,
+      "schedule_mono_ns": 114067882926,
+      "first_bag_ns": 1787732217468522001,
+      "seed_ack_ms": 5.22219,
+      "playback_wall_s": 60.04245856,
+      "native_poses": 676,
+      "alignment_status_events": 786,
+      "reinit_true_events": 0,
+      "map_unchanged": true,
+      "rss_hwm_kib": 127468,
+      "cpu_ticks": 6185,
+      "clock_ticks_per_sec": 100,
+      "smoke_pass": true,
+      "registration_seed_sources": {
+        "odom_tf_prediction": 786
+      },
+      "native_odom_seed_attempts": 786,
+      "map_odom_tf_count": 1463
+    },
+    "pm-e06-b2-c-S1-D04-NDT_OMP": {
+      "stage": "E06-B2-C-S1-LIO-TF",
+      "dataset": "D04",
+      "method": "NDT_OMP",
+      "diagnostic_only": true,
+      "formal_accuracy": false,
+      "promotion": false,
+      "native_build_reused": true,
+      "external_odom": true,
+      "external_source_stage": "E06-B1-R1-S3-LIO-only",
+      "external_pose_policy": "T_world_imu * T_imu_lidar, scan-time bounded ZOH prediction (not source measurement); max 100ms; both source and arrival causal",
+      "imu_gyro_only": true,
+      "reference_runtime_access": false,
+      "manifest_sha256": "b3ba74b6ac22ba9d558cef2dcf1d1930ab687706612f1abae41490c880479845",
+      "seed_sha256": "85e50f67c8c9fed965d4705e01ac3c1bd7367421ca708a0be58543fa9db09b5f",
+      "map_sha256": "d80854cdcb6c6cf7bbb57fa69e4ced11770bda6a154253b21781d0e757eace08",
+      "binary_sha256": "487e6a3d794a15dc52769ec02f55a4a3dcdf9d898e17d561211d7a98a3a7e1fd",
+      "seed_sent": 1,
+      "seed_ack": true,
+      "seed_stamp_ns": 1694532829099839183,
+      "sent_clouds": 460,
+      "sent_imu": 11999,
+      "complete": true,
+      "odom_expected": 433,
+      "odom_available": 433,
+      "odom_missing": 0,
+      "odom_age_ms_p50_p95_p99_max": [
+        5.007533,
+        5.6973326,
+        5.81280072,
+        6.012317
+      ],
+      "lio_receipt_sha256": "ede6bec717753deccaeb954b75525a7a80c6b57465aae131a83e9348c8ed57ec",
+      "lio_pose_sha256": "b2e06d446b8c2ea9df7b8b6ce048079b05093e7ae9e34178b7411cf2cae308cf",
+      "tf_emitted": 433,
+      "seed_anchor_tf": true,
+      "schedule_mono_ns": 204249765019,
+      "first_bag_ns": 1694532825004913831,
+      "pc2_fields": [
+        {
+          "name": "x",
+          "offset": 0,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "y",
+          "offset": 4,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "z",
+          "offset": 8,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "t",
+          "offset": 12,
+          "datatype": 6,
+          "count": 1
+        },
+        {
+          "name": "intensity",
+          "offset": 16,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "tag",
+          "offset": 20,
+          "datatype": 2,
+          "count": 1
+        },
+        {
+          "name": "line",
+          "offset": 21,
+          "datatype": 2,
+          "count": 1
+        }
+      ],
+      "seed_ack_ms": 5.295473,
+      "playback_wall_s": 60.003490844,
+      "native_poses": 384,
+      "alignment_status_events": 384,
+      "reinit_true_events": 0,
+      "map_unchanged": true,
+      "rss_hwm_kib": 252672,
+      "cpu_ticks": 2179,
+      "clock_ticks_per_sec": 100,
+      "smoke_pass": true,
+      "registration_seed_sources": {
+        "odom_tf_prediction": 384
+      },
+      "native_odom_seed_attempts": 384,
+      "map_odom_tf_count": 769
+    },
+    "pm-e06-b2-c-S1-D04-SMALL_GICP": {
+      "stage": "E06-B2-C-S1-LIO-TF",
+      "dataset": "D04",
+      "method": "SMALL_GICP",
+      "diagnostic_only": true,
+      "formal_accuracy": false,
+      "promotion": false,
+      "native_build_reused": true,
+      "external_odom": true,
+      "external_source_stage": "E06-B1-R1-S3-LIO-only",
+      "external_pose_policy": "T_world_imu * T_imu_lidar, scan-time bounded ZOH prediction (not source measurement); max 100ms; both source and arrival causal",
+      "imu_gyro_only": true,
+      "reference_runtime_access": false,
+      "manifest_sha256": "b3ba74b6ac22ba9d558cef2dcf1d1930ab687706612f1abae41490c880479845",
+      "seed_sha256": "85e50f67c8c9fed965d4705e01ac3c1bd7367421ca708a0be58543fa9db09b5f",
+      "map_sha256": "d80854cdcb6c6cf7bbb57fa69e4ced11770bda6a154253b21781d0e757eace08",
+      "binary_sha256": "487e6a3d794a15dc52769ec02f55a4a3dcdf9d898e17d561211d7a98a3a7e1fd",
+      "seed_sent": 1,
+      "seed_ack": true,
+      "seed_stamp_ns": 1694532829099839183,
+      "sent_clouds": 460,
+      "sent_imu": 11999,
+      "complete": true,
+      "odom_expected": 433,
+      "odom_available": 433,
+      "odom_missing": 0,
+      "odom_age_ms_p50_p95_p99_max": [
+        5.007533,
+        5.6973326,
+        5.81280072,
+        6.012317
+      ],
+      "lio_receipt_sha256": "ede6bec717753deccaeb954b75525a7a80c6b57465aae131a83e9348c8ed57ec",
+      "lio_pose_sha256": "b2e06d446b8c2ea9df7b8b6ce048079b05093e7ae9e34178b7411cf2cae308cf",
+      "tf_emitted": 433,
+      "seed_anchor_tf": true,
+      "schedule_mono_ns": 91191067058,
+      "first_bag_ns": 1694532825004913831,
+      "pc2_fields": [
+        {
+          "name": "x",
+          "offset": 0,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "y",
+          "offset": 4,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "z",
+          "offset": 8,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "t",
+          "offset": 12,
+          "datatype": 6,
+          "count": 1
+        },
+        {
+          "name": "intensity",
+          "offset": 16,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "tag",
+          "offset": 20,
+          "datatype": 2,
+          "count": 1
+        },
+        {
+          "name": "line",
+          "offset": 21,
+          "datatype": 2,
+          "count": 1
+        }
+      ],
+      "seed_ack_ms": 5.314348,
+      "playback_wall_s": 60.003456748,
+      "native_poses": 20,
+      "alignment_status_events": 20,
+      "reinit_true_events": 0,
+      "map_unchanged": true,
+      "rss_hwm_kib": 731472,
+      "cpu_ticks": 6458,
+      "clock_ticks_per_sec": 100,
+      "smoke_pass": true,
+      "registration_seed_sources": {
+        "odom_tf_prediction": 20
+      },
+      "native_odom_seed_attempts": 20,
+      "map_odom_tf_count": 42
+    }
+  },
+  "decision": "D04 NDT+causal external LIO retain; D03 absolute map failure and startup sensitivity remain open; advance independent S4/S5 CPU map qualification"
+}

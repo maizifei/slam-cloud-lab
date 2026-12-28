@@ -1,0 +1,143 @@
+name: V2 Prior Map E06 B2 D1
+run-name: V2 Prior Map · E06-B2-D1 MOLA and GLIM native CPU map qualification
+on:
+  push:
+    branches: [experiment/v2-prior-map-benchmark]
+    paths: ['v2/prior_map_benchmark/e06-b2-d1-request.json']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  S4_MOLA_Jazzy:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix:
+        dataset: [D03, D04]
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - name: Bootstrap
+        run: |
+          mkdir -p "$RUNNER_TEMP/evidence"
+          apt-get -qq -o Acquire::Retries=2 update
+          apt-get -y -qq --no-install-recommends install git ca-certificates
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52186048676
+          name: pm-e05-global-consumer-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/consumer
+      - name: Native release qualification and immutable raw-layer roundtrip
+        run: |
+          set -eo pipefail
+          lscpu > "$RUNNER_TEMP/evidence/cpu.txt"
+          bash v2/prior_map_benchmark/e06_b2d_mola.sh ${{ matrix.dataset }} "$RUNNER_TEMP/consumer" "$RUNNER_TEMP/evidence" "$RUNNER_TEMP/mapwork" 2>&1 | tee "$RUNNER_TEMP/evidence/qualification.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e06-b2-d1-S4-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/evidence
+          retention-days: 21
+
+  S5_GLIM_CPU:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: atinfinity/glim_localization
+          ref: df7c548796f749e069fc9ece57271f9ab733b4ad
+          path: glim-src
+          persist-credentials: false
+      - name: Host evidence and input tools
+        run: |
+          mkdir -p "$RUNNER_TEMP/s5-evidence" "$RUNNER_TEMP/s5build"
+          lscpu > "$RUNNER_TEMP/s5-evidence/cpu.txt"
+          df -h > "$RUNNER_TEMP/s5-evidence/disk-before.txt"
+          sudo apt-get -qq -o Acquire::Retries=2 update
+          sudo apt-get -y -qq --no-install-recommends install python3-numpy
+      - name: Resolve upstream pinned CPU dependency image
+        timeout-minutes: 55
+        run: |
+          set -eo pipefail
+          ev="$RUNNER_TEMP/s5-evidence"
+          git -C glim-src rev-parse HEAD | tee "$ev/source-revision.txt"
+          hash="$(bash glim-src/scripts/image_inputs_hash.sh)"
+          bash glim-src/scripts/image_inputs_hash.sh --manifest > "$ev/image-inputs-expected.txt"
+          img="ghcr.io/atinfinity/glim_localization:$hash"
+          printf '%s\n' "$img" > "$ev/image-requested.txt"
+          if docker pull "$img" 2>&1 | tee "$ev/image-pull.log"; then
+            docker tag "$img" prior-glim:cpu
+            printf 'upstream-prebuilt\n' > "$ev/image-origin.txt"
+          else
+            docker build --progress=plain --build-arg JOBS=2 -t prior-glim:cpu -f glim-src/docker/Dockerfile glim-src 2>&1 | tee "$ev/image-build.log"
+            printf 'upstream-dockerfile\n' > "$ev/image-origin.txt"
+          fi
+          docker image inspect prior-glim:cpu > "$ev/image-inspect.json"
+      - name: Pinned native CPU build and linked ROS executables
+        id: build
+        timeout-minutes: 35
+        run: |
+          set -eo pipefail
+          docker run --rm --network none \
+            -v "$GITHUB_WORKSPACE/glim-src:/ws/src/glim_localization:ro" \
+            -v "$GITHUB_WORKSPACE/v2/prior_map_benchmark:/benchmark:ro" \
+            -v "$RUNNER_TEMP/s5build:/ws/build" \
+            -v "$RUNNER_TEMP/s5-evidence:/evidence" \
+            prior-glim:cpu bash /benchmark/e06_b2d_glim_build.sh 2>&1 | tee "$RUNNER_TEMP/s5-evidence/build.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e06-b2-d1-S5-build
+          path: ${{ runner.temp }}/s5-evidence
+          retention-days: 21
+      - uses: actions/download-artifact@v4
+        if: ${{ steps.build.outcome == 'success' && !cancelled() }}
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52186048676
+          name: pm-e05-global-consumer-D03
+          path: ${{ runner.temp }}/D03-consumer
+      - uses: actions/download-artifact@v4
+        if: ${{ steps.build.outcome == 'success' && !cancelled() }}
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52186048676
+          name: pm-e05-global-consumer-D04
+          path: ${{ runner.temp }}/D04-consumer
+      - name: D03 native compiled map roundtrip
+        if: ${{ steps.build.outcome == 'success' && !cancelled() }}
+        timeout-minutes: 12
+        run: bash v2/prior_map_benchmark/e06_b2d_glim_host_map.sh D03
+      - name: D04 native compiled map roundtrip
+        if: ${{ steps.build.outcome == 'success' && !cancelled() }}
+        timeout-minutes: 15
+        run: bash v2/prior_map_benchmark/e06_b2d_glim_host_map.sh D04
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e06-b2-d1-S5-D03
+          path: ${{ runner.temp }}/s5-D03
+          retention-days: 21
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e06-b2-d1-S5-D04
+          path: ${{ runner.temp }}/s5-D04
+          retention-days: 21
