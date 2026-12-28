@@ -1,0 +1,54 @@
+name: V2 Prior Map E06 B2 D1 R1
+run-name: V2 Prior Map · E06-B2-D1-R1 GLIM frozen map roundtrip
+on:
+  push:
+    branches: [experiment/v2-prior-map-benchmark]
+    paths: ['v2/prior_map_benchmark/e06-b2-d1-r1-request.json']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  GLIM_roundtrip:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        dataset: [D03,D04]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Host geometry verifier
+        run: |
+          mkdir -p "$RUNNER_TEMP/evidence"
+          sudo apt-get -qq -o Acquire::Retries=2 update
+          sudo apt-get -y -qq --no-install-recommends install python3-numpy
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52238723616
+          name: pm-e06-b2-d1-S5-build
+          path: ${{ runner.temp }}/build-artifact
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52238723616
+          name: pm-e06-b2-d1-S5-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/native-artifact
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52186048676
+          name: pm-e05-global-consumer-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/consumer
+      - name: Native reload and exact tile-row witness
+        run: |
+          set -eo pipefail
+          bash v2/prior_map_benchmark/e06_b2d1r1_glim.sh ${{ matrix.dataset }} 2>&1 | tee "$RUNNER_TEMP/evidence/qualification.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e06-b2-d1-r1-S5-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/evidence
+          retention-days: 21
