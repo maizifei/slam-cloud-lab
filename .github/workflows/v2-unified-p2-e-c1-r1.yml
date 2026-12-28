@@ -1,0 +1,403 @@
+name: V2 Unified P2-E-C1-R1
+'on':
+  push:
+    branches:
+    - feature/v2-unified-fusion-baseline
+    paths:
+    - .github/workflows/v2-unified-p2-e-c1-r1.yml
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  actions: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  CMAKE_BUILD_PARALLEL_LEVEL: '2'
+  MAKEFLAGS: -j2
+jobs:
+  i2nav_replay:
+    name: C1-R1 i2Nav ${{ matrix.sequence }}
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+        - sequence: building02
+          route: c3
+          reference_key: building02
+          conversion_run: 51510869333
+          conversion_name: c3-a3-d4-r2-building02
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb
+    timeout-minutes: 330
+    defaults:
+      run:
+        shell: bash
+    env:
+      ROS_DOMAIN_ID: '64'
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+      SEQUENCE: ${{ matrix.sequence }}
+      CASE_ROUTE: ${{ matrix.route }}
+      REFERENCE_KEY: ${{ matrix.reference_key }}
+      P2E_STARTUP_CANDIDATE: '1'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        ref: b2e3378c238f8ba184e7be587a6ad7fe7a1e216f
+        persist-credentials: false
+    - name: Verify ROS2 environment
+      run: |
+        set -eo pipefail
+        mkdir -p evidence
+        source /opt/ros/jazzy/setup.bash
+        { cat /etc/os-release; nproc; free -h; df -h .; ros2 doctor --report; } 2>&1 | tee evidence/ros-environment.txt
+    - name: Install signed package dependencies
+      run: |
+        set -eo pipefail
+        apt-get update 2>&1 | tee evidence/apt-update.txt
+        apt-get install -y --no-install-recommends build-essential pkg-config binutils cmake git libeigen3-dev libboost-all-dev libtbb-dev libpcl-dev libgoogle-glog-dev libgflags-dev libyaml-cpp-dev python3-colcon-common-extensions python3-numpy python3-scipy python3-yaml curl zstd ros-jazzy-pcl-conversions ros-jazzy-tf2-eigen ros-jazzy-urdf ros-jazzy-kdl-parser ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-rosidl-default-generators ros-jazzy-visualization-msgs 2>&1 | tee evidence/dependencies.txt
+        df -h . | tee evidence/disk-after-deps.txt
+    - uses: actions/checkout@v4
+      with:
+        ref: ${{ github.sha }}
+        path: benchmark-control
+        persist-credentials: false
+    - name: Coherent Jazzy ABI and native timer smoke before cache/build
+      run: |
+        set -eo pipefail
+        here="$(pwd)"
+        (cd benchmark-control && bash v2/map/p09b2r/ros_coherent.sh "$here/evidence/ros-abi")
+    - name: Check locked artifact identities and data routes before download
+      env:
+        GH_TOKEN: ${{ github.token }}
+        CONVERSION_RUN: ${{ matrix.conversion_run }}
+        CONVERSION_NAME: ${{ matrix.conversion_name }}
+      run: |
+        python3 benchmark-control/v2/unified_fusion/p2e_b/audit.py preflight-i2nav
+        cp benchmark-control/v2/unified_fusion/p2e_b/i2nav-cases.json benchmark-control/v2/unified_fusion/p2c2/request.json
+
+        python3 benchmark-control/v2/unified_fusion/p2e_c1/attest.py metadata runtime evidence/c1-runtime-metadata.json
+    - uses: actions/download-artifact@v4
+      with:
+        name: p2eb1r4-runtime
+        path: p2c2-runtime
+        github-token: ${{ github.token }}
+        run-id: 52219920829
+    - name: Restore and attest one exact R4 candidate (no build)
+      run: "set -eo pipefail\np=benchmark-control/v2/unified_fusion/p2b\n(cd p2c2-runtime && sha256sum -c SHA256SUMS)\npython3\
+        \ benchmark-control/v2/unified_fusion/p2e_c1/attest.py activate p2c2-runtime i2nav\ntar -C / -I zstd -xf p2c2-runtime/native.tar.zst\n\
+        ldconfig\ntar -I zstd -xf p2c2-runtime/runtime.tar.zst\nsource /opt/ros/jazzy/setup.bash\nsource ws/install/setup.bash\n\
+        source v2_unified_overlay/install/local_setup.bash\ntest \"$(ros2 pkg prefix rtk_hf_adapter)\" = \"$(realpath v2_unified_overlay/install/rtk_hf_adapter)\"\
+        \nmkdir -p evidence/i2nav-b2\npython3 \"$p/binary_receipt.py\" evidence/candidate-build\npython3 \"$p/verify_runtime_identity.py\"\
+        \ evidence/candidate-build/runtime-binaries.json p2c2-runtime/runtime-binaries.json\npython3 - <<'PYCODE'\nimport\
+        \ json\nfrom pathlib import Path\nh=Path('benchmark-control/v2/unified_fusion')\nparent=json.loads((h/'p2e_b1_r1/prior-lock.json').read_text())['runtime_binaries']\n\
+        new=json.loads(Path('p2c2-runtime/runtime-binaries.json').read_text())\nr2=json.loads(Path('p2c2-runtime/r2-runtime-binaries.json').read_text())\n\
+        import hashlib\nlocks=json.loads((h/'p2e_b1_r3/runtime-lock.json').read_text())['files']\nassert hashlib.sha256(Path('p2c2-runtime/r2-runtime-binaries.json').read_bytes()).hexdigest()==locks['runtime-binaries.json']\n\
+        assert hashlib.sha256(Path('p2c2-runtime/r2-source-receipt.json').read_bytes()).hexdigest()==locks['source-receipt.json']\n\
+        assert r2['linked_objects']==new['linked_objects'] and r2['executables']['super_lio_node']==new['executables']['super_lio_node']\
+        \ and r2['executables']['rtk_hf_estimator']!=new['executables']['rtk_hf_estimator']\nbefore=json.loads(Path('p2c2-runtime/r2-source-receipt.json').read_text())\n\
+        after=json.loads(Path('p2c2-runtime/source-receipt.json').read_text())\nassert json.loads(Path('p2c2-runtime/future-source-receipt.json').read_text())=={'before':\
+        \ '54884a387fecb50202ad57acec6463b5604d4e64cf151d1f78b55c96b6b103cf', 'after': 'c18473939fd411e6c84c5e304caaf6a4adfff774dc0e3da5d1b3792f986b9f5f',\
+        \ 'header_sha256': 'ea9c6ddffc1a1fd3e3e9ab8946ce21311e58f5213e2e78fc0d7107fb5640451d', 'reversible': True, 'scope':\
+        \ 'legacy zero-delay LIO only: defer future observations until state/key support without retiming or retry', 'promotion':\
+        \ False}\nexpected=json.loads(json.dumps(before))\nexpected['source_files']['src/estimator.cpp']='c18473939fd411e6c84c5e304caaf6a4adfff774dc0e3da5d1b3792f986b9f5f'\n\
+        expected['source_files']['src/future_lio_gate.h']='ea9c6ddffc1a1fd3e3e9ab8946ce21311e58f5213e2e78fc0d7107fb5640451d'\n\
+        assert after==expected\nassert parent['linked_objects']==new['linked_objects']\nassert parent['executables']['super_lio_node']==new['executables']['super_lio_node']\n\
+        assert parent['executables']['rtk_hf_estimator']!=new['executables']['rtk_hf_estimator']\nd=json.loads(Path('p2c2-runtime/lifecycle-source-receipt.json').read_text())\n\
+        assert d['only_trace_insertions'] and d['reversible'] and d['before']=='ef5eb9b21728c74c8a6ce0cd16b439faecdadcd1cb1e9fde30fbbae9b3cd41bc'\n\
+        # The original preflight has already validated the frozen B1 route and historical lock.\n# Override only the runtime\
+        \ receipt in the ephemeral control checkout for post-replay audit.\np=h/'p2e_b/candidate-lock.json'\nlock=json.loads(p.read_text())\n\
+        lock['runtime_binaries']=new\np.write_text(json.dumps(lock))\nPYCODE\npython3 benchmark-control/v2/unified_fusion/p2e_b/audit.py\
+        \ runtime p2c2-runtime/runtime-binaries.json\ncp p2c2-runtime/{lifecycle-source-receipt.json,lifecycle.patch,parent-source-receipt.json,pc2-source-receipt.json,pc2-receipt.patch,future-source-receipt.json,future-lio.patch,r2-source-receipt.json,r2-runtime-binaries.json,future-lio-tape.txt}\
+        \ evidence/candidate-build/\nros2 run rtk_hf_adapter rtk_hf_estimator --self-test | tee evidence/candidate-build/adapter-self-test.txt\n\
+        cp p2c2-runtime/{source-receipt,identity-delta}.json evidence/candidate-build/\ncp evidence/candidate-build/{source-receipt,runtime-binaries}.json\
+        \ evidence/i2nav-b2/\ncp evidence/candidate-build/{binary-sha256,adapter-self-test}.txt evidence/i2nav-b2/\ncp benchmark-control/v2/unified_fusion/p2e/parent-source-revisions.txt\
+        \ evidence/i2nav-b2/source-revisions.txt\ncp benchmark-control/v2/unified_fusion/p2e/parent-cache-fingerprints.txt\
+        \ evidence/i2nav-b2/cache-fingerprints.txt\ncp p2c2-runtime/SHA256SUMS evidence/candidate-build/\npython3 - <<'PYCODE'\n\
+        import json,hashlib\nfrom pathlib import Path\nc=json.loads(Path('benchmark-control/v2/unified_fusion/p2c2/request.json').read_text())\n\
+        assert hashlib.sha256(Path('config/rtk_slam/hf_core.yaml').read_bytes()).hexdigest()==c['hf_core_sha256']\nPYCODE\n\
+        cp config/rtk_slam/hf_core.yaml evidence/i2nav-b2/\necho 'fc8ac1871ae86d56fdb3eafe2a13d89a1e97651edb6fffdf5b927061e5c9d30e\
+        \  ws/install/super_lio/share/super_lio/config/livox_360.yaml' | sha256sum -c -\ntest -r config/rtk_slam/experiment.yaml\
+        \ && test -r scripts/render_params.py\npython3 -c 'import numpy, scipy, yaml' \nrm -rf p2c2-runtime\napt-get clean\n\
+        df -h .\n"
+    - name: Install rosbag reader for i2Nav
+      run: |
+        apt-get install -y --no-install-recommends ros-jazzy-rosbag2-py ros-jazzy-rosbag2-transport ros-jazzy-ros2bag ros-jazzy-rosbag2-interfaces
+    - uses: actions/download-artifact@v4
+      if: matrix.route == 'c3'
+      with:
+        name: ${{ matrix.conversion_name }}
+        path: conversion-evidence
+        run-id: ${{ matrix.conversion_run }}
+        github-token: ${{ github.token }}
+    - name: Acquire manifest-locked full sequence
+      if: matrix.route == 'c3'
+      env:
+        RCLONE_CONFIG_TEXT: ${{ secrets.ONEDRIVE_RCLONE_CONFIG }}
+      run: |
+        apt-get install -y --no-install-recommends rclone
+        apt-get clean
+        python3 - <<'PY'
+        import os,json,pathlib,tempfile,subprocess,hashlib
+        s=os.environ['SEQUENCE'];p=pathlib.Path('evidence');p.mkdir(exist_ok=True)
+        lock=json.loads(pathlib.Path('benchmark-control/v2/data/catalog.json').read_text())['datasets']['i2nav-robot']['source']
+        case=json.loads(pathlib.Path('benchmark-control/v2/benchmark_pair/c3/i2nav-source-lock.json').read_text())['cases'][s]
+        secret=os.environ.pop('RCLONE_CONFIG_TEXT','');assert secret
+        with tempfile.TemporaryDirectory() as td:
+            cfg=pathlib.Path(td)/'rclone.conf';cfg.write_text(secret);cfg.chmod(0o600)
+            args=['rclone','--config',str(cfg)]
+            flags=['--onedrive-drive-id',lock['drive_id'],'--onedrive-root-folder-id',lock['root_folder_id']]
+            rows=json.loads(subprocess.check_output(args+['lsjson',lock['remote']+':',*flags,'--recursive']))
+            rows=sorted([x for x in rows if not x['IsDir'] and (x['Path'].startswith(s+'/') or x['Path']=='calibration.yaml')],key=lambda x:x['Path'])
+            assert hashlib.sha256(json.dumps(rows,sort_keys=True).encode()).hexdigest()==case['source_manifest_sha256']
+            files=rows
+            import shutil
+            # Prior full conversion bytes are pinned and will be independently reverified.
+            prior=json.loads(pathlib.Path('conversion-evidence/conversion.json').read_text())
+            old_source=json.loads(pathlib.Path('conversion-evidence/source.json').read_text())
+            assert prior['bag_bytes']==7653021320
+            assert {x['Path']:x['Size'] for x in files}=={k:v['bytes'] for k,v in old_source.items()}
+            total=sum(x['Size'] for x in files)
+            free=shutil.disk_usage('.').free
+            reserve=prior['bag_bytes']+12*1024**3
+            budget=dict(raw_bytes=total,locked_normalized_bytes=prior['bag_bytes'],additional_headroom_bytes=12*1024**3,free_before_download=free,required_bytes=total+reserve)
+            (p/'disk-budget.json').write_text(json.dumps(budget,indent=2))
+            print('DISK_BUDGET',json.dumps(budget),flush=True)
+            assert free>total+reserve,('insufficient disk for raw plus exact normalized plus headroom',budget)
+            pathlib.Path('selected.txt').write_text(''.join(x['Path']+'\n' for x in files))
+            subprocess.run(args+['copy',lock['remote']+':','sidecars',*flags,'--files-from','selected.txt','--transfers','2','--stats','30s','--stats-one-line','--log-level','INFO'],check=True)
+        result={}
+        for x in files:
+            f=pathlib.Path('sidecars')/x['Path'];assert f.stat().st_size==x['Size']
+            result[x['Path']]=dict(bytes=x['Size'],sha256=hashlib.file_digest(f.open('rb'),'sha256').hexdigest())
+        (p/'source.json').write_text(json.dumps(result,indent=2))
+        assert result==old_source,'downloaded source hash differs from historical conversion'
+        budget['free_after_download']=shutil.disk_usage('.').free
+        (p/'disk-budget.json').write_text(json.dumps(budget,indent=2))
+        assert budget['free_after_download']>reserve,budget
+        PY
+    - name: Convert selected sensor streams and isolate reference
+      if: matrix.route == 'c3'
+      run: |
+        apt-get install -y --no-install-recommends python3-venv rclone
+        python3 -m venv .venv
+        .venv/bin/pip install rosbags==0.11.11 numpy==2.2.6 pyyaml==6.0.2
+        .venv/bin/python -m py_compile benchmark-control/v2/benchmark_pair/c3/prepare_i2nav.py
+        .venv/bin/python - <<'PY'
+        import json,pathlib,os
+        s=os.environ['SEQUENCE'];p=pathlib.Path('sidecars')
+        q=json.loads(pathlib.Path('conversion-evidence/conversion.json').read_text())
+        wanted={'/livox/mid360/points','/livox/mid360/imu','/novatel/oem7/fix','/ublox/f9p/fix'}
+        (p/'counts.json').write_text(json.dumps({k:v for k,v in q['source_counts'].items() if k in wanted}))
+        hashes=json.loads(pathlib.Path('evidence/source.json').read_text())
+        (p/'sha256.json').write_text(json.dumps({k:v['sha256'] for k,v in hashes.items()}))
+        PY
+        python3 - <<'PY'
+        import json,shutil,pathlib
+        f=pathlib.Path('evidence/disk-budget.json');b=json.loads(f.read_text());b['free_before_conversion']=shutil.disk_usage('.').free;f.write_text(json.dumps(b,indent=2))
+        assert b['free_before_conversion']>b['locked_normalized_bytes']+10*1024**3,b
+        PY
+        .venv/bin/python benchmark-control/v2/benchmark_pair/c3/prepare_i2nav.py --source sidecars --output i2nav_ready
+        cp i2nav_ready/{conversion,contract,sha256}.json evidence/
+        rm -rf sidecars
+    - name: Verify cold reconstruction against historical payload
+      if: matrix.route == 'c3'
+      run: |
+        python3 - <<'PY'
+        import json,pathlib,hashlib
+        p=pathlib.Path('i2nav_ready');h=pathlib.Path('conversion-evidence')
+        old=json.loads((h/'sha256.json').read_text());new=json.loads((p/'sha256.json').read_text())
+        assert old.keys()==new.keys()
+        assert all(old[k]==new[k] for k in old if k not in ('conversion.json','contract.json')),[k for k in old if k!='conversion.json' and old[k]!=new[k]]
+        a=json.loads((p/'conversion.json').read_text());b=json.loads((h/'conversion.json').read_text())
+        assert {k:v for k,v in a.items() if k!='elapsed_s'}=={k:v for k,v in b.items() if k!='elapsed_s'}
+        (pathlib.Path('evidence/i2nav-b2')/'cold-conversion.json').write_text(json.dumps(a))
+        import math
+        def equal(a,b):
+            if isinstance(a,dict) and isinstance(b,dict): return a.keys()==b.keys() and all(equal(a[k],b[k]) for k in a)
+            if isinstance(a,list) and isinstance(b,list): return len(a)==len(b) and all(equal(x,y) for x,y in zip(a,b))
+            if type(a)==float and type(b)==float: return math.isclose(a,b,rel_tol=0,abs_tol=1e-12)
+            return type(a)==type(b) and a==b
+        ca=json.loads((p/'contract.json').read_text());cb=json.loads((h/'contract.json').read_text())
+        diff={k:[ca.get(k),cb.get(k)] for k in ca.keys()|cb.keys() if ca.get(k)!=cb.get(k)}
+        print('CONTRACT_DIFF',json.dumps(diff),flush=True)
+        assert equal(ca,cb),diff
+        (pathlib.Path('evidence/i2nav-b2')/'cold-contract-diff.json').write_text(json.dumps(diff))
+        # Reuse historical contract only after semantic equality and exact sensor/reference hashes.
+        for k in ('conversion.json','contract.json','sha256.json'):
+            (p/k).write_bytes((h/k).read_bytes())
+        print('COLD_PAYLOAD_EXACT except measured conversion runtime')
+        PY
+    - name: Verify C3 normalized payload and generate isolated legacy launcher
+      if: matrix.route == 'c3'
+      run: |
+        set -euo pipefail
+        python3 benchmark-control/v2/benchmark_pair/c3/i2nav_r1.py prepare
+    - uses: actions/checkout@v4
+      if: matrix.route == 'historical_cas'
+      with:
+        ref: b2e3378c238f8ba184e7be587a6ad7fe7a1e216f
+        path: dataset-work
+        persist-credentials: false
+    - name: Reconstruct Building00 using its historical OneDrive and CAS recipe
+      if: matrix.route == 'historical_cas'
+      env:
+        RCLONE_CONFIG_TEXT: ${{ secrets.ONEDRIVE_RCLONE_CONFIG }}
+      run: |
+        set -eo pipefail
+        source /opt/ros/jazzy/setup.bash
+        apt-get install -y --no-install-recommends python3-venv rclone
+        test "$(git -C dataset-work rev-parse HEAD)" = "b2e3378c238f8ba184e7be587a6ad7fe7a1e216f"
+        rm -rf dataset-work/config dataset-work/adapter
+        python3 benchmark-control/v2/runner/i2nav.py --request benchmark-control/v2/runner/i2nav-retry.json plan
+        python3 benchmark-control/v2/runner/i2nav.py --request benchmark-control/v2/runner/i2nav-retry.json split
+        (cd dataset-work
+         python3 -m venv .data-venv --system-site-packages
+         .data-venv/bin/pip install 'rosbags==0.11.11' 'numpy==2.5.5' 'PyYAML==6.0.2'
+         .data-venv/bin/python ../benchmark-control/v2/data/cli.py acquire --dataset i2nav-robot --sequence building00
+         unset RCLONE_CONFIG_TEXT
+         .data-venv/bin/python ../benchmark-control/v2/data/cli.py normalize --dataset i2nav-robot --sequence building00
+         python3 ../benchmark-control/v2/data/cli.py verify --dataset i2nav-robot --sequence building00)
+        unset RCLONE_CONFIG_TEXT
+        python3 benchmark-control/v2/unified_fusion/p2c2/building_recovery.py lock
+        python3 benchmark-control/v2/benchmark_pair/c2/recover_i2nav.py --mode onedrive
+        cp -r dataset-work/data-evidence evidence/i2nav-b2/data-evidence
+        rm -rf dataset-work
+        test ! -e i2nav_ready
+        test -d "runner-store/$REFERENCE_KEY/reference"
+        df -h .
+    - name: Generate one common migration launcher from the verified legacy transport
+      run: |
+        set -euo pipefail
+        python3 benchmark-control/v2/unified_fusion/p2c/prepare_candidate.py
+        python3 benchmark-control/v2/unified_fusion/p2c2/prepare_migration.py
+        python3 benchmark-control/v2/unified_fusion/p2e_b1_r3/test_topology.py
+        python3 benchmark-control/v2/unified_fusion/p2e_b1_r3/prepare_paused.py
+        python3 -m py_compile runner-generated/replay_migration.py runner-generated/replay_paused.py runner-generated/paused_gate.py runner-generated/evaluator.py
+        test -r ws/install/super_lio/share/super_lio/config/livox_360.yaml
+
+        python3 benchmark-control/v2/unified_fusion/p2e/test_input_receipt.py
+        python3 benchmark-control/v2/unified_fusion/p2e/audit.py i2nav-input
+    - name: Replay exact R4 binary from stable paused graph at original 1x
+      run: |
+        set -eo pipefail
+        useradd --create-home --shell /bin/bash fusion-bench
+        view="$(realpath runner-input)"
+        out="$(realpath evidence/i2nav-b2)"
+        mkdir "$out/replay"
+        chown fusion-bench:fusion-bench "$out/replay"
+        runuser -u fusion-bench -- test ! -x "$(realpath runner-store)"
+        runuser -u fusion-bench -- test ! -w "$view/sensors"
+        runuser -u fusion-bench -- test ! -w "$view/sensors/bag.db3"
+        runuser -u fusion-bench -- test ! -e "$view/reference"
+        echo 'PASS: replay UID cannot traverse reference store or modify sensors' > "$out/isolation.txt"
+        runuser -u fusion-bench -- env -i HOME=/home/fusion-bench USER=fusion-bench LOGNAME=fusion-bench PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin PYTHONUNBUFFERED=1 ROS_DOMAIN_ID=64 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST I2NAV_FUSION_MODE=full I2NAV_FUSION_RATE=1 I2NAV_FUSION_VARIANT=recovery I2NAV_CONSUMER_VIEW="$view" I2NAV_FUSION_OUTPUT="$out/replay" bash -c '
+          set -eo pipefail
+          source /opt/ros/jazzy/setup.bash
+          source ws/install/setup.bash
+          source v2_unified_overlay/install/local_setup.bash
+          test "$(ros2 pkg prefix rtk_hf_adapter)" = "$(realpath v2_unified_overlay/install/rtk_hf_adapter)"
+          python3 runner-generated/replay_paused.py
+        '
+    - name: Evaluate after termination and audit strict raw and buffered factor traces
+      if: always()
+      run: |
+        set -eo pipefail
+        test -d evidence/i2nav-b2/replay || exit 1
+        source /opt/ros/jazzy/setup.bash
+        source ws/install/setup.bash
+        source v2_unified_overlay/install/local_setup.bash
+        export I2NAV_FUSION_MODE=full I2NAV_FUSION_RATE=1 I2NAV_FUSION_VARIANT=recovery
+        export I2NAV_CONSUMER_VIEW="$(realpath runner-input)" I2NAV_FUSION_OUTPUT="$(realpath evidence/i2nav-b2/replay)"
+        export I2NAV_REFERENCE_DIR="$(realpath runner-store/"$REFERENCE_KEY"/reference)"
+        if ! python3 runner-generated/evaluator.py; then echo 'evaluator failed; see raw evidence' > evidence/evaluator-failed.txt; fi
+        mv evidence/i2nav-b2/replay/* evidence/i2nav-b2/
+        rmdir evidence/i2nav-b2/replay
+        python3 benchmark-control/v2/unified_fusion/p2b/binary_receipt.py evidence/candidate-after-replay
+        python3 benchmark-control/v2/unified_fusion/p2b/verify_runtime_identity.py evidence/candidate-after-replay/runtime-binaries.json evidence/candidate-build/runtime-binaries.json
+        python3 benchmark-control/v2/unified_fusion/p2c2/report.py audit
+        if python3 -c 'import json,sys; q=json.load(open("evidence/p2c2-audit.json"));sys.exit(0 if q["checks"]["actual_strict_association"] and q["checks"]["runtime_and_native_evaluator"] else 1)'; then
+          if [[ "$CASE_ROUTE" == historical_cas ]]; then
+            python3 benchmark-control/v2/unified_fusion/p2c2/building_recovery.py score || echo 'paired score failed' > evidence/score-failed.txt
+          else
+            python3 benchmark-control/v2/benchmark_pair/c3/i2nav_r1.py score || echo 'paired score failed' > evidence/score-failed.txt
+          fi
+        fi
+        status=0
+        old=0
+        python3 benchmark-control/v2/unified_fusion/p2c2/report.py final || old=$?
+        if [[ "$old" -ne 0 && "$old" -ne 2 ]]; then exit "$old"; fi
+        python3 benchmark-control/v2/unified_fusion/p2e_r2/verify_startup.py || status=1
+        original=0
+        python3 benchmark-control/v2/unified_fusion/p2e_b/audit.py i2nav || original=$?
+        if [[ "$original" -ne 0 && "$original" -ne 2 ]]; then exit "$original"; fi
+        python3 benchmark-control/v2/unified_fusion/p2e_c1/i2nav.py || status=1
+        python3 benchmark-control/v2/unified_fusion/p2e_b1_r3/audit_paused.py || status=1
+        python3 benchmark-control/v2/unified_fusion/p2e_b1_r4/audit.py || status=1
+        exit "$status"
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: p2ec1r1-i2nav-${{ matrix.sequence }}
+        path: |
+          evidence/p2e-report.json
+          evidence/input-before.json
+          evidence/p2c2-audit.json
+          evidence/p2c2-report.json
+          evidence/c2/
+          evidence/candidate-build/
+          evidence/candidate-after-replay/
+          evidence/i2nav-b2/
+          evidence/*failed.txt
+          conversion-evidence/
+          evidence/ros-abi/
+          evidence/p2e-startup.json
+          evidence/p2e-b1.json
+          evidence/p2e-b1-preflight.json
+          evidence/p2e-b1-r1.json
+          evidence/p2e-b1-r3.json
+
+          evidence/p2e-b1-r4.json
+
+          evidence/c1-runtime-metadata.json
+          evidence/disk-budget.json
+          evidence/source.json
+          evidence/disk-after-deps.txt
+          evidence/ros-environment.txt
+        retention-days: 90
+        if-no-files-found: warn
+  summary:
+    name: C1-R1 merge 16 locked C1 passes plus Building02 (no promotion)
+    needs: [i2nav_replay]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Verify immutable C1 summary artifact metadata
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: python3 v2/unified_fusion/p2e_c1_r1/merge.py metadata
+    - uses: actions/download-artifact@v4
+      with:
+        name: p2e-c1-summary
+        path: c1-summary
+        github-token: ${{ github.token }}
+        run-id: 52235179504
+    - uses: actions/download-artifact@v4
+      with:
+        name: p2ec1r1-i2nav-building02
+        path: results/building02
+    - name: Combine exact prior evidence and one same-runtime replay
+      env:
+        REPLAY_RESULT: ${{ needs.i2nav_replay.result }}
+      run: python3 v2/unified_fusion/p2e_c1_r1/merge.py merge
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: p2e-c1-r1-summary
+        path: |
+          p2e-c1-r1-summary.json
+          c1-summary-metadata.json
+        retention-days: 90
+        if-no-files-found: warn
