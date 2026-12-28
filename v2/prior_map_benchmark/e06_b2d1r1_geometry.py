@@ -4,8 +4,9 @@ from pathlib import Path
 import numpy as np
 from e06_b2d_geometry import locked, pcd, sha, snapshot, write
 
-def verify(ds,source,native,export,before,out):
-    a=locked(ds,source)
+def verify(ds,source,native,export,before,out,admitted_points=None):
+    a=locked(ds,source) if admitted_points is None else admitted_points
+    if admitted_points is not None: assert np.array_equal(pcd(source),a)
     lock=json.loads(before.read_text())
     assert snapshot(native)==lock, "native bytes differ from frozen original"
     index=json.loads((native/'map_index.json').read_text())

@@ -16,6 +16,7 @@ from e06_b2c_causal import from_artifact
 from e06_b2e2a_seed import maybe_seed
 from e06_b2e2b_gap import Gap
 from e06_b2e3a_mask import Mask,STAGE as MASK_STAGE
+from e06_b2e3b_native import runtime_map,STAGE as MAP_STAGE
 from diagnostic_msgs.msg import DiagnosticArray
 from rosgraph_msgs.msg import Clock
 from std_msgs.msg import Bool
@@ -45,16 +46,19 @@ def main(ds,method,runtime,install,lio,out):
     m=read(runtime/'manifest.json');seed=read(runtime/'seed.json')
     assert m['dataset']==seed['dataset']==ds and m['diagnostic_only']
     for f,k in [('map.pcd','map_sha256'),('tape.sqlite','tape_sha256'),('seed.json','seed_sha256')]:assert sha(runtime/f)==m[k]
+    selected_map,map_variant=runtime_map(ds,runtime,out)
+    def map_intact():return sha(runtime/'map.pcd')==m['map_sha256'] and (map_variant is None or sha(selected_map)==map_variant['selected_map_sha256'])
     seed,intervention=maybe_seed(seed,runtime/'seed.json',out)
     gap=Gap(ds,seed['stamp_ns'],out)
     mask=Mask(ds,seed['stamp_ns'],out)
     cloud_topic=m['s1_cloud_topic'];exe=install/'lidar_localization_ros2/lib/lidar_localization_ros2/lidar_localization_node'
     assert exe.is_file()
-    params={'use_sim_time':True,'registration_method':method,'use_pcd_map':True,'map_path':str((runtime/'map.pcd').resolve()),'set_initial_pose':False,'global_frame_id':'map','base_frame_id':'livox_frame','publish_initial_map':False,'publish_tf':False,'enable_map_odom_tf':False,'use_odom':False,'use_odom_tf_prediction':False,'use_twist_prediction':False,'use_imu_preintegration':False,'use_imu':False,'use_gtsam_smoother':False,'predict_pose_from_previous_delta':True,'use_continuous_time_deskew':True,'continuous_time_deskew_mode':'imu_pose_history','continuous_time_cloud_stamp_reference':'start','point_timestamp_unit':'auto','imu_preintegration_use_base_frame_transform':False,'scan_period':.05 if ds=='D03' else .1,'voxel_leaf_size':.2,'ndt_resolution':1.,'gicp_max_correspondence_distance':2.,'ndt_num_threads':1,'cloud_queue_depth':10,'cloud_reliable_qos':True,'imu_queue_depth':2000,'enable_local_map_crop':False,'enable_local_reacquisition':False,'enable_stale_reset_replay':False,'enable_rejected_seed_update':False,'enable_timer_publishing':False,'publish_bridge_pose_when_lost':False,'enable_reinitialization_request_output':True,'enable_debug':False,'path_max_poses':2000,'reject_above_score_threshold':True,'score_threshold':2.0,'min_inlier_ratio':.45}
+    params={'use_sim_time':True,'registration_method':method,'use_pcd_map':True,'map_path':str(selected_map.resolve()),'set_initial_pose':False,'global_frame_id':'map','base_frame_id':'livox_frame','publish_initial_map':False,'publish_tf':False,'enable_map_odom_tf':False,'use_odom':False,'use_odom_tf_prediction':False,'use_twist_prediction':False,'use_imu_preintegration':False,'use_imu':False,'use_gtsam_smoother':False,'predict_pose_from_previous_delta':True,'use_continuous_time_deskew':True,'continuous_time_deskew_mode':'imu_pose_history','continuous_time_cloud_stamp_reference':'start','point_timestamp_unit':'auto','imu_preintegration_use_base_frame_transform':False,'scan_period':.05 if ds=='D03' else .1,'voxel_leaf_size':.2,'ndt_resolution':1.,'gicp_max_correspondence_distance':2.,'ndt_num_threads':1,'cloud_queue_depth':10,'cloud_reliable_qos':True,'imu_queue_depth':2000,'enable_local_map_crop':False,'enable_local_reacquisition':False,'enable_stale_reset_replay':False,'enable_rejected_seed_update':False,'enable_timer_publishing':False,'publish_bridge_pose_when_lost':False,'enable_reinitialization_request_output':True,'enable_debug':False,'path_max_poses':2000,'reject_above_score_threshold':True,'score_threshold':2.0,'min_inlier_ratio':.45}
     params.update(publish_tf=True,enable_map_odom_tf=True,use_odom_tf_prediction=True,odom_frame_id='odom',level_map_to_odom=False,level_map_to_odom_tf_only=False)
     y=out/'params.yaml';y.write_text(yaml.safe_dump({'/**':{'ros__parameters':params}}))
     receipt=dict(stage='E06-B2-C-S1-LIO-TF',dataset=ds,method=method,diagnostic_only=True,formal_accuracy=False,promotion=False,native_build_reused=True,external_odom=True,external_source_stage="E06-B1-R1-S3-LIO-only",external_pose_policy="T_world_imu * T_imu_lidar, scan-time bounded ZOH prediction (not source measurement); max 100ms; both source and arrival causal",imu_gyro_only=True,reference_runtime_access=False,manifest_sha256=sha(runtime/'manifest.json'),seed_sha256=m['seed_sha256'],map_sha256=m['map_sha256'],binary_sha256=sha(exe),seed_sent=0,seed_ack=False,seed_stamp_ns=seed["stamp_ns"],sent_clouds=0,sent_imu=0,complete=False)
     if intervention is not None:receipt.update(stage='E06-B2-E2-A-S1',seed_intervention=intervention)
+    if map_variant is not None:receipt.update(stage=MAP_STAGE+'-S1',map_variant=map_variant)
     def save():(out/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
     save()
     with sqlite3.connect((runtime/'tape.sqlite').resolve().as_uri()+'?mode=ro&immutable=1',uri=True) as db:
@@ -181,7 +185,7 @@ def main(ds,method,runtime,install,lio,out):
             for _ in range(20):pump(.25);sample()
         native=[x for x in poses if not x['seed_ack_phase']]
         assert len(sent)+gap.dropped==m['counts'][cloud_topic] and receipt['sent_imu']==m['counts']['/livox/imu'] and receipt['seed_ack']
-        receipt.update(sent_clouds=len(sent),native_poses=len(native),alignment_status_events=len(statuses),reinit_true_events=sum(x['request'] for x in requests),map_unchanged=sha(runtime/'map.pcd')==m['map_sha256'],rss_hwm_kib=max([x['hwm_kib'] for x in samples],default=0),cpu_ticks=0 if not samples else samples[-1]['cpu_ticks'],clock_ticks_per_sec=os.sysconf('SC_CLK_TCK'),complete=True)
+        receipt.update(sent_clouds=len(sent),native_poses=len(native),alignment_status_events=len(statuses),reinit_true_events=sum(x['request'] for x in requests),map_unchanged=map_intact(),rss_hwm_kib=max([x['hwm_kib'] for x in samples],default=0),cpu_ticks=0 if not samples else samples[-1]['cpu_ticks'],clock_ticks_per_sec=os.sysconf('SC_CLK_TCK'),complete=True)
         receipt['smoke_pass']=bool(native and statuses and receipt['map_unchanged'])
         assert receipt['tf_emitted']==receipt['odom_expected'] and receipt['seed_anchor_tf']
         save()
@@ -204,7 +208,8 @@ def main(ds,method,runtime,install,lio,out):
         receipt['registration_seed_sources']=dict(sources)
         receipt['native_odom_seed_attempts']=sources.get('odom_tf_prediction',0)
         receipt['map_odom_tf_count']=len(anchors)
-        receipt['map_unchanged']=sha(runtime/'map.pcd')==m['map_sha256'];save()
+        if map_variant is not None:receipt.update(stage=MAP_STAGE+'-S1',map_variant=map_variant)
+        receipt['map_unchanged']=map_intact();save()
         node.destroy_node();rclpy.shutdown()
         if proc.poll() is None:
             os.killpg(proc.pid,signal.SIGINT)
