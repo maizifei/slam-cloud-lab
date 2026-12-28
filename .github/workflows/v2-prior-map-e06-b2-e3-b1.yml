@@ -1,0 +1,102 @@
+name: V2 Prior Map E06 B2 E3 B1
+run-name: V2 Prior Map · E06-B2-E3-B1 sparse map generation and geometric coverage
+on:
+  push:
+    branches: [experiment/v2-prior-map-benchmark]
+    paths: ['v2/prior_map_benchmark/e06-b2-e3-b1-request.json']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  prepare_map_only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        dataset: [D03, D04]
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52207020837
+          name: pm-e06-b1-runtime-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/runtime
+      - name: Isolate source geometry and allowed single seed only
+        run: |
+          set -euo pipefail
+          sudo apt-get -qq -o Acquire::Retries=2 update
+          sudo apt-get -y -qq --no-install-recommends install python3-numpy
+          mkdir -p "$RUNNER_TEMP/map-source" "$RUNNER_TEMP/variants"
+          cp "$RUNNER_TEMP/runtime/"{map.pcd,seed.json,manifest.json} "$RUNNER_TEMP/map-source/"
+          rm -rf "$RUNNER_TEMP/runtime"
+          chmod a-w "$RUNNER_TEMP/map-source/"*
+          /usr/bin/python3 -u v2/prior_map_benchmark/e06_b2e3b_map.py ${{ matrix.dataset }} "$RUNNER_TEMP/map-source/map.pcd" "$RUNNER_TEMP/map-source/seed.json" "$RUNNER_TEMP/map-source/manifest.json" "$RUNNER_TEMP/variants"
+          test ! -e "$RUNNER_TEMP/map-source/tape.sqlite"
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: pm-e06-b2-e3-b1-maps-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/variants
+          retention-days: 21
+
+  independent_coverage:
+    needs: prepare_map_only
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    container: ros:jazzy
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix:
+        dataset: [D03, D04]
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - name: Bootstrap ROS2 point-cloud reader and scipy
+        run: |
+          apt-get -qq -o Acquire::Retries=2 update
+          apt-get -y -qq --no-install-recommends install git ca-certificates python3-numpy python3-scipy ros-jazzy-sensor-msgs ros-jazzy-rclpy
+          mkdir -p "$RUNNER_TEMP/coverage"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52207020837
+          name: pm-e06-b1-runtime-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/runtime
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52207020837
+          name: pm-e06-b1-evaluator-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/evaluator
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm-e06-b2-e3-b1-maps-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/variants
+      - name: Independent point subset verification and reference-conditioned coverage
+        run: |
+          set -eo pipefail
+          source /opt/ros/jazzy/setup.bash
+          /usr/bin/python3 v2/prior_map_benchmark/test_e06_b2e3b.py
+          /usr/bin/python3 -u v2/prior_map_benchmark/e06_b2e3b_overlap.py ${{ matrix.dataset }} "$RUNNER_TEMP/runtime" "$RUNNER_TEMP/evaluator" "$RUNNER_TEMP/variants" "$RUNNER_TEMP/coverage"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e06-b2-e3-b1-coverage-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/coverage
+          retention-days: 21

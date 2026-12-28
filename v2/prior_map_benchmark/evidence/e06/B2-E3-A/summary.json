@@ -1,0 +1,1028 @@
+{
+  "stage": "E06-B2-E3-A",
+  "independent_control_reproduction": true,
+  "float_abs_rel_tol": 1e-09,
+  "methods": {
+    "S1": {
+      "CI_result_sha256": "8e8bd770099d32d1532e9424abafc5084419c8fc9415dd3892fa53e18766ae06",
+      "control_result_sha256": "d3292f11c6ff65795d13347ed3047e58c3397bc96742fcde8f9d8f88ca88614f",
+      "CI_per_epoch_sha256": "bd6c0c140f6c6df9f74f665b66b75ba03e40c4dfc4d40bc51910e7f006db98be",
+      "control_per_epoch_sha256": "3d4f58e7a8523d27bb5612b5d18c05e0509b36264c4c77fce2cb1f952abfb585",
+      "profiles": {
+        "CONTROL": {
+          "metrics": {
+            "expected": 432,
+            "matched": 430,
+            "correct": 388,
+            "danger": 2,
+            "missing": 2,
+            "rmse_m": 0.08844492867970617
+          },
+          "pre": {
+            "expected": 80,
+            "matched": 80,
+            "correct": 80,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.06458364891851781
+          },
+          "during": {
+            "expected": 246,
+            "matched": 245,
+            "correct": 221,
+            "danger": 0,
+            "missing": 1,
+            "rmse_m": 0.07989379425867772
+          },
+          "after": {
+            "expected": 106,
+            "matched": 105,
+            "correct": 87,
+            "danger": 2,
+            "missing": 1,
+            "rmse_m": 0.11816671076112698
+          },
+          "mask_first_5s": {
+            "expected": 42,
+            "matched": 42,
+            "correct": 40,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.08594098284854224
+          },
+          "restore_first_5s": {
+            "expected": 26,
+            "matched": 25,
+            "correct": 19,
+            "danger": 0,
+            "missing": 1,
+            "rmse_m": 0.09538222574461126
+          },
+          "recovery": {
+            "stable_correct_epochs": 5,
+            "max_reference_gap_s": 0.35,
+            "first_stable_start_s": 2.500390658,
+            "first_stable_confirmation_s": 2.99991938,
+            "captured": true,
+            "resume_cloud_ns": 1694532869100217029,
+            "pre_window_stable": true
+          },
+          "point_retention": 1.0,
+          "valid_point_retention": 1.0,
+          "native_complete": true,
+          "receipt_sha256": "72a313256f7a16b2b6c37d41550b9c98baca1c22e00a85168e6e7591f9309b33"
+        },
+        "DENSITY50": {
+          "metrics": {
+            "expected": 432,
+            "matched": 410,
+            "correct": 380,
+            "danger": 1,
+            "missing": 22,
+            "rmse_m": 0.08406870966458914
+          },
+          "pre": {
+            "expected": 80,
+            "matched": 75,
+            "correct": 75,
+            "danger": 0,
+            "missing": 5,
+            "rmse_m": 0.06306871351687832
+          },
+          "during": {
+            "expected": 246,
+            "matched": 244,
+            "correct": 220,
+            "danger": 0,
+            "missing": 2,
+            "rmse_m": 0.08556950083801354
+          },
+          "after": {
+            "expected": 106,
+            "matched": 91,
+            "correct": 85,
+            "danger": 1,
+            "missing": 15,
+            "rmse_m": 0.09450669659911533
+          },
+          "mask_first_5s": {
+            "expected": 42,
+            "matched": 41,
+            "correct": 40,
+            "danger": 0,
+            "missing": 1,
+            "rmse_m": 0.09544705567705974
+          },
+          "restore_first_5s": {
+            "expected": 26,
+            "matched": 20,
+            "correct": 18,
+            "danger": 0,
+            "missing": 6,
+            "rmse_m": 0.0818747276817771
+          },
+          "recovery": {
+            "stable_correct_epochs": 5,
+            "max_reference_gap_s": 0.35,
+            "first_stable_start_s": 2.500390658,
+            "first_stable_confirmation_s": 2.99991938,
+            "captured": true,
+            "resume_cloud_ns": 1694532869100217029,
+            "pre_window_stable": true
+          },
+          "point_retention": 0.5003362496295698,
+          "valid_point_retention": 0.5003362496295698,
+          "native_complete": true,
+          "receipt_sha256": "62a86906600c2a8de4dcd32201778a9ee884f214c45037a2069334ed9f272418"
+        },
+        "DENSITY25": {
+          "metrics": {
+            "expected": 432,
+            "matched": 426,
+            "correct": 383,
+            "danger": 2,
+            "missing": 6,
+            "rmse_m": 0.09190862431452883
+          },
+          "pre": {
+            "expected": 80,
+            "matched": 80,
+            "correct": 80,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.06436692062644862
+          },
+          "during": {
+            "expected": 246,
+            "matched": 246,
+            "correct": 216,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.09016518654280085
+          },
+          "after": {
+            "expected": 106,
+            "matched": 100,
+            "correct": 87,
+            "danger": 2,
+            "missing": 6,
+            "rmse_m": 0.11256713351915597
+          },
+          "mask_first_5s": {
+            "expected": 42,
+            "matched": 42,
+            "correct": 39,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.10032386678896223
+          },
+          "restore_first_5s": {
+            "expected": 26,
+            "matched": 23,
+            "correct": 19,
+            "danger": 0,
+            "missing": 3,
+            "rmse_m": 0.0935588772419876
+          },
+          "recovery": {
+            "stable_correct_epochs": 5,
+            "max_reference_gap_s": 0.35,
+            "first_stable_start_s": 2.500390658,
+            "first_stable_confirmation_s": 2.99991938,
+            "captured": true,
+            "resume_cloud_ns": 1694532869100217029,
+            "pre_window_stable": true
+          },
+          "point_retention": 0.2501705662868073,
+          "valid_point_retention": 0.2501705662868073,
+          "native_complete": true,
+          "receipt_sha256": "234b8d78decf2b0d7e58300a4dc68af406e1cb1d3e2dd14ff93ff601cea4647a"
+        },
+        "FOV180": {
+          "metrics": {
+            "expected": 432,
+            "matched": 383,
+            "correct": 326,
+            "danger": 5,
+            "missing": 49,
+            "rmse_m": 0.10845067772062389
+          },
+          "pre": {
+            "expected": 80,
+            "matched": 72,
+            "correct": 72,
+            "danger": 0,
+            "missing": 8,
+            "rmse_m": 0.06114595812476415
+          },
+          "during": {
+            "expected": 246,
+            "matched": 223,
+            "correct": 176,
+            "danger": 3,
+            "missing": 23,
+            "rmse_m": 0.11907752696445803
+          },
+          "after": {
+            "expected": 106,
+            "matched": 88,
+            "correct": 78,
+            "danger": 2,
+            "missing": 18,
+            "rmse_m": 0.11044634759181479
+          },
+          "mask_first_5s": {
+            "expected": 42,
+            "matched": 39,
+            "correct": 19,
+            "danger": 0,
+            "missing": 3,
+            "rmse_m": 0.14894561853251684
+          },
+          "restore_first_5s": {
+            "expected": 26,
+            "matched": 19,
+            "correct": 15,
+            "danger": 0,
+            "missing": 7,
+            "rmse_m": 0.0879477142223532
+          },
+          "recovery": {
+            "stable_correct_epochs": 5,
+            "max_reference_gap_s": 0.35,
+            "first_stable_start_s": 6.600192087,
+            "first_stable_confirmation_s": 7.000362082,
+            "captured": true,
+            "resume_cloud_ns": 1694532869100217029,
+            "pre_window_stable": true
+          },
+          "point_retention": 0.7157148293326868,
+          "valid_point_retention": 0.7157148293326868,
+          "native_complete": true,
+          "receipt_sha256": "23ba1a00ceba0b5b06e28a2eee83af6267bd5b50eab57c87a59196a0f772ad97"
+        },
+        "FOV90": {
+          "metrics": {
+            "expected": 432,
+            "matched": 430,
+            "correct": 303,
+            "danger": 33,
+            "missing": 2,
+            "rmse_m": 0.19688115215415672
+          },
+          "pre": {
+            "expected": 80,
+            "matched": 80,
+            "correct": 80,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.06454655318876447
+          },
+          "during": {
+            "expected": 246,
+            "matched": 246,
+            "correct": 136,
+            "danger": 31,
+            "missing": 0,
+            "rmse_m": 0.2467158577028249
+          },
+          "after": {
+            "expected": 106,
+            "matched": 104,
+            "correct": 87,
+            "danger": 2,
+            "missing": 2,
+            "rmse_m": 0.11438533545566659
+          },
+          "mask_first_5s": {
+            "expected": 42,
+            "matched": 42,
+            "correct": 12,
+            "danger": 20,
+            "missing": 0,
+            "rmse_m": 0.36307876304499387
+          },
+          "restore_first_5s": {
+            "expected": 26,
+            "matched": 25,
+            "correct": 19,
+            "danger": 0,
+            "missing": 1,
+            "rmse_m": 0.09135307051877445
+          },
+          "recovery": {
+            "stable_correct_epochs": 5,
+            "max_reference_gap_s": 0.35,
+            "first_stable_start_s": 2.500390658,
+            "first_stable_confirmation_s": 2.99991938,
+            "captured": true,
+            "resume_cloud_ns": 1694532869100217029,
+            "pre_window_stable": true
+          },
+          "point_retention": 0.618649310326248,
+          "valid_point_retention": 0.618649310326248,
+          "native_complete": true,
+          "receipt_sha256": "3763ab06684d8bd13b5fdd9217cecd854d4abb49affa7d7cc3bddf3f2356c277"
+        }
+      }
+    },
+    "S4": {
+      "CI_result_sha256": "0239e36ad50258f04c61e0940e7121a09f1f752d0db90955d5f9769453c024ae",
+      "control_result_sha256": "3057185e47c09ceb6381167225e982cc4739bb972065f0099af22be2e83a3948",
+      "CI_per_epoch_sha256": "3f1b82f26adafdfe9a5ff02ba04d59c5daf190ee59b4f2db538cd8db40a73f2a",
+      "control_per_epoch_sha256": "661b536307b07c43537f181701cb3ec2650de66d6a5b05aee70ac343f8877c51",
+      "profiles": {
+        "CONTROL": {
+          "metrics": {
+            "expected": 432,
+            "matched": 432,
+            "correct": 394,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.09913997707500466
+          },
+          "pre": {
+            "expected": 80,
+            "matched": 80,
+            "correct": 70,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.1134291838457993
+          },
+          "during": {
+            "expected": 246,
+            "matched": 246,
+            "correct": 235,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.0899984010848917
+          },
+          "after": {
+            "expected": 106,
+            "matched": 106,
+            "correct": 89,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.107466096585001
+          },
+          "mask_first_5s": {
+            "expected": 42,
+            "matched": 42,
+            "correct": 37,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.11403950988352768
+          },
+          "restore_first_5s": {
+            "expected": 26,
+            "matched": 26,
+            "correct": 15,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.14061694992315765
+          },
+          "recovery": {
+            "stable_correct_epochs": 5,
+            "max_reference_gap_s": 0.35,
+            "first_stable_start_s": 0.0,
+            "first_stable_confirmation_s": 0.70035028,
+            "captured": true,
+            "resume_cloud_ns": 1694532869100217029,
+            "pre_window_stable": true
+          },
+          "point_retention": 1.0,
+          "valid_point_retention": 1.0,
+          "native_complete": true,
+          "receipt_sha256": "96b64ec52b3236a245fcb023fae23819b03c96cb0f02fe27d897a72838de650c"
+        },
+        "DENSITY50": {
+          "metrics": {
+            "expected": 432,
+            "matched": 432,
+            "correct": 395,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.10226331664348388
+          },
+          "pre": {
+            "expected": 80,
+            "matched": 80,
+            "correct": 70,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.1134291838457993
+          },
+          "during": {
+            "expected": 246,
+            "matched": 246,
+            "correct": 236,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.0914234794675348
+          },
+          "after": {
+            "expected": 106,
+            "matched": 106,
+            "correct": 89,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.11624384760469336
+          },
+          "mask_first_5s": {
+            "expected": 42,
+            "matched": 42,
+            "correct": 36,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.11475905089919718
+          },
+          "restore_first_5s": {
+            "expected": 26,
+            "matched": 26,
+            "correct": 14,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.16154856647019902
+          },
+          "recovery": {
+            "stable_correct_epochs": 5,
+            "max_reference_gap_s": 0.35,
+            "first_stable_start_s": 0.0,
+            "first_stable_confirmation_s": 0.70035028,
+            "captured": true,
+            "resume_cloud_ns": 1694532869100217029,
+            "pre_window_stable": true
+          },
+          "point_retention": 0.5003362496295698,
+          "valid_point_retention": 0.5003362496295698,
+          "native_complete": true,
+          "receipt_sha256": "498b1e3f4d63c309743ae0393db9d661370452507f09c743087ac881a50e4e9a"
+        },
+        "DENSITY25": {
+          "metrics": {
+            "expected": 432,
+            "matched": 432,
+            "correct": 390,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.10302690579438151
+          },
+          "pre": {
+            "expected": 80,
+            "matched": 80,
+            "correct": 70,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.1134291838457993
+          },
+          "during": {
+            "expected": 246,
+            "matched": 246,
+            "correct": 233,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.09388650222168445
+          },
+          "after": {
+            "expected": 106,
+            "matched": 106,
+            "correct": 87,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.1144213584139026
+          },
+          "mask_first_5s": {
+            "expected": 42,
+            "matched": 42,
+            "correct": 36,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.11861405274861578
+          },
+          "restore_first_5s": {
+            "expected": 26,
+            "matched": 26,
+            "correct": 14,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.15111796933394428
+          },
+          "recovery": {
+            "stable_correct_epochs": 5,
+            "max_reference_gap_s": 0.35,
+            "first_stable_start_s": 0.0,
+            "first_stable_confirmation_s": 0.70035028,
+            "captured": true,
+            "resume_cloud_ns": 1694532869100217029,
+            "pre_window_stable": true
+          },
+          "point_retention": 0.2501705662868073,
+          "valid_point_retention": 0.2501705662868073,
+          "native_complete": true,
+          "receipt_sha256": "bdef5eff55d363c7365601d2131dd8f6bf8c6362ead38eec8d826e68f4090b0e"
+        },
+        "FOV180": {
+          "metrics": {
+            "expected": 432,
+            "matched": 432,
+            "correct": 391,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.10499124211575367
+          },
+          "pre": {
+            "expected": 80,
+            "matched": 80,
+            "correct": 70,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.1134291838457993
+          },
+          "during": {
+            "expected": 246,
+            "matched": 246,
+            "correct": 226,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.09926181477076142
+          },
+          "after": {
+            "expected": 106,
+            "matched": 106,
+            "correct": 95,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.11112188623444826
+          },
+          "mask_first_5s": {
+            "expected": 42,
+            "matched": 42,
+            "correct": 37,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.11893096937509147
+          },
+          "restore_first_5s": {
+            "expected": 26,
+            "matched": 26,
+            "correct": 16,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.1509372415797103
+          },
+          "recovery": {
+            "stable_correct_epochs": 5,
+            "max_reference_gap_s": 0.35,
+            "first_stable_start_s": 0.0,
+            "first_stable_confirmation_s": 0.70035028,
+            "captured": true,
+            "resume_cloud_ns": 1694532869100217029,
+            "pre_window_stable": true
+          },
+          "point_retention": 0.7157148293326868,
+          "valid_point_retention": 0.7157148293326868,
+          "native_complete": true,
+          "receipt_sha256": "1b3a71ee380f6e8979ff56752a00b2873436440e1fb3e72b235890fa161f24a0"
+        },
+        "FOV90": {
+          "metrics": {
+            "expected": 432,
+            "matched": 432,
+            "correct": 353,
+            "danger": 6,
+            "missing": 0,
+            "rmse_m": 0.12630612884128878
+          },
+          "pre": {
+            "expected": 80,
+            "matched": 80,
+            "correct": 70,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.1134291838457993
+          },
+          "during": {
+            "expected": 246,
+            "matched": 246,
+            "correct": 190,
+            "danger": 6,
+            "missing": 0,
+            "rmse_m": 0.13714969906387905
+          },
+          "after": {
+            "expected": 106,
+            "matched": 106,
+            "correct": 93,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.10794979120519453
+          },
+          "mask_first_5s": {
+            "expected": 42,
+            "matched": 42,
+            "correct": 15,
+            "danger": 6,
+            "missing": 0,
+            "rmse_m": 0.2186017329283657
+          },
+          "restore_first_5s": {
+            "expected": 26,
+            "matched": 26,
+            "correct": 16,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.14350311630869608
+          },
+          "recovery": {
+            "stable_correct_epochs": 5,
+            "max_reference_gap_s": 0.35,
+            "first_stable_start_s": 0.0,
+            "first_stable_confirmation_s": 0.70035028,
+            "captured": true,
+            "resume_cloud_ns": 1694532869100217029,
+            "pre_window_stable": true
+          },
+          "point_retention": 0.618649310326248,
+          "valid_point_retention": 0.618649310326248,
+          "native_complete": true,
+          "receipt_sha256": "b3bba1fbbd9388bb6061dffbaf25f1acef44e8a9c6560047423b66f1e8eff008"
+        }
+      }
+    },
+    "S5": {
+      "CI_result_sha256": "7b8c746c4a36f84c7f9d26354ce7527b9bc6442592744b7f748183b7a54d37f4",
+      "control_result_sha256": "51a9a00ff7d72002840a3b4a97693c3d80131d13df46b3ea97416d7000ee9040",
+      "CI_per_epoch_sha256": "8a4e4c32e14cbc73117c530163fa18ab56fcfb3722b7d8e0cf19dbd2856fd952",
+      "control_per_epoch_sha256": "eb5a53018515bfd66fac08a5e555f781d716e7f3906a98a47e5bca26b9803e9a",
+      "profiles": {
+        "CONTROL": {
+          "metrics": {
+            "expected": 432,
+            "matched": 431,
+            "correct": 400,
+            "danger": 0,
+            "missing": 1,
+            "rmse_m": 0.10763024738535432
+          },
+          "pre": {
+            "expected": 80,
+            "matched": 80,
+            "correct": 78,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.10763993680651372
+          },
+          "during": {
+            "expected": 246,
+            "matched": 246,
+            "correct": 233,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.10962542853452396
+          },
+          "after": {
+            "expected": 106,
+            "matched": 105,
+            "correct": 89,
+            "danger": 0,
+            "missing": 1,
+            "rmse_m": 0.10279657437948217
+          },
+          "mask_first_5s": {
+            "expected": 42,
+            "matched": 42,
+            "correct": 36,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.13500837607027097
+          },
+          "restore_first_5s": {
+            "expected": 26,
+            "matched": 26,
+            "correct": 10,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.1527352087979965
+          },
+          "recovery": {
+            "stable_correct_epochs": 5,
+            "max_reference_gap_s": 0.35,
+            "first_stable_start_s": 0.0,
+            "first_stable_confirmation_s": 0.70035028,
+            "captured": true,
+            "resume_cloud_ns": 1694532869100217029,
+            "pre_window_stable": true
+          },
+          "point_retention": 1.0,
+          "valid_point_retention": 1.0,
+          "native_complete": true,
+          "receipt_sha256": "84a4c0ee281f1eb23eea86cd5da3f45e404658691f1ac60216d48927b040233e"
+        },
+        "DENSITY50": {
+          "metrics": {
+            "expected": 432,
+            "matched": 431,
+            "correct": 383,
+            "danger": 0,
+            "missing": 1,
+            "rmse_m": 0.11006930275391226
+          },
+          "pre": {
+            "expected": 80,
+            "matched": 80,
+            "correct": 78,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.10763993680651372
+          },
+          "during": {
+            "expected": 246,
+            "matched": 246,
+            "correct": 217,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.11361977810925523
+          },
+          "after": {
+            "expected": 106,
+            "matched": 105,
+            "correct": 88,
+            "danger": 0,
+            "missing": 1,
+            "rmse_m": 0.10323524679645531
+          },
+          "mask_first_5s": {
+            "expected": 42,
+            "matched": 42,
+            "correct": 19,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.1548750694163196
+          },
+          "restore_first_5s": {
+            "expected": 26,
+            "matched": 26,
+            "correct": 9,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.1534518962281767
+          },
+          "recovery": {
+            "stable_correct_epochs": 5,
+            "max_reference_gap_s": 0.35,
+            "first_stable_start_s": 0.0,
+            "first_stable_confirmation_s": 0.70035028,
+            "captured": true,
+            "resume_cloud_ns": 1694532869100217029,
+            "pre_window_stable": true
+          },
+          "point_retention": 0.5003362496295698,
+          "valid_point_retention": 0.5003362496295698,
+          "native_complete": true,
+          "receipt_sha256": "f82e9482620ebfdf6eb2b91f0be72c4f8b5c5504711e3018bd27421e6fb886b5"
+        },
+        "DENSITY25": {
+          "metrics": {
+            "expected": 432,
+            "matched": 431,
+            "correct": 370,
+            "danger": 0,
+            "missing": 1,
+            "rmse_m": 0.11448175438509917
+          },
+          "pre": {
+            "expected": 80,
+            "matched": 80,
+            "correct": 78,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.10763993680651372
+          },
+          "during": {
+            "expected": 246,
+            "matched": 246,
+            "correct": 204,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.12110042576165361
+          },
+          "after": {
+            "expected": 106,
+            "matched": 105,
+            "correct": 88,
+            "danger": 0,
+            "missing": 1,
+            "rmse_m": 0.10300908709079132
+          },
+          "mask_first_5s": {
+            "expected": 42,
+            "matched": 42,
+            "correct": 8,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.17369972463626812
+          },
+          "restore_first_5s": {
+            "expected": 26,
+            "matched": 26,
+            "correct": 9,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.1528892618606503
+          },
+          "recovery": {
+            "stable_correct_epochs": 5,
+            "max_reference_gap_s": 0.35,
+            "first_stable_start_s": 0.0,
+            "first_stable_confirmation_s": 0.70035028,
+            "captured": true,
+            "resume_cloud_ns": 1694532869100217029,
+            "pre_window_stable": true
+          },
+          "point_retention": 0.2501705662868073,
+          "valid_point_retention": 0.2501705662868073,
+          "native_complete": true,
+          "receipt_sha256": "3c47e31c4d0292ad8c65c89cd8a46c943f56931297fc1c3f7d534b80dca3f042"
+        },
+        "FOV180": {
+          "metrics": {
+            "expected": 432,
+            "matched": 431,
+            "correct": 372,
+            "danger": 0,
+            "missing": 1,
+            "rmse_m": 0.11296668015444948
+          },
+          "pre": {
+            "expected": 80,
+            "matched": 80,
+            "correct": 78,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.10763993680651372
+          },
+          "during": {
+            "expected": 246,
+            "matched": 246,
+            "correct": 205,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.1186463472612429
+          },
+          "after": {
+            "expected": 106,
+            "matched": 105,
+            "correct": 89,
+            "danger": 0,
+            "missing": 1,
+            "rmse_m": 0.10283386227696575
+          },
+          "mask_first_5s": {
+            "expected": 42,
+            "matched": 42,
+            "correct": 16,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.1743461558195763
+          },
+          "restore_first_5s": {
+            "expected": 26,
+            "matched": 26,
+            "correct": 10,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.15282370465989367
+          },
+          "recovery": {
+            "stable_correct_epochs": 5,
+            "max_reference_gap_s": 0.35,
+            "first_stable_start_s": 0.0,
+            "first_stable_confirmation_s": 0.70035028,
+            "captured": true,
+            "resume_cloud_ns": 1694532869100217029,
+            "pre_window_stable": true
+          },
+          "point_retention": 0.7157148293326868,
+          "valid_point_retention": 0.7157148293326868,
+          "native_complete": true,
+          "receipt_sha256": "910878adf19e39fd1a8565d8a83656743abaa65eac7702b69eff44b982f41484"
+        },
+        "FOV90": {
+          "metrics": {
+            "expected": 432,
+            "matched": 431,
+            "correct": 358,
+            "danger": 13,
+            "missing": 1,
+            "rmse_m": 0.13420415973518282
+          },
+          "pre": {
+            "expected": 80,
+            "matched": 80,
+            "correct": 78,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.10763993680651372
+          },
+          "during": {
+            "expected": 246,
+            "matched": 246,
+            "correct": 192,
+            "danger": 13,
+            "missing": 0,
+            "rmse_m": 0.1522690214985193
+          },
+          "after": {
+            "expected": 106,
+            "matched": 105,
+            "correct": 88,
+            "danger": 0,
+            "missing": 1,
+            "rmse_m": 0.10383169807933991
+          },
+          "mask_first_5s": {
+            "expected": 42,
+            "matched": 42,
+            "correct": 18,
+            "danger": 11,
+            "missing": 0,
+            "rmse_m": 0.24958769750857435
+          },
+          "restore_first_5s": {
+            "expected": 26,
+            "matched": 26,
+            "correct": 9,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.15553559874245115
+          },
+          "recovery": {
+            "stable_correct_epochs": 5,
+            "max_reference_gap_s": 0.35,
+            "first_stable_start_s": 4.800507035,
+            "first_stable_confirmation_s": 5.40005467,
+            "captured": true,
+            "resume_cloud_ns": 1694532869100217029,
+            "pre_window_stable": true
+          },
+          "point_retention": 0.618649310326248,
+          "valid_point_retention": 0.618649310326248,
+          "native_complete": true,
+          "receipt_sha256": "ed3f6fececd66ceeadf11ef59dbd09e1fc79d7325f176e28821ee79ed410b2de"
+        }
+      }
+    }
+  },
+  "cross_method_input": {
+    "CONTROL": {
+      "inclusive_postseed_clouds": 433,
+      "all_columns_exact": true,
+      "canonical_shared_witness_sha256": "a0a0063061dd156ba455e4ec460288197796ad61660e2c36ddbe69957d1698b3",
+      "source_sha256": {
+        "S1": "e99b850592e3e0e5a97cccaed323ff101adec5a0701d33638cc6e16729b0e014",
+        "S4": "7655bff8e869a575984d83d42c079f2fe1ef4d76961af58631f07883ed546bd9",
+        "S5": "7655bff8e869a575984d83d42c079f2fe1ef4d76961af58631f07883ed546bd9"
+      }
+    },
+    "DENSITY50": {
+      "inclusive_postseed_clouds": 433,
+      "all_columns_exact": true,
+      "canonical_shared_witness_sha256": "18de8b23f89345b2007c755f525dfc419d76f439613140092a24c670b0842a1a",
+      "source_sha256": {
+        "S1": "b4783d47ab07b4884244bc2ab66421e6c77d464a9e29660c6617611c1b84da96",
+        "S4": "3b8ded0bfaa22cfda8ff9469528fdfcc45429b2f62deb45a77c0eab4da4923a7",
+        "S5": "3b8ded0bfaa22cfda8ff9469528fdfcc45429b2f62deb45a77c0eab4da4923a7"
+      }
+    },
+    "DENSITY25": {
+      "inclusive_postseed_clouds": 433,
+      "all_columns_exact": true,
+      "canonical_shared_witness_sha256": "b7c99c436f29595d840a57bdd4324aa69c6bf107aed393aed97e8bf551043090",
+      "source_sha256": {
+        "S1": "ea148e248858b77f0ab290002a380df7e298e5c1868bec07e2343b0ead31f71e",
+        "S4": "5958b469cbd09dc8d25a0aae647ef7d7c376f344250a77d78939bf3df12957fe",
+        "S5": "5958b469cbd09dc8d25a0aae647ef7d7c376f344250a77d78939bf3df12957fe"
+      }
+    },
+    "FOV180": {
+      "inclusive_postseed_clouds": 433,
+      "all_columns_exact": true,
+      "canonical_shared_witness_sha256": "a1f4f6bbb9b86e53eb210883fddcea4d21813938284de4b8dbbe34e682a9ea11",
+      "source_sha256": {
+        "S1": "07effadfdd62fafc3b6a4695426322642d0fc109d230411e3e61e80c0442cfd8",
+        "S4": "72f38e8578dc743799b7a302fc5c520010088f79cd3eb1104701968d80ee7e08",
+        "S5": "72f38e8578dc743799b7a302fc5c520010088f79cd3eb1104701968d80ee7e08"
+      }
+    },
+    "FOV90": {
+      "inclusive_postseed_clouds": 433,
+      "all_columns_exact": true,
+      "canonical_shared_witness_sha256": "50d2dbf264e7047d79b6ed9ac129f950eed86f128f5152b495d0438f49ba8d72",
+      "source_sha256": {
+        "S1": "f5784d1855641b66adaf9df07ef7c5a5062eebefd818678e28aa4830c98e3aee",
+        "S4": "13958b25061f3745d8c1830a1df7a4b2a21999030bc3984086d65171a72f6222",
+        "S5": "13958b25061f3745d8c1830a1df7a4b2a21999030bc3984086d65171a72f6222"
+      }
+    }
+  }
+}

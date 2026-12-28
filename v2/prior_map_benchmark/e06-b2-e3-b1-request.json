@@ -1,0 +1,26 @@
+{
+  "stage": "E06-B2-E3-B1",
+  "parent_runs": [
+    52289996462,
+    52289996428,
+    52289996393
+  ],
+  "datasets": [
+    "D03",
+    "D04"
+  ],
+  "profiles": {
+    "FULL": "original binary XYZ PCD unchanged",
+    "GRID75": "retain core plus fixed 75% hash threshold of unprotected XY tiles",
+    "GRID50": "retain core plus fixed 50% hash threshold",
+    "GRID25": "retain core plus fixed 25% hash threshold",
+    "CORE_ONLY": "only tiles intersecting seed-centered core disk"
+  },
+  "tile_size_xy_m": 8,
+  "protected_seed_core_disk_radius_m": 8,
+  "policy": "map generation from frozen original geometry plus initial seed XY only, no reference/tape available in generator working directory; exact original point subsets (no voxelization or coordinate modification), all profiles nested and read-only; independent verifier recreates mask, validates indices and records SHA",
+  "coverage": "reference-conditioned nearest-point support at 0.25/0.5/1.0m, relative to FULL support; source scan deterministic first point per 0.30m local voxel then capped 2048 in original index order; header pose rigid and reference point-time interpolated with <=350ms bracket and no extrapolation, report available sample fraction; same sample for every map; inclusive seed and postseed separately; 1108/432 strict postseed frames",
+  "scope": "geometric map coverage qualification only, not native replay or visibility ground truth; unprotected tile target is not global point fraction or true overlap; potential fully-covered/identical profiles retained and flagged; follow-up native conversion + localization only on admitted immutable map subsets; no reference in native runtime",
+  "formal_accuracy": false,
+  "promotion": false
+}
