@@ -1,0 +1,751 @@
+{
+  "stage": "E06-B2-E2-B",
+  "scoring_revision": "R1",
+  "defect": "angle_deg variable overwrote gap_start_ns in E2B segment partition. Full metrics, post metrics, capture/recovery time and per-epoch labels unaffected. Corrected pre/planned/retained and pre-gap stability. Original CI score artifacts retained but superseded for affected fields.",
+  "methods": {
+    "S1": {
+      "original_result_sha256": "07e732d1c1ad058471e6ba5d1aecb6172a7555a9d2e6870440ab5326c4080352",
+      "corrected_result_sha256": "2aa330fbe0d239c6744ec0efdea03bd33df37a4dfe301ffd341e5a78af5c6548",
+      "corrected_per_epoch_sha256": "d6c7dbf3f0516d2bdc735ee0012691b4f3caada35260a723d8da763a6ced8a6c",
+      "original_per_epoch_sha256": "8050dfefec818ed44217ef6379e83a3b128ee93ecbc4e45c13ee6cebf67b8550",
+      "profiles": {
+        "CONTROL": {
+          "metrics": {
+            "expected": 432,
+            "matched": 430,
+            "correct": 388,
+            "danger": 2,
+            "missing": 2,
+            "rmse_m": 0.08830984919461075
+          },
+          "pre_gap": {
+            "expected": 165,
+            "matched": 164,
+            "correct": 158,
+            "danger": 0,
+            "missing": 1,
+            "rmse_m": 0.07239291735396845
+          },
+          "planned_gap": {
+            "expected": 0,
+            "matched": 0,
+            "correct": 0,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": null
+          },
+          "retained_metrics": {
+            "expected": 432,
+            "matched": 430,
+            "correct": 388,
+            "danger": 2,
+            "missing": 2,
+            "rmse_m": 0.08830984919461075
+          },
+          "post_gap": {
+            "expected": 267,
+            "matched": 266,
+            "correct": 230,
+            "danger": 2,
+            "missing": 1,
+            "rmse_m": 0.0968280821799117
+          },
+          "recovery": {
+            "stable_correct_epochs": 5,
+            "max_reference_gap_s": 0.35,
+            "first_stable_start_s": 0.399879269,
+            "first_stable_confirmation_s": 0.799990975,
+            "captured": true,
+            "resume_cloud_ns": 1694532849100104750,
+            "planned_end_to_resume_s": 0.000265567,
+            "pre_gap_stable_last_5s": true,
+            "last_pre_gap_reference_correct": true,
+            "control_virtual_gap": true
+          },
+          "diagnostics": {
+            "native_complete": true,
+            "native_returncode": null,
+            "receipt_sha256": "af458cdee1e3d5301f49b7e7d64259ebb9d40b994308f1232d3cef4d68aa0c4d"
+          }
+        },
+        "GAP2": {
+          "metrics": {
+            "expected": 432,
+            "matched": 414,
+            "correct": 375,
+            "danger": 2,
+            "missing": 18,
+            "rmse_m": 0.08717422570955533
+          },
+          "pre_gap": {
+            "expected": 165,
+            "matched": 165,
+            "correct": 159,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.07275051475907998
+          },
+          "planned_gap": {
+            "expected": 16,
+            "matched": 0,
+            "correct": 0,
+            "danger": 0,
+            "missing": 16,
+            "rmse_m": null
+          },
+          "retained_metrics": {
+            "expected": 416,
+            "matched": 414,
+            "correct": 375,
+            "danger": 2,
+            "missing": 2,
+            "rmse_m": 0.08717422570955533
+          },
+          "post_gap": {
+            "expected": 251,
+            "matched": 249,
+            "correct": 216,
+            "danger": 2,
+            "missing": 2,
+            "rmse_m": 0.09553997711159862
+          },
+          "recovery": {
+            "stable_correct_epochs": 5,
+            "max_reference_gap_s": 0.35,
+            "first_stable_start_s": 0.0,
+            "first_stable_confirmation_s": 0.400546852,
+            "captured": true,
+            "resume_cloud_ns": 1694532851099920104,
+            "planned_end_to_resume_s": 8.0921e-05,
+            "pre_gap_stable_last_5s": true,
+            "last_pre_gap_reference_correct": true,
+            "control_virtual_gap": false
+          },
+          "diagnostics": {
+            "native_complete": true,
+            "native_returncode": null,
+            "receipt_sha256": "ea4e01a6fbede16d89c4bf9bc6c146afd089a4fdca73a4b3b83c105118548896"
+          }
+        },
+        "GAP5": {
+          "metrics": {
+            "expected": 432,
+            "matched": 389,
+            "correct": 352,
+            "danger": 2,
+            "missing": 43,
+            "rmse_m": 0.08902149862477887
+          },
+          "pre_gap": {
+            "expected": 165,
+            "matched": 165,
+            "correct": 159,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.07267231734645782
+          },
+          "planned_gap": {
+            "expected": 41,
+            "matched": 0,
+            "correct": 0,
+            "danger": 0,
+            "missing": 41,
+            "rmse_m": null
+          },
+          "retained_metrics": {
+            "expected": 391,
+            "matched": 389,
+            "correct": 352,
+            "danger": 2,
+            "missing": 2,
+            "rmse_m": 0.08902149862477887
+          },
+          "post_gap": {
+            "expected": 226,
+            "matched": 224,
+            "correct": 193,
+            "danger": 2,
+            "missing": 2,
+            "rmse_m": 0.09935840934433991
+          },
+          "recovery": {
+            "stable_correct_epochs": 5,
+            "max_reference_gap_s": 0.35,
+            "first_stable_start_s": 0.0,
+            "first_stable_confirmation_s": 0.400006779,
+            "captured": true,
+            "resume_cloud_ns": 1694532854300158961,
+            "planned_end_to_resume_s": 0.200319778,
+            "pre_gap_stable_last_5s": true,
+            "last_pre_gap_reference_correct": true,
+            "control_virtual_gap": false
+          },
+          "diagnostics": {
+            "native_complete": true,
+            "native_returncode": null,
+            "receipt_sha256": "4a091d0f48d2f33ac05e33be7c61f1ecd11e7454f5c417813c464e868b079f3a"
+          }
+        },
+        "GAP10": {
+          "metrics": {
+            "expected": 432,
+            "matched": 349,
+            "correct": 319,
+            "danger": 2,
+            "missing": 83,
+            "rmse_m": 0.08922516992295763
+          },
+          "pre_gap": {
+            "expected": 165,
+            "matched": 164,
+            "correct": 158,
+            "danger": 0,
+            "missing": 1,
+            "rmse_m": 0.07239291735396845
+          },
+          "planned_gap": {
+            "expected": 80,
+            "matched": 0,
+            "correct": 0,
+            "danger": 0,
+            "missing": 80,
+            "rmse_m": null
+          },
+          "retained_metrics": {
+            "expected": 352,
+            "matched": 349,
+            "correct": 319,
+            "danger": 2,
+            "missing": 3,
+            "rmse_m": 0.08922516992295763
+          },
+          "post_gap": {
+            "expected": 187,
+            "matched": 185,
+            "correct": 161,
+            "danger": 2,
+            "missing": 2,
+            "rmse_m": 0.10184657898858425
+          },
+          "recovery": {
+            "stable_correct_epochs": 5,
+            "max_reference_gap_s": 0.35,
+            "first_stable_start_s": 0.0,
+            "first_stable_confirmation_s": 0.399963378,
+            "captured": true,
+            "resume_cloud_ns": 1694532859100472223,
+            "planned_end_to_resume_s": 0.00063304,
+            "pre_gap_stable_last_5s": true,
+            "last_pre_gap_reference_correct": true,
+            "control_virtual_gap": false
+          },
+          "diagnostics": {
+            "native_complete": true,
+            "native_returncode": null,
+            "receipt_sha256": "6c34c250eced04eec623753f69c9ebce3de74e0c99bf392303a7def3fa2ca3c1"
+          }
+        }
+      }
+    },
+    "S4": {
+      "original_result_sha256": "dce75db89841889d3efef01f01cc892653ebfc96faef67b52e98c19e0f256e2b",
+      "corrected_result_sha256": "10556187d92e35d1edc6d44ab4d8502c3381cdcf9ce98e9f38c2630fe637b63c",
+      "corrected_per_epoch_sha256": "7a2c245f2c6dad2137bd9717736be6e95174f58d836c2b03e4b049b4f9d60c9c",
+      "original_per_epoch_sha256": "ce3391245ba8078333292e9ae6a7296031b8f031c064f6eaf22dcd3406bed406",
+      "profiles": {
+        "CONTROL": {
+          "metrics": {
+            "expected": 432,
+            "matched": 432,
+            "correct": 394,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.09913997707500466
+          },
+          "pre_gap": {
+            "expected": 165,
+            "matched": 165,
+            "correct": 150,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.10347828427777525
+          },
+          "planned_gap": {
+            "expected": 0,
+            "matched": 0,
+            "correct": 0,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": null
+          },
+          "retained_metrics": {
+            "expected": 432,
+            "matched": 432,
+            "correct": 394,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.09913997707500466
+          },
+          "post_gap": {
+            "expected": 267,
+            "matched": 267,
+            "correct": 244,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.0963614045424074
+          },
+          "recovery": {
+            "stable_correct_epochs": 5,
+            "max_reference_gap_s": 0.35,
+            "first_stable_start_s": 0.0,
+            "first_stable_confirmation_s": 0.499813184,
+            "captured": true,
+            "resume_cloud_ns": 1694532849100104750,
+            "planned_end_to_resume_s": 0.000265567,
+            "pre_gap_stable_last_5s": true,
+            "last_pre_gap_reference_correct": true,
+            "control_virtual_gap": true
+          },
+          "diagnostics": {
+            "native_complete": true,
+            "native_returncode": 0,
+            "receipt_sha256": "2bb6995ee857180bc8141ad468f7f0f9cd05a544507d24bca2d73c858f076b40"
+          }
+        },
+        "GAP2": {
+          "metrics": {
+            "expected": 432,
+            "matched": 416,
+            "correct": 150,
+            "danger": 251,
+            "missing": 16,
+            "rmse_m": 23.719913233471612
+          },
+          "pre_gap": {
+            "expected": 165,
+            "matched": 165,
+            "correct": 150,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.10347828427777525
+          },
+          "planned_gap": {
+            "expected": 16,
+            "matched": 0,
+            "correct": 0,
+            "danger": 0,
+            "missing": 16,
+            "rmse_m": null
+          },
+          "retained_metrics": {
+            "expected": 416,
+            "matched": 416,
+            "correct": 150,
+            "danger": 251,
+            "missing": 0,
+            "rmse_m": 23.719913233471612
+          },
+          "post_gap": {
+            "expected": 251,
+            "matched": 251,
+            "correct": 0,
+            "danger": 251,
+            "missing": 0,
+            "rmse_m": 30.536640866159935
+          },
+          "recovery": {
+            "stable_correct_epochs": 5,
+            "max_reference_gap_s": 0.35,
+            "first_stable_start_s": null,
+            "first_stable_confirmation_s": null,
+            "captured": false,
+            "resume_cloud_ns": 1694532851099920104,
+            "planned_end_to_resume_s": 8.0921e-05,
+            "pre_gap_stable_last_5s": true,
+            "last_pre_gap_reference_correct": true,
+            "control_virtual_gap": false
+          },
+          "diagnostics": {
+            "native_complete": true,
+            "native_returncode": 0,
+            "receipt_sha256": "0b10f4835141b405a741594e6742b644e6835564ff69ecfd28e81450d9db400a"
+          }
+        },
+        "GAP5": {
+          "metrics": {
+            "expected": 432,
+            "matched": 391,
+            "correct": 243,
+            "danger": 118,
+            "missing": 41,
+            "rmse_m": 3.924865226273988
+          },
+          "pre_gap": {
+            "expected": 165,
+            "matched": 165,
+            "correct": 150,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.10347828427777525
+          },
+          "planned_gap": {
+            "expected": 41,
+            "matched": 0,
+            "correct": 0,
+            "danger": 0,
+            "missing": 41,
+            "rmse_m": null
+          },
+          "retained_metrics": {
+            "expected": 391,
+            "matched": 391,
+            "correct": 243,
+            "danger": 118,
+            "missing": 0,
+            "rmse_m": 3.924865226273988
+          },
+          "post_gap": {
+            "expected": 226,
+            "matched": 226,
+            "correct": 93,
+            "danger": 118,
+            "missing": 0,
+            "rmse_m": 5.161729033365539
+          },
+          "recovery": {
+            "stable_correct_epochs": 5,
+            "max_reference_gap_s": 0.35,
+            "first_stable_start_s": 14.699912626,
+            "first_stable_confirmation_s": 15.300476458,
+            "captured": true,
+            "resume_cloud_ns": 1694532854300158961,
+            "planned_end_to_resume_s": 0.200319778,
+            "pre_gap_stable_last_5s": true,
+            "last_pre_gap_reference_correct": true,
+            "control_virtual_gap": false
+          },
+          "diagnostics": {
+            "native_complete": true,
+            "native_returncode": 0,
+            "receipt_sha256": "59c11b8711acf3cfddd026d36af0a8c7d13d84fa28ae0f22d86a562f62aa2df2"
+          }
+        },
+        "GAP10": {
+          "metrics": {
+            "expected": 432,
+            "matched": 352,
+            "correct": 305,
+            "danger": 14,
+            "missing": 80,
+            "rmse_m": 2.028514188482084
+          },
+          "pre_gap": {
+            "expected": 165,
+            "matched": 165,
+            "correct": 150,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.10347828427777525
+          },
+          "planned_gap": {
+            "expected": 80,
+            "matched": 0,
+            "correct": 0,
+            "danger": 0,
+            "missing": 80,
+            "rmse_m": null
+          },
+          "retained_metrics": {
+            "expected": 352,
+            "matched": 352,
+            "correct": 305,
+            "danger": 14,
+            "missing": 0,
+            "rmse_m": 2.028514188482084
+          },
+          "post_gap": {
+            "expected": 187,
+            "matched": 187,
+            "correct": 155,
+            "danger": 14,
+            "missing": 0,
+            "rmse_m": 2.78140059599882
+          },
+          "recovery": {
+            "stable_correct_epochs": 5,
+            "max_reference_gap_s": 0.35,
+            "first_stable_start_s": 1.59978419,
+            "first_stable_confirmation_s": 1.999610631,
+            "captured": true,
+            "resume_cloud_ns": 1694532859100472223,
+            "planned_end_to_resume_s": 0.00063304,
+            "pre_gap_stable_last_5s": true,
+            "last_pre_gap_reference_correct": true,
+            "control_virtual_gap": false
+          },
+          "diagnostics": {
+            "native_complete": true,
+            "native_returncode": 0,
+            "receipt_sha256": "6e31b59760f37e0ce3d4288be63e6524a89d1ca0542657c8eaafa108e227e80b"
+          }
+        }
+      }
+    },
+    "S5": {
+      "original_result_sha256": "9afd1b9988ba1fcf1a2ec58127651685ce1b855b537115733d6987f4c0d9553d",
+      "corrected_result_sha256": "22488d0784a0c3ee9762023f192bbfa37c7475686e637db4aedbc4e5672da9aa",
+      "corrected_per_epoch_sha256": "3c75508a1dd403e18f56140905ba7e275b8f88ffdeb79c3be744aa2b236bbf53",
+      "original_per_epoch_sha256": "0bfd9f22faef303e2e9f33a3bf5f04d69fa491f0303c4dceab6d12c7228bf835",
+      "profiles": {
+        "CONTROL": {
+          "metrics": {
+            "expected": 432,
+            "matched": 431,
+            "correct": 400,
+            "danger": 0,
+            "missing": 1,
+            "rmse_m": 0.10763024738535432
+          },
+          "pre_gap": {
+            "expected": 165,
+            "matched": 165,
+            "correct": 157,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.11667252217116314
+          },
+          "planned_gap": {
+            "expected": 0,
+            "matched": 0,
+            "correct": 0,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": null
+          },
+          "retained_metrics": {
+            "expected": 432,
+            "matched": 431,
+            "correct": 400,
+            "danger": 0,
+            "missing": 1,
+            "rmse_m": 0.10763024738535432
+          },
+          "post_gap": {
+            "expected": 267,
+            "matched": 266,
+            "correct": 243,
+            "danger": 0,
+            "missing": 1,
+            "rmse_m": 0.10161777232847449
+          },
+          "recovery": {
+            "stable_correct_epochs": 5,
+            "max_reference_gap_s": 0.35,
+            "first_stable_start_s": 0.0,
+            "first_stable_confirmation_s": 0.499813184,
+            "captured": true,
+            "resume_cloud_ns": 1694532849100104750,
+            "planned_end_to_resume_s": 0.000265567,
+            "pre_gap_stable_last_5s": true,
+            "last_pre_gap_reference_correct": true,
+            "control_virtual_gap": true
+          },
+          "diagnostics": {
+            "native_complete": true,
+            "native_returncode": 0,
+            "receipt_sha256": "d882b69508114009dfff10d1844fb2dbe815bec33a9c1cb39e3e6840bcbeacb4"
+          }
+        },
+        "GAP2": {
+          "metrics": {
+            "expected": 432,
+            "matched": 415,
+            "correct": 382,
+            "danger": 0,
+            "missing": 17,
+            "rmse_m": 0.1083577651277349
+          },
+          "pre_gap": {
+            "expected": 165,
+            "matched": 165,
+            "correct": 157,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.11667252217116314
+          },
+          "planned_gap": {
+            "expected": 16,
+            "matched": 0,
+            "correct": 0,
+            "danger": 0,
+            "missing": 16,
+            "rmse_m": null
+          },
+          "retained_metrics": {
+            "expected": 416,
+            "matched": 415,
+            "correct": 382,
+            "danger": 0,
+            "missing": 1,
+            "rmse_m": 0.1083577651277349
+          },
+          "post_gap": {
+            "expected": 251,
+            "matched": 250,
+            "correct": 225,
+            "danger": 0,
+            "missing": 1,
+            "rmse_m": 0.10250120796223455
+          },
+          "recovery": {
+            "stable_correct_epochs": 5,
+            "max_reference_gap_s": 0.35,
+            "first_stable_start_s": 0.0,
+            "first_stable_confirmation_s": 0.400546852,
+            "captured": true,
+            "resume_cloud_ns": 1694532851099920104,
+            "planned_end_to_resume_s": 8.0921e-05,
+            "pre_gap_stable_last_5s": true,
+            "last_pre_gap_reference_correct": true,
+            "control_virtual_gap": false
+          },
+          "diagnostics": {
+            "native_complete": true,
+            "native_returncode": 0,
+            "receipt_sha256": "a59e5354a76161ce08fd1a42023f875e0935f5517a80a15cb0457e1f38694afa"
+          }
+        },
+        "GAP5": {
+          "metrics": {
+            "expected": 432,
+            "matched": 390,
+            "correct": 328,
+            "danger": 29,
+            "missing": 42,
+            "rmse_m": 0.6941307101885198
+          },
+          "pre_gap": {
+            "expected": 165,
+            "matched": 165,
+            "correct": 157,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.11667252217116314
+          },
+          "planned_gap": {
+            "expected": 41,
+            "matched": 0,
+            "correct": 0,
+            "danger": 0,
+            "missing": 41,
+            "rmse_m": null
+          },
+          "retained_metrics": {
+            "expected": 391,
+            "matched": 390,
+            "correct": 328,
+            "danger": 29,
+            "missing": 1,
+            "rmse_m": 0.6941307101885198
+          },
+          "post_gap": {
+            "expected": 226,
+            "matched": 225,
+            "correct": 171,
+            "danger": 29,
+            "missing": 1,
+            "rmse_m": 0.9083874453032951
+          },
+          "recovery": {
+            "stable_correct_epochs": 5,
+            "max_reference_gap_s": 0.35,
+            "first_stable_start_s": 3.900055978,
+            "first_stable_confirmation_s": 4.39989449,
+            "captured": true,
+            "resume_cloud_ns": 1694532854300158961,
+            "planned_end_to_resume_s": 0.200319778,
+            "pre_gap_stable_last_5s": true,
+            "last_pre_gap_reference_correct": true,
+            "control_virtual_gap": false
+          },
+          "diagnostics": {
+            "native_complete": true,
+            "native_returncode": 0,
+            "receipt_sha256": "95cc22f720c903a1bf89ac3182e9d0089404bf79b56bd68dd5286cfe6b3ec9ff"
+          }
+        },
+        "GAP10": {
+          "metrics": {
+            "expected": 432,
+            "matched": 215,
+            "correct": 157,
+            "danger": 50,
+            "missing": 217,
+            "rmse_m": 19.837226254494425
+          },
+          "pre_gap": {
+            "expected": 165,
+            "matched": 165,
+            "correct": 157,
+            "danger": 0,
+            "missing": 0,
+            "rmse_m": 0.11667252217116314
+          },
+          "planned_gap": {
+            "expected": 80,
+            "matched": 0,
+            "correct": 0,
+            "danger": 0,
+            "missing": 80,
+            "rmse_m": null
+          },
+          "retained_metrics": {
+            "expected": 352,
+            "matched": 215,
+            "correct": 157,
+            "danger": 50,
+            "missing": 137,
+            "rmse_m": 19.837226254494425
+          },
+          "post_gap": {
+            "expected": 187,
+            "matched": 50,
+            "correct": 0,
+            "danger": 50,
+            "missing": 137,
+            "rmse_m": 41.13480186355702
+          },
+          "recovery": {
+            "stable_correct_epochs": 5,
+            "max_reference_gap_s": 0.35,
+            "first_stable_start_s": null,
+            "first_stable_confirmation_s": null,
+            "captured": false,
+            "resume_cloud_ns": 1694532859100472223,
+            "planned_end_to_resume_s": 0.00063304,
+            "pre_gap_stable_last_5s": true,
+            "last_pre_gap_reference_correct": true,
+            "control_virtual_gap": false
+          },
+          "diagnostics": {
+            "native_complete": false,
+            "native_returncode": 1,
+            "receipt_sha256": "b544ab14e22cb5a42982f499b4188f4e9f45a97849cb761f63b83c94d06d8f51"
+          }
+        }
+      }
+    }
+  },
+  "native_failure": {
+    "method": "S5",
+    "profile": "GAP10",
+    "returncode": 1,
+    "lost_stamp_ns": 1694532864700138874,
+    "seed_stamp_ns": 1694532829099839183,
+    "seconds_from_seed": 35.600299691,
+    "seconds_from_resumed_cloud": 5.599666651,
+    "log_last_line": "error: the localization is LOST at frame 1694532864.700138874 s (see the log); replay stopped",
+    "receipt_sha256": "b544ab14e22cb5a42982f499b4188f4e9f45a97849cb761f63b83c94d06d8f51",
+    "log_sha256": "b92f3e9b2b30c2f8eb7f2e3fe069ab168d261ec34e183da1d91c50599960993c"
+  }
+}

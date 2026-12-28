@@ -95,7 +95,7 @@ def main(ds):
         c=csv.writer(f);c.writerow(['stamp_ns','bag_ns','normalized_ns','min_offset_ns','max_offset_ns','raw_points','converted_points','bin_sha256']);c.writerows(inventory)
     r.update(cloud_inventory_sha256=sha(ev/'cloud-inventory.csv'),num_frames=len(inventory),imu_rows_raw=imu,num_imu=nimu,
              seed_to_first_point_offset_ns=inventory[0][2]-s['stamp_ns'],meta_sha256=sha(dsout/'meta.json'),imu_sha256=sha(dsout/'imu.csv'))
-    if gap.active:r.update(stage='E06-B2-E2-B-S5',scan_gap=gap.finish())
+    if gap.active:r.update(stage=gap.stage+'-S5',scan_gap=gap.finish())
     write(ev/'receipt.json',r)
     native=ev/'native';native.mkdir()
     cmd=[str(exe),'--data',str(dsout),'--config',str(cfg),'--map',str(mp),'--out',str(native),

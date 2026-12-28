@@ -1,0 +1,50 @@
+{
+  "stage": "E06-B2-E2-C",
+  "parent_runs": [
+    52284033659,
+    52284033691,
+    52284033665
+  ],
+  "score_only_correction": "E06-B2-E2-B-R1 historical artifacts, 3 independent jobs; no native replay",
+  "dataset": "D04",
+  "methods": [
+    "S1 NDT causal frozen LIO",
+    "S4 MOLA header-time native offline",
+    "S5 GLIM native offline CPU"
+  ],
+  "profiles": {
+    "CONTROL": {
+      "start_s": 20,
+      "duration_s": 0
+    },
+    "T10_GAP2": {
+      "start_s": 10,
+      "duration_s": 2
+    },
+    "T10_GAP5": {
+      "start_s": 10,
+      "duration_s": 5
+    },
+    "T10_GAP10": {
+      "start_s": 10,
+      "duration_s": 10
+    },
+    "T30_GAP2": {
+      "start_s": 30,
+      "duration_s": 2
+    },
+    "T30_GAP5": {
+      "start_s": 30,
+      "duration_s": 5
+    },
+    "T30_GAP10": {
+      "start_s": 30,
+      "duration_s": 10
+    }
+  },
+  "policy": "fixed two other onset times regardless of behavior; same source tape, maps, original exact seed, IMU and fixed binary/config; frozen S1 LIO TF continues, no reseed; fresh CONTROL per method",
+  "scoring": "strict full expected, gap partition verified, retained expected, pre-gap stability, post-gap full and common, first five correct recovery and fixed 5/10s post-resume diagnostics plus virtual-control comparisons; no GT runtime",
+  "scope": "D04 clip only; onset interaction exploratory, not full outage for S1, no production ranking",
+  "formal_accuracy": false,
+  "promotion": false
+}

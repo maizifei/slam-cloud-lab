@@ -1,0 +1,70 @@
+name: V2 Prior Map E06 B2 E2 B score R1
+run-name: V2 Prior Map · E06-B2-E2-B score-only R1 partition correction
+on:
+  push:
+    branches: [experiment/v2-prior-map-benchmark]
+    paths: ['v2/prior_map_benchmark/e06-b2-e2-c-request.json']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  score_R1:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - method: S1
+            run_id: 52284033659
+          - method: S4
+            run_id: 52284033691
+          - method: S5
+            run_id: 52284033665
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52207020837
+          name: pm-e06-b1-evaluator-D04
+          path: ${{ runner.temp }}/evaluator
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ matrix.run_id }}
+          name: pm-e06-b2-e2-b-${{ matrix.method }}-CONTROL
+          path: ${{ runner.temp }}/native/CONTROL
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ matrix.run_id }}
+          name: pm-e06-b2-e2-b-${{ matrix.method }}-GAP2
+          path: ${{ runner.temp }}/native/GAP2
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ matrix.run_id }}
+          name: pm-e06-b2-e2-b-${{ matrix.method }}-GAP5
+          path: ${{ runner.temp }}/native/GAP5
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ matrix.run_id }}
+          name: pm-e06-b2-e2-b-${{ matrix.method }}-GAP10
+          path: ${{ runner.temp }}/native/GAP10
+      - name: R1 independent historical scoring correction
+        run: |
+          sudo apt-get -qq -o Acquire::Retries=2 update
+          sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy
+          /usr/bin/python3 v2/prior_map_benchmark/test_e06_b2e2b.py
+          /usr/bin/python3 -u v2/prior_map_benchmark/e06_b2e2b_score.py ${{ matrix.method }} "$RUNNER_TEMP/evaluator" "$RUNNER_TEMP/native" "$RUNNER_TEMP/score"
+          /usr/bin/python3 v2/prior_map_benchmark/e06_b2e2b_verify_r1.py ${{ matrix.method }} "$RUNNER_TEMP/score/result.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e06-b2-e2-b-R1-${{ matrix.method }}-score
+          path: ${{ runner.temp }}/score
+          retention-days: 21

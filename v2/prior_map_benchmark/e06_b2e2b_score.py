@@ -7,7 +7,7 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 from e06_b2d2c_audit import read,rows,jsonrows,sha,unique_inventory,valid,error,summarize
 from e06_b2e2a_seed import apply_pose
-from e06_b2e2b_gap import PROFILES,bounds,omitted
+from e06_b2e2b_gap import PROFILES,E2C_PROFILES,FAMILIES,bounds,omitted
 
 def pose_close(x,y):
     return np.linalg.norm(np.asarray(x[:3])-np.asarray(y[:3]))<1e-4 and (Rotation.from_quat(x[3:]).inv()*Rotation.from_quat(y[3:])).magnitude()<1e-4
@@ -38,7 +38,8 @@ def stable(errors,epochs,seed):
     return dict(stable_correct_epochs=5,max_reference_gap_s=.35,first_stable_start_s=(first-seed)/1e9 if first is not None else None,
                 first_stable_confirmation_s=(last-seed)/1e9 if last is not None else None,captured=first is not None)
 
-def main(method,ev,root,out):
+def main(method,ev,root,out,stage="E06-B2-E2-B"):
+    profiles=FAMILIES[stage]
     assert method in ('S1','S4','S5')
     m=read(ev/'manifest.json');mh=sha(ev/'manifest.json')
     assert m['dataset']=='D04' and sha(ev/'reference.csv')==m['reference_sha256'] and sha(ev/'clouds.csv')==m['clouds_sha256']
@@ -49,7 +50,7 @@ def main(method,ev,root,out):
     expected={t:b for t,b in clouds.items() if t>=seed};epochs=sorted(set(refs)&set(expected)-{seed})
     assert len(epochs)==432 and seed in refs
     errors={};details={};lock=None; raw_lock=None; retained_lock=None; splits={}
-    for profile in PROFILES:
+    for profile in profiles:
         p=root/profile;r=read(p/'receipt.json');s=read(p/'source-seed.json');z=read(p/'seed-intervention.json')
         assert sha(p/'source-seed.json')==m['seed_sha256']==r['seed_sha256']==z['source_seed_sha256']
         assert r['dataset']==m['dataset']==s['dataset'] and s['frame']=='map' and s['base_frame']=='livox_frame'
@@ -61,7 +62,7 @@ def main(method,ev,root,out):
         assert z['map_translation_m']==[0.,0.,0.] and z['map_yaw_deg']==0
         assert r['map_unchanged']
         g=read(p/'gap-intervention.json');a,b=bounds(seed,profile)
-        assert r['scan_gap']==g and g['profile']==profile and g['seed_stamp_ns']==seed and (g['gap_start_ns'],g['gap_end_ns'])==(a,b)
+        assert r['scan_gap']==g and g['stage']==stage and g['profile']==profile and g['seed_stamp_ns']==seed and (g['gap_start_ns'],g['gap_end_ns'])==(a,b)
         assert not g['formal_accuracy'] and not g['promotion']
         witness=rows(p/'gap-cloud-witness.csv')
         assert sha(p/'gap-cloud-witness.csv')==g['cloud_witness_sha256']
@@ -148,10 +149,14 @@ def main(method,ev,root,out):
         e={}
         for t in epochs:
             if t not in est:continue
-            v,meta=est[t];k=error(v,refs[t]);d=k['xyz_m'];a=k['angle_deg']
-            k['class']='correct' if d<=.15 and a<=2 else ('danger' if d>.30 or a>5 else 'intermediate')
+            v,meta=est[t];k=error(v,refs[t]);d=k['xyz_m'];angle=k['angle_deg']
+            k['class']='correct' if d<=.15 and angle<=2 else ('danger' if d>.30 or angle>5 else 'intermediate')
             k.update(meta);e[t]=k
         pre=[t for t in epochs if t<a];planned=[t for t in epochs if a<=t<b];post=[t for t in epochs if t>=b]
+        # Partition disjointness and exact expected reference population: prevents a
+        # pose error variable from ever silently corrupting a gap interval.
+        assert pre+planned+post==epochs and set(planned)=={t for t in epochs if omitted(t,seed,profile)}
+        assert pre and post and len(pre)+len(post)==len(epochs)-len(planned)
         resume=min(t for t in retained if t>=b)
         recovery=stable(e,post,resume)
         recovery.update(resume_cloud_ns=resume,planned_end_to_resume_s=(resume-b)/1e9,
@@ -159,7 +164,9 @@ def main(method,ev,root,out):
             last_pre_gap_reference_correct=bool(pre and e.get(pre[-1],{}).get('class')=='correct'),
             control_virtual_gap=profile=='CONTROL')
         splits[profile]=dict(scan_gap=g,gap_output_count=gap_outputs,recovery=recovery,
-            retained_metrics=summarize(e,pre+post),pre_gap=summarize(e,pre),planned_gap=summarize(e,planned),post_gap=summarize(e,post))
+            retained_metrics=summarize(e,pre+post),pre_gap=summarize(e,pre),planned_gap=summarize(e,planned),post_gap=summarize(e,post),
+            post_first_5s=summarize(e,[t for t in post if t<resume+5_000_000_000]),
+            post_first_10s=summarize(e,[t for t in post if t<resume+10_000_000_000]))
         errors[profile]=e;details[profile]=dict(receipt_sha256=sha(p/'receipt.json'),source_seed_verified=True,seed_injection_verified=True,native_complete=r['complete'],native_returncode=native_returncode,unmatched=unmatched,duplicate=duplicate,invalid=invalid,**extra)
         if method=='S1':assert r['complete'],'incomplete sensor transport'
     results={k:dict(metrics=summarize(v,epochs),initial_capture=stable(v,epochs,seed),diagnostics=details[k],**splits[k]) for k,v in errors.items()}
@@ -167,9 +174,15 @@ def main(method,ev,root,out):
     for k,v in errors.items():
         if k=='CONTROL':continue
         common=sorted(set(errors['CONTROL'])&set(v))
-        post=[t for t in common if t>=bounds(seed,k)[1]]
-        paired[k]=dict(common=len(common),control=summarize(errors['CONTROL'],common),interrupted=summarize(v,common),post_common=len(post),control_post=summarize(errors['CONTROL'],post),interrupted_post=summarize(v,post))
-    result=dict(stage='E06-B2-E2-B',dataset='D04',method=method,profiles=list(PROFILES),expected=len(epochs),seed_excluded=True,results=results,control_common=paired,fixed_input_lock=lock,formal_accuracy=False,promotion=False,rank_allowed=False,qualification='scan-only input outage on one D04 clip; S1 uses external LIO from unmasked original stream, unlike native MOLA/GLIM; separate tracks, not a physical whole-sensor outage or formal qualification; no GT in runtime')
+        a,b=bounds(seed,k);post=[t for t in common if t>=b];post_expected=[t for t in epochs if t>=b]
+        resume=splits[k]['recovery']['resume_cloud_ns'];ctl=errors['CONTROL']
+        pre_expected=[t for t in epochs if a-5_000_000_000<=t<a]
+        post5=[t for t in post_expected if t<resume+5_000_000_000]
+        post10=[t for t in post_expected if t<resume+10_000_000_000]
+        paired[k]=dict(common=len(common),control=summarize(errors['CONTROL'],common),interrupted=summarize(v,common),post_common=len(post),control_post=summarize(errors['CONTROL'],post),interrupted_post=summarize(v,post),control_post_expected=summarize(ctl,post_expected),interrupted_post_expected=summarize(v,post_expected),
+            control_recovery_virtual=stable(ctl,post_expected,resume),control_pre_stable=stable(ctl,pre_expected,a-5_000_000_000)['captured'],
+            control_first_5s=summarize(ctl,post5),interrupted_first_5s=summarize(v,post5),control_first_10s=summarize(ctl,post10),interrupted_first_10s=summarize(v,post10))
+    result=dict(stage=stage,dataset='D04',method=method,profiles=list(profiles),expected=len(epochs),seed_excluded=True,results=results,control_common=paired,fixed_input_lock=lock,formal_accuracy=False,promotion=False,rank_allowed=False,qualification='scan-only input outage on one D04 clip; S1 uses external LIO from unmasked original stream, unlike native MOLA/GLIM; separate tracks, not a physical whole-sensor outage or formal qualification; no GT in runtime')
     out.mkdir(parents=True,exist_ok=True);(out/'result.json').write_text(json.dumps(result,indent=2,allow_nan=False)+'\n')
     columns=['profile','stamp_ns','segment','planned_drop','class','xyz_m','xy_m','z_m','angle_deg','send_to_output_ms','header_gap_ns','native_state']
     with (out/'per-epoch.csv').open('w') as f:
@@ -178,4 +191,4 @@ def main(method,ev,root,out):
             for t in epochs:
                 a,b=bounds(seed,k);w.writerow(dict(profile=k,stamp_ns=t,segment='pre' if t<a else 'gap' if t<b else 'post',planned_drop=int(a<=t<b),**v.get(t,{'class':'missing'})))
     print(method,{k:[v['metrics']['matched'],v['metrics']['correct'],v['metrics']['danger'],v['recovery']['first_stable_confirmation_s']] for k,v in results.items()})
-if __name__=='__main__':main(sys.argv[1],*map(Path,sys.argv[2:]))
+if __name__=='__main__':main(sys.argv[1],*map(Path,sys.argv[2:5]),stage=sys.argv[5] if len(sys.argv)>5 else 'E06-B2-E2-B')

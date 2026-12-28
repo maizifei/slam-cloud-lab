@@ -184,7 +184,7 @@ def main(ds,method,runtime,install,lio,out):
     except BaseException as exc:
         receipt['failure']=dict(type=type(exc).__name__,message=str(exc));raise
     finally:
-        if gap.active:receipt.update(stage='E06-B2-E2-B-S1',scan_gap=gap.finish())
+        if gap.active:receipt.update(stage=gap.stage+'-S1',scan_gap=gap.finish())
         receipt['sent_clouds']=len(sent);receipt['native_poses']=sum(not x['seed_ack_phase'] for x in poses);receipt['alignment_status_events']=len(statuses)
         if samples:
             receipt.update(rss_hwm_kib=max(x['hwm_kib'] for x in samples),cpu_ticks=samples[-1]['cpu_ticks'],clock_ticks_per_sec=os.sysconf('SC_CLK_TCK'))

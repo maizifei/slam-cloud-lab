@@ -108,7 +108,7 @@ def main(ds,runtime,maps,out,work):
                  original_data_reencoded_only_for_D03_field_alias=True,
                  deskew_reference='header; native TimestampAdjustMethod::None')
     r.update(input_counts=counts,bag_stream_sha256=inventory.hexdigest(),cloud_inventory_sha256=sha(out/'cloud-inventory.csv'))
-    if gap.active:r.update(stage='E06-B2-E2-B-S4',scan_gap=gap.finish())
+    if gap.active:r.update(stage=gap.stage+'-S4',scan_gap=gap.finish())
     write(out/'receipt.json',r)
     pose=seed['pose_xyzw'];angles=Rotation.from_quat(pose[3:]).as_euler('ZYX',degrees=True)
     env=dict(os.environ)

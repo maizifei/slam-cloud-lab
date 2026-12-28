@@ -1,0 +1,117 @@
+name: V2 Prior Map E06 B2 E2 C S5
+run-name: V2 Prior Map · E06-B2-E2-C S5 D04 multi-onset gap sweep
+on:
+  push:
+    branches: [experiment/v2-prior-map-benchmark]
+    paths: ['v2/prior_map_benchmark/e06-b2-e2-c-request.json']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  S5_native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        dataset: [D04]
+        profile: [CONTROL, T10_GAP2, T10_GAP5, T10_GAP10, T30_GAP2, T30_GAP5, T30_GAP10]
+    env:
+      E06_SEED_PROFILE: EXACT
+      E06_SCAN_GAP_PROFILE: ${{ matrix.profile }}
+      E06_SCAN_GAP_STAGE: E06-B2-E2-C
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: atinfinity/glim_localization
+          ref: df7c548796f749e069fc9ece57271f9ab733b4ad
+          path: glim-src
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52238723616
+          name: pm-e06-b2-d1-S5-build
+          path: ${{ runner.temp }}/build-artifact
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52238723616
+          name: pm-e06-b2-d1-S5-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/native-map
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52207020837
+          name: pm-e06-b1-runtime-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/runtime
+      - name: Frozen native CPU replay with original point times
+        timeout-minutes: 23
+        run: |
+          mkdir -p "$RUNNER_TEMP/evidence"
+          lscpu > "$RUNNER_TEMP/evidence/cpu.txt"
+          bash v2/prior_map_benchmark/e06_b2d2b_glim.sh ${{ matrix.dataset }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e06-b2-e2-c-S5-${{ matrix.profile }}
+          path: ${{ runner.temp }}/evidence
+          retention-days: 21
+  score:
+    needs: S5_native
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52207020837
+          name: pm-e06-b1-evaluator-D04
+          path: ${{ runner.temp }}/evaluator
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm-e06-b2-e2-c-S5-CONTROL
+          path: ${{ runner.temp }}/native/CONTROL
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm-e06-b2-e2-c-S5-T10_GAP2
+          path: ${{ runner.temp }}/native/T10_GAP2
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm-e06-b2-e2-c-S5-T10_GAP5
+          path: ${{ runner.temp }}/native/T10_GAP5
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm-e06-b2-e2-c-S5-T10_GAP10
+          path: ${{ runner.temp }}/native/T10_GAP10
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm-e06-b2-e2-c-S5-T30_GAP2
+          path: ${{ runner.temp }}/native/T30_GAP2
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm-e06-b2-e2-c-S5-T30_GAP5
+          path: ${{ runner.temp }}/native/T30_GAP5
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm-e06-b2-e2-c-S5-T30_GAP10
+          path: ${{ runner.temp }}/native/T30_GAP10
+      - name: Independent fixed-input scan gap recovery audit
+        run: |
+          sudo apt-get -qq -o Acquire::Retries=2 update
+          sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy
+          /usr/bin/python3 v2/prior_map_benchmark/test_e06_b2e2b.py
+          /usr/bin/python3 -u v2/prior_map_benchmark/e06_b2e2b_score.py S5 "$RUNNER_TEMP/evaluator" "$RUNNER_TEMP/native" "$RUNNER_TEMP/score" E06-B2-E2-C
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e06-b2-e2-c-S5-score
+          path: ${{ runner.temp }}/score
+          retention-days: 21
