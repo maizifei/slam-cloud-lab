@@ -1,0 +1,195 @@
+name: V2 Prior Map E06 B2 E1 S3
+run-name: V2 Prior Map · E06-B2-E1 S3 causal prefix gyro bias diagnostic
+on:
+  push:
+    branches: [experiment/v2-prior-map-benchmark]
+    paths: ['v2/prior_map_benchmark/e06-b2-e1-request.json']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  S3_build:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy
+    timeout-minutes: 70
+    defaults:
+      run:
+        shell: bash
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      CMAKE_BUILD_PARALLEL_LEVEL: '2'
+    steps:
+      - name: Native ROS Jazzy build dependencies
+        timeout-minutes: 18
+        run: |
+          set -eo pipefail
+          mkdir -p "$RUNNER_TEMP/build-evidence"
+          apt-get -qq -o Acquire::Retries=2 update
+          apt-get -y -qq --no-install-recommends -o Acquire::Retries=2 install git ca-certificates cmake build-essential python3-colcon-common-extensions libpcl-dev libgflags-dev libgoogle-glog-dev libtbb-dev libeigen3-dev libboost-all-dev ros-jazzy-pcl-conversions ros-jazzy-rosidl-default-generators ros-jazzy-tf2-ros ros-jazzy-visualization-msgs ros-jazzy-nav-msgs 2>&1 | tee "$RUNNER_TEMP/build-evidence/deps.log"
+          dpkg-query -W -f='${Package}\t${Version}\n' > "$RUNNER_TEMP/build-evidence/packages.tsv"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Liansheng-Wang/Super-LIO
+          ref: c13c5de2b7c714f1a7242fb9867d41a9ead53c74
+          path: e06_s3/src/upstream
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Livox-SDK/livox_ros_driver2
+          ref: 21445540f0d100dc86a7e6df312dd70bbdb4afdf
+          path: e06_s3/livox-source
+          persist-credentials: false
+      - name: Copy exact Livox interfaces (message-only offline replay dependency)
+        run: |
+          set -eo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE/e06_s3/src/upstream"
+          git config --global --add safe.directory "$GITHUB_WORKSPACE/e06_s3/livox-source"
+          test "$(git -C e06_s3/src/upstream rev-parse HEAD)" = c13c5de2b7c714f1a7242fb9867d41a9ead53c74
+          test "$(git -C e06_s3/livox-source rev-parse HEAD)" = 21445540f0d100dc86a7e6df312dd70bbdb4afdf
+          git -C e06_s3/src/upstream submodule status --recursive > "$RUNNER_TEMP/build-evidence/submodules.txt"
+          bash v2/prior_map_benchmark/e06_b1_livox_msgs.sh e06_s3/livox-source e06_s3/src/livox_ros_driver2 "$RUNNER_TEMP/build-evidence"
+      - name: Native Super-LIO ROS2 build, both executables
+        timeout-minutes: 45
+        run: |
+          set -eo pipefail
+          python3 v2/prior_map_benchmark/e06_b2e1_patch.py S3 e06_s3/src/upstream
+          cd e06_s3
+          source /opt/ros/jazzy/setup.bash
+          colcon build --base-paths src --packages-up-to super_lio --parallel-workers 1 --cmake-args -DBUILD_TESTING=OFF 2>&1 | tee "$RUNNER_TEMP/build-evidence/colcon.log"
+          source install/local_setup.bash
+          ros2 pkg executables super_lio | tee "$RUNNER_TEMP/build-evidence/executables.txt"
+          grep -q super_lio_node "$RUNNER_TEMP/build-evidence/executables.txt"
+          grep -q relocation_node "$RUNNER_TEMP/build-evidence/executables.txt"
+          test "$(git -C src/upstream diff --name-only)" = src/super_lio/src/lio/super_lio_reloc.cpp
+          git -C src/upstream diff > "$RUNNER_TEMP/build-evidence/initializer.diff"
+          echo native_build_ok=true > "$RUNNER_TEMP/build-evidence/build-status.txt"
+          tar -czf "$RUNNER_TEMP/build-evidence/S3-install.tgz" install
+          (cd "$RUNNER_TEMP/build-evidence" && sha256sum S3-install.tgz > install.sha256)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e06-b2-e1-S3-build
+          path: ${{ runner.temp }}/build-evidence
+          retention-days: 21
+
+  S3_replay:
+    needs: S3_build
+    runs-on: ubuntu-24.04
+    container: ros:jazzy
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        dataset: [D03, D04]
+        profile: [COLD, BIAS]
+    defaults:
+      run:
+        shell: bash
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+    steps:
+      - name: Restore verified Jazzy runtime dependencies
+        run: |
+          set -eo pipefail
+          mkdir -p "$RUNNER_TEMP/evidence"
+          apt-get -qq -o Acquire::Retries=2 update
+          apt-get -y -qq --no-install-recommends -o Acquire::Retries=2 install git ca-certificates python3-numpy python3-scipy python3-yaml libpcl-dev libgflags-dev libgoogle-glog-dev libtbb-dev libeigen3-dev libboost-all-dev ros-jazzy-pcl-conversions ros-jazzy-rosidl-default-generators ros-jazzy-tf2-ros ros-jazzy-visualization-msgs ros-jazzy-nav-msgs ros-jazzy-rosgraph-msgs 2>&1 | tee "$RUNNER_TEMP/evidence/deps.log"
+          dpkg-query -W -f='${Package}\t${Version}\n' > "$RUNNER_TEMP/evidence/packages.tsv"
+          lscpu > "$RUNNER_TEMP/evidence/cpu.txt"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm-e06-b2-e1-S3-build
+          path: ${{ runner.temp }}/build
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52207020837
+          name: pm-e06-b1-runtime-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/runtime
+      - name: Verify binaries and isolate MAP and LIO-only inputs
+        run: |
+          set -eo pipefail
+          (cd "$RUNNER_TEMP/build" && sha256sum -c install.sha256)
+          mkdir -p e06_s3
+          tar -xzf "$RUNNER_TEMP/build/S3-install.tgz" -C e06_s3
+          source /opt/ros/jazzy/setup.bash
+          source e06_s3/install/local_setup.bash
+          for exe in super_lio_node relocation_node; do
+            ldd "e06_s3/install/super_lio/lib/super_lio/$exe" | tee "$RUNNER_TEMP/evidence/ldd-$exe.txt"
+          done
+          ! grep -q 'not found' "$RUNNER_TEMP/evidence"/ldd-*.txt
+          case "${{ matrix.dataset }}" in
+            D03) sha=f5592c5fd01eb7326ddeab134ed389e867ed5d14ae046b06836a913da668cfd3 ;;
+            D04) sha=b3ba74b6ac22ba9d558cef2dcf1d1930ab687706612f1abae41490c880479845 ;;
+          esac
+          echo "$sha  $RUNNER_TEMP/runtime/manifest.json" | sha256sum -c -
+          root="$GITHUB_WORKSPACE/e06_s3/src/upstream/src/super_lio"
+          mkdir -p "$root/benchmark_map"
+          grep -aFq "$root/" e06_s3/install/super_lio/lib/liblio.so
+          chmod a-w "$RUNNER_TEMP/runtime/map.pcd"
+          ln -s "$RUNNER_TEMP/runtime/map.pcd" "$root/benchmark_map/map.pcd"
+      - name: Native matched post-seed continuous replay, 1x
+        timeout-minutes: 12
+        run: |
+          set -eo pipefail
+          source /opt/ros/jazzy/setup.bash
+          source e06_s3/install/local_setup.bash
+          unset E06_DIAG_GYRO_BIAS
+          bias=$(/usr/bin/python3 v2/prior_map_benchmark/e06_b2e1_bias.py ${{ matrix.dataset }} ${{ matrix.profile }} "$RUNNER_TEMP/runtime" "$RUNNER_TEMP/evidence/prefix-bias.json")
+          if [ "${{ matrix.profile }}" = BIAS ]; then export E06_DIAG_GYRO_BIAS="$bias"; fi
+          /usr/bin/python3 -u v2/prior_map_benchmark/e06_b2a_s3.py ${{ matrix.dataset }} MAP "$RUNNER_TEMP/runtime" "$GITHUB_WORKSPACE/e06_s3/install" "$RUNNER_TEMP/evidence"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e06-b2-e1-S3-${{ matrix.dataset }}-${{ matrix.profile }}
+          path: ${{ runner.temp }}/evidence
+          retention-days: 21
+
+  S3_score:
+    needs: S3_replay
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        dataset: [D03,D04]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm-e06-b2-e1-S3-${{ matrix.dataset }}-COLD
+          path: ${{ runner.temp }}/cold
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm-e06-b2-e1-S3-${{ matrix.dataset }}-BIAS
+          path: ${{ runner.temp }}/bias
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52207020837
+          name: pm-e06-b1-evaluator-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/evaluator
+      - name: Paired absolute pose diagnostics, shared strict post-seed epochs
+        run: |
+          sudo apt-get -qq -o Acquire::Retries=2 update
+          sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy
+          /usr/bin/python3 -u v2/prior_map_benchmark/e06_b2e1_score.py S3 "$RUNNER_TEMP/evaluator" "$RUNNER_TEMP/cold" "$RUNNER_TEMP/bias" "$RUNNER_TEMP/score/result.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e06-b2-e1-S3-score-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/score
+          retention-days: 21

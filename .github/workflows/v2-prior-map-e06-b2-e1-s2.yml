@@ -1,0 +1,205 @@
+name: V2 Prior Map E06 B2 E1 S2
+run-name: V2 Prior Map · E06-B2-E1 S2 causal prefix gyro bias diagnostic
+on:
+  push:
+    branches: [experiment/v2-prior-map-benchmark]
+    paths: ['v2/prior_map_benchmark/e06-b2-e1-request.json']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  S2_build:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy
+    timeout-minutes: 70
+    defaults:
+      run:
+        shell: bash
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      CMAKE_BUILD_PARALLEL_LEVEL: '2'
+    steps:
+      - name: CPU-only ROS Jazzy build dependencies
+        timeout-minutes: 18
+        run: |
+          set -eo pipefail
+          mkdir -p "$RUNNER_TEMP/build-evidence"
+          apt-get -qq -o Acquire::Retries=2 update
+          apt-get -y -qq --no-install-recommends -o Acquire::Retries=2 install git ca-certificates cmake build-essential python3-colcon-common-extensions libopencv-dev libpcl-dev libyaml-cpp-dev libgoogle-glog-dev libgflags-dev libtbb-dev libeigen3-dev libgl1-mesa-dev libglew-dev libegl1-mesa-dev libepoxy-dev libx11-dev libjpeg-dev libpng-dev libavcodec-dev libavformat-dev libavutil-dev libswscale-dev libapr1-dev ros-jazzy-pcl-conversions ros-jazzy-pcl-ros ros-jazzy-rosbag2-cpp ros-jazzy-ament-cmake-auto ros-jazzy-rosidl-default-generators ros-jazzy-tf2-ros ros-jazzy-message-filters ros-jazzy-rclcpp-components ros-jazzy-visualization-msgs ros-jazzy-nav-msgs ros-jazzy-rosgraph-msgs 2>&1 | tee "$RUNNER_TEMP/build-evidence/deps.log"
+          dpkg-query -W -f='${Package}\t${Version}\n' > "$RUNNER_TEMP/build-evidence/packages.tsv"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: gaoxiang12/lightning-lm
+          ref: 46a7b8884f1ac845f6b13fd4d12f0f6b55daee3c
+          path: e06_s2/src/lightning
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: stevenlovegrove/Pangolin
+          ref: f55cb3e5e81cb7d58511fbc3ebadcf0610cae245
+          path: e06_s2/pangolin
+          persist-credentials: false
+      - name: Lock and build Pangolin dependency
+        timeout-minutes: 18
+        run: |
+          set -eo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE/e06_s2/pangolin"
+          git config --global --add safe.directory "$GITHUB_WORKSPACE/e06_s2/src/lightning"
+          test "$(git -C e06_s2/pangolin rev-parse HEAD)" = f55cb3e5e81cb7d58511fbc3ebadcf0610cae245
+          test "$(git -C e06_s2/src/lightning rev-parse HEAD)" = 46a7b8884f1ac845f6b13fd4d12f0f6b55daee3c
+          git -C e06_s2/src/lightning submodule status --recursive > "$RUNNER_TEMP/build-evidence/submodules.txt"
+          cmake -S e06_s2/pangolin -B e06_s2/pangolin-build -DCMAKE_BUILD_TYPE=Release -DBUILD_PANGOLIN_PYTHON=OFF -DBUILD_TOOLS=OFF -DBUILD_EXAMPLES=OFF -DBUILD_TESTS=OFF -DCMAKE_INSTALL_PREFIX=/usr/local 2>&1 | tee "$RUNNER_TEMP/build-evidence/pango-config.log"
+          cmake --build e06_s2/pangolin-build --parallel 2 2>&1 | tee "$RUNNER_TEMP/build-evidence/pango-build.log"
+          cmake --install e06_s2/pangolin-build 2>&1 | tee "$RUNNER_TEMP/build-evidence/pango-install.log"
+          ldconfig
+      - name: Native Lightning CPU build (seed adapter plus opt-in initial bias diagnostic)
+        timeout-minutes: 40
+        run: |
+          set -eo pipefail
+          python3 v2/prior_map_benchmark/e06_b2b_s2_entry.py e06_s2/src/lightning
+          python3 v2/prior_map_benchmark/e06_b2e1_patch.py S2 e06_s2/src/lightning
+          cd e06_s2
+          source /opt/ros/jazzy/setup.bash
+          colcon build --base-paths src/lightning --packages-select lightning --parallel-workers 1 --cmake-args -DENABLE_3DGS=OFF -DBUILD_TESTING=OFF 2>&1 | tee "$RUNNER_TEMP/build-evidence/colcon.log"
+          source install/local_setup.bash
+          ros2 pkg executables lightning | tee "$RUNNER_TEMP/build-evidence/executables.txt"
+          test "$(git -C src/lightning diff --name-only | sort | tr '\n' ' ')" = "src/app/run_loc_online.cc src/core/lio/imu_processing.hpp "
+          git -C src/lightning diff > "$RUNNER_TEMP/build-evidence/entry.diff"
+          /usr/bin/python3 -c 'from livox_ros_driver2.msg import CustomMsg; from tf2_msgs.msg import TFMessage; print(CustomMsg,TFMessage)' | tee "$RUNNER_TEMP/build-evidence/ros-message-abi.txt"
+          test -s "$RUNNER_TEMP/build-evidence/executables.txt"
+          echo native_build_ok=true > "$RUNNER_TEMP/build-evidence/build-status.txt"
+          tar -czf "$RUNNER_TEMP/build-evidence/S2-install.tgz" install
+          (cd /usr/local && find lib -maxdepth 1 -name 'libpango*.so*' -print0 | tar -czf "$RUNNER_TEMP/build-evidence/Pangolin-runtime.tgz" --null -T -)
+          (cd "$RUNNER_TEMP/build-evidence" && sha256sum S2-install.tgz Pangolin-runtime.tgz > install.sha256)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e06-b2-e1-S2-build
+          path: ${{ runner.temp }}/build-evidence
+          retention-days: 21
+  S2_replay:
+    needs: S2_build
+    runs-on: ubuntu-24.04
+    container: ros:jazzy
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        dataset: [D03, D04]
+        profile: [COLD, BIAS]
+    defaults:
+      run:
+        shell: bash
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+    steps:
+      - name: Restore same Lightning dependency set
+        timeout-minutes: 18
+        run: |
+          set -eo pipefail
+          mkdir -p "$RUNNER_TEMP/evidence"
+          apt-get -qq -o Acquire::Retries=2 update
+          apt-get -y -qq --no-install-recommends -o Acquire::Retries=2 install git ca-certificates python3-numpy python3-scipy python3-yaml libopencv-dev libpcl-dev libyaml-cpp-dev libgoogle-glog-dev libgflags-dev libtbb-dev libeigen3-dev libgl1-mesa-dev libglew-dev libegl1-mesa-dev libepoxy-dev libx11-dev libjpeg-dev libpng-dev libavcodec-dev libavformat-dev libavutil-dev libswscale-dev libapr1-dev ros-jazzy-pcl-conversions ros-jazzy-pcl-ros ros-jazzy-rosbag2-cpp ros-jazzy-ament-cmake-auto ros-jazzy-rosidl-default-generators ros-jazzy-tf2-ros ros-jazzy-message-filters ros-jazzy-rclcpp-components ros-jazzy-visualization-msgs ros-jazzy-nav-msgs ros-jazzy-rosgraph-msgs 2>&1 | tee "$RUNNER_TEMP/evidence/deps.log"
+          dpkg-query -W -f='${Package}\t${Version}\n' > "$RUNNER_TEMP/evidence/packages.tsv"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm-e06-b2-e1-S2-build
+          path: ${{ runner.temp }}/build
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52217667272
+          name: pm-e06-b2-a-S2-map-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/tiles
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52207020837
+          name: pm-e06-b1-runtime-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/runtime
+      - name: Verify frozen tiles, seeded native build and isolated runtime
+        run: |
+          set -eo pipefail
+          (cd "$RUNNER_TEMP/build" && sha256sum -c install.sha256)
+          tar -xzf "$RUNNER_TEMP/build/Pangolin-runtime.tgz" -C /usr/local
+          ldconfig
+          mkdir -p e06_s2
+          tar -xzf "$RUNNER_TEMP/build/S2-install.tgz" -C e06_s2
+          source /opt/ros/jazzy/setup.bash
+          source e06_s2/install/local_setup.bash
+          ldd e06_s2/install/lightning/lib/lightning/run_loc_online | tee "$RUNNER_TEMP/evidence/ldd.txt"
+          ! grep -q 'not found' "$RUNNER_TEMP/evidence/ldd.txt"
+          case "${{ matrix.dataset }}" in
+            D03) sha=f5592c5fd01eb7326ddeab134ed389e867ed5d14ae046b06836a913da668cfd3 ;;
+            D04) sha=b3ba74b6ac22ba9d558cef2dcf1d1930ab687706612f1abae41490c880479845 ;;
+          esac
+          echo "$sha  $RUNNER_TEMP/runtime/manifest.json" | sha256sum -c -
+          rm "$RUNNER_TEMP/runtime/map.pcd"
+      - name: Matched native Lightning COLD vs BIAS 1x
+        timeout-minutes: 12
+        run: |
+          set -eo pipefail
+          source /opt/ros/jazzy/setup.bash
+          source e06_s2/install/local_setup.bash
+          unset E06_DIAG_GYRO_BIAS
+          bias=$(/usr/bin/python3 v2/prior_map_benchmark/e06_b2e1_bias.py ${{ matrix.dataset }} ${{ matrix.profile }} "$RUNNER_TEMP/runtime" "$RUNNER_TEMP/evidence/prefix-bias.json")
+          if [ "${{ matrix.profile }}" = BIAS ]; then export E06_DIAG_GYRO_BIAS="$bias"; fi
+          /usr/bin/python3 -u v2/prior_map_benchmark/e06_b2b_s2.py ${{ matrix.dataset }} "$RUNNER_TEMP/runtime" "$GITHUB_WORKSPACE/e06_s2/install" "$RUNNER_TEMP/tiles" "$RUNNER_TEMP/evidence"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e06-b2-e1-S2-${{ matrix.dataset }}-${{ matrix.profile }}
+          path: ${{ runner.temp }}/evidence
+          retention-days: 21
+          compression-level: 1
+
+
+
+  S2_score:
+    needs: S2_replay
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        dataset: [D03,D04]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm-e06-b2-e1-S2-${{ matrix.dataset }}-COLD
+          path: ${{ runner.temp }}/cold
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm-e06-b2-e1-S2-${{ matrix.dataset }}-BIAS
+          path: ${{ runner.temp }}/bias
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52207020837
+          name: pm-e06-b1-evaluator-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/evaluator
+      - name: Paired absolute pose diagnostics, shared strict post-seed epochs
+        run: |
+          sudo apt-get -qq -o Acquire::Retries=2 update
+          sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy
+          /usr/bin/python3 -u v2/prior_map_benchmark/e06_b2e1_score.py S2 "$RUNNER_TEMP/evaluator" "$RUNNER_TEMP/cold" "$RUNNER_TEMP/bias" "$RUNNER_TEMP/score/result.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e06-b2-e1-S2-score-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/score
+          retention-days: 21

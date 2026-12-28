@@ -1,0 +1,15 @@
+{
+  "stage": "E06-B2-E1",
+  "parent_audit_run": 52266499681,
+  "methods": ["S2 Lightning-LM", "S3 Super-LIO MAP"],
+  "datasets": ["D03", "D04"],
+  "profiles": ["COLD", "BIAS"],
+  "hypothesis": "native motion startup contaminates initial gyro bias; test only initial bg, no other initializer change",
+  "prefix": "first 50 raw IMU samples after original clip first CustomMsg header, all source and arrival causal to original known seed; gyro RMS <0.05 rad/s, acceleration norm CV <0.05, nominal unit norm gate, bias norm <0.05",
+  "intervention": "on identical instrumented binary, COLD env unset, BIAS substitutes only initial gyro bias; native gravity, accelerometer unit inference, covariance, scan matching, map, seed, and postseed CDR transport unchanged",
+  "execution": "2 independent native builds, 8 native replays, 4 evaluator jobs; all runs 1x on locked raw clips; retain failure and no output",
+  "scoring": "independent strict post-seed common denominator, full and paired common frame errors, both S2 frame hypotheses, verify exact input and source prefix hash, verify intervention log",
+  "qualification": "not native warmup or operational bias calibration; no synthetic measurements, reference access or retroactive seed; proxy gate only",
+  "formal_accuracy": false,
+  "promotion": false
+}
