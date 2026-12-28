@@ -1,0 +1,37 @@
+{
+  "stage": "E06-B1",
+  "date": "2026-12-28",
+  "promotion": false,
+  "formal_accuracy": false,
+  "E06_A_run": 52203040083,
+  "E06_A_revision": "e5af301f2b44bc8e45e30a1fc18d014d25310fda",
+  "S1_install_sha256": "a02c7a39ebba0aa0257795453a4d7368de187e7f962dcce27bd652b1b2789a44",
+  "clip_seconds": 60,
+  "seed": "First qualified native cloud after 4s, within 5s, one reference-derived T_map_lidar only; no ongoing reference runtime",
+  "S1_methods": [
+    "NDT_OMP",
+    "SMALL_GICP"
+  ],
+  "scope": "native S1 standalone scan-to-map, previous delta + gyro-only deskew, no external LIO; diagnostic only; two datasets x two methods",
+  "S2_pangolin": {
+    "repository": "stevenlovegrove/Pangolin",
+    "ref": "v0.9.2",
+    "sha": "f55cb3e5e81cb7d58511fbc3ebadcf0610cae245",
+    "policy": "CPU dependency candidate; no upstream code edits"
+  },
+  "S3_livox_msgs": {
+    "repository": "Livox-SDK/livox_ros_driver2",
+    "sha": "21445540f0d100dc86a7e6df312dd70bbdb4afdf",
+    "policy": "official CustomMsg and CustomPoint copied unchanged into message-only ROS2 package for offline replay; no hardware SDK"
+  },
+  "gates": [
+    "source and map SHA",
+    "exact clip counts",
+    "one init ACK",
+    "source timestamp preserved",
+    "reference separated physically into evaluator job",
+    "raw IMU and original D04 PC2; no source frame dropping",
+    "native outputs beyond seed, map SHA unchanged",
+    "no production promotion"
+  ]
+}

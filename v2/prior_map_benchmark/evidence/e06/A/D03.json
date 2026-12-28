@@ -1,0 +1,176 @@
+{
+  "stage": "E06-A-tape",
+  "dataset": "D03",
+  "qualified_source": true,
+  "formal_accuracy": false,
+  "promotion": false,
+  "runtime_ready": false,
+  "geometry_map_sha256": "0934237c00731289ec0102b62ebd200fcd6fa18e7d9fd2811f40ddc107751c1d",
+  "consumer_index_sha256": "fa1aa25922a0ad3ad36c382c5cef6de942da5e3465721507e3758229353f5654",
+  "reference_runtime_access": false,
+  "reference_session_alignment_verified": false,
+  "raw_locks": {
+    "bag": {
+      "name": "EIL_Box.db3",
+      "size": 504008704,
+      "sha256": "deb48b0689ec3be8c236b45fe7108eeb61a9c27d52d57a02abacbc6c9414fd91"
+    },
+    "reference": {
+      "name": "EIL_Box.txt",
+      "size": 1113468,
+      "sha256": "b2cb8912628ac66ddae72acd7a969b20ac74d5542796000ab94a8597a2a96674"
+    }
+  },
+  "source_files": [
+    {
+      "db3_sha256": "deb48b0689ec3be8c236b45fe7108eeb61a9c27d52d57a02abacbc6c9414fd91",
+      "bytes": 504008704,
+      "topics": {
+        "/lowstate_stamped": {
+          "type": "unitree_msgs/msg/LowStateStamped",
+          "serialization": "cdr",
+          "count": 53563
+        },
+        "/livox/imu": {
+          "type": "sensor_msgs/msg/Imu",
+          "serialization": "cdr",
+          "count": 21111
+        },
+        "/livox/lidar": {
+          "type": "livox_ros_driver2/msg/CustomMsg",
+          "serialization": "cdr",
+          "count": 2111
+        }
+      }
+    }
+  ],
+  "stream_summary": {
+    "/livox/imu": {
+      "type": "sensor_msgs/msg/Imu",
+      "count": 21111,
+      "frames": [
+        "livox_frame"
+      ],
+      "header_non_increasing": 0,
+      "gap_ms_p0_p50_p95_p99_max": [
+        3.471176,
+        4.9348295,
+        5.884471,
+        5.94778451,
+        6.545075
+      ],
+      "bag_minus_header_ms_p0_p50_p95_p99_max": [
+        0.06822299999999999,
+        0.20268699999999998,
+        0.32290949999999996,
+        0.44842170000000026,
+        0.8844409999999999
+      ],
+      "duration_s": 105.534580448,
+      "clip_count": 11998,
+      "acceleration_norm_raw": [
+        0.09298083243885732,
+        1.170736465407844,
+        3.5291697348694377,
+        5.135219619949395,
+        6.925321953270084
+      ],
+      "gyro_norm_raw": [
+        0.0022203177310505017,
+        0.669182616403754,
+        1.7441302363430793,
+        3.11096314832995,
+        6.184187849830742
+      ],
+      "first_5s_acceleration_norm_raw": [
+        0.1471768210426735,
+        1.2882070740948925,
+        3.481920985643787,
+        4.558249126932702,
+        5.706825022920241
+      ],
+      "acc_unit_status": "requires explicit native adapter scale; no automatic change"
+    },
+    "/livox/lidar": {
+      "type": "livox_ros_driver2/msg/CustomMsg",
+      "count": 2111,
+      "frames": [
+        "livox_frame"
+      ],
+      "header_non_increasing": 0,
+      "gap_ms_p0_p50_p95_p99_max": [
+        48.111187,
+        49.982709,
+        50.89330459999999,
+        51.142403079999994,
+        51.973047
+      ],
+      "bag_minus_header_ms_p0_p50_p95_p99_max": [
+        50.942878,
+        56.308569,
+        57.517713,
+        57.9924108,
+        58.764936
+      ],
+      "duration_s": 105.498963415,
+      "clip_count": 1201,
+      "point_count": [
+        9696.0,
+        9984.0,
+        10080.0,
+        10176.0,
+        10272.0
+      ],
+      "point_offset_max_ns": [
+        48213922.0,
+        50202804.0,
+        50522674.0,
+        51191133.0,
+        51497355.0
+      ],
+      "timebase_minus_header_ns": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "invalid_shape": 0,
+      "offset_span_ge_160ms": 0,
+      "structurally_decoded": 2111
+    }
+  },
+  "lidar_header_imu_bracket": {
+    "n": 2111,
+    "inside": 2110,
+    "gap_within_20ms": 2110,
+    "gap_ms": [
+      3.886789,
+      5.326699,
+      5.86277715,
+      5.95485244,
+      6.114742
+    ]
+  },
+  "clip": {
+    "start_policy": "first native lidar header, no GT selection",
+    "seconds": 60,
+    "stream_counts": {
+      "/livox/imu": 11998,
+      "/livox/lidar": 1201
+    },
+    "time_origin_rewrite": false
+  },
+  "reference_bracket": {
+    "n": 2111,
+    "inside": 2092,
+    "within_30ms": 2072
+  },
+  "continuous_source_audit_complete": true,
+  "reference_count": 10371,
+  "runtime_input_topics": {
+    "/livox/imu": "sensor_msgs/msg/Imu",
+    "/livox/lidar": "livox_ros_driver2/msg/CustomMsg"
+  },
+  "native_replay_status": "await calibrated schema adapters, units, initial-pose and frame contract; not a replay"
+}

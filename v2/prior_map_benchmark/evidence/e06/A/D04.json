@@ -1,0 +1,263 @@
+{
+  "stage": "E06-A-tape",
+  "dataset": "D04",
+  "qualified_source": true,
+  "formal_accuracy": false,
+  "promotion": false,
+  "runtime_ready": false,
+  "geometry_map_sha256": "d80854cdcb6c6cf7bbb57fa69e4ced11770bda6a154253b21781d0e757eace08",
+  "consumer_index_sha256": "7bed6d403b3e2ed1bc25675b1806c5f4311e288c2c5123959797a5df1d28cfaf",
+  "reference_runtime_access": false,
+  "reference_session_alignment_verified": false,
+  "raw_locks": {
+    "gt.zip": {
+      "name": "gt.zip",
+      "size": 1036441,
+      "sha256": "d5739aee9f38bb2b1bd37acee7b26251dccde32a606de908b498213c96897434"
+    },
+    "outdoor_hard_01a.zip": {
+      "name": "outdoor_hard_01a.zip",
+      "size": 1642263643,
+      "sha256": "ea48297a017d0686c8079799e1abdc536eb44d07977e8203ae9b5971ea0bcd70",
+      "db3_entries": 1
+    },
+    "outdoor_hard_01b.zip": {
+      "name": "outdoor_hard_01b.zip",
+      "size": 1345802065,
+      "sha256": "69b42f44973b7c6d9fc76f088efd76f2c76ef2ff189fe7cb1f5fe5f115f72131",
+      "db3_entries": 1
+    }
+  },
+  "source_files": [
+    {
+      "db3_sha256": "aa6fbf763ea7695915ca4c0989c52ca883ee7065c00ea0e60c929f23749ab7be",
+      "bytes": 3188441088,
+      "topics": {
+        "/livox/points": {
+          "type": "sensor_msgs/msg/PointCloud2",
+          "serialization": "cdr",
+          "count": 2887
+        },
+        "/livox/lidar": {
+          "type": "livox_ros_driver2/msg/CustomMsg",
+          "serialization": "cdr",
+          "count": 2921
+        },
+        "/livox/imu": {
+          "type": "sensor_msgs/msg/Imu",
+          "serialization": "cdr",
+          "count": 75947
+        }
+      }
+    },
+    {
+      "db3_sha256": "32679e90754336ce4c50b771c6ca826b99ea1226cf510de1a3d6eb02ccf089f9",
+      "bytes": 2514714624,
+      "topics": {
+        "/livox/points": {
+          "type": "sensor_msgs/msg/PointCloud2",
+          "serialization": "cdr",
+          "count": 2260
+        },
+        "/livox/lidar": {
+          "type": "livox_ros_driver2/msg/CustomMsg",
+          "serialization": "cdr",
+          "count": 2304
+        },
+        "/livox/imu": {
+          "type": "sensor_msgs/msg/Imu",
+          "serialization": "cdr",
+          "count": 60475
+        }
+      }
+    }
+  ],
+  "stream_summary": {
+    "/livox/points": {
+      "type": "sensor_msgs/msg/PointCloud2",
+      "count": 5147,
+      "frames": [
+        "livox_frame"
+      ],
+      "header_non_increasing": 0,
+      "gap_ms_p0_p50_p95_p99_max": [
+        98.54587199999999,
+        100.062431,
+        300.019344,
+        499.9237369,
+        1699.873867
+      ],
+      "bag_minus_header_ms_p0_p50_p95_p99_max": [
+        100.29397,
+        102.438553,
+        304.71126399999997,
+        407.84256494,
+        817.637124
+      ],
+      "duration_s": 683.499030861,
+      "clip_count": 460
+    },
+    "/livox/lidar": {
+      "type": "livox_ros_driver2/msg/CustomMsg",
+      "count": 5225,
+      "frames": [
+        "livox_frame"
+      ],
+      "header_non_increasing": 0,
+      "gap_ms_p0_p50_p95_p99_max": [
+        98.54587199999999,
+        100.062541,
+        299.89378734999997,
+        400.9213089499999,
+        1599.9434979999999
+      ],
+      "bag_minus_header_ms_p0_p50_p95_p99_max": [
+        99.523575,
+        101.51811599999999,
+        302.63093779999997,
+        411.6745786800016,
+        1635.495443
+      ],
+      "duration_s": 683.499030861,
+      "clip_count": 465,
+      "point_count": [
+        19296.0,
+        20064.0,
+        60000.0,
+        80352.0,
+        319968.0
+      ],
+      "point_offset_max_ns": [
+        99005497.0,
+        100333248.0,
+        299845194.6,
+        400754173.36,
+        1600192769.0
+      ],
+      "timebase_minus_header_ns": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "invalid_shape": 0,
+      "offset_span_ge_160ms": 1057,
+      "structurally_decoded": 5225
+    },
+    "/livox/imu": {
+      "type": "sensor_msgs/msg/Imu",
+      "count": 136422,
+      "frames": [
+        "livox_frame"
+      ],
+      "header_non_increasing": 0,
+      "gap_ms_p0_p50_p95_p99_max": [
+        1.6253689999999998,
+        4.9625379999999994,
+        6.361733,
+        7.128653799999999,
+        889.895729
+      ],
+      "bag_minus_header_ms_p0_p50_p95_p99_max": [
+        0.035686999999999997,
+        0.38864899999999997,
+        0.5258964999999999,
+        0.9023675100000005,
+        46.076155
+      ],
+      "duration_s": 683.658629147,
+      "clip_count": 11999,
+      "acceleration_norm_raw": [
+        0.07990287345539375,
+        1.0219926608629581,
+        1.4030200541077247,
+        1.7422047808556524,
+        6.465689551451983
+      ],
+      "gyro_norm_raw": [
+        0.002891649938775644,
+        0.31447229598553716,
+        1.465725404277601,
+        3.5957811379128546,
+        18.06081856784429
+      ],
+      "first_5s_acceleration_norm_raw": [
+        0.8109840626503259,
+        0.9921128659675605,
+        1.001227090618107,
+        1.05668320953873,
+        1.1264817900094595
+      ],
+      "acc_unit_status": "requires explicit native adapter scale; no automatic change"
+    }
+  },
+  "lidar_header_imu_bracket": {
+    "n": 5225,
+    "inside": 5224,
+    "gap_within_20ms": 5217,
+    "gap_ms": [
+      2.045807,
+      5.277689499999999,
+      6.071320849999999,
+      7.048291609999996,
+      889.895729
+    ]
+  },
+  "clip": {
+    "start_policy": "first native lidar header, no GT selection",
+    "seconds": 60,
+    "stream_counts": {
+      "/livox/points": 460,
+      "/livox/lidar": 465,
+      "/livox/imu": 11999
+    },
+    "time_origin_rewrite": false
+  },
+  "pc2_reference_pair": {
+    "n": 5147,
+    "matched": 5147,
+    "missing": 0,
+    "unused_target": 0,
+    "counts_within_ns": {
+      "0": 7,
+      "500": 4595,
+      "1000": 5147,
+      "10000": 5147,
+      "100000": 5147,
+      "1000000": 5147
+    },
+    "signed_ns_p0_p50_p100": [
+      -596.0,
+      6.0,
+      595.0
+    ]
+  },
+  "pc2_custom_pair": {
+    "n": 5147,
+    "matched": 5147,
+    "missing": 0,
+    "unused_target": 78,
+    "counts_within_ns": {
+      "0": 5147,
+      "500": 5147,
+      "1000": 5147,
+      "10000": 5147,
+      "100000": 5147,
+      "1000000": 5147
+    },
+    "signed_ns_p0_p50_p100": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "continuous_source_audit_complete": true,
+  "reference_count": 5147,
+  "runtime_input_topics": {
+    "/livox/points": "sensor_msgs/msg/PointCloud2",
+    "/livox/lidar": "livox_ros_driver2/msg/CustomMsg",
+    "/livox/imu": "sensor_msgs/msg/Imu"
+  },
+  "native_replay_status": "await calibrated schema adapters, units, initial-pose and frame contract; not a replay"
+}
