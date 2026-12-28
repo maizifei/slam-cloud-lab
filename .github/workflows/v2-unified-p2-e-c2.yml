@@ -1,0 +1,245 @@
+name: V2 Unified P2-E-C2
+'on':
+  push:
+    branches: [feature/v2-unified-fusion-baseline]
+    paths: [.github/workflows/v2-unified-p2-e-c2.yml]
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  actions: read
+jobs:
+  runtime:
+    name: C2 runtime independent evidence audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Check exact prior artifact identities before restore
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: python3 v2/unified_fusion/p2e_c2/review.py metadata runtime
+    - uses: actions/download-artifact@v4
+      with:
+        name: p2eb1r4-runtime
+        path: inputs/runtime
+        github-token: ${{ github.token }}
+        run-id: 52219920829
+    - uses: actions/download-artifact@v4
+      with:
+        name: p2e-c1-summary
+        path: inputs/c1
+        github-token: ${{ github.token }}
+        run-id: 52235179504
+    - uses: actions/download-artifact@v4
+      with:
+        name: p2e-c1-r1-summary
+        path: inputs/c1r1
+        github-token: ${{ github.token }}
+        run-id: 52250419681
+    - name: Verify full extracted trees and re-audit archived real evidence
+      run: python3 v2/unified_fusion/p2e_c2/review.py runtime
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: p2ec2-runtime
+        path: |
+          runtime-metadata.json
+          runtime-review.json
+        retention-days: 90
+        if-no-files-found: error
+  native:
+    name: C2 native independent evidence audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Check exact prior artifact identities before restore
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: python3 v2/unified_fusion/p2e_c2/review.py metadata native
+    - uses: actions/download-artifact@v4
+      with:
+        name: p2e-c1-r1-summary
+        path: inputs/c1r1
+        github-token: ${{ github.token }}
+        run-id: 52250419681
+    - uses: actions/download-artifact@v4
+      with:
+        name: p2ec1-campus07
+        path: inputs/07_1128_outdoor_campus
+        github-token: ${{ github.token }}
+        run-id: 52235179504
+    - uses: actions/download-artifact@v4
+      with:
+        name: p2ec1-native-stadtgarten_seq1
+        path: inputs/stadtgarten_seq1
+        github-token: ${{ github.token }}
+        run-id: 52235179504
+    - uses: actions/download-artifact@v4
+      with:
+        name: p2ec1-native-02_0702_outdoor_open-sky
+        path: inputs/02_0702_outdoor_open-sky
+        github-token: ${{ github.token }}
+        run-id: 52235179504
+    - uses: actions/download-artifact@v4
+      with:
+        name: p2ec1-native-06_1128_outdoor_campus
+        path: inputs/06_1128_outdoor_campus
+        github-token: ${{ github.token }}
+        run-id: 52235179504
+    - uses: actions/download-artifact@v4
+      with:
+        name: p2ec1-native-stadtgarten_seq2
+        path: inputs/stadtgarten_seq2
+        github-token: ${{ github.token }}
+        run-id: 52235179504
+    - uses: actions/download-artifact@v4
+      with:
+        name: p2ec1-native-01_0705_outdoor_open-sky
+        path: inputs/01_0705_outdoor_open-sky
+        github-token: ${{ github.token }}
+        run-id: 52235179504
+    - uses: actions/download-artifact@v4
+      with:
+        name: p2ec1-native-construction_seq1
+        path: inputs/construction_seq1
+        github-token: ${{ github.token }}
+        run-id: 52235179504
+    - uses: actions/download-artifact@v4
+      with:
+        name: p2ec1-native-03_1128_outdoor_campus
+        path: inputs/03_1128_outdoor_campus
+        github-token: ${{ github.token }}
+        run-id: 52235179504
+    - uses: actions/download-artifact@v4
+      with:
+        name: p2ec1-native-construction_seq2
+        path: inputs/construction_seq2
+        github-token: ${{ github.token }}
+        run-id: 52235179504
+    - name: Verify full extracted trees and re-audit archived real evidence
+      run: python3 v2/unified_fusion/p2e_c2/review.py native
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: p2ec2-native
+        path: |
+          native-metadata.json
+          native-review.json
+        retention-days: 90
+        if-no-files-found: error
+  i2nav:
+    name: C2 i2nav independent evidence audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Check exact prior artifact identities before restore
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: python3 v2/unified_fusion/p2e_c2/review.py metadata i2nav
+    - uses: actions/download-artifact@v4
+      with:
+        name: p2e-c1-r1-summary
+        path: inputs/c1r1
+        github-token: ${{ github.token }}
+        run-id: 52250419681
+    - uses: actions/download-artifact@v4
+      with:
+        name: p2ec1-i2nav-street02
+        path: inputs/street02
+        github-token: ${{ github.token }}
+        run-id: 52235179504
+    - uses: actions/download-artifact@v4
+      with:
+        name: p2ec1-i2nav-street00
+        path: inputs/street00
+        github-token: ${{ github.token }}
+        run-id: 52235179504
+    - uses: actions/download-artifact@v4
+      with:
+        name: p2ec1-i2nav-street01
+        path: inputs/street01
+        github-token: ${{ github.token }}
+        run-id: 52235179504
+    - uses: actions/download-artifact@v4
+      with:
+        name: p2ec1-i2nav-building00
+        path: inputs/building00
+        github-token: ${{ github.token }}
+        run-id: 52235179504
+    - uses: actions/download-artifact@v4
+      with:
+        name: p2ec1-i2nav-playground00
+        path: inputs/playground00
+        github-token: ${{ github.token }}
+        run-id: 52235179504
+    - uses: actions/download-artifact@v4
+      with:
+        name: p2eb1r4-i2nav-building01
+        path: inputs/building01
+        github-token: ${{ github.token }}
+        run-id: 52219920829
+    - uses: actions/download-artifact@v4
+      with:
+        name: p2eb1r4-i2nav-parking00
+        path: inputs/parking00
+        github-token: ${{ github.token }}
+        run-id: 52219920829
+    - uses: actions/download-artifact@v4
+      with:
+        name: p2ec1r1-i2nav-building02
+        path: inputs/building02
+        github-token: ${{ github.token }}
+        run-id: 52250419681
+    - name: Verify full extracted trees and re-audit archived real evidence
+      run: python3 v2/unified_fusion/p2e_c2/review.py i2nav
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: p2ec2-i2nav
+        path: |
+          i2nav-metadata.json
+          i2nav-review.json
+        retention-days: 90
+        if-no-files-found: error
+  aggregate:
+    name: C2 17-case scoped development regression review (no promotion)
+    needs: [runtime, native, i2nav]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - uses: actions/download-artifact@v4
+      with:
+        name: p2ec2-runtime
+        path: reviews/runtime
+    - uses: actions/download-artifact@v4
+      with:
+        name: p2ec2-native
+        path: reviews/native
+    - uses: actions/download-artifact@v4
+      with:
+        name: p2ec2-i2nav
+        path: reviews/i2nav
+    - name: Verify 17 cases, metric parity, compatibility policies and risk register
+      run: |
+        python3 v2/unified_fusion/p2e_c2/review.py aggregate
+        cmp p2e-c2-review.json v2/unified_fusion/P2_E_C2_LOCAL_RESULTS.json
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: p2ec2-review
+        path: |
+          p2e-c2-review.json
+          reviews/
+        retention-days: 90
+        if-no-files-found: error

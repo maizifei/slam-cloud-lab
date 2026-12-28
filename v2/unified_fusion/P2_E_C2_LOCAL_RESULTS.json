@@ -1,0 +1,284 @@
+{
+  "stage": "P2-E-C2",
+  "same_runtime_regression_review": true,
+  "full_17_case_historical_regression_admission": true,
+  "development_freeze_recommended": true,
+  "production_admission": false,
+  "promotion": false,
+  "expected": 17,
+  "passed": 17,
+  "replay_invocations": 19,
+  "directional_unique": 102,
+  "symmetric_unique": 100,
+  "directional_invocations": 114,
+  "symmetric_invocations": 108,
+  "symmetric_exceptions": [
+    [
+      "07_1128_outdoor_campus",
+      1,
+      "hf",
+      "rmse_3d_m"
+    ],
+    [
+      "07_1128_outdoor_campus",
+      1,
+      "hf",
+      "rmse_horizontal_m"
+    ],
+    [
+      "07_1128_outdoor_campus",
+      2,
+      "hf",
+      "rmse_3d_m"
+    ],
+    [
+      "07_1128_outdoor_campus",
+      2,
+      "hf",
+      "rmse_horizontal_m"
+    ],
+    [
+      "07_1128_outdoor_campus",
+      3,
+      "hf",
+      "rmse_3d_m"
+    ],
+    [
+      "07_1128_outdoor_campus",
+      3,
+      "hf",
+      "rmse_horizontal_m"
+    ]
+  ],
+  "actual_future_enqueued_and_released": 4,
+  "runtime": {
+    "pass_review": true,
+    "runtime_artifact": {
+      "id": 18019028258,
+      "name": "p2eb1r4-runtime",
+      "digest": "sha256:28599eb8165ffd73da681acde56ad18c8c7a53b9effcd5f7d889184570b1809c",
+      "size_in_bytes": 10773469,
+      "expired": false,
+      "head_sha": "3a7a5a7277e1309d8978c541869ef4462d40809f",
+      "run_id": 52219920829
+    },
+    "runtime_members": 23,
+    "linked_objects": 147,
+    "executables": {
+      "rtk_hf_estimator": "1810b1d298a73972edd9cda455f9e2a726817c8e6765b8f4053162907bad6795",
+      "super_lio_node": "e62212f890ad40ff5cf4f7fb11211a3c681f78095cd5d57eb69878f2ad1fba3e"
+    },
+    "source_receipt": {
+      "source_files": {
+        "CMakeLists.txt": "3e32f7bb62c58f6efebf1b2b579cf0b9af5ba0414e13db38289e5d102ad5819f",
+        "package.xml": "e7ec91336928859c1e4d87f347e63677131682655e93ac950f2409ee3b422056",
+        "src/causal_covariance_history.h": "b129303301429f91e129b61178015ff41437f925b639d1df6e4fbef25e5bae36",
+        "src/compatibility_profile.h": "e6a9513ee994be3cc0471b27f8eca61303521d9a2e7f9c7eabbf9baa436b5690",
+        "src/estimator.cpp": "c18473939fd411e6c84c5e304caaf6a4adfff774dc0e3da5d1b3792f986b9f5f",
+        "src/fix_admission.h": "702d6de2054358a649ba6cfef510531d00872b1642d04431e758944e8e72b9cb",
+        "src/gnss_quality.h": "699e2352c58ee8fd49ecd9b63fc55191ab94dfad55130a283b62b57df6d5aefc",
+        "src/hf_observation_capabilities.h": "de1db4c11a2a4547236c58811bd877ba6976e489967e3be37ea8d8d86536c06d",
+        "src/hold_clock.h": "659d9da115ff3b004a7974be4215467a67f6798d9334e1608679fe151d150cfb",
+        "src/long_alignment.h": "cf1d21ed22a69c98f1b85c73cffc5d459e775b705cb397d2ab31cc0b59d8a8cc",
+        "src/motion_heading.h": "571f2c09ba4ed7abd5b7d90b5d8cbf07b0742a8a4cdc274e98e6fcc3a6f645ec",
+        "src/standalone_factor_policy.h": "332e65b45b40142ad637c96d5c7fc3ec16edd75f06269e7334a55f4e2e792cfe",
+        "src/startup_lio_gate.h": "6d3b6328ead808c2ba5260c358df89cad1a2ac2eb2c1e00e43336f979fb5c87c",
+        "src/vertical_weight.h": "fb6c9681ae04d68648d212b28660741d293c5dc02c105f905716d8f4f8cadca5",
+        "src/future_lio_gate.h": "ea9c6ddffc1a1fd3e3e9ab8946ce21311e58f5213e2e78fc0d7107fb5640451d"
+      },
+      "canonical_gate_sha256": "699e2352c58ee8fd49ecd9b63fc55191ab94dfad55130a283b62b57df6d5aefc",
+      "candidate_owns_cpp": true,
+      "promotion": false
+    },
+    "source_delta": {
+      "modified": [
+        "src/estimator.cpp"
+      ],
+      "added": [
+        "src/future_lio_gate.h"
+      ]
+    },
+    "unchanged_prior_cases": 16,
+    "building02_replaced": true
+  },
+  "per_case": [
+    {
+      "dataset": "msn-de",
+      "sequence": "07_1128_outdoor_campus",
+      "profile": "msn_1hz_legacy",
+      "covariance": "causal_report_history",
+      "lio_3d_m": 2.545784673753396,
+      "hf_3d_m": 1.818883748016967,
+      "global_peak_m": 1.3812246365869238,
+      "local_peak_m": 1.3805810470512643
+    },
+    {
+      "dataset": "rtk-slam",
+      "sequence": "stadtgarten_seq1",
+      "profile": "native_10hz",
+      "covariance": "causal_report_history",
+      "lio_3d_m": 1.1349619448446466,
+      "hf_3d_m": 0.7422606093185908,
+      "global_peak_m": 1.0030561891750946,
+      "local_peak_m": 1.0064278676769562
+    },
+    {
+      "dataset": "msn-de",
+      "sequence": "02_0702_outdoor_open-sky",
+      "profile": "msn_1hz_legacy",
+      "covariance": "causal_report_history",
+      "lio_3d_m": 5.044341019853297,
+      "hf_3d_m": 0.15516045280969484,
+      "global_peak_m": 0.13960237945088438,
+      "local_peak_m": 0.13987387106962837
+    },
+    {
+      "dataset": "msn-de",
+      "sequence": "06_1128_outdoor_campus",
+      "profile": "msn_1hz_legacy",
+      "covariance": "causal_report_history",
+      "lio_3d_m": 2.9631188561351265,
+      "hf_3d_m": 0.8833225464359188,
+      "global_peak_m": 0.2651838866371845,
+      "local_peak_m": 0.2701904928804993
+    },
+    {
+      "dataset": "rtk-slam",
+      "sequence": "stadtgarten_seq2",
+      "profile": "native_10hz",
+      "covariance": "causal_report_history",
+      "lio_3d_m": 1.7849445642097126,
+      "hf_3d_m": 0.8500612493500088,
+      "global_peak_m": 1.546768097715898,
+      "local_peak_m": 1.5484398056100008
+    },
+    {
+      "dataset": "msn-de",
+      "sequence": "01_0705_outdoor_open-sky",
+      "profile": "msn_1hz_legacy",
+      "covariance": "causal_report_history",
+      "lio_3d_m": 1.1766526823982932,
+      "hf_3d_m": 0.21452653776780042,
+      "global_peak_m": 0.18109849849421616,
+      "local_peak_m": 0.18217332032394637
+    },
+    {
+      "dataset": "rtk-slam",
+      "sequence": "construction_seq1",
+      "profile": "native_10hz",
+      "covariance": "causal_report_history",
+      "lio_3d_m": 0.31312081822628185,
+      "hf_3d_m": 0.29426121924643284,
+      "global_peak_m": 0.04267169309363519,
+      "local_peak_m": 0.04395390732378407
+    },
+    {
+      "dataset": "msn-de",
+      "sequence": "03_1128_outdoor_campus",
+      "profile": "msn_1hz_legacy",
+      "covariance": "causal_report_history",
+      "lio_3d_m": 1.9559342378112297,
+      "hf_3d_m": 0.457112885581148,
+      "global_peak_m": 0.13183221869806658,
+      "local_peak_m": 0.1320479770597287
+    },
+    {
+      "dataset": "rtk-slam",
+      "sequence": "construction_seq2",
+      "profile": "native_10hz",
+      "covariance": "causal_report_history",
+      "lio_3d_m": 0.284057430161766,
+      "hf_3d_m": 0.13937702503397725,
+      "global_peak_m": 0.045832896383458735,
+      "local_peak_m": 0.04623673163429579
+    },
+    {
+      "dataset": "i2nav-robot",
+      "sequence": "street02",
+      "profile": "i2nav_1hz_legacy",
+      "covariance": "legacy_latest",
+      "lio_3d_m": 17.810982796301538,
+      "hf_3d_m": 0.3426751817615339,
+      "global_peak_m": 0.09282364194338656,
+      "local_peak_m": 0.09276903276885727
+    },
+    {
+      "dataset": "i2nav-robot",
+      "sequence": "street00",
+      "profile": "i2nav_1hz_legacy",
+      "covariance": "legacy_latest",
+      "lio_3d_m": 11.157045858588608,
+      "hf_3d_m": 0.23226856394434056,
+      "global_peak_m": 0.0649174309688802,
+      "local_peak_m": 0.06504847349909244
+    },
+    {
+      "dataset": "i2nav-robot",
+      "sequence": "street01",
+      "profile": "i2nav_1hz_legacy",
+      "covariance": "legacy_latest",
+      "lio_3d_m": 16.709419992938674,
+      "hf_3d_m": 0.33836666203306454,
+      "global_peak_m": 0.12832291209308277,
+      "local_peak_m": 0.12831846381407402
+    },
+    {
+      "dataset": "i2nav-robot",
+      "sequence": "building00",
+      "profile": "i2nav_1hz_legacy",
+      "covariance": "legacy_latest",
+      "lio_3d_m": 8.181415090057424,
+      "hf_3d_m": 2.2249043495537784,
+      "global_peak_m": 0.5397025438819705,
+      "local_peak_m": 0.539738674262675
+    },
+    {
+      "dataset": "i2nav-robot",
+      "sequence": "playground00",
+      "profile": "i2nav_1hz_legacy",
+      "covariance": "legacy_latest",
+      "lio_3d_m": 4.523523067343331,
+      "hf_3d_m": 0.21270010005972564,
+      "global_peak_m": 0.048146519192346804,
+      "local_peak_m": 0.048184921246031076
+    },
+    {
+      "dataset": "i2nav-robot",
+      "sequence": "building01",
+      "profile": "i2nav_1hz_legacy",
+      "covariance": "legacy_latest",
+      "lio_3d_m": 2.9690159455144793,
+      "hf_3d_m": 0.6376826697921525,
+      "global_peak_m": 0.6698535136023476,
+      "local_peak_m": 0.6697962529427043
+    },
+    {
+      "dataset": "i2nav-robot",
+      "sequence": "parking00",
+      "profile": "i2nav_1hz_legacy",
+      "covariance": "legacy_latest",
+      "lio_3d_m": 1.183758345016916,
+      "hf_3d_m": 0.6029325522121044,
+      "global_peak_m": 1.0266227308546683,
+      "local_peak_m": 1.0266421326577257
+    },
+    {
+      "dataset": "i2nav-robot",
+      "sequence": "building02",
+      "profile": "i2nav_1hz_legacy",
+      "covariance": "legacy_latest",
+      "lio_3d_m": 25.096295382543467,
+      "hf_3d_m": 1.2366069896299374,
+      "global_peak_m": 0.6712453841417484,
+      "local_peak_m": 0.6712732686639864
+    }
+  ],
+  "risks": [
+    "i2Nav legacy_latest zero-delay policy remains explicitly qualified only on eight original cases; causal i2Nav requires separate A/B",
+    "Native causal covariance selections vary between repeats; not bitwise determinism",
+    "Motion-compensated peaks are diagnostic; no product continuity threshold/admission",
+    "RTK historical physical DB3/CDR identity not proven despite same-run payload gates",
+    "FPV2/Mag4D older diagnostic profiles not R4-qualified; reference/calibration unresolved as documented",
+    "Prior-map optional source and world-frame arbitration not included in P2-E; Map-1 requires map-disabled equivalence"
+  ]
+}
