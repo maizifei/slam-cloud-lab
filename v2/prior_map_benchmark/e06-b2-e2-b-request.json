@@ -1,0 +1,26 @@
+{
+  "stage": "E06-B2-E2-B",
+  "parent_runs": [
+    52281477010,
+    52281477269,
+    52281476852
+  ],
+  "dataset": "D04",
+  "methods": [
+    "S1 NDT causal frozen LIO",
+    "S4 MOLA native header-time offline",
+    "S5 GLIM native offline CPU"
+  ],
+  "profiles": {
+    "CONTROL": 0,
+    "GAP2": 2,
+    "GAP5": 5,
+    "GAP10": 10
+  },
+  "gap_start_offset_s": 20,
+  "policy": "fixed header-time half-open scan gap, exact original seed, no reseed, all admitted raw IMU and source time unchanged, only cloud input omitted; S1 retains external frozen causal LIO/TF from unmasked source stream",
+  "scoring": "432 strict full expected plus retained expected; per-epoch pre/gap/post, gap output flagged and not used as map observation, paired control common and post-common; recovery five consecutive correct retained reference epochs max spacing 350ms measured from first resumed scan, pre-gap stability and planned end offset reported; independent no runtime reference",
+  "scope": "single D04 clip; not physical full LiDAR outage for S1; no cross-track performance rank; no formal qualification",
+  "formal_accuracy": false,
+  "promotion": false
+}

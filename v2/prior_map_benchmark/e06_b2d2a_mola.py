@@ -9,6 +9,7 @@ from sensor_msgs.msg import Imu, PointCloud2
 from e06_b1_r1_s1 import cloud, ns
 from e06_b2d_geometry import sha,write,snapshot
 from e06_b2e2a_seed import maybe_seed
+from e06_b2e2b_gap import Gap
 
 MANIFEST={'D03':'f5592c5fd01eb7326ddeab134ed389e867ed5d14ae046b06836a913da668cfd3','D04':'b3ba74b6ac22ba9d558cef2dcf1d1930ab687706612f1abae41490c880479845'}
 BINARY='baf96ef4098cee402557a9d32009d6afbca700246526a3cd468eb19892f70ed5'
@@ -23,6 +24,7 @@ def main(ds,runtime,maps,out,work):
     for name,key in [('map.pcd','map_sha256'),('seed.json','seed_sha256'),('tape.sqlite','tape_sha256')]:
         assert sha(runtime/name)==m[key]
     seed,intervention=maybe_seed(seed,runtime/'seed.json',out)
+    gap=Gap(ds,seed['stamp_ns'],out)
     src_map=maps/'native/map.mm'
     frozen=json.loads((Path(__file__).parent/'evidence/e06/B2-D1/summary.json').read_text())['maps']['S4-'+ds]
     assert frozen['geometry_pass'] and frozen['source_map_sha256']==m['map_sha256']
@@ -62,6 +64,7 @@ def main(ds,runtime,maps,out,work):
         rows=db.execute('SELECT topic,stamp_ns,bag_ns,data FROM packets WHERE topic IN (?,?) AND stamp_ns>=? AND bag_ns>=? ORDER BY seq',
                         (m['s1_cloud_topic'],'/livox/imu',seed['stamp_ns'],seed['bag_ns']))
         for topic,stamp,arrival,data in rows:
+            if gap.observe(topic==m['s1_cloud_topic'],stamp,arrival,data):continue
             if topic==m['s1_cloud_topic']:
                 name='/benchmark/points'
                 if ds=='D03':
@@ -105,6 +108,7 @@ def main(ds,runtime,maps,out,work):
                  original_data_reencoded_only_for_D03_field_alias=True,
                  deskew_reference='header; native TimestampAdjustMethod::None')
     r.update(input_counts=counts,bag_stream_sha256=inventory.hexdigest(),cloud_inventory_sha256=sha(out/'cloud-inventory.csv'))
+    if gap.active:r.update(stage='E06-B2-E2-B-S4',scan_gap=gap.finish())
     write(out/'receipt.json',r)
     pose=seed['pose_xyzw'];angles=Rotation.from_quat(pose[3:]).as_euler('ZYX',degrees=True)
     env=dict(os.environ)

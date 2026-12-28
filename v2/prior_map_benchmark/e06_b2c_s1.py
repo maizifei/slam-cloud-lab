@@ -14,6 +14,7 @@ from geometry_msgs.msg import PoseWithCovarianceStamped,TransformStamped
 from tf2_msgs.msg import TFMessage
 from e06_b2c_causal import from_artifact
 from e06_b2e2a_seed import maybe_seed
+from e06_b2e2b_gap import Gap
 from diagnostic_msgs.msg import DiagnosticArray
 from rosgraph_msgs.msg import Clock
 from std_msgs.msg import Bool
@@ -44,6 +45,7 @@ def main(ds,method,runtime,install,lio,out):
     assert m['dataset']==seed['dataset']==ds and m['diagnostic_only']
     for f,k in [('map.pcd','map_sha256'),('tape.sqlite','tape_sha256'),('seed.json','seed_sha256')]:assert sha(runtime/f)==m[k]
     seed,intervention=maybe_seed(seed,runtime/'seed.json',out)
+    gap=Gap(ds,seed['stamp_ns'],out)
     cloud_topic=m['s1_cloud_topic'];exe=install/'lidar_localization_ros2/lib/lidar_localization_ros2/lidar_localization_node'
     assert exe.is_file()
     params={'use_sim_time':True,'registration_method':method,'use_pcd_map':True,'map_path':str((runtime/'map.pcd').resolve()),'set_initial_pose':False,'global_frame_id':'map','base_frame_id':'livox_frame','publish_initial_map':False,'publish_tf':False,'enable_map_odom_tf':False,'use_odom':False,'use_odom_tf_prediction':False,'use_twist_prediction':False,'use_imu_preintegration':False,'use_imu':False,'use_gtsam_smoother':False,'predict_pose_from_previous_delta':True,'use_continuous_time_deskew':True,'continuous_time_deskew_mode':'imu_pose_history','continuous_time_cloud_stamp_reference':'start','point_timestamp_unit':'auto','imu_preintegration_use_base_frame_transform':False,'scan_period':.05 if ds=='D03' else .1,'voxel_leaf_size':.2,'ndt_resolution':1.,'gicp_max_correspondence_distance':2.,'ndt_num_threads':1,'cloud_queue_depth':10,'cloud_reliable_qos':True,'imu_queue_depth':2000,'enable_local_map_crop':False,'enable_local_reacquisition':False,'enable_stale_reset_replay':False,'enable_rejected_seed_update':False,'enable_timer_publishing':False,'publish_bridge_pose_when_lost':False,'enable_reinitialization_request_output':True,'enable_debug':False,'path_max_poses':2000,'reject_above_score_threshold':True,'score_threshold':2.0,'min_inlier_ratio':.45}
@@ -140,6 +142,7 @@ def main(ds,method,runtime,install,lio,out):
                 target=t0+arrival-first
                 while time.monotonic_ns()<target:pump(max(0.,min(.005,(target-time.monotonic_ns())/1e9)))
                 clk(arrival);pump()
+                skip=gap.observe(topic==cloud_topic,ts,arrival,data)
                 if topic==cloud_topic and ts>=seed['stamp_ns']:
                     odom_tf(ts)
                 if topic==cloud_topic and ts==seed['stamp_ns']:
@@ -156,6 +159,7 @@ def main(ds,method,runtime,install,lio,out):
                         if time.monotonic()>end:raise TimeoutError('initial pose ACK missing')
                     seed_wait=False;receipt['seed_ack']=True;receipt['seed_anchor_tf']=True;receipt['seed_ack_ms']=(time.monotonic_ns()-ack_start)/1e6
                 if topic==cloud_topic:
+                    if skip:pump();continue  # external LIO TF was still emitted
                     if ds=='D03':msg=cloud(data);assert ns(msg.header.stamp)==ts
                     else:
                         # Original serialized PointCloud2 is published verbatim.
@@ -171,7 +175,7 @@ def main(ds,method,runtime,install,lio,out):
             receipt['playback_wall_s']=(time.monotonic_ns()-t0)/1e9
             for _ in range(20):pump(.25);sample()
         native=[x for x in poses if not x['seed_ack_phase']]
-        assert len(sent)==m['counts'][cloud_topic] and receipt['sent_imu']==m['counts']['/livox/imu'] and receipt['seed_ack']
+        assert len(sent)+gap.dropped==m['counts'][cloud_topic] and receipt['sent_imu']==m['counts']['/livox/imu'] and receipt['seed_ack']
         receipt.update(sent_clouds=len(sent),native_poses=len(native),alignment_status_events=len(statuses),reinit_true_events=sum(x['request'] for x in requests),map_unchanged=sha(runtime/'map.pcd')==m['map_sha256'],rss_hwm_kib=max([x['hwm_kib'] for x in samples],default=0),cpu_ticks=0 if not samples else samples[-1]['cpu_ticks'],clock_ticks_per_sec=os.sysconf('SC_CLK_TCK'),complete=True)
         receipt['smoke_pass']=bool(native and statuses and receipt['map_unchanged'])
         assert receipt['tf_emitted']==receipt['odom_expected'] and receipt['seed_anchor_tf']
@@ -180,6 +184,7 @@ def main(ds,method,runtime,install,lio,out):
     except BaseException as exc:
         receipt['failure']=dict(type=type(exc).__name__,message=str(exc));raise
     finally:
+        if gap.active:receipt.update(stage='E06-B2-E2-B-S1',scan_gap=gap.finish())
         receipt['sent_clouds']=len(sent);receipt['native_poses']=sum(not x['seed_ack_phase'] for x in poses);receipt['alignment_status_events']=len(statuses)
         if samples:
             receipt.update(rss_hwm_kib=max(x['hwm_kib'] for x in samples),cpu_ticks=samples[-1]['cpu_ticks'],clock_ticks_per_sec=os.sysconf('SC_CLK_TCK'))

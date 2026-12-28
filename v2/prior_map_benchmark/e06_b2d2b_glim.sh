@@ -10,7 +10,7 @@ test "$(docker image inspect -f '{{.Id}}' "$image")" = sha256:15d86b04c83d2adae6
 docker image inspect "$image" > "$ev/image-inspect.json"
 test "$(git -C "$GITHUB_WORKSPACE/glim-src" rev-parse HEAD)" = df7c548796f749e069fc9ece57271f9ab733b4ad
 docker run --rm --network none \
-   -e OPENBLAS_NUM_THREADS=1 -e OMP_NUM_THREADS=2 -e E06_SEED_PROFILE="${E06_SEED_PROFILE:-}" \
+   -e OPENBLAS_NUM_THREADS=1 -e OMP_NUM_THREADS=2 -e E06_SEED_PROFILE="${E06_SEED_PROFILE:-}" -e E06_SCAN_GAP_PROFILE="${E06_SCAN_GAP_PROFILE:-}" \
    -v "$work/build:/ws/build:ro" -v "$GITHUB_WORKSPACE/glim-src:/ws/src/glim_localization:ro" \
    -v "$RUNNER_TEMP/runtime:/runtime:ro" -v "$RUNNER_TEMP/native-map/native:/native:ro" \
    -v "$GITHUB_WORKSPACE/v2/prior_map_benchmark:/benchmark:ro" \

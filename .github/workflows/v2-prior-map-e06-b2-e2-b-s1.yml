@@ -1,0 +1,133 @@
+name: V2 Prior Map E06 B2 E2 B S1
+run-name: V2 Prior Map · E06-B2-E2-B S1 D04 scan input gap sweep
+on:
+  push:
+    branches: [experiment/v2-prior-map-benchmark]
+    paths: ['v2/prior_map_benchmark/e06-b2-e2-b-request.json']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  S1_replay:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix:
+        dataset: [D04]
+        profile: [CONTROL, GAP2, GAP5, GAP10]
+        method: [NDT_OMP]
+    env:
+      E06_SEED_PROFILE: EXACT
+      E06_SCAN_GAP_PROFILE: ${{ matrix.profile }}
+      DEBIAN_FRONTEND: noninteractive
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+    steps:
+      - name: Jazzy runtime dependencies
+        run: |
+          apt-get -qq -o Acquire::Retries=2 update
+          apt-get -y -qq --no-install-recommends -o Acquire::Retries=2 install git ca-certificates python3-numpy python3-scipy python3-yaml ros-jazzy-pcl-conversions ros-jazzy-vision-msgs ros-jazzy-rclcpp-lifecycle ros-jazzy-tf2-ros ros-jazzy-tf2-sensor-msgs ros-jazzy-tf2-geometry-msgs ros-jazzy-tf2-eigen ros-jazzy-diagnostic-msgs ros-jazzy-lifecycle-msgs ros-jazzy-rosgraph-msgs ros-jazzy-small-gicp-vendor libpcl-registration1.14 libpcl-filters1.14 libpcl-io1.14 liborocos-kdl1.5 ros-jazzy-nav-msgs ros-jazzy-tf2-msgs libomp5-18
+          mkdir -p "$RUNNER_TEMP/evidence"
+          dpkg-query -W -f='${Package}\t${Version}\n' > "$RUNNER_TEMP/evidence/packages.tsv"
+          lscpu > "$RUNNER_TEMP/evidence/cpu.txt"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52203040083
+          name: pm-e06-S1-jazzy-build
+          path: ${{ runner.temp }}/build
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52207020837
+          name: pm-e06-b1-runtime-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/runtime
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52211114530
+          name: pm-e06-b1-r1-S3-LIO-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/lio
+      - name: Verify E06-A native binary and runtime links
+        run: |
+          set -eo pipefail
+          echo "a02c7a39ebba0aa0257795453a4d7368de187e7f962dcce27bd652b1b2789a44  $RUNNER_TEMP/build/S1-install.tgz" | sha256sum -c -
+          mkdir -p e06_ws
+          tar -xzf "$RUNNER_TEMP/build/S1-install.tgz" -C e06_ws
+          source /opt/ros/jazzy/setup.bash
+          source e06_ws/install/local_setup.bash
+          ldd e06_ws/install/lidar_localization_ros2/lib/lidar_localization_ros2/lidar_localization_node | tee "$RUNNER_TEMP/evidence/ldd-node.txt"
+          ldd e06_ws/install/lidar_localization_ros2/lib/liblidar_localization_component.so | tee "$RUNNER_TEMP/evidence/ldd-component.txt"
+          ! grep -q 'not found' "$RUNNER_TEMP/evidence"/ldd-*.txt
+          case "${{ matrix.dataset }}" in
+            D03) sha=f5592c5fd01eb7326ddeab134ed389e867ed5d14ae046b06836a913da668cfd3 ;;
+            D04) sha=b3ba74b6ac22ba9d558cef2dcf1d1930ab687706612f1abae41490c880479845 ;;
+          esac
+          echo "$sha  $RUNNER_TEMP/runtime/manifest.json" | sha256sum -c -
+          chmod a-w "$RUNNER_TEMP/runtime/map.pcd"
+      - name: Native 1x scan-to-map with causal frozen LIO TF
+        timeout-minutes: 12
+        run: |
+          set -eo pipefail
+          source /opt/ros/jazzy/setup.bash
+          source e06_ws/install/local_setup.bash
+          /usr/bin/python3 v2/prior_map_benchmark/test_e06_b2c_causal.py
+          /usr/bin/python3 -u v2/prior_map_benchmark/e06_b2c_s1.py ${{ matrix.dataset }} ${{ matrix.method }} "$RUNNER_TEMP/runtime" "$GITHUB_WORKSPACE/e06_ws/install" "$RUNNER_TEMP/lio" "$RUNNER_TEMP/evidence"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e06-b2-e2-b-S1-${{ matrix.profile }}
+          path: ${{ runner.temp }}/evidence
+          retention-days: 21
+  score:
+    needs: S1_replay
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52207020837
+          name: pm-e06-b1-evaluator-D04
+          path: ${{ runner.temp }}/evaluator
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm-e06-b2-e2-b-S1-CONTROL
+          path: ${{ runner.temp }}/native/CONTROL
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm-e06-b2-e2-b-S1-GAP2
+          path: ${{ runner.temp }}/native/GAP2
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm-e06-b2-e2-b-S1-GAP5
+          path: ${{ runner.temp }}/native/GAP5
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm-e06-b2-e2-b-S1-GAP10
+          path: ${{ runner.temp }}/native/GAP10
+      - name: Independent fixed-input scan gap recovery audit
+        run: |
+          sudo apt-get -qq -o Acquire::Retries=2 update
+          sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy
+          /usr/bin/python3 v2/prior_map_benchmark/test_e06_b2e2b.py
+          /usr/bin/python3 -u v2/prior_map_benchmark/e06_b2e2b_score.py S1 "$RUNNER_TEMP/evaluator" "$RUNNER_TEMP/native" "$RUNNER_TEMP/score"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e06-b2-e2-b-S1-score
+          path: ${{ runner.temp }}/score
+          retention-days: 21
