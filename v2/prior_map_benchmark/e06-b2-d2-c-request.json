@@ -1,0 +1,59 @@
+{
+  "stage": "E06-B2-D2-C",
+  "datasets": [
+    "D03",
+    "D04"
+  ],
+  "purpose": "immutable evaluator-only cross-method diagnostic, strict common post-seed reference denominator, independent CI reproduction of control-side audit",
+  "formal_accuracy": false,
+  "promotion": false,
+  "inputs": [
+    {
+      "alias": "evaluator",
+      "run_id": 52207020837,
+      "artifact": "pm-e06-b1-evaluator-{dataset}"
+    },
+    {
+      "alias": "S1-standalone-NDT",
+      "run_id": 52211114530,
+      "artifact": "pm-e06-b1-r1-S1-{dataset}-NDT_OMP"
+    },
+    {
+      "alias": "S1-standalone-GICP",
+      "run_id": 52211114530,
+      "artifact": "pm-e06-b1-r1-S1-{dataset}-SMALL_GICP"
+    },
+    {
+      "alias": "S1-external-NDT",
+      "run_id": 52236020835,
+      "artifact": "pm-e06-b2-c-S1-{dataset}-NDT_OMP"
+    },
+    {
+      "alias": "S1-external-GICP",
+      "run_id": 52236020835,
+      "artifact": "pm-e06-b2-c-S1-{dataset}-SMALL_GICP"
+    },
+    {
+      "alias": "S2",
+      "run_id": 52231205639,
+      "artifact": "pm-e06-b2-b-S2-native-{dataset}"
+    },
+    {
+      "alias": "S3",
+      "run_id": 52217667272,
+      "artifact": "pm-e06-b2-a-S3-{dataset}-MAP"
+    },
+    {
+      "alias": "S4",
+      "run_id": 52245696805,
+      "artifact": "pm-e06-b2-d2-a-r1-S4-{dataset}"
+    },
+    {
+      "alias": "S5",
+      "run_id": 52245696698,
+      "artifact": "pm-e06-b2-d2-b-S5-{dataset}"
+    }
+  ],
+  "association": "exact S1, <=20ms bracket S2/S3, <=1ms S4/S5; no alignment or seed counted, S2 two hypotheses not ranking",
+  "performance": "separate 1x middleware and CPU offline, no formal speed rank"
+}

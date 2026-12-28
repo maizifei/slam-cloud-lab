@@ -1,0 +1,87 @@
+name: V2 Prior Map E06 B2 D2 C
+run-name: V2 Prior Map · E06-B2-D2-C unified native evidence audit
+on:
+  push:
+    branches: [experiment/v2-prior-map-benchmark]
+    paths: ['v2/prior_map_benchmark/e06-b2-d2-c-request.json']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        dataset: [D03,D04]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52207020837
+          name: pm-e06-b1-evaluator-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/inputs/evaluator
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52211114530
+          name: pm-e06-b1-r1-S1-${{ matrix.dataset }}-NDT_OMP
+          path: ${{ runner.temp }}/inputs/S1-standalone-NDT
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52211114530
+          name: pm-e06-b1-r1-S1-${{ matrix.dataset }}-SMALL_GICP
+          path: ${{ runner.temp }}/inputs/S1-standalone-GICP
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52236020835
+          name: pm-e06-b2-c-S1-${{ matrix.dataset }}-NDT_OMP
+          path: ${{ runner.temp }}/inputs/S1-external-NDT
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52236020835
+          name: pm-e06-b2-c-S1-${{ matrix.dataset }}-SMALL_GICP
+          path: ${{ runner.temp }}/inputs/S1-external-GICP
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52231205639
+          name: pm-e06-b2-b-S2-native-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/inputs/S2
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52217667272
+          name: pm-e06-b2-a-S3-${{ matrix.dataset }}-MAP
+          path: ${{ runner.temp }}/inputs/S3
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52245696805
+          name: pm-e06-b2-d2-a-r1-S4-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/inputs/S4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52245696698
+          name: pm-e06-b2-d2-b-S5-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/inputs/S5
+      - name: Independent common reference audit and reproduction gate
+        run: |
+          sudo apt-get -qq -o Acquire::Retries=2 update
+          sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy
+          /usr/bin/python3 v2/prior_map_benchmark/e06_b2d2c_audit.py "$RUNNER_TEMP/inputs" "$RUNNER_TEMP/audit"
+          /usr/bin/python3 v2/prior_map_benchmark/e06_b2d2c_verify.py "$RUNNER_TEMP/audit/result.json" v2/prior_map_benchmark/evidence/e06/B2-D2-C/control-reproduction.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e06-b2-d2-c-audit-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/audit
+          retention-days: 21
