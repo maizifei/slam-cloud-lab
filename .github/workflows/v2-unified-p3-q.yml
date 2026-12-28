@@ -1,0 +1,180 @@
+name: "V2 Unified P3-Q \xB7 continuity decomposition"
+'on':
+  push:
+    branches:
+    - feature/v2-unified-fusion-baseline
+    paths:
+    - .github/workflows/v2-unified-p3-q.yml
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native:
+    name: P3-Q archived native correction decomposition
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Verify source artifact identities
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: python3 v2/unified_fusion/p2e_c2/review.py metadata native
+    - run: sudo apt-get update && sudo apt-get install -y python3-numpy python3-scipy
+    - uses: actions/download-artifact@v4
+      with:
+        github-token: ${{ github.token }}
+        run-id: 52235179504
+        name: p2ec1-campus07
+        path: inputs/07_1128_outdoor_campus
+    - uses: actions/download-artifact@v4
+      with:
+        github-token: ${{ github.token }}
+        run-id: 52235179504
+        name: p2ec1-native-stadtgarten_seq1
+        path: inputs/stadtgarten_seq1
+    - uses: actions/download-artifact@v4
+      with:
+        github-token: ${{ github.token }}
+        run-id: 52235179504
+        name: p2ec1-native-02_0702_outdoor_open-sky
+        path: inputs/02_0702_outdoor_open-sky
+    - uses: actions/download-artifact@v4
+      with:
+        github-token: ${{ github.token }}
+        run-id: 52235179504
+        name: p2ec1-native-06_1128_outdoor_campus
+        path: inputs/06_1128_outdoor_campus
+    - uses: actions/download-artifact@v4
+      with:
+        github-token: ${{ github.token }}
+        run-id: 52235179504
+        name: p2ec1-native-stadtgarten_seq2
+        path: inputs/stadtgarten_seq2
+    - uses: actions/download-artifact@v4
+      with:
+        github-token: ${{ github.token }}
+        run-id: 52235179504
+        name: p2ec1-native-01_0705_outdoor_open-sky
+        path: inputs/01_0705_outdoor_open-sky
+    - uses: actions/download-artifact@v4
+      with:
+        github-token: ${{ github.token }}
+        run-id: 52235179504
+        name: p2ec1-native-construction_seq1
+        path: inputs/construction_seq1
+    - uses: actions/download-artifact@v4
+      with:
+        github-token: ${{ github.token }}
+        run-id: 52235179504
+        name: p2ec1-native-03_1128_outdoor_campus
+        path: inputs/03_1128_outdoor_campus
+    - uses: actions/download-artifact@v4
+      with:
+        github-token: ${{ github.token }}
+        run-id: 52235179504
+        name: p2ec1-native-construction_seq2
+        path: inputs/construction_seq2
+    - run: /usr/bin/python3 v2/unified_fusion/p3q/diagnose.py native native-diagnostic.json
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: p3q-native
+        path: |-
+          native-diagnostic.json
+          native-metadata.json
+        retention-days: 90
+        if-no-files-found: error
+  i2nav:
+    name: P3-Q archived i2nav correction decomposition
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Verify source artifact identities
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: python3 v2/unified_fusion/p2e_c2/review.py metadata i2nav
+    - run: sudo apt-get update && sudo apt-get install -y python3-numpy python3-scipy
+    - uses: actions/download-artifact@v4
+      with:
+        github-token: ${{ github.token }}
+        run-id: 52235179504
+        name: p2ec1-i2nav-street02
+        path: inputs/street02
+    - uses: actions/download-artifact@v4
+      with:
+        github-token: ${{ github.token }}
+        run-id: 52235179504
+        name: p2ec1-i2nav-street00
+        path: inputs/street00
+    - uses: actions/download-artifact@v4
+      with:
+        github-token: ${{ github.token }}
+        run-id: 52235179504
+        name: p2ec1-i2nav-street01
+        path: inputs/street01
+    - uses: actions/download-artifact@v4
+      with:
+        github-token: ${{ github.token }}
+        run-id: 52235179504
+        name: p2ec1-i2nav-building00
+        path: inputs/building00
+    - uses: actions/download-artifact@v4
+      with:
+        github-token: ${{ github.token }}
+        run-id: 52235179504
+        name: p2ec1-i2nav-playground00
+        path: inputs/playground00
+    - uses: actions/download-artifact@v4
+      with:
+        github-token: ${{ github.token }}
+        run-id: 52219920829
+        name: p2eb1r4-i2nav-building01
+        path: inputs/building01
+    - uses: actions/download-artifact@v4
+      with:
+        github-token: ${{ github.token }}
+        run-id: 52219920829
+        name: p2eb1r4-i2nav-parking00
+        path: inputs/parking00
+    - uses: actions/download-artifact@v4
+      with:
+        github-token: ${{ github.token }}
+        run-id: 52250419681
+        name: p2ec1r1-i2nav-building02
+        path: inputs/building02
+    - run: /usr/bin/python3 v2/unified_fusion/p3q/diagnose.py i2nav i2nav-diagnostic.json
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: p3q-i2nav
+        path: |-
+          i2nav-diagnostic.json
+          i2nav-metadata.json
+        retention-days: 90
+        if-no-files-found: error
+  aggregate:
+    name: 19-invocation diagnostic summary
+    needs:
+    - native
+    - i2nav
+    runs-on: ubuntu-24.04
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - uses: actions/download-artifact@v4
+      with:
+        pattern: p3q-*
+        path: reports
+    - run: python3 v2/unified_fusion/p3q/aggregate.py reports p3q-summary.json
+    - uses: actions/upload-artifact@v4
+      with:
+        name: p3q-summary
+        path: p3q-summary.json
+        retention-days: 90
