@@ -1,0 +1,17 @@
+{
+  "stage": "E06-B2-C",
+  "parent_run": 52231205639,
+  "baseline_run": 52211114530,
+  "runtime_run": 52207020837,
+  "datasets": ["D03", "D04"],
+  "methods": ["NDT_OMP", "SMALL_GICP"],
+  "scope": "S1 native lidar_localization_ros2 external frozen LIO TF plus independent Super-LIO startup pair score",
+  "native_pin": "rsasaki0109/lidar_localization_ros2@35245ddbbd0ce1d3cf0a56b05f65ea836562c075",
+  "lio_source": "B1-R1 LIO-only full 60s clip, no seed or map access, pre-roll starts before original seed",
+  "causal_policy": "T_world_imu*T_imu_lidar; per-scan bounded ZOH prediction (max 100ms), both source stamp and original delivery must not exceed query header / virtual bag-arrival deadline respectively. Complete post-seed coverage required before replay; keep source provenance.",
+  "prediction_route": "native use_odom_tf_prediction, enable_map_odom_tf, publish_tf; use_odom remains false (twist only); no map-frame GT except original one-time seed",
+  "baseline": "B1-R1 same native binary, same seed+map+raw PC2/IMU stream, same native settings except TF wiring; runner CPUs not locked identical",
+  "startup_score": "B1-R1 full-start vs B2-A post-seed LIO only, independent evaluator, common epochs, fixed one-epoch gauge; not an absolute map score",
+  "formal_accuracy": false,
+  "promotion": false
+}

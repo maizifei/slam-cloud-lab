@@ -1,0 +1,989 @@
+{
+  "D03": {
+    "native": {
+      "stage": "E06-B2-B-S2",
+      "dataset": "D03",
+      "seed_stamp_ns": 1787732221497510685,
+      "diagnostic_only": true,
+      "formal_accuracy": false,
+      "promotion": false,
+      "map_access": true,
+      "reference_access": false,
+      "seed_policy": "single T_map_lidar seed into native SetInitPose, no later pose inputs",
+      "manifest_sha256": "f5592c5fd01eb7326ddeab134ed389e867ed5d14ae046b06836a913da668cfd3",
+      "tape_sha256": "d96db9dc6ac27979e7a65f1697a42809b0145f90852c7398ef00112a6b7afbdc",
+      "native_binary_sha256": "2e56e145f5461d5ffc0ab8fa6153ce49b10ba06f4c63e9929685c2937b355dfa",
+      "upstream_config_sha256": "d5829c1582417ccb266beecd20ac6944eb3cbe2a76bd0d3e992ce77dfd26442f",
+      "input_imu_units": "raw; Lightning native scaling",
+      "extrinsic_policy": "same nominal T_imu_lidar as B2-A, not surveyed",
+      "native_output_semantics": "native valid TF map->base_link; scan pose vs propagated body interpretation audited separately",
+      "complete": true,
+      "counts": {
+        "/livox/imu": 11192,
+        "/livox/lidar": 1120
+      },
+      "start_custom_stamp_ns": 1787732221497510685,
+      "expected_counts": {
+        "/livox/imu": 11192,
+        "/livox/lidar": 1120
+      },
+      "schedule_mono_ns": 135899124648,
+      "first_bag_ns": 1787732221497870874,
+      "first_imu_frame": "livox_frame",
+      "first_lidar_schema": {
+        "frame": "livox_frame",
+        "point_num": 9984,
+        "timebase": 1787732221497510685,
+        "first_offset_ns": 0,
+        "last_offset_ns": 50077269
+      },
+      "playback_wall_s": 56.006744031,
+      "smoke_pass": false,
+      "tiles_unchanged": true,
+      "tf_outputs": 0,
+      "unique_stamps": 0,
+      "tf_stamp_noninc": 0,
+      "frames": [],
+      "rss_hwm_kib": 152192,
+      "cpu_s": 15.89,
+      "stream_sha256": "077b953058da073fe611b45fad8257632a518930db1984f72b8ae628c74bc6fb",
+      "native_exit_code": 0
+    },
+    "score": {
+      "stage": "E06-B2-B-S2-score",
+      "dataset": "D03",
+      "formal_accuracy": false,
+      "promotion": false,
+      "transport_gate": true,
+      "native_smoke": false,
+      "valid_tf_unique": 0,
+      "expected_reference": 1109,
+      "native_scan_pose_interpretation": {
+        "matches": 0,
+        "denominator": 1109
+      },
+      "native_imu_pose_interpretation": {
+        "matches": 0,
+        "denominator": 1109
+      },
+      "frame_policy": "native map->base_link is not yet independently certified as lidar or IMU center; report both, do not choose by error",
+      "association": "same as B2-A, max 20ms bracket, no extrapolation or post alignment",
+      "receipt_sha256": "f9b3cd4dc266f91d5282eddc9eda3161185080babeb0f8ad7d87a4db3f9b20ac"
+    },
+    "audit": {
+      "stage": "E06-B2-B-IMU-audit",
+      "dataset": "D03",
+      "formal_accuracy": false,
+      "promotion": false,
+      "no_runtime_pose_updates": true,
+      "manifest_sha256": "f5592c5fd01eb7326ddeab134ed389e867ed5d14ae046b06836a913da668cfd3",
+      "start_windows": {
+        "clip_start": {
+          "0.25": {
+            "n": 46,
+            "raw_acc_mean": [
+              -0.04313739733365567,
+              0.07136203640181085,
+              -0.9983127894608871
+            ],
+            "raw_acc_mean_norm": 1.001789299648041,
+            "raw_acc_norm_mean": 1.001974447026676,
+            "raw_acc_norm_std": 0.012298292394693903,
+            "gyro_mean_rad_s": [
+              -0.000637160882394275,
+              -0.008251101649163858,
+              0.001959127252516539
+            ],
+            "gyro_rms_rad_s": 0.010923363534564216,
+            "gyro_norm_p95_rad_s": 0.015232902723433472,
+            "acc_axis_std": [
+              0.014480966498678525,
+              0.012692242471850535,
+              0.01230642885756536
+            ]
+          },
+          "0.5": {
+            "n": 96,
+            "raw_acc_mean": [
+              -0.023083920731248025,
+              0.07526541155433127,
+              -1.0024336576461792
+            ],
+            "raw_acc_mean_norm": 1.0055202571577893,
+            "raw_acc_norm_mean": 1.0072353942098726,
+            "raw_acc_norm_std": 0.029978960907789728,
+            "gyro_mean_rad_s": [
+              0.0038260464752966072,
+              0.0014848753780825064,
+              0.0033891291047135987
+            ],
+            "gyro_rms_rad_s": 0.022922709853464177,
+            "gyro_norm_p95_rad_s": 0.05004431096443201,
+            "acc_axis_std": [
+              0.053810707445783645,
+              0.024766677518763908,
+              0.0290156740474449
+            ]
+          },
+          "1": {
+            "n": 196,
+            "raw_acc_mean": [
+              -0.002682246169198913,
+              0.07405830492153859,
+              -0.9959064753231953
+            ],
+            "raw_acc_mean_norm": 0.998659869306379,
+            "raw_acc_norm_mean": 1.053965151498276,
+            "raw_acc_norm_std": 0.34153233694432866,
+            "gyro_mean_rad_s": [
+              0.024188133463268265,
+              0.010582197868569317,
+              0.0252678141530071
+            ],
+            "gyro_rms_rad_s": 0.14405364625664227,
+            "gyro_norm_p95_rad_s": 0.30304259453934956,
+            "acc_axis_std": [
+              0.25015157890629347,
+              0.33962286875031933,
+              0.22857348442217817
+            ]
+          },
+          "2": {
+            "n": 396,
+            "raw_acc_mean": [
+              0.01891650908480803,
+              0.0435997225344769,
+              -0.9958299089862843
+            ],
+            "raw_acc_mean_norm": 0.9969633783407846,
+            "raw_acc_norm_mean": 1.2513058546347573,
+            "raw_acc_norm_std": 0.5975835369087322,
+            "gyro_mean_rad_s": [
+              0.026845914186472357,
+              0.018215714755110593,
+              0.011398789115400628
+            ],
+            "gyro_rms_rad_s": 0.2859524408363933,
+            "gyro_norm_p95_rad_s": 0.5771867346911153,
+            "acc_axis_std": [
+              0.571946533240405,
+              0.6285317883944952,
+              0.4547102393467743
+            ]
+          },
+          "4": {
+            "n": 796,
+            "raw_acc_mean": [
+              0.1280497172382314,
+              0.011267570596060776,
+              -0.9278022549275997
+            ],
+            "raw_acc_mean_norm": 0.9366646745130655,
+            "raw_acc_norm_mean": 1.565894166610913,
+            "raw_acc_norm_std": 0.875724007308069,
+            "gyro_mean_rad_s": [
+              0.05321391198878298,
+              0.0961071747704994,
+              0.039739941340407835
+            ],
+            "gyro_rms_rad_s": 1.045287864878676,
+            "gyro_norm_p95_rad_s": 2.734952489463815,
+            "acc_axis_std": [
+              0.8421295337826236,
+              1.0411106429916803,
+              0.7405962752415336
+            ]
+          },
+          "first_50_samples": {
+            "n": 50,
+            "raw_acc_mean": [
+              -0.04299409735947848,
+              0.07088776662945748,
+              -0.9980656766891479
+            ],
+            "raw_acc_mean_norm": 1.0015032016176662,
+            "raw_acc_norm_mean": 1.0016818139592858,
+            "raw_acc_norm_std": 0.011977891202447452,
+            "gyro_mean_rad_s": [
+              -0.0006112240068614483,
+              -0.008200154229998589,
+              0.0017646007239818574
+            ],
+            "gyro_rms_rad_s": 0.010803921830996726,
+            "gyro_norm_p95_rad_s": 0.015044733356126666,
+            "acc_axis_std": [
+              0.0139718412767469,
+              0.012757451342105555,
+              0.011970736425910199
+            ]
+          }
+        },
+        "paired_start": {
+          "0.25": {
+            "n": 50,
+            "raw_acc_mean": [
+              0.23680571526288985,
+              -0.11323577474802732,
+              -0.7803508149087429
+            ],
+            "raw_acc_mean_norm": 0.8233144489152938,
+            "raw_acc_norm_mean": 2.549405168631235,
+            "raw_acc_norm_std": 1.1591769600488009,
+            "gyro_mean_rad_s": [
+              -0.7818122828193009,
+              -0.12842590000480414,
+              0.08679400861263276
+            ],
+            "gyro_rms_rad_s": 1.278881508694362,
+            "gyro_norm_p95_rad_s": 2.241428242998594,
+            "acc_axis_std": [
+              1.685894081750822,
+              1.8638429608816784,
+              0.9214997661683447
+            ]
+          },
+          "0.5": {
+            "n": 100,
+            "raw_acc_mean": [
+              0.18140532357618214,
+              -0.07818083912483416,
+              -0.8388981772214175
+            ],
+            "raw_acc_mean_norm": 0.8618412190035118,
+            "raw_acc_norm_mean": 2.1324410332672232,
+            "raw_acc_norm_std": 1.1582035834553588,
+            "gyro_mean_rad_s": [
+              -0.3409951882157475,
+              -0.47422140872105956,
+              0.0122468027099967
+            ],
+            "gyro_rms_rad_s": 1.1476270039279446,
+            "gyro_norm_p95_rad_s": 2.0111866669676504,
+            "acc_axis_std": [
+              1.462216030433122,
+              1.489016601881435,
+              0.8892265481771372
+            ]
+          },
+          "1": {
+            "n": 201,
+            "raw_acc_mean": [
+              0.09092250209190507,
+              -0.03669667327764967,
+              -0.8814992768254446
+            ],
+            "raw_acc_mean_norm": 0.8869354667956857,
+            "raw_acc_norm_mean": 1.824676152017619,
+            "raw_acc_norm_std": 1.045089728408024,
+            "gyro_mean_rad_s": [
+              -0.155860115848111,
+              -0.38295701955357075,
+              0.0022596029648140293
+            ],
+            "gyro_rms_rad_s": 0.9336113630856705,
+            "gyro_norm_p95_rad_s": 1.4943482308543392,
+            "acc_axis_std": [
+              1.1614729187801078,
+              1.3020173669330846,
+              0.7685912522601042
+            ]
+          },
+          "2": {
+            "n": 401,
+            "raw_acc_mean": [
+              -0.025913994428945562,
+              -0.018902918797083886,
+              -0.9546003326067604
+            ],
+            "raw_acc_mean_norm": 0.9551390738836152,
+            "raw_acc_norm_mean": 1.4777798823921968,
+            "raw_acc_norm_std": 0.8847330105548153,
+            "gyro_mean_rad_s": [
+              -0.07665734804476938,
+              -0.19090549890509345,
+              -0.13195026436462962
+            ],
+            "gyro_rms_rad_s": 0.7291442437059982,
+            "gyro_norm_p95_rad_s": 1.2853610070738517,
+            "acc_axis_std": [
+              0.8756313086785495,
+              0.9717312178705946,
+              0.5859210542273209
+            ]
+          },
+          "4": {
+            "n": 801,
+            "raw_acc_mean": [
+              -0.03408311782422221,
+              -0.018488380970484514,
+              -0.9693123548850883
+            ],
+            "raw_acc_mean_norm": 0.9700875839244645,
+            "raw_acc_norm_mean": 1.3101802070074664,
+            "raw_acc_norm_std": 0.6935438617892846,
+            "gyro_mean_rad_s": [
+              -0.053293567165074295,
+              -0.0980377249331324,
+              -0.42354138827558313
+            ],
+            "gyro_rms_rad_s": 0.7722560734494184,
+            "gyro_norm_p95_rad_s": 1.2504795012080054,
+            "acc_axis_std": [
+              0.6650621141269908,
+              0.767983628453115,
+              0.47370758211816977
+            ]
+          },
+          "first_50_samples": {
+            "n": 50,
+            "raw_acc_mean": [
+              0.23680571526288985,
+              -0.11323577474802732,
+              -0.7803508149087429
+            ],
+            "raw_acc_mean_norm": 0.8233144489152938,
+            "raw_acc_norm_mean": 2.549405168631235,
+            "raw_acc_norm_std": 1.1591769600488009,
+            "gyro_mean_rad_s": [
+              -0.7818122828193009,
+              -0.12842590000480414,
+              0.08679400861263276
+            ],
+            "gyro_rms_rad_s": 1.278881508694362,
+            "gyro_norm_p95_rad_s": 2.241428242998594,
+            "acc_axis_std": [
+              1.685894081750822,
+              1.8638429608816784,
+              0.9214997661683447
+            ]
+          }
+        }
+      },
+      "static_like_gate": "0.5s >=80 samples, gyro RMS <0.15 rad/s, norm mean within 10% of clip median, norm std <8%, 0.1s stride; exploratory not truth",
+      "raw_acc_norm_median": 1.1563235148263904,
+      "causal_lio_availability": {
+        "queries": 1120,
+        "prior_pose_available": 1110,
+        "no_prior_pose": 10,
+        "age_ms_p50_p95_p99": [
+          2.862668,
+          5.410950799999999,
+          5.63781961
+        ],
+        "within_100ms": 1110,
+        "policy": "frozen S3 LIO run, no source future or delivery future, relative bag schedule only, not S1 actual TF prediction"
+      },
+      "static_like_window_count": 0,
+      "first_static_like_start_ns": null,
+      "first_static_like_after_seed_ns": null,
+      "lio": {
+        "count": 11100,
+        "final_displacement_m": 7188.954733740467,
+        "max_displacement_m": 7188.954733740467,
+        "first_stamp_ns": 1787732221957582469,
+        "last_stamp_ns": 1787732277443045912,
+        "first_over_10m_ns": 1787732225746990382,
+        "first_over_100m_ns": 1787732228686509730
+      },
+      "map": {
+        "count": 11020,
+        "final_displacement_m": 11329.138957469024,
+        "max_displacement_m": 11329.138957469024,
+        "first_stamp_ns": 1787732222062001104,
+        "last_stamp_ns": 1787732277443045912,
+        "first_over_10m_ns": 1787732224837123512,
+        "first_over_100m_ns": 1787732228630651525
+      },
+      "assumption": "first 50 raw samples approximate native 50-sample minimum; synchronization batches may accumulate more"
+    },
+    "native_imu_init": {
+      "bg": [
+        -0.832444,
+        0.136196,
+        0.123737
+      ],
+      "gravity": [
+        -0.0354949,
+        2.51628,
+        9.48173
+      ],
+      "acc_scale": 9.81,
+      "raw_mean": "0.00252594  -0.179067  -0.674753, -0.832444  0.136196  0.123737"
+    },
+    "native_failed_init_count": 145,
+    "native_failed_init_max_score": 1.67129,
+    "early_lio": {
+      "receipt": {
+        "stage": "E06-B1-R1-S3-LIO-only",
+        "dataset": "D03",
+        "diagnostic_only": true,
+        "formal_accuracy": false,
+        "promotion": false,
+        "native_build_reused": true,
+        "map_access": false,
+        "reference_access": false,
+        "seed_access": false,
+        "manifest_sha256": "f5592c5fd01eb7326ddeab134ed389e867ed5d14ae046b06836a913da668cfd3",
+        "tape_sha256": "d96db9dc6ac27979e7a65f1697a42809b0145f90852c7398ef00112a6b7afbdc",
+        "native_binary_sha256": "8d99cbb391d62437f54d6d3ec05062304d872cf8775a7475cdd0b6afca0cf4eb",
+        "upstream_config_sha256": "fc8ac1871ae86d56fdb3eafe2a13d89a1e97651edb6fffdf5b927061e5c9d30e",
+        "input_imu_units": "raw; native initial mean norm scaling, no adapter scale",
+        "extrinsic_policy": "native livox_360 nominal, dataset-specific survey pending",
+        "native_output_semantics": "T_world_imu; /lio/odom header from native state, no rewrite",
+        "complete": true,
+        "counts": {
+          "/livox/imu": 11998,
+          "/livox/lidar": 1201
+        },
+        "schedule_mono_ns": 1824637984788,
+        "first_bag_ns": 1787732217468522001,
+        "first_imu_frame": "livox_frame",
+        "first_lidar_schema": {
+          "frame": "livox_frame",
+          "point_num": 9984,
+          "timebase": 1787732217447585123,
+          "first_offset_ns": 0,
+          "last_offset_ns": 49265786
+        },
+        "playback_wall_s": 60.035693112,
+        "smoke_pass": true,
+        "lio_outputs": 1148,
+        "imu_outputs": 11899,
+        "lio_unique_stamps": 1138,
+        "lio_stamp_noninc": 10,
+        "lio_first_stamp_ns": 1787732217988208532,
+        "lio_last_stamp_ns": 1787732277352990150,
+        "lio_frames": [
+          "world"
+        ],
+        "rss_hwm_kib": 67632,
+        "cpu_s": 5.36
+      },
+      "pose_sha256": "4f1355ce2cd4ec3041c86b1e507cf4cd8b1eb14e62afc47025a5490378611c0d",
+      "receipt_sha256": "7d863b0c8b939b472ae375cfb4dc404fdcd8cc9e5257373cb6e52beb1d8ef96e",
+      "raw_max_displacement_m": 2.7477013399771337,
+      "raw_final_displacement_m": 0.729831871595494,
+      "imu_nonincreasing": 0
+    }
+  },
+  "D04": {
+    "native": {
+      "stage": "E06-B2-B-S2",
+      "dataset": "D04",
+      "seed_stamp_ns": 1694532829099839183,
+      "diagnostic_only": true,
+      "formal_accuracy": false,
+      "promotion": false,
+      "map_access": true,
+      "reference_access": false,
+      "seed_policy": "single T_map_lidar seed into native SetInitPose, no later pose inputs",
+      "manifest_sha256": "b3ba74b6ac22ba9d558cef2dcf1d1930ab687706612f1abae41490c880479845",
+      "tape_sha256": "5faad408af0eb4653eb869fbd1fd4086a5aecedf88b06cbe840df6ce7f3fc731",
+      "native_binary_sha256": "2e56e145f5461d5ffc0ab8fa6153ce49b10ba06f4c63e9929685c2937b355dfa",
+      "upstream_config_sha256": "d5829c1582417ccb266beecd20ac6944eb3cbe2a76bd0d3e992ce77dfd26442f",
+      "input_imu_units": "raw; Lightning native scaling",
+      "extrinsic_policy": "same nominal T_imu_lidar as B2-A, not surveyed",
+      "native_output_semantics": "native valid TF map->base_link; scan pose vs propagated body interpretation audited separately",
+      "complete": true,
+      "counts": {
+        "/livox/imu": 11179,
+        "/livox/lidar": 436
+      },
+      "start_custom_stamp_ns": 1694532829099839183,
+      "expected_counts": {
+        "/livox/imu": 11179,
+        "/livox/lidar": 436
+      },
+      "schedule_mono_ns": 765235914520,
+      "first_bag_ns": 1694532829104353411,
+      "first_imu_frame": "livox_frame",
+      "first_lidar_schema": {
+        "frame": "livox_frame",
+        "point_num": 19968,
+        "timebase": 1694532829099839183,
+        "first_offset_ns": 0,
+        "last_offset_ns": 100298954
+      },
+      "playback_wall_s": 55.898169485,
+      "smoke_pass": true,
+      "tiles_unchanged": true,
+      "tf_outputs": 11076,
+      "unique_stamps": 11076,
+      "tf_stamp_noninc": 0,
+      "frames": [
+        [
+          "map",
+          "base_link"
+        ]
+      ],
+      "rss_hwm_kib": 467616,
+      "cpu_s": 21.79,
+      "stream_sha256": "f4d975e37263c5277ab5f117568614d4f4221c2fa51d97f2dbb474407e0187be",
+      "native_exit_code": 0
+    },
+    "score": {
+      "stage": "E06-B2-B-S2-score",
+      "dataset": "D04",
+      "formal_accuracy": false,
+      "promotion": false,
+      "transport_gate": true,
+      "native_smoke": true,
+      "valid_tf_unique": 11076,
+      "expected_reference": 433,
+      "native_scan_pose_interpretation": {
+        "matches": 428,
+        "denominator": 433,
+        "coverage": 0.9884526558891455,
+        "rmse_m": 0.18303298348203734,
+        "p50_p95_p99_m": [
+          0.13040261624918636,
+          0.336757991636547,
+          0.39691149449091007
+        ],
+        "angle_p50_p95_deg": [
+          0.5313841798861683,
+          1.2333338678458055
+        ],
+        "correct": 247,
+        "danger": 40,
+        "correct_rate_expected": 0.5704387990762124,
+        "timely_correct": 247,
+        "source_age_ms_p50_p95_p99": [
+          1.5638305,
+          5.7123816499999975,
+          7.64616738000001
+        ]
+      },
+      "native_imu_pose_interpretation": {
+        "matches": 428,
+        "denominator": 433,
+        "coverage": 0.9884526558891455,
+        "rmse_m": 0.185801322059852,
+        "p50_p95_p99_m": [
+          0.13811461804178002,
+          0.32740230772347345,
+          0.4036872487632771
+        ],
+        "angle_p50_p95_deg": [
+          0.5313841798861683,
+          1.2333338678458055
+        ],
+        "correct": 242,
+        "danger": 40,
+        "correct_rate_expected": 0.558891454965358,
+        "timely_correct": 242,
+        "source_age_ms_p50_p95_p99": [
+          1.5638305,
+          5.7123816499999975,
+          7.64616738000001
+        ]
+      },
+      "frame_policy": "native map->base_link is not yet independently certified as lidar or IMU center; report both, do not choose by error",
+      "association": "same as B2-A, max 20ms bracket, no extrapolation or post alignment",
+      "receipt_sha256": "43bf9cf6908ca89a76adead8fbb095b3d81de5d705ebb41cbf24cd9aeb0baabc"
+    },
+    "audit": {
+      "stage": "E06-B2-B-IMU-audit",
+      "dataset": "D04",
+      "formal_accuracy": false,
+      "promotion": false,
+      "no_runtime_pose_updates": true,
+      "manifest_sha256": "b3ba74b6ac22ba9d558cef2dcf1d1930ab687706612f1abae41490c880479845",
+      "start_windows": {
+        "clip_start": {
+          "0.25": {
+            "n": 50,
+            "raw_acc_mean": [
+              0.03510132221505046,
+              -0.003964758190559223,
+              0.9928238534927368
+            ],
+            "raw_acc_mean_norm": 0.9934520754384288,
+            "raw_acc_norm_mean": 0.9937744292723043,
+            "raw_acc_norm_std": 0.019720323240334247,
+            "gyro_mean_rad_s": [
+              0.013731343671679497,
+              -0.0024457448907196522,
+              0.0089382104575634
+            ],
+            "gyro_rms_rad_s": 0.03375791922286076,
+            "gyro_norm_p95_rad_s": 0.05653522648500988,
+            "acc_axis_std": [
+              0.014766690694026063,
+              0.02056796621813471,
+              0.019707481900857336
+            ]
+          },
+          "0.5": {
+            "n": 100,
+            "raw_acc_mean": [
+              0.03258667378686368,
+              -0.0017113401595270261,
+              0.9921524667739868
+            ],
+            "raw_acc_mean_norm": 0.9926889428815756,
+            "raw_acc_norm_mean": 0.9928858077392504,
+            "raw_acc_norm_std": 0.014401731024259618,
+            "gyro_mean_rad_s": [
+              0.009140053642913698,
+              -0.003990378463640809,
+              0.008629283607006074
+            ],
+            "gyro_rms_rad_s": 0.026239239809783432,
+            "gyro_norm_p95_rad_s": 0.050307627861895056,
+            "acc_axis_std": [
+              0.012157253020382138,
+              0.015600486183794447,
+              0.014391864959279925
+            ]
+          },
+          "1": {
+            "n": 200,
+            "raw_acc_mean": [
+              0.0326391640258953,
+              -0.0010362913185963407,
+              0.9919351816177369
+            ],
+            "raw_acc_mean_norm": 0.9924725655951497,
+            "raw_acc_norm_mean": 0.9925914023072218,
+            "raw_acc_norm_std": 0.010411686643242374,
+            "gyro_mean_rad_s": [
+              0.008745905701071024,
+              -0.005657517448998988,
+              0.008767767772078515
+            ],
+            "gyro_rms_rad_s": 0.02168094787638662,
+            "gyro_norm_p95_rad_s": 0.0346705985131891,
+            "acc_axis_std": [
+              0.009202945479115683,
+              0.012296306624053668,
+              0.010411932187208707
+            ]
+          },
+          "2": {
+            "n": 399,
+            "raw_acc_mean": [
+              0.03269481768873625,
+              -1.129530572138708e-05,
+              0.9917034621824298
+            ],
+            "raw_acc_mean_norm": 0.9922422628249119,
+            "raw_acc_norm_mean": 0.9923103305042169,
+            "raw_acc_norm_std": 0.007679793345206031,
+            "gyro_mean_rad_s": [
+              0.008571405211150795,
+              -0.0049427356991104615,
+              0.009057284970032541
+            ],
+            "gyro_rms_rad_s": 0.018327576843094728,
+            "gyro_norm_p95_rad_s": 0.02937564995248705,
+            "acc_axis_std": [
+              0.006973040578486282,
+              0.009287813573791536,
+              0.007692615902338101
+            ]
+          },
+          "4": {
+            "n": 800,
+            "raw_acc_mean": [
+              0.032355045377044006,
+              7.851589689380489e-05,
+              0.9916248178482056
+            ],
+            "raw_acc_mean_norm": 0.9921525258238187,
+            "raw_acc_norm_mean": 0.9921909823722467,
+            "raw_acc_norm_std": 0.005783546422220955,
+            "gyro_mean_rad_s": [
+              0.008458284237422049,
+              -0.005159506374038756,
+              0.009237815933302045
+            ],
+            "gyro_rms_rad_s": 0.016364994687763052,
+            "gyro_norm_p95_rad_s": 0.02351535630141966,
+            "acc_axis_std": [
+              0.005486447035506354,
+              0.006774016046369057,
+              0.0058113696293195915
+            ]
+          },
+          "first_50_samples": {
+            "n": 50,
+            "raw_acc_mean": [
+              0.03510132221505046,
+              -0.003964758190559223,
+              0.9928238534927368
+            ],
+            "raw_acc_mean_norm": 0.9934520754384288,
+            "raw_acc_norm_mean": 0.9937744292723043,
+            "raw_acc_norm_std": 0.019720323240334247,
+            "gyro_mean_rad_s": [
+              0.013731343671679497,
+              -0.0024457448907196522,
+              0.0089382104575634
+            ],
+            "gyro_rms_rad_s": 0.03375791922286076,
+            "gyro_norm_p95_rad_s": 0.05653522648500988,
+            "acc_axis_std": [
+              0.014766690694026063,
+              0.02056796621813471,
+              0.019707481900857336
+            ]
+          }
+        },
+        "paired_start": {
+          "0.25": {
+            "n": 49,
+            "raw_acc_mean": [
+              0.03421962580510548,
+              -0.0006506237681308875,
+              0.9917224305016654
+            ],
+            "raw_acc_mean_norm": 0.992312846466103,
+            "raw_acc_norm_mean": 0.9923328472149944,
+            "raw_acc_norm_std": 0.002570865263240235,
+            "gyro_mean_rad_s": [
+              0.0070858322159976376,
+              -0.0018426747992634773,
+              0.009538236777393185
+            ],
+            "gyro_rms_rad_s": 0.014012047538260446,
+            "gyro_norm_p95_rad_s": 0.019030556131273205,
+            "acc_axis_std": [
+              0.005355216997117531,
+              0.003279860437558992,
+              0.0026206706744097666
+            ]
+          },
+          "0.5": {
+            "n": 100,
+            "raw_acc_mean": [
+              0.033856204748153686,
+              -0.000856848003459163,
+              0.9908585214614868
+            ],
+            "raw_acc_mean_norm": 0.9914371318148688,
+            "raw_acc_norm_mean": 0.9929367782993715,
+            "raw_acc_norm_std": 0.03290272574063991,
+            "gyro_mean_rad_s": [
+              0.006657987460494041,
+              -0.001252648876979947,
+              0.008128609322011471
+            ],
+            "gyro_rms_rad_s": 0.06002937584625255,
+            "gyro_norm_p95_rad_s": 0.1822827426682369,
+            "acc_axis_std": [
+              0.039632765792536086,
+              0.03712207625703981,
+              0.0333113201390466
+            ]
+          },
+          "1": {
+            "n": 200,
+            "raw_acc_mean": [
+              0.030985111123882234,
+              -0.013561926164547912,
+              0.9900882577896118
+            ],
+            "raw_acc_mean_norm": 0.9906658170975321,
+            "raw_acc_norm_mean": 0.9927101524437404,
+            "raw_acc_norm_std": 0.03319738325005179,
+            "gyro_mean_rad_s": [
+              0.0046925745531916615,
+              -0.0038785256911069155,
+              -0.0010326653346419334
+            ],
+            "gyro_rms_rad_s": 0.06753936280095654,
+            "gyro_norm_p95_rad_s": 0.16546774703529482,
+            "acc_axis_std": [
+              0.041637793010150984,
+              0.04770962470739274,
+              0.03386499309800356
+            ]
+          },
+          "2": {
+            "n": 400,
+            "raw_acc_mean": [
+              0.026558230667142198,
+              -0.05967093562911032,
+              0.9883762216567993
+            ],
+            "raw_acc_mean_norm": 0.9905319357353366,
+            "raw_acc_norm_mean": 0.9970644559084212,
+            "raw_acc_norm_std": 0.059020656930440014,
+            "gyro_mean_rad_s": [
+              0.004066731987986714,
+              0.004084326133597643,
+              -0.07175024786964058
+            ],
+            "gyro_rms_rad_s": 0.16106181550419776,
+            "gyro_norm_p95_rad_s": 0.3345522800695907,
+            "acc_axis_std": [
+              0.07903316798500248,
+              0.08197049190821755,
+              0.05917810645367807
+            ]
+          },
+          "4": {
+            "n": 799,
+            "raw_acc_mean": [
+              0.01585577912797664,
+              -0.040850111325542435,
+              0.9884036359597506
+            ],
+            "raw_acc_mean_norm": 0.9893744917398667,
+            "raw_acc_norm_mean": 1.0543160393958284,
+            "raw_acc_norm_std": 0.22924291032989727,
+            "gyro_mean_rad_s": [
+              0.004767016708170144,
+              0.0004150580267453373,
+              -0.0507344661399405
+            ],
+            "gyro_rms_rad_s": 0.44564035459684426,
+            "gyro_norm_p95_rad_s": 0.8659473081885527,
+            "acc_axis_std": [
+              0.29308825367029134,
+              0.22963429827224374,
+              0.21596319727171304
+            ]
+          },
+          "first_50_samples": {
+            "n": 50,
+            "raw_acc_mean": [
+              0.03400757223367691,
+              -0.0006346798909362406,
+              0.9918033456802369
+            ],
+            "raw_acc_mean_norm": 0.9923864137977223,
+            "raw_acc_norm_mean": 0.9924071547931327,
+            "raw_acc_norm_std": 0.002597637470851299,
+            "gyro_mean_rad_s": [
+              0.007105398289859295,
+              -0.001806586254388094,
+              0.009492147713899612
+            ],
+            "gyro_rms_rad_s": 0.013955569290111805,
+            "gyro_norm_p95_rad_s": 0.018978505645224315,
+            "acc_axis_std": [
+              0.005505283938646324,
+              0.0032488137764185984,
+              0.00265544205888138
+            ]
+          }
+        }
+      },
+      "static_like_gate": "0.5s >=80 samples, gyro RMS <0.15 rad/s, norm mean within 10% of clip median, norm std <8%, 0.1s stride; exploratory not truth",
+      "raw_acc_norm_median": 1.008469758179217,
+      "causal_lio_availability": {
+        "queries": 433,
+        "prior_pose_available": 424,
+        "no_prior_pose": 9,
+        "age_ms_p50_p95_p99": [
+          5.010533000000001,
+          5.70181415,
+          5.81321283
+        ],
+        "within_100ms": 424,
+        "policy": "frozen S3 LIO run, no source future or delivery future, relative bag schedule only, not S1 actual TF prediction"
+      },
+      "static_like_window_count": 52,
+      "first_static_like_start_ns": 1694532825000704946,
+      "first_static_like_after_seed_ns": 1694532829100704946,
+      "lio": {
+        "count": 10997,
+        "final_displacement_m": 57.85721473779088,
+        "max_displacement_m": 57.85721473779088,
+        "first_stamp_ns": 1694532830014695090,
+        "last_stamp_ns": 1694532884995961254,
+        "first_over_10m_ns": 1694532836919914013,
+        "first_over_100m_ns": null
+      },
+      "map": {
+        "count": 10700,
+        "final_displacement_m": 57.81703753345493,
+        "max_displacement_m": 57.81703753345493,
+        "first_stamp_ns": 1694532831419805592,
+        "last_stamp_ns": 1694532884995961254,
+        "first_over_10m_ns": 1694532836940133979,
+        "first_over_100m_ns": null
+      },
+      "assumption": "first 50 raw samples approximate native 50-sample minimum; synchronization batches may accumulate more"
+    },
+    "native_imu_init": {
+      "bg": [
+        0.00540098,
+        0.000334595,
+        0.0125068
+      ],
+      "gravity": [
+        -0.331216,
+        0.0228067,
+        -9.80438
+      ],
+      "acc_scale": 9.81,
+      "raw_mean": "  0.0335046 -0.00230704    0.991776,  0.00540098 0.000334595   0.0125068"
+    },
+    "native_failed_init_count": 0,
+    "native_failed_init_max_score": null,
+    "early_lio": {
+      "receipt": {
+        "stage": "E06-B1-R1-S3-LIO-only",
+        "dataset": "D04",
+        "diagnostic_only": true,
+        "formal_accuracy": false,
+        "promotion": false,
+        "native_build_reused": true,
+        "map_access": false,
+        "reference_access": false,
+        "seed_access": false,
+        "manifest_sha256": "b3ba74b6ac22ba9d558cef2dcf1d1930ab687706612f1abae41490c880479845",
+        "tape_sha256": "5faad408af0eb4653eb869fbd1fd4086a5aecedf88b06cbe840df6ce7f3fc731",
+        "native_binary_sha256": "8d99cbb391d62437f54d6d3ec05062304d872cf8775a7475cdd0b6afca0cf4eb",
+        "upstream_config_sha256": "fc8ac1871ae86d56fdb3eafe2a13d89a1e97651edb6fffdf5b927061e5c9d30e",
+        "input_imu_units": "raw; native initial mean norm scaling, no adapter scale",
+        "extrinsic_policy": "native livox_360 nominal, dataset-specific survey pending",
+        "native_output_semantics": "T_world_imu; /lio/odom header from native state, no rewrite",
+        "complete": true,
+        "counts": {
+          "/livox/imu": 11999,
+          "/livox/lidar": 465
+        },
+        "schedule_mono_ns": 216829704948,
+        "first_bag_ns": 1694532825004913831,
+        "first_imu_frame": "livox_frame",
+        "first_lidar_schema": {
+          "frame": "livox_frame",
+          "point_num": 19968,
+          "timebase": 1694532825000704946,
+          "first_offset_ns": 0,
+          "last_offset_ns": 99317763
+        },
+        "playback_wall_s": 59.997557079,
+        "smoke_pass": true,
+        "lio_outputs": 454,
+        "imu_outputs": 11757,
+        "lio_unique_stamps": 454,
+        "lio_stamp_noninc": 0,
+        "lio_first_stamp_ns": 1694532826299736261,
+        "lio_last_stamp_ns": 1694532884895578384,
+        "lio_frames": [
+          "world"
+        ],
+        "rss_hwm_kib": 85236,
+        "cpu_s": 12.27
+      },
+      "pose_sha256": "b2e06d446b8c2ea9df7b8b6ce048079b05093e7ae9e34178b7411cf2cae308cf",
+      "receipt_sha256": "ede6bec717753deccaeb954b75525a7a80c6b57465aae131a83e9348c8ed57ec",
+      "raw_max_displacement_m": 57.853676846179674,
+      "raw_final_displacement_m": 57.853676846179674,
+      "imu_nonincreasing": 0
+    }
+  },
+  "build": {
+    "install_sha256": [
+      "dd4cf1ab31d7f6fe2532d16e085bb207cb08865094788255bf855fc4c2ae851b  S2-install.tgz",
+      "5e81b0c265d35ee0ec5189bfdc3c1a915601bfc9c55235fb129bf7e3209b5c10  Pangolin-runtime.tgz"
+    ],
+    "message_abi": "<class 'livox_ros_driver2.msg._custom_msg.CustomMsg'> <class 'tf2_msgs.msg._tf_message.TFMessage'>",
+    "native_entry_only": true
+  }
+}
