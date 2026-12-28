@@ -1,0 +1,208 @@
+name: V2 Prior Map E06 B2 A
+run-name: V2 Prior Map · E06-B2-A S3 native paired localization and Lightning map load
+on:
+  push:
+    branches: [experiment/v2-prior-map-benchmark]
+    paths: ['v2/prior_map_benchmark/e06-b2-a-request.json']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  S3_pair:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        dataset: [D03, D04]
+        mode: [LIO, MAP]
+    defaults:
+      run:
+        shell: bash
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+    steps:
+      - name: Restore verified Jazzy runtime dependencies
+        run: |
+          set -eo pipefail
+          mkdir -p "$RUNNER_TEMP/evidence"
+          apt-get -qq -o Acquire::Retries=2 update
+          apt-get -y -qq --no-install-recommends -o Acquire::Retries=2 install git ca-certificates python3-numpy python3-scipy python3-yaml libpcl-dev libgflags-dev libgoogle-glog-dev libtbb-dev libeigen3-dev libboost-all-dev ros-jazzy-pcl-conversions ros-jazzy-rosidl-default-generators ros-jazzy-tf2-ros ros-jazzy-visualization-msgs ros-jazzy-nav-msgs ros-jazzy-rosgraph-msgs 2>&1 | tee "$RUNNER_TEMP/evidence/deps.log"
+          dpkg-query -W -f='${Package}\t${Version}\n' > "$RUNNER_TEMP/evidence/packages.tsv"
+          lscpu > "$RUNNER_TEMP/evidence/cpu.txt"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52207020837
+          name: pm-e06-b1-S3-jazzy-build
+          path: ${{ runner.temp }}/build
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52207020837
+          name: pm-e06-b1-runtime-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/runtime
+      - name: Verify binaries and isolate MAP and LIO-only inputs
+        run: |
+          set -eo pipefail
+          echo "e901cc3dcd1668c0d86d1efe70119310b70a539302998be0afb71303cbd6ac64  $RUNNER_TEMP/build/S3-install.tgz" | sha256sum -c -
+          mkdir -p e06_s3
+          tar -xzf "$RUNNER_TEMP/build/S3-install.tgz" -C e06_s3
+          source /opt/ros/jazzy/setup.bash
+          source e06_s3/install/local_setup.bash
+          for exe in super_lio_node relocation_node; do
+            ldd "e06_s3/install/super_lio/lib/super_lio/$exe" | tee "$RUNNER_TEMP/evidence/ldd-$exe.txt"
+          done
+          ! grep -q 'not found' "$RUNNER_TEMP/evidence"/ldd-*.txt
+          case "${{ matrix.dataset }}" in
+            D03) sha=f5592c5fd01eb7326ddeab134ed389e867ed5d14ae046b06836a913da668cfd3 ;;
+            D04) sha=b3ba74b6ac22ba9d558cef2dcf1d1930ab687706612f1abae41490c880479845 ;;
+          esac
+          echo "$sha  $RUNNER_TEMP/runtime/manifest.json" | sha256sum -c -
+          if [ "${{ matrix.mode }}" = LIO ]; then
+            rm "$RUNNER_TEMP/runtime/map.pcd" "$RUNNER_TEMP/runtime/seed.json"
+          else
+            root="$GITHUB_WORKSPACE/e06_s3/src/upstream/src/super_lio"
+            mkdir -p "$root/benchmark_map"
+            grep -aFq "$root/" e06_s3/install/super_lio/lib/liblio.so
+            chmod a-w "$RUNNER_TEMP/runtime/map.pcd"
+            ln -s "$RUNNER_TEMP/runtime/map.pcd" "$root/benchmark_map/map.pcd"
+          fi
+      - name: Native matched post-seed continuous replay, 1x
+        timeout-minutes: 12
+        run: |
+          set -eo pipefail
+          source /opt/ros/jazzy/setup.bash
+          source e06_s3/install/local_setup.bash
+          /usr/bin/python3 -u v2/prior_map_benchmark/e06_b2a_s3.py ${{ matrix.dataset }} ${{ matrix.mode }} "$RUNNER_TEMP/runtime" "$GITHUB_WORKSPACE/e06_s3/install" "$RUNNER_TEMP/evidence"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e06-b2-a-S3-${{ matrix.dataset }}-${{ matrix.mode }}
+          path: ${{ runner.temp }}/evidence
+          retention-days: 21
+  S3_score:
+    needs: S3_pair
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        dataset: [D03, D04]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm-e06-b2-a-S3-${{ matrix.dataset }}-LIO
+          path: ${{ runner.temp }}/lio
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm-e06-b2-a-S3-${{ matrix.dataset }}-MAP
+          path: ${{ runner.temp }}/map
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52207020837
+          name: pm-e06-b1-evaluator-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/evaluator
+      - name: Paired independent reference diagnostic
+        run: |
+          sudo apt-get -qq -o Acquire::Retries=2 update
+          sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy python3-yaml
+          /usr/bin/python3 -u v2/prior_map_benchmark/e06_b2a_score.py "$RUNNER_TEMP/lio" "$RUNNER_TEMP/map" "$RUNNER_TEMP/evaluator" "$RUNNER_TEMP/score/result.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e06-b2-a-S3-score-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/score
+          retention-days: 21
+  S2_map_load:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        dataset: [D03, D04]
+    defaults:
+      run:
+        shell: bash
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+    steps:
+      - name: Restore same Lightning dependency set
+        timeout-minutes: 18
+        run: |
+          set -eo pipefail
+          mkdir -p "$RUNNER_TEMP/evidence"
+          apt-get -qq -o Acquire::Retries=2 update
+          apt-get -y -qq --no-install-recommends -o Acquire::Retries=2 install git ca-certificates python3-numpy python3-scipy python3-yaml libopencv-dev libpcl-dev libyaml-cpp-dev libgoogle-glog-dev libgflags-dev libtbb-dev libeigen3-dev libgl1-mesa-dev libglew-dev libegl1-mesa-dev libepoxy-dev libx11-dev libjpeg-dev libpng-dev libavcodec-dev libavformat-dev libavutil-dev libswscale-dev libapr1-dev ros-jazzy-pcl-conversions ros-jazzy-pcl-ros ros-jazzy-rosbag2-cpp ros-jazzy-ament-cmake-auto ros-jazzy-rosidl-default-generators ros-jazzy-tf2-ros ros-jazzy-message-filters ros-jazzy-rclcpp-components ros-jazzy-visualization-msgs ros-jazzy-nav-msgs 2>&1 | tee "$RUNNER_TEMP/evidence/deps.log"
+          dpkg-query -W -f='${Package}\t${Version}\n' > "$RUNNER_TEMP/evidence/packages.tsv"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52207020837
+          name: pm-e06-b1-S2-jazzy-build
+          path: ${{ runner.temp }}/build
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52211114530
+          name: pm-e06-b1-r1-S2-runtime
+          path: ${{ runner.temp }}/pango
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52207020837
+          name: pm-e06-b1-runtime-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/runtime
+      - name: Restore exact archived native binaries, libraries and map only
+        run: |
+          set -eo pipefail
+          echo "6cf277b156b9a911739731c8c2e3a6c9829fb8f7766a98315406653380bac30a  $RUNNER_TEMP/build/S2-install.tgz" | sha256sum -c -
+          echo "46512654b41b6c56756aac918fe691f238172a5f5af329001888cdf2052c61f9  $RUNNER_TEMP/pango/Pangolin-runtime.tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/pango/Pangolin-runtime.tgz" -C /usr/local
+          ldconfig
+          mkdir -p e06_s2
+          tar -xzf "$RUNNER_TEMP/build/S2-install.tgz" -C e06_s2
+          source /opt/ros/jazzy/setup.bash
+          source e06_s2/install/local_setup.bash
+          ldd e06_s2/install/lightning/lib/lightning/run_loc_online | tee "$RUNNER_TEMP/evidence/ldd.txt"
+          ! grep -q 'not found' "$RUNNER_TEMP/evidence/ldd.txt"
+          case "${{ matrix.dataset }}" in
+            D03) sha=f5592c5fd01eb7326ddeab134ed389e867ed5d14ae046b06836a913da668cfd3 ;;
+            D04) sha=b3ba74b6ac22ba9d558cef2dcf1d1930ab687706612f1abae41490c880479845 ;;
+          esac
+          echo "$sha  $RUNNER_TEMP/runtime/manifest.json" | sha256sum -c -
+          rm "$RUNNER_TEMP/runtime/seed.json" "$RUNNER_TEMP/runtime/tape.sqlite"
+          chmod a-w "$RUNNER_TEMP/runtime/map.pcd"
+      - name: Lossless static map tile conversion and native headless map load
+        timeout-minutes: 8
+        run: |
+          set -eo pipefail
+          source /opt/ros/jazzy/setup.bash
+          source e06_s2/install/local_setup.bash
+          /usr/bin/python3 -u v2/prior_map_benchmark/e06_b2a_s2_map.py ${{ matrix.dataset }} "$RUNNER_TEMP/runtime" "$GITHUB_WORKSPACE/e06_s2/install" "$RUNNER_TEMP/evidence"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e06-b2-a-S2-map-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/evidence
+          retention-days: 21
+          compression-level: 1

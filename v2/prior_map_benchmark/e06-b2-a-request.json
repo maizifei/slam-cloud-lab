@@ -1,0 +1,27 @@
+{
+  "stage": "E06-B2-A",
+  "date": "2026-12-28",
+  "previous_run": 52211114530,
+  "previous_revision": "a5ee093abed234e373a208a780870d0fb63c6d16",
+  "formal_accuracy": false,
+  "promotion": false,
+  "scope": "S3 native matched post-seed LIO-only/MAP continuous diagnostic and S2 native map tile loader qualification",
+  "source_runtime_run": 52207020837,
+  "datasets": {
+    "D03": {"manifest_sha256": "f5592c5fd01eb7326ddeab134ed389e867ed5d14ae046b06836a913da668cfd3", "seed_stamp_ns": 1787732221497510685},
+    "D04": {"manifest_sha256": "b3ba74b6ac22ba9d558cef2dcf1d1930ab687706612f1abae41490c880479845", "seed_stamp_ns": 1694532829099839183}
+  },
+  "S3": {
+    "install_sha256": "e901cc3dcd1668c0d86d1efe70119310b70a539302998be0afb71303cbd6ac64",
+    "init": "identical native CustomMsg timestamp within 1us of seed certificate; both modes start here; map mode uses constructor XYZ/yaw T_map_imu only, native gravity tilt; no initialpose topic hardcoded z",
+    "config": "same native livox_360 parameters except relocation seed/map path; no map updates or save; native default nominal extrinsic, IMU normalization",
+    "score": "isolated evaluator uses /lio/imu/odom at frozen lidar reference stamps, bounded 20ms interpolation; T_world_imu*T_imu_lidar; one first joint reference gauge for LIO-only, no post-fit or alignment for MAP",
+    "drain_seconds": 20
+  },
+  "S2": {
+    "install_sha256": "6cf277b156b9a911739731c8c2e3a6c9829fb8f7766a98315406653380bac30a",
+    "pangolin_runtime_sha256": "46512654b41b6c56756aac918fe691f238172a5f5af329001888cdf2052c61f9",
+    "map": "lossless original XYZ, zero intensity, centered 100m static tiles, map-derived loader probe not reference pose; no sensor tape/seed present; headless native loader, no dynamic map or saving, no localization claim"
+  },
+  "gates": ["identical paired input stamp inventory and raw tape SHA", "native finite output, map unchanged", "isolated scoring and paired overlap reported", "S2 all tile geometry bitwise preserved and native load logs verify count"]
+}
