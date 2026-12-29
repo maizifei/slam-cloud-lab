@@ -19,10 +19,13 @@ def replay(rt,out,p):
     assert sha(rt/'manifest.json')==CLIP
     m=read(rt/'manifest.json');s=read(rt/'seed.json');assert m['dataset']=='D04' and s['frame']=='map' and s['base_frame']=='livox_frame'
     for f,k in [('map.pcd','map_sha256'),('tape.sqlite','tape_sha256'),('seed.json','seed_sha256')]:assert sha(rt/f)==m[k]
-    r=dict(stage='E06-B2-E4-B3',method='S5',dataset='D04',source_manifest_sha256=CLIP,source_map_sha256=m['map_sha256'],
-        seed_sha256=m['seed_sha256'],seed_stamp_ns=s['stamp_ns'],seed_bag_ns=s['bag_ns'],rate=1.0,seed_calls=0,
+    profile=os.environ.get('E06_GLIM_PACING_PROFILE','')
+    rates={'HALF':(1,2),'ONE':(1,1),'DOUBLE':(2,1)}
+    num,den=rates[profile] if profile else (1,1)
+    r=dict(stage='E06-B2-E4-B4-A' if profile else 'E06-B2-E4-B3' ,method='S5',dataset='D04',source_manifest_sha256=CLIP,source_map_sha256=m['map_sha256'],
+        seed_sha256=m['seed_sha256'],seed_stamp_ns=s['stamp_ns'],seed_bag_ns=s['bag_ns'],rate=num/den,pacing_profile=profile or 'ONE',seed_calls=0,
         complete=False,reference_access=False,formal_accuracy=False,promotion=False,rank_allowed=False,
-        qualification='ROS native 1x bag-arrival replay, original CDR and headers, one external seed, no external LIO; ROS pose base frame')
+        qualification='ROS native paced bag-arrival replay, original CDR and headers, one external seed, no external LIO; ROS pose base frame')
     write(out/'replay-receipt.json',r)
     rclpy.init();node=Node('e06_paced_driver')
     reli=lambda d:QoSProfile(depth=d,reliability=ReliabilityPolicy.RELIABLE)
@@ -60,7 +63,7 @@ def replay(rt,out,p):
                 if topic=='/livox/points' and (stamp<s['stamp_ns'] or arrival<s['bag_ns']):continue
                 assert p.poll() is None,'native process exited'
                 if first is None:first=arrival;t0=time.monotonic_ns()+200_000_000
-                assert last is None or arrival>=last;last=arrival;target=t0+arrival-first
+                assert last is None or arrival>=last;last=arrival;target=t0+(arrival-first)*den//num
                 msg=deserialize_message(data,Imu if topic=='/livox/imu' else PointCloud2)
                 assert ns(msg.header.stamp)==stamp
                 while time.monotonic_ns()<target:
@@ -90,3 +93,4 @@ def replay(rt,out,p):
         r.update(pose_rows=len(poses),status_rows=len(statuses),published_counts=counts)
         write(out/'replay-receipt.json',r)
     assert r['complete'] and poses,'no usable live poses; retain receipts'
+

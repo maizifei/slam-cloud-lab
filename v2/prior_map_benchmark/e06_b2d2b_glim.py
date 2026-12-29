@@ -35,7 +35,12 @@ def main(ds):
     rt=Path('/runtime');mp=Path('/native');ev=Path('/evidence');w=Path('/work')
     src=Path('/ws/src/glim_localization');install=Path('/ws/build/install/glim_localization')
     assert {p.name for p in rt.iterdir()}=={'map.pcd','tape.sqlite','manifest.json','seed.json'}
-    assert sha(rt/'manifest.json')==MANIFEST[ds]
+    full=os.environ.get('E06_LONG_PROFILE','')
+    if full:
+        assert full=='FULL_CATALOG' and not any(os.environ.get(k) for k in ('E06_SEED_PROFILE','E06_SCAN_GAP_PROFILE','E06_SCAN_MASK_PROFILE','E06_MAP_PROFILE'))
+        from e06_b2e5b_runtime import verify_runtime
+        verify_runtime(ds,rt)
+    else:assert sha(rt/'manifest.json')==MANIFEST[ds]
     m=json.loads((rt/'manifest.json').read_text());s=json.loads((rt/'seed.json').read_text())
     for f,k in [('map.pcd','map_sha256'),('tape.sqlite','tape_sha256'),('seed.json','seed_sha256')]:
         assert sha(rt/f)==m[k]
@@ -61,6 +66,7 @@ def main(ds):
       init_pose_world_imu=seed,nominal_T_lidar_imu=[*TLI.tolist(),0,0,0,1],
       converter_sha256=sha(src/'scripts/bag_to_replay.py'),complete=False,
       native_pose_semantics='T_world_imu at normalized first-point stamp; native replay, not online or formal accuracy')
+    if full:r.update(stage='E06-B2-E5-C-S5',catalog_sha256=m['catalog_sha256'],rank_allowed=False)
     if intervention is not None:r.update(stage='E06-B2-E2-A-S5',seed_intervention=intervention)
     attest(r,'S5',map_variant);write(ev/'receipt.json',r);shutil.copytree(cfg,ev/'config')
     sys.path.insert(0,str(src/'scripts'))
@@ -112,7 +118,10 @@ def main(ds):
     write(ev/'command.json',cmd)
     start=time.monotonic()
     with (ev/'native.log').open('w') as log:
-        cp=subprocess.run(cmd,stdout=log,stderr=subprocess.STDOUT,timeout=900)
+        try:cp=subprocess.run(cmd,stdout=log,stderr=subprocess.STDOUT,timeout=1800 if full else 900)
+        except subprocess.TimeoutExpired:
+            if not full:raise
+            cp=NS(returncode=124)
     u=resource.getrusage(resource.RUSAGE_CHILDREN)
     r.update(returncode=cp.returncode,wall_s=time.monotonic()-start,user_cpu_s=u.ru_utime,system_cpu_s=u.ru_stime,peak_rss_kib=u.ru_maxrss,
              map_unchanged=snapshot(mp)==lock['native_files'])
@@ -122,3 +131,4 @@ def main(ds):
     attest(r,'S5',map_variant);write(ev/'receipt.json',r)
     assert r['complete'],'native GLIM returned non-success; retain partial outputs'
 if __name__=='__main__':main(sys.argv[1])
+

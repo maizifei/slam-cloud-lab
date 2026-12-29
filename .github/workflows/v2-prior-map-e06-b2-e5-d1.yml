@@ -1,0 +1,119 @@
+name: V2 Prior Map E06 B2 E5 D1 full LIO source
+run-name: V2 Prior Map · E06-B2-E5-D1 Super-LIO full D03 D04 causal source
+on:
+  push:
+    branches: [experiment/v2-prior-map-benchmark]
+    paths: ['v2/prior_map_benchmark/e06-b2-e5-d1-request.json']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  S3_LIO_only:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        dataset: [D03, D04]
+    defaults:
+      run:
+        shell: bash
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+    steps:
+      - name: Restore verified Jazzy runtime dependencies
+        run: |
+          set -eo pipefail
+          mkdir -p "$RUNNER_TEMP/evidence"
+          apt-get -qq -o Acquire::Retries=2 update
+          apt-get -y -qq --no-install-recommends -o Acquire::Retries=2 install git curl ca-certificates python3-numpy python3-scipy python3-yaml libpcl-dev libgflags-dev libgoogle-glog-dev libtbb-dev libeigen3-dev libboost-all-dev ros-jazzy-pcl-conversions ros-jazzy-rosidl-default-generators ros-jazzy-tf2-ros ros-jazzy-visualization-msgs ros-jazzy-nav-msgs ros-jazzy-rosgraph-msgs 2>&1 | tee "$RUNNER_TEMP/evidence/deps.log"
+          dpkg-query -W -f='${Package}\t${Version}\n' > "$RUNNER_TEMP/evidence/packages.tsv"
+          lscpu > "$RUNNER_TEMP/evidence/cpu.txt"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52207020837
+          name: pm-e06-b1-S3-jazzy-build
+          path: ${{ runner.temp }}/build
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52554151733
+          name: pm-e06-b2-e5-a-catalog-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/catalog
+      - name: Reacquire and verify full catalog, CustomMsg and IMU only
+        timeout-minutes: 55
+        run: |
+          set -eo pipefail
+          /usr/bin/python3 v2/prior_map_benchmark/test_e06_b2e5b_runtime.py
+          /usr/bin/python3 -u v2/prior_map_benchmark/e06_b2e5d1_lio_runtime.py ${{ matrix.dataset }} "$RUNNER_TEMP/catalog" "$RUNNER_TEMP/runtime" "$RUNNER_TEMP/evidence" 2>&1 | tee "$RUNNER_TEMP/evidence/source.log"
+          chmod a-w "$RUNNER_TEMP/runtime/"*
+          rm -rf "$RUNNER_TEMP/catalog"
+      - name: Verify exact installed binaries and enforce no map or seed
+        run: |
+          set -eo pipefail
+          echo "e901cc3dcd1668c0d86d1efe70119310b70a539302998be0afb71303cbd6ac64  $RUNNER_TEMP/build/S3-install.tgz" | sha256sum -c -
+          mkdir -p e06_s3
+          tar -xzf "$RUNNER_TEMP/build/S3-install.tgz" -C e06_s3
+          source /opt/ros/jazzy/setup.bash
+          source e06_s3/install/local_setup.bash
+          for exe in super_lio_node relocation_node; do
+            ldd "e06_s3/install/super_lio/lib/super_lio/$exe" | tee "$RUNNER_TEMP/evidence/ldd-$exe.txt"
+          done
+          ! grep -q 'not found' "$RUNNER_TEMP/evidence"/ldd-*.txt
+          test ! -e "$RUNNER_TEMP/runtime/map.pcd"
+          test ! -e "$RUNNER_TEMP/runtime/seed.json"
+      - name: Native LIO-only continuous original CustomMsg and IMU, 1x
+        timeout-minutes: 20
+        run: |
+          set -eo pipefail
+          source /opt/ros/jazzy/setup.bash
+          source e06_s3/install/local_setup.bash
+          /usr/bin/python3 -u v2/prior_map_benchmark/e06_b1_r1_s3.py ${{ matrix.dataset }} "$RUNNER_TEMP/runtime" "$GITHUB_WORKSPACE/e06_s3/install" "$RUNNER_TEMP/evidence"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e06-b2-e5-d1-S3-LIO-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/evidence
+          retention-days: 21
+  audit:
+    needs: S3_LIO_only
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        dataset: [D03,D04]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm-e06-b2-e5-d1-S3-LIO-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/native
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52554151733
+          name: pm-e06-b2-e5-a-catalog-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/catalog
+      - name: Audit exact source and strictly causal 100 ms candidate LIO coverage
+        run: |
+          sudo apt-get -qq -o Acquire::Retries=2 update
+          sudo apt-get -y -qq --no-install-recommends install python3-numpy
+          /usr/bin/python3 v2/prior_map_benchmark/e06_b2e5d1_lio_audit.py ${{ matrix.dataset }} "$RUNNER_TEMP/catalog" "$RUNNER_TEMP/native" "$RUNNER_TEMP/audit"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e06-b2-e5-d1-S3-audit-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/audit
+          retention-days: 21

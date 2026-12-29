@@ -10,9 +10,10 @@ test "$(docker image inspect -f '{{.Id}}' "$image")" = sha256:15d86b04c83d2adae6
 docker image inspect "$image" > "$ev/image-inspect.json"
 test "$(git -C "$GITHUB_WORKSPACE/glim-src" rev-parse HEAD)" = df7c548796f749e069fc9ece57271f9ab733b4ad
 docker run --rm --network none \
-   -e OPENBLAS_NUM_THREADS=1 -e OMP_NUM_THREADS=2 -e E06_SEED_PROFILE="${E06_SEED_PROFILE:-}" -e E06_SCAN_GAP_PROFILE="${E06_SCAN_GAP_PROFILE:-}" -e E06_SCAN_GAP_STAGE="${E06_SCAN_GAP_STAGE:-E06-B2-E2-B}" -e E06_SCAN_MASK_PROFILE="${E06_SCAN_MASK_PROFILE:-}" -e E06_MAP_PROFILE="${E06_MAP_PROFILE:-}" \
+   -e E06_LONG_PROFILE="${E06_LONG_PROFILE:-}" -e OPENBLAS_NUM_THREADS=1 -e OMP_NUM_THREADS=2 -e E06_SEED_PROFILE="${E06_SEED_PROFILE:-}" -e E06_SCAN_GAP_PROFILE="${E06_SCAN_GAP_PROFILE:-}" -e E06_SCAN_GAP_STAGE="${E06_SCAN_GAP_STAGE:-E06-B2-E2-B}" -e E06_SCAN_MASK_PROFILE="${E06_SCAN_MASK_PROFILE:-}" -e E06_MAP_PROFILE="${E06_MAP_PROFILE:-}" \
    -v "$work/build:/ws/build:ro" -v "$GITHUB_WORKSPACE/glim-src:/ws/src/glim_localization:ro" \
    -v "$RUNNER_TEMP/runtime:/runtime:ro" -v "$RUNNER_TEMP/native-map/native:/native:ro" \
    -v "$GITHUB_WORKSPACE/v2/prior_map_benchmark:/benchmark:ro" \
    -v "$work/native-work:/work" -v "$ev:/evidence" -v "$build/native-binaries.sha256:/locks.sha256:ro" \
    "$image" bash -ec 'source /ws/build/install/setup.bash; sha256sum -c /locks.sha256; ldd /ws/build/install/glim_localization/lib/glim_localization/glim_localization_replay | tee /evidence/replay-ldd.txt; ! grep -q "not found" /evidence/replay-ldd.txt; env -u PYTHONPATH "$GLIM_LOC_PYTHON" -u /benchmark/e06_b2d2b_glim.py "$1"' bash "$ds" 2>&1 | tee "$ev/driver.log"
+

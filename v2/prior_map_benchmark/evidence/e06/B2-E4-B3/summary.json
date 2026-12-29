@@ -1,0 +1,192 @@
+{
+  "stage": "E06-B2-E4-B3",
+  "run_id": 52588188656,
+  "artifacts": [
+    {
+      "artifact_id": 18172502950,
+      "zip_sha256": "ad50db03e103c2ea58f60f13ceb7d875cb74bc2ddf929001d430f5892c85fc4a",
+      "control_download_sha_verified": true
+    },
+    {
+      "artifact_id": 18174395021,
+      "zip_sha256": "4dd92346d04c68d53aeadaf8d566d5f8845eef3bfb8d9814772c62cd7779aee4",
+      "control_download_sha_verified": true
+    }
+  ],
+  "native_receipt": {
+    "stage": "E06-B2-E4-B3",
+    "method": "S5",
+    "dataset": "D04",
+    "source_manifest_sha256": "b3ba74b6ac22ba9d558cef2dcf1d1930ab687706612f1abae41490c880479845",
+    "source_map_sha256": "d80854cdcb6c6cf7bbb57fa69e4ced11770bda6a154253b21781d0e757eace08",
+    "seed_sha256": "85e50f67c8c9fed965d4705e01ac3c1bd7367421ca708a0be58543fa9db09b5f",
+    "seed_stamp_ns": 1694532829099839183,
+    "seed_bag_ns": 1694532829202255214,
+    "rate": 1.0,
+    "seed_calls": 1,
+    "complete": true,
+    "reference_access": false,
+    "formal_accuracy": false,
+    "promotion": false,
+    "rank_allowed": false,
+    "qualification": "ROS native 1x bag-arrival replay, original CDR and headers, one external seed, no external LIO; ROS pose base frame",
+    "seed_accepted": true,
+    "seed_response": "accepted: the reset applies at the next frame at or after the stamp",
+    "seed_pose_xyzw": [
+      -86.02767,
+      -8.85182,
+      -11.07143,
+      -0.011200005815733329,
+      -0.015072007826315424,
+      -0.6559423406056921,
+      0.7545773918230901
+    ],
+    "raw_imu_count": 11999,
+    "sent_cloud_count": 433,
+    "resources": {
+      "native_cpu_ticks": 2216,
+      "clock_ticks_per_sec": 100,
+      "native_rss_hwm_kib": 1280352,
+      "wall_s": 62.998036322,
+      "scope": "native ROS node only; CPU includes init; wall includes fixed 3s drain; excludes replay Python"
+    },
+    "cloud-sends.csv_sha256": "2806f668fb49bc69b31a03cdbb28f83b25a65e4368fea47fcee87ac734e32565",
+    "poses.csv_sha256": "f6128b1be2dfd4a325f7cdfa77ed80000a18ca83752a0357fd5bd4d65462dd49",
+    "status.csv_sha256": "507067e91aac6965e0c1317e3f2df0ef58ccb181abdd6513421884dfe1c34a74",
+    "pose_rows": 432,
+    "status_rows": 433,
+    "published_counts": {
+      "/livox/imu": 11999,
+      "/livox/points": 433
+    }
+  },
+  "score": {
+    "stage": "E06-B2-E4-B3",
+    "method": "S5",
+    "dataset": "D04",
+    "complete": true,
+    "seed_accepted": true,
+    "metrics": {
+      "expected": 432,
+      "matched": 431,
+      "correct": 400,
+      "danger": 0,
+      "missing": 1,
+      "intermediate": 31,
+      "coverage": 0.9976851851851852,
+      "correct_rate_expected": 0.9259259259259259,
+      "danger_rate_expected": 0.0,
+      "rmse_m": 0.10763046069747827,
+      "xy_rmse_m": 0.10478502511717668,
+      "z_rmse_m": 0.02458484454179181,
+      "position_p50_p95_p99_max_m": [
+        0.10534343716203161,
+        0.15569169605706973,
+        0.16895157362854224,
+        0.1851252251911612
+      ],
+      "angle_p50_p95_p99_max_deg": [
+        0.1544076250374324,
+        0.3138842207123791,
+        0.3965538203181366,
+        0.656390892483614
+      ],
+      "runs": {
+        "missing": {
+          "max_consecutive_epochs": 1,
+          "max_first_last_span_s": 0.0
+        },
+        "danger": {
+          "max_consecutive_epochs": 0,
+          "max_first_last_span_s": 0.0
+        },
+        "not_correct": {
+          "max_consecutive_epochs": 13,
+          "max_first_last_span_s": 2.50050357
+        }
+      }
+    },
+    "deadlines_ms": {
+      "50": {
+        "expected": 432,
+        "matched": 431,
+        "correct": 400,
+        "danger": 0,
+        "not_timely_correct": 32
+      },
+      "100": {
+        "expected": 432,
+        "matched": 431,
+        "correct": 400,
+        "danger": 0,
+        "not_timely_correct": 32
+      },
+      "200": {
+        "expected": 432,
+        "matched": 431,
+        "correct": 400,
+        "danger": 0,
+        "not_timely_correct": 32
+      },
+      "250": {
+        "expected": 432,
+        "matched": 431,
+        "correct": 400,
+        "danger": 0,
+        "not_timely_correct": 32
+      },
+      "500": {
+        "expected": 432,
+        "matched": 431,
+        "correct": 400,
+        "danger": 0,
+        "not_timely_correct": 32
+      }
+    },
+    "release_to_output_ms": {
+      "p50": 15.537724,
+      "p95": 24.513069,
+      "p99": 30.103212699999986,
+      "max": 42.395286
+    },
+    "send_to_output_ms": {
+      "p50": 15.459611,
+      "p95": 24.4398365,
+      "p99": 30.050481199999986,
+      "max": 42.306523
+    },
+    "sender_lateness_ms": {
+      "p50": 0.073252,
+      "p95": 0.0798608,
+      "p99": 0.14496796000000045,
+      "max": 0.544402
+    },
+    "resources": {
+      "native_cpu_ticks": 2216,
+      "clock_ticks_per_sec": 100,
+      "native_rss_hwm_kib": 1280352,
+      "wall_s": 62.998036322,
+      "scope": "native ROS node only; CPU includes init; wall includes fixed 3s drain; excludes replay Python"
+    },
+    "duplicate": 0,
+    "invalid": 0,
+    "unmatched": 0,
+    "seedrows": 1,
+    "status_states": {
+      "0": 5,
+      "1": 428
+    },
+    "max_reset_count": 1,
+    "receipt_sha256": "9bc21a1bfadb7e56c2aaea325a62f2a88e31411a74b42f781398a86598fd0b81",
+    "interface_sha256": "e84be916628ba5b1bc073d8f8d481c78b0ab10458990dab09ae33d8d8832feaf",
+    "reference_access": false,
+    "formal_accuracy": false,
+    "promotion": false,
+    "rank_allowed": false,
+    "qualification": "online ROS output callback latency includes DDS; first valid observed pose; no alignment; missing retained; not identical offline algorithm settings"
+  },
+  "control_rescore_metrics_and_deadlines_identical": true,
+  "formal_accuracy": false,
+  "promotion": false,
+  "rank_allowed": false
+}

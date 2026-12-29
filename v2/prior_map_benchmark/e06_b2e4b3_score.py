@@ -13,13 +13,21 @@ def main(ev,run,out):
     ref={int(x['stamp_ns']):np.array([float(x[k]) for k in ('x','y','z','qx','qy','qz','qw')]) for x in rows(ev/'reference.csv')}
     assert all(valid(x) for x in ref.values());r=read(run/'replay-receipt.json');interface=read(run/'result.json')
     assert not r['reference_access'] and r['source_manifest_sha256']==CLIP and r['seed_sha256']==m['seed_sha256'] and r['source_map_sha256']==m['map_sha256']
-    assert interface['map_unchanged'] and interface['online_interface_ready'] and r['seed_calls']<=1
+    method=r['method'];assert method in ('S4','S5')
+    assert interface['map_unchanged'] and r['seed_calls']<=1
+    if method=='S4':assert interface['input_interface_ready'] and r['constructor_seed_count']==1 and r['seed_calls']==0
+    else:assert interface['online_interface_ready']
     seed=r['seed_stamp_ns'];clouds={int(x['stamp_ns']):int(x['bag_ns']) for x in rows(ev/'clouds.csv') if int(x['stamp_ns'])>=seed}
     epochs=sorted(set(ref)&set(clouds)-{seed});assert len(epochs)==432
-    for f in ('cloud-sends.csv','poses.csv','status.csv'):assert sha(run/f)==r[f+'_sha256']
+    for f in ('cloud-sends.csv','poses.csv','tf-all.csv' if method=='S4' else 'status.csv'):assert sha(run/f)==r[f+'_sha256']
     sends={int(x['stamp_ns']):x for x in rows(run/'cloud-sends.csv')};assert len(sends)==len(rows(run/'cloud-sends.csv'))
     assert all(t in clouds and int(x['bag_ns'])==clouds[t] and int(x['send_ns'])>=int(x['release_ns']) for t,x in sends.items())
     if r['complete']:assert set(sends)==set(clouds)
+    if sends:
+        first=next(iter(sends.values()));fb=int(first['bag_ns']);fr=int(first['release_ns'])
+        from fractions import Fraction
+        rate=Fraction(str(r.get('rate',1.0)))
+        for x in sends.values():assert abs(int(x['release_ns'])-fr-((int(x['bag_ns'])-fb)*rate.denominator//rate.numerator))<=1
     ts=np.array(sorted(sends),dtype=np.int64);err={};delays={};unmatched=duplicate=invalid=seedrows=0
     for x in rows(run/'poses.csv'):
         p=np.array([float(x[k]) for k in ('x','y','z','qx','qy','qz','qw')]);t=int(x['stamp_ns'])
@@ -33,14 +41,15 @@ def main(ev,run,out):
         if rec<send:invalid+=1;continue
         e=error(p,ref[q]);e['class']='correct' if e['xyz_m']<=.15 and e['angle_deg']<=2 else ('danger' if e['xyz_m']>.30 or e['angle_deg']>5 else 'intermediate')
         err[q]=e;delays[q]=((rec-release)/1e6,(rec-send)/1e6)
-    statuses=rows(run/'status.csv')
+    statuses=rows(run/'status.csv') if method=='S5' else []
     qstats=lambda x:{k:float(v) for k,v in zip(('p50','p95','p99','max'),np.percentile(x,[50,95,99,100]))} if len(x) else None
-    d=dict(stage='E06-B2-E4-B3',method='S5',dataset='D04',complete=r['complete'],seed_accepted=r.get('seed_accepted',False),metrics=summarize(err,epochs),
+    assert r['stage'] in ('E06-B2-E4-B3','E06-B2-E4-B4-A','E06-B2-E4-B2-R2')
+    d=dict(stage=r['stage'],pacing_profile=r.get('pacing_profile','ONE'),rate=r.get('rate',1.0),method=method,dataset='D04',complete=r['complete'],seed_accepted=r.get('seed_accepted'),constructor_seed_count=r.get('constructor_seed_count'),metrics=summarize(err,epochs),
       deadlines_ms=deadline_counts([(err.get(t,{}).get('class','missing'),delays.get(t,(None,None))[0]) for t in epochs]),
       release_to_output_ms=qstats([x[0] for x in delays.values()]),send_to_output_ms=qstats([x[1] for x in delays.values()]),
       sender_lateness_ms=qstats([(int(x['send_ns'])-int(x['release_ns']))/1e6 for x in sends.values()]),
       resources=r.get('resources'),duplicate=duplicate,invalid=invalid,unmatched=unmatched,seedrows=seedrows,status_states=dict(Counter(x['state'] for x in statuses)),
-      max_reset_count=max((int(x['reset_count']) for x in statuses),default=0),receipt_sha256=sha(run/'replay-receipt.json'),interface_sha256=sha(run/'result.json'),
+      max_reset_count=max((int(x['reset_count']) for x in statuses),default=0) if method=='S5' else None,receipt_sha256=sha(run/'replay-receipt.json'),interface_sha256=sha(run/'result.json'),
       reference_access=False,formal_accuracy=False,promotion=False,rank_allowed=False,qualification='online ROS output callback latency includes DDS; first valid observed pose; no alignment; missing retained; not identical offline algorithm settings')
     (out/'result.json').write_text(json.dumps(d,indent=2,allow_nan=False)+'\n')
     with (out/'per-epoch.csv').open('w') as f:
@@ -49,3 +58,4 @@ def main(ev,run,out):
             z=err.get(t,{});w.writerow([t,z.get('class','missing'),z.get('xyz_m'),z.get('angle_deg'),*delays.get(t,(None,None))])
     print(d['metrics'],flush=True)
 if __name__=='__main__':main(*map(Path,sys.argv[1:]))
+
