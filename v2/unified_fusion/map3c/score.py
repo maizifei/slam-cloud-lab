@@ -9,7 +9,7 @@ sys.path.insert(0,str(U/'map2f'))
 import joint_score as s
 read=s.read
 def run(mode,arm,baseline,restore,official,out):
-    assert mode in ('corridor','spatial')
+    assert mode in ('corridor','spatial','coverage')
     out.mkdir(parents=True,exist_ok=True)
     jr=read(arm/'JOINT-report.json')
     assert jr['passed'] and jr['actual_graph_factors']['LioAbsolute']==5864 and jr['actual_graph_factors']['GNSS_fixed']>=.98*1117
@@ -18,7 +18,7 @@ def run(mode,arm,baseline,restore,official,out):
         windows=[('map_unavailable',lo,hi) for lo,hi in jr['availability']['unavailable_windows_ns']]
         design=jr['availability']
     else:
-        assert jr['stage']=='Map-3-C1' and jr['spatial_retention_verified'] and not jr['query_truth_read']
+        assert jr['stage']==('Map-3-E1' if mode=='coverage' else 'Map-3-C1') and jr['spatial_retention_verified'] and not jr['query_truth_read']
         design=jr['spatial_map'];windows=[]
     # This is the same independent frozen sparse scoring contract as Map-3-A.
     s.run(arm,restore,official,out/'sparse-score.json')
@@ -32,12 +32,12 @@ def run(mode,arm,baseline,restore,official,out):
     tr=compare(a,b,w,jr['T_map_world'],s.c.BASE,windows)
     keys=('horizontal_rmse_m','vertical_rmse_m','xyz_rmse_m')
     delta={k:{m:score['groups'][k][m]-base['groups'][k][m] for m in keys} for k in score['groups']}
-    res=dict(stage='Map-3-B2-R1' if mode=='corridor' else 'Map-3-C2',case=design['case'],evaluation_integrity_pass=True,
+    res=dict(stage='Map-3-B2-R1' if mode=='corridor' else ('Map-3-E2' if mode=='coverage' else 'Map-3-C2'),case=design['case'],evaluation_integrity_pass=True,
       design=design,actual_graph_factors=jr['actual_graph_factors'],gap_map_factors=jr['map_factors_inside_largest_fixed_gap'],
       sparse_groups=score['groups'],unmasked_guard_sparse_groups=base['groups'],candidate_minus_unmasked_sparse_m=delta,
       producer_decisions=jr['producer_decisions'],raw_step_m=jr['raw_step_m'],postgap_first_5s_step_m=jr['postgap_first_5s_step_m'],
       trajectory=tr,continuous_truth=False,formal_accuracy_admission=False,promotion=False)
-    if mode=='spatial':
+    if mode in ('spatial','coverage'):
         res['spatial_diagnostic']=jr['spatial_diagnostic']
         if jr.get('diagnostic_only'):
             assert not jr['original_map_count_screen_pass'] and jr['actual_map_coverage_failure']
