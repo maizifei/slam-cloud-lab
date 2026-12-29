@@ -1,0 +1,25 @@
+{
+  "stage": "E06-B2-E4-B1",
+  "parent_run": 52425785869,
+  "dataset": "D04",
+  "map_profile": "FULL",
+  "method": "S1 NDT-OMP with frozen external LIO",
+  "profiles": {
+    "HALF": 0.5,
+    "ONE": 1,
+    "DOUBLE": 2
+  },
+  "expected_epochs": 432,
+  "control": "Only wall pacing by exact integer bag delta; original header, bag order, single exact seed, source and map bytes, causal LIO TF, configs unchanged. Independent runners, one repeat per profile. No reference access runtime.",
+  "deadline_ms": [
+    50,
+    100,
+    200,
+    250,
+    500
+  ],
+  "score": "strict FULL score; separate all-scan sender lateness, matched send→output, scheduled release→output; count timely matched/correct/danger with 432 denominator; retain missing; resources exclude LIO.",
+  "promotion": false,
+  "formal_accuracy": false,
+  "rank_allowed": false
+}

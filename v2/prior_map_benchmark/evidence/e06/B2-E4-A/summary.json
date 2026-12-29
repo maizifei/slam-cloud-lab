@@ -1,0 +1,954 @@
+{
+  "stage": "E06-B2-E4-A",
+  "run_id": 52425785869,
+  "head_sha": "8c12bb230ae4313d8c19495f69dcf826630b4c7d",
+  "conclusion": "success",
+  "verifier": {
+    "run_id": 52425785833,
+    "conclusion": "success"
+  },
+  "artifacts": [
+    {
+      "name": "pm-e06-b2-e4-a-S5-score",
+      "id": 18104952831,
+      "digest": "sha256:f0d781ad593c571d0f04ab498a4e06796424f27255ce5ce1c1e9d7558bf48390",
+      "bytes": 79787,
+      "zip_verified": true
+    },
+    {
+      "name": "pm-e06-b2-e4-a-S1-repeats",
+      "id": 18104846830,
+      "digest": "sha256:b55c4b47e7b761c6e370198152016c6158a31f2d1a0259a7184f7dff2c479944",
+      "bytes": 770295,
+      "zip_verified": true
+    },
+    {
+      "name": "pm-e06-b2-e4-a-S4-score",
+      "id": 18104253667,
+      "digest": "sha256:ad9fdff51f913b4c77e39f485c04f0420bc7065ad93b91abbb438bfb6f3a6678",
+      "bytes": 78627,
+      "zip_verified": true
+    },
+    {
+      "name": "pm-e06-b2-e4-a-S5-repeats",
+      "id": 18104038069,
+      "digest": "sha256:03e4054cccd62aa1162843aa3f9e652e82bf46675836c7c1e32523fea4144d9a",
+      "bytes": 473889,
+      "zip_verified": true
+    },
+    {
+      "name": "pm-e06-b2-e4-a-S4-repeats",
+      "id": 18103584144,
+      "digest": "sha256:b2f437bc2ce3b7559234469ba3cea5b89915d2adcb10d81a66878512e43013da",
+      "bytes": 276222,
+      "zip_verified": true
+    },
+    {
+      "name": "pm-e06-b2-e4-a-S1-score",
+      "id": 18103488764,
+      "digest": "sha256:5418938352c3544b4881d18b635b6d78ebec22c4bb34480087bee43d82256ecf",
+      "bytes": 86037,
+      "zip_verified": true
+    }
+  ],
+  "all_repeatability_screen_pass": true,
+  "methods": {
+    "S1": {
+      "result": {
+        "stage": "E06-B2-E4-A",
+        "dataset": "D04",
+        "profile": "FULL",
+        "method": "S1",
+        "expected": 432,
+        "repeat_count": 3,
+        "replay_policy": "three fresh process runs, same job/runner per method, uncontrolled page cache; no warmup excluded",
+        "resource_scope": "S1 1x: sampled native node RSS HWM/CPU and playback wall; send-to-output latency only matched outputs",
+        "host_cpu_sha256": "122d64648602aeea13615d627c36828f49c2dd978df9cc1d13d31f6a6843a102",
+        "baseline_score_sha256": "8b4c11a7f6422adfd0d620b7ac99d8bd3ad0efa9e463d9f8dc6d64bd9ebce280",
+        "baseline_epoch_sha256": "86ed32bd93afff84452eb8b1c6f0efd525f5d4b00eb7c64ebbba4487c0a78bff",
+        "records": [
+          {
+            "repeat": 1,
+            "driver_start_unix_ns": 1798508001899352000,
+            "driver_end_unix_ns": 1798508070946482400,
+            "driver_wall_s": 69.0471304,
+            "metrics": {
+              "expected": 432,
+              "matched": 428,
+              "correct": 387,
+              "danger": 2,
+              "missing": 4,
+              "intermediate": 39,
+              "coverage": 0.9907407407407407,
+              "correct_rate_expected": 0.8958333333333334,
+              "danger_rate_expected": 0.004629629629629629,
+              "rmse_m": 0.08792740124717782,
+              "xy_rmse_m": 0.07507301844394819,
+              "z_rmse_m": 0.04577411705098004,
+              "position_p50_p95_p99_max_m": [
+                0.07172005125673195,
+                0.129513412477956,
+                0.2517535003216207,
+                0.3752783088247501
+              ],
+              "angle_p50_p95_p99_max_deg": [
+                0.35591420353804626,
+                2.627319643671589,
+                3.81526440506664,
+                4.710568852764229
+              ],
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 1,
+                  "max_first_last_span_s": 0
+                },
+                "danger": {
+                  "max_consecutive_epochs": 2,
+                  "max_first_last_span_s": 0.200786534
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 4,
+                  "max_first_last_span_s": 0.700069504
+                }
+              }
+            },
+            "driver_returncode": 0,
+            "native_complete": true,
+            "native_returncode": null,
+            "resources": {
+              "rss_hwm_kib": 255188,
+              "cpu_s": 31.73,
+              "wall_s": 60.005994603,
+              "latency_p50_ms": 45.746424,
+              "latency_p95_ms": 215.7576182,
+              "latency_p99_ms": 327.2002661200004
+            },
+            "score_sha256": "0ed5faf6000e76fb86499dfe5d38cf816198be1a19e3fb8c38a68f498116d930",
+            "epoch_sha256": "8aa26114177279eb01c5aedcfcee1e0278b52e61140ffc3997b919fa0cab3986"
+          },
+          {
+            "repeat": 2,
+            "driver_start_unix_ns": 1798508070949675500,
+            "driver_end_unix_ns": 1798508139711568600,
+            "driver_wall_s": 68.761892998,
+            "metrics": {
+              "expected": 432,
+              "matched": 427,
+              "correct": 388,
+              "danger": 2,
+              "missing": 5,
+              "intermediate": 37,
+              "coverage": 0.9884259259259259,
+              "correct_rate_expected": 0.8981481481481481,
+              "danger_rate_expected": 0.004629629629629629,
+              "rmse_m": 0.087870669047719,
+              "xy_rmse_m": 0.07497392752754622,
+              "z_rmse_m": 0.04582755361120653,
+              "position_p50_p95_p99_max_m": [
+                0.07184811664279982,
+                0.1273827749832142,
+                0.25194551901739565,
+                0.3752783088247501
+              ],
+              "angle_p50_p95_p99_max_deg": [
+                0.35474541895545,
+                2.616166862951549,
+                3.4385195712123573,
+                4.710568852764229
+              ],
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 1,
+                  "max_first_last_span_s": 0
+                },
+                "danger": {
+                  "max_consecutive_epochs": 2,
+                  "max_first_last_span_s": 0.200786534
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 4,
+                  "max_first_last_span_s": 0.700069504
+                }
+              }
+            },
+            "driver_returncode": 0,
+            "native_complete": true,
+            "native_returncode": null,
+            "resources": {
+              "rss_hwm_kib": 259104,
+              "cpu_s": 31.63,
+              "wall_s": 60.006012429,
+              "latency_p50_ms": 46.22749,
+              "latency_p95_ms": 210.4901057,
+              "latency_p99_ms": 313.43975752000006
+            },
+            "score_sha256": "8d5c4776962fd86e4bdb029783df972338914979678e23b7f1babafc2ee9898c",
+            "epoch_sha256": "e40bfe098b6bd016f9fd1a4a1d6c4230d9bcb1e4deefb53bf431904b279118fd"
+          },
+          {
+            "repeat": 3,
+            "driver_start_unix_ns": 1798508139714970000,
+            "driver_end_unix_ns": 1798508208521082400,
+            "driver_wall_s": 68.806112031,
+            "metrics": {
+              "expected": 432,
+              "matched": 425,
+              "correct": 386,
+              "danger": 2,
+              "missing": 7,
+              "intermediate": 37,
+              "coverage": 0.9837962962962963,
+              "correct_rate_expected": 0.8935185185185185,
+              "danger_rate_expected": 0.004629629629629629,
+              "rmse_m": 0.08679973996883779,
+              "xy_rmse_m": 0.07427327648125265,
+              "z_rmse_m": 0.04491854026342861,
+              "position_p50_p95_p99_max_m": [
+                0.07154354626704326,
+                0.1267140905835564,
+                0.23396985766676465,
+                0.3752783088247501
+              ],
+              "angle_p50_p95_p99_max_deg": [
+                0.35474541895545,
+                2.616556666516014,
+                3.8287533931268034,
+                4.710568852764229
+              ],
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 1,
+                  "max_first_last_span_s": 0
+                },
+                "danger": {
+                  "max_consecutive_epochs": 2,
+                  "max_first_last_span_s": 0.200786534
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 4,
+                  "max_first_last_span_s": 0.700069504
+                }
+              }
+            },
+            "driver_returncode": 0,
+            "native_complete": true,
+            "native_returncode": null,
+            "resources": {
+              "rss_hwm_kib": 257744,
+              "cpu_s": 31.05,
+              "wall_s": 60.006104954,
+              "latency_p50_ms": 45.577563,
+              "latency_p95_ms": 204.7285034,
+              "latency_p99_ms": 299.43995275999976
+            },
+            "score_sha256": "81cfad115d976c52d1c53dac0afcde93d23b31a83223d09a0296afa59353faeb",
+            "epoch_sha256": "817fff2fac7b1e8b9450bd187d723146be7949f69743c446043f2083b0b6367a"
+          }
+        ],
+        "resource_summary": {
+          "rss_hwm_kib": {
+            "min": 255188,
+            "median": 257744,
+            "max": 259104,
+            "relative_range": 0.015193370165745856
+          },
+          "cpu_s": {
+            "min": 31.05,
+            "median": 31.63,
+            "max": 31.73,
+            "relative_range": 0.02149857730003161
+          },
+          "wall_s": {
+            "min": 60.005994603,
+            "median": 60.006012429,
+            "max": 60.006104954,
+            "relative_range": 0.0000018389990525387797
+          },
+          "latency_p50_ms": {
+            "min": 45.577563,
+            "median": 45.746424,
+            "max": 46.22749,
+            "relative_range": 0.014207165132732676
+          },
+          "latency_p95_ms": {
+            "min": 204.7285034,
+            "median": 210.4901057,
+            "max": 215.7576182,
+            "relative_range": 0.05239730752817045
+          },
+          "latency_p99_ms": {
+            "min": 299.43995275999976,
+            "median": 313.43975752000006,
+            "max": 327.2002661200004,
+            "relative_range": 0.08856666295190484
+          }
+        },
+        "diagnostic_repeatability": {
+          "counts": {
+            "matched": {
+              "min": 425,
+              "median": 427,
+              "max": 428,
+              "relative_range": 0.00702576112412178
+            },
+            "correct": {
+              "min": 386,
+              "median": 387,
+              "max": 388,
+              "relative_range": 0.00516795865633075
+            },
+            "danger": {
+              "min": 2,
+              "median": 2,
+              "max": 2,
+              "relative_range": 0
+            },
+            "missing": {
+              "min": 4,
+              "median": 5,
+              "max": 7,
+              "relative_range": 0.6
+            }
+          },
+          "flags": {
+            "all_driver_success": true,
+            "all_native_complete": true,
+            "all_coverage_at_least_95pct": true,
+            "all_danger_at_most_1pct": true,
+            "count_span_at_most_9_epochs": true
+          },
+          "screen_pass": true
+        },
+        "formal_accuracy": false,
+        "promotion": false,
+        "rank_allowed": false,
+        "comparable_online_resources": false
+      },
+      "result_sha256": "e48a7e59fe84bdf144cebcd189f69e237bac6dd07eb62d85fc2b912119bb4ac3",
+      "verified_receipts": [
+        "f9dcac4c18593bb0b41d9fe50c3b216669477e3fcfc6397617983ba80adce088",
+        "efbd7fcfddfbdb6a729e9c86bbeed1ed699393389d1ce2bb230a3b2e1a49529b",
+        "04ba8378e3a3127a2c8314918f55d00fcad76e7f2ce37b676155e1c7150db564"
+      ],
+      "per_epoch_sha256": [
+        "8aa26114177279eb01c5aedcfcee1e0278b52e61140ffc3997b919fa0cab3986",
+        "e40bfe098b6bd016f9fd1a4a1d6c4230d9bcb1e4deefb53bf431904b279118fd",
+        "817fff2fac7b1e8b9450bd187d723146be7949f69743c446043f2083b0b6367a"
+      ],
+      "scheduled_release_deadline_counts": [
+        {
+          "50": {
+            "expected": 432,
+            "matched": 123,
+            "correct": 123,
+            "danger": 0
+          },
+          "100": {
+            "expected": 432,
+            "matched": 323,
+            "correct": 316,
+            "danger": 1
+          },
+          "200": {
+            "expected": 432,
+            "matched": 391,
+            "correct": 366,
+            "danger": 2
+          },
+          "250": {
+            "expected": 432,
+            "matched": 412,
+            "correct": 378,
+            "danger": 2
+          },
+          "500": {
+            "expected": 432,
+            "matched": 428,
+            "correct": 387,
+            "danger": 2
+          }
+        },
+        {
+          "50": {
+            "expected": 432,
+            "matched": 104,
+            "correct": 104,
+            "danger": 0
+          },
+          "100": {
+            "expected": 432,
+            "matched": 323,
+            "correct": 316,
+            "danger": 1
+          },
+          "200": {
+            "expected": 432,
+            "matched": 394,
+            "correct": 370,
+            "danger": 2
+          },
+          "250": {
+            "expected": 432,
+            "matched": 416,
+            "correct": 381,
+            "danger": 2
+          },
+          "500": {
+            "expected": 432,
+            "matched": 427,
+            "correct": 388,
+            "danger": 2
+          }
+        },
+        {
+          "50": {
+            "expected": 432,
+            "matched": 102,
+            "correct": 102,
+            "danger": 0
+          },
+          "100": {
+            "expected": 432,
+            "matched": 333,
+            "correct": 326,
+            "danger": 1
+          },
+          "200": {
+            "expected": 432,
+            "matched": 397,
+            "correct": 370,
+            "danger": 2
+          },
+          "250": {
+            "expected": 432,
+            "matched": 414,
+            "correct": 380,
+            "danger": 2
+          },
+          "500": {
+            "expected": 432,
+            "matched": 425,
+            "correct": 386,
+            "danger": 2
+          }
+        }
+      ]
+    },
+    "S4": {
+      "result": {
+        "stage": "E06-B2-E4-A",
+        "dataset": "D04",
+        "profile": "FULL",
+        "method": "S4",
+        "expected": 432,
+        "repeat_count": 3,
+        "replay_policy": "three fresh process runs, same job/runner per method, uncontrolled page cache; no warmup excluded",
+        "resource_scope": "S4 offline native process GNU time user+sys/RSS/wall; conversion excluded",
+        "host_cpu_sha256": "3d9601a374bc3faf0c92865c7dfdd07f45e654ae6742304cea818ce3e5a7bdb4",
+        "baseline_score_sha256": "124636ca60d3c62fd5c3d4954c4326ee0f2ab6015f730b049b4fa5ebb5ea6c7d",
+        "baseline_epoch_sha256": "c5d78ea739cdd56bd686714cfbea6b7817d745de691663ef4aca08374efdadb3",
+        "records": [
+          {
+            "repeat": 1,
+            "driver_start_unix_ns": 1798507952591046400,
+            "driver_end_unix_ns": 1798507966615937800,
+            "driver_wall_s": 14.024891582,
+            "metrics": {
+              "expected": 432,
+              "matched": 432,
+              "correct": 394,
+              "danger": 0,
+              "missing": 0,
+              "intermediate": 38,
+              "coverage": 1,
+              "correct_rate_expected": 0.9120370370370371,
+              "danger_rate_expected": 0,
+              "rmse_m": 0.09913997707500466,
+              "xy_rmse_m": 0.09088068897329703,
+              "z_rmse_m": 0.03961610059270469,
+              "position_p50_p95_p99_max_m": [
+                0.0893861478715985,
+                0.15662967188187274,
+                0.17965707543829895,
+                0.21425732611511172
+              ],
+              "angle_p50_p95_p99_max_deg": [
+                0.4246304750027352,
+                0.9493052503897288,
+                1.3276458917301812,
+                1.5864760237501432
+              ],
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 0,
+                  "max_first_last_span_s": 0
+                },
+                "danger": {
+                  "max_consecutive_epochs": 0,
+                  "max_first_last_span_s": 0
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 5,
+                  "max_first_last_span_s": 0.899729574
+                }
+              }
+            },
+            "driver_returncode": 0,
+            "native_complete": true,
+            "native_returncode": 0,
+            "resources": {
+              "rss_hwm_kib": 139384,
+              "cpu_s": 21.029999999999998,
+              "wall_s": 11.45
+            },
+            "score_sha256": "3784a39577e43256a8e211280d27d452f7075682c82a29ba41e3b121ace6b511",
+            "epoch_sha256": "d79b67b1f765d271821e10ec1588d7b80b2c911542beb2ecf12d2b7ffe98deb8"
+          },
+          {
+            "repeat": 2,
+            "driver_start_unix_ns": 1798507966618591000,
+            "driver_end_unix_ns": 1798507980657736700,
+            "driver_wall_s": 14.039145631,
+            "metrics": {
+              "expected": 432,
+              "matched": 432,
+              "correct": 394,
+              "danger": 0,
+              "missing": 0,
+              "intermediate": 38,
+              "coverage": 1,
+              "correct_rate_expected": 0.9120370370370371,
+              "danger_rate_expected": 0,
+              "rmse_m": 0.09913997707500466,
+              "xy_rmse_m": 0.09088068897329703,
+              "z_rmse_m": 0.03961610059270469,
+              "position_p50_p95_p99_max_m": [
+                0.0893861478715985,
+                0.15662967188187274,
+                0.17965707543829895,
+                0.21425732611511172
+              ],
+              "angle_p50_p95_p99_max_deg": [
+                0.4246304750027352,
+                0.9493052503897288,
+                1.3276458917301812,
+                1.5864760237501432
+              ],
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 0,
+                  "max_first_last_span_s": 0
+                },
+                "danger": {
+                  "max_consecutive_epochs": 0,
+                  "max_first_last_span_s": 0
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 5,
+                  "max_first_last_span_s": 0.899729574
+                }
+              }
+            },
+            "driver_returncode": 0,
+            "native_complete": true,
+            "native_returncode": 0,
+            "resources": {
+              "rss_hwm_kib": 138152,
+              "cpu_s": 21.470000000000002,
+              "wall_s": 11.65
+            },
+            "score_sha256": "3176f54fdabdf3e7372bc9ff645ef43ceb2c3d74ad6a9c3c303e2ccba02f621f",
+            "epoch_sha256": "d79b67b1f765d271821e10ec1588d7b80b2c911542beb2ecf12d2b7ffe98deb8"
+          },
+          {
+            "repeat": 3,
+            "driver_start_unix_ns": 1798507980660337400,
+            "driver_end_unix_ns": 1798507994392026600,
+            "driver_wall_s": 13.731689221,
+            "metrics": {
+              "expected": 432,
+              "matched": 432,
+              "correct": 394,
+              "danger": 0,
+              "missing": 0,
+              "intermediate": 38,
+              "coverage": 1,
+              "correct_rate_expected": 0.9120370370370371,
+              "danger_rate_expected": 0,
+              "rmse_m": 0.09913997707500466,
+              "xy_rmse_m": 0.09088068897329703,
+              "z_rmse_m": 0.03961610059270469,
+              "position_p50_p95_p99_max_m": [
+                0.0893861478715985,
+                0.15662967188187274,
+                0.17965707543829895,
+                0.21425732611511172
+              ],
+              "angle_p50_p95_p99_max_deg": [
+                0.4246304750027352,
+                0.9493052503897288,
+                1.3276458917301812,
+                1.5864760237501432
+              ],
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 0,
+                  "max_first_last_span_s": 0
+                },
+                "danger": {
+                  "max_consecutive_epochs": 0,
+                  "max_first_last_span_s": 0
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 5,
+                  "max_first_last_span_s": 0.899729574
+                }
+              }
+            },
+            "driver_returncode": 0,
+            "native_complete": true,
+            "native_returncode": 0,
+            "resources": {
+              "rss_hwm_kib": 138108,
+              "cpu_s": 20.91,
+              "wall_s": 11.37
+            },
+            "score_sha256": "3ec0accf4a710a11ef58e24b55809583e661004e9b08a9408265dfcd786ff18f",
+            "epoch_sha256": "d79b67b1f765d271821e10ec1588d7b80b2c911542beb2ecf12d2b7ffe98deb8"
+          }
+        ],
+        "resource_summary": {
+          "rss_hwm_kib": {
+            "min": 138108,
+            "median": 138152,
+            "max": 139384,
+            "relative_range": 0.009236203601829869
+          },
+          "cpu_s": {
+            "min": 20.91,
+            "median": 21.029999999999998,
+            "max": 21.470000000000002,
+            "relative_range": 0.02662862577270577
+          },
+          "wall_s": {
+            "min": 11.37,
+            "median": 11.45,
+            "max": 11.65,
+            "relative_range": 0.02445414847161582
+          }
+        },
+        "diagnostic_repeatability": {
+          "counts": {
+            "matched": {
+              "min": 432,
+              "median": 432,
+              "max": 432,
+              "relative_range": 0
+            },
+            "correct": {
+              "min": 394,
+              "median": 394,
+              "max": 394,
+              "relative_range": 0
+            },
+            "danger": {
+              "min": 0,
+              "median": 0,
+              "max": 0,
+              "relative_range": null
+            },
+            "missing": {
+              "min": 0,
+              "median": 0,
+              "max": 0,
+              "relative_range": null
+            }
+          },
+          "flags": {
+            "all_driver_success": true,
+            "all_native_complete": true,
+            "all_coverage_at_least_95pct": true,
+            "all_danger_at_most_1pct": true,
+            "count_span_at_most_9_epochs": true
+          },
+          "screen_pass": true
+        },
+        "formal_accuracy": false,
+        "promotion": false,
+        "rank_allowed": false,
+        "comparable_online_resources": false
+      },
+      "result_sha256": "169bf8d59dcb8dac36de13e24c059b74ca4a03eaf801118777cb9ccf267efe16",
+      "verified_receipts": [
+        "e010908ab26fcd301650836fa63768bee7186f9bc993d684f59593b2ef6b7433",
+        "e010908ab26fcd301650836fa63768bee7186f9bc993d684f59593b2ef6b7433",
+        "e010908ab26fcd301650836fa63768bee7186f9bc993d684f59593b2ef6b7433"
+      ],
+      "per_epoch_sha256": [
+        "d79b67b1f765d271821e10ec1588d7b80b2c911542beb2ecf12d2b7ffe98deb8",
+        "d79b67b1f765d271821e10ec1588d7b80b2c911542beb2ecf12d2b7ffe98deb8",
+        "d79b67b1f765d271821e10ec1588d7b80b2c911542beb2ecf12d2b7ffe98deb8"
+      ]
+    },
+    "S5": {
+      "result": {
+        "stage": "E06-B2-E4-A",
+        "dataset": "D04",
+        "profile": "FULL",
+        "method": "S5",
+        "expected": 432,
+        "repeat_count": 3,
+        "replay_policy": "three fresh process runs, same job/runner per method, uncontrolled page cache; no warmup excluded",
+        "resource_scope": "S5 offline native replay wall time; RUSAGE_CHILDREN CPU/HWM process-child scope, not equivalent to S4 or S1",
+        "host_cpu_sha256": "9e4b12c784c42c427436ccf7cee76f48c7cabb56fc17fefb5e682ff1a67bc73c",
+        "baseline_score_sha256": "e45c1a6c517ac2114daa129377fa33cc8eaffde97bd83f24eb60d83eefe08bb4",
+        "baseline_epoch_sha256": "f7d73d7557afcfc523364cc4be21d0a04d8fe44504ac04ed8e007cf483897c23",
+        "records": [
+          {
+            "repeat": 1,
+            "driver_start_unix_ns": 1798507914532462300,
+            "driver_end_unix_ns": 1798507963568158200,
+            "driver_wall_s": 49.035695792,
+            "metrics": {
+              "expected": 432,
+              "matched": 431,
+              "correct": 400,
+              "danger": 0,
+              "missing": 1,
+              "intermediate": 31,
+              "coverage": 0.9976851851851852,
+              "correct_rate_expected": 0.9259259259259259,
+              "danger_rate_expected": 0,
+              "rmse_m": 0.10763024738535432,
+              "xy_rmse_m": 0.10478485451408229,
+              "z_rmse_m": 0.024584637819076733,
+              "position_p50_p95_p99_max_m": [
+                0.1053450302048635,
+                0.15568991175553792,
+                0.1689516010334263,
+                0.18512538764774306
+              ],
+              "angle_p50_p95_p99_max_deg": [
+                0.15440714594397975,
+                0.31387720773599503,
+                0.39655006346685895,
+                0.6563865501089766
+              ],
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 1,
+                  "max_first_last_span_s": 0
+                },
+                "danger": {
+                  "max_consecutive_epochs": 0,
+                  "max_first_last_span_s": 0
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 13,
+                  "max_first_last_span_s": 2.50050357
+                }
+              }
+            },
+            "driver_returncode": 0,
+            "native_complete": true,
+            "native_returncode": 0,
+            "resources": {
+              "rss_hwm_kib": 1235960,
+              "cpu_s": 13.353282,
+              "wall_s": 6.979647575999934
+            },
+            "score_sha256": "b0375bc79efd29fe8b00416c2082797e973ef7a9b33f7d36eb68611de19fd8c1",
+            "epoch_sha256": "1b0b54a2d237fbcb9664f58658f08dcce57c073dd24e6ed130974fc79403f9c3"
+          },
+          {
+            "repeat": 2,
+            "driver_start_unix_ns": 1798507963571056000,
+            "driver_end_unix_ns": 1798507973587622400,
+            "driver_wall_s": 10.016566366,
+            "metrics": {
+              "expected": 432,
+              "matched": 431,
+              "correct": 400,
+              "danger": 0,
+              "missing": 1,
+              "intermediate": 31,
+              "coverage": 0.9976851851851852,
+              "correct_rate_expected": 0.9259259259259259,
+              "danger_rate_expected": 0,
+              "rmse_m": 0.10763024738535432,
+              "xy_rmse_m": 0.10478485451408229,
+              "z_rmse_m": 0.024584637819076733,
+              "position_p50_p95_p99_max_m": [
+                0.1053450302048635,
+                0.15568991175553792,
+                0.1689516010334263,
+                0.18512538764774306
+              ],
+              "angle_p50_p95_p99_max_deg": [
+                0.15440714594397975,
+                0.31387720773599503,
+                0.39655006346685895,
+                0.6563865501089766
+              ],
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 1,
+                  "max_first_last_span_s": 0
+                },
+                "danger": {
+                  "max_consecutive_epochs": 0,
+                  "max_first_last_span_s": 0
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 13,
+                  "max_first_last_span_s": 2.50050357
+                }
+              }
+            },
+            "driver_returncode": 0,
+            "native_complete": true,
+            "native_returncode": 0,
+            "resources": {
+              "rss_hwm_kib": 1238708,
+              "cpu_s": 11.354141,
+              "wall_s": 5.926576735000026
+            },
+            "score_sha256": "ca74e413d20bc4c23eed67491167e53718bd564be41706f199c7d1d2639dcdc8",
+            "epoch_sha256": "1b0b54a2d237fbcb9664f58658f08dcce57c073dd24e6ed130974fc79403f9c3"
+          },
+          {
+            "repeat": 3,
+            "driver_start_unix_ns": 1798507973590621700,
+            "driver_end_unix_ns": 1798507984928710400,
+            "driver_wall_s": 11.338088746,
+            "metrics": {
+              "expected": 432,
+              "matched": 431,
+              "correct": 400,
+              "danger": 0,
+              "missing": 1,
+              "intermediate": 31,
+              "coverage": 0.9976851851851852,
+              "correct_rate_expected": 0.9259259259259259,
+              "danger_rate_expected": 0,
+              "rmse_m": 0.10763024738535432,
+              "xy_rmse_m": 0.10478485451408229,
+              "z_rmse_m": 0.024584637819076733,
+              "position_p50_p95_p99_max_m": [
+                0.1053450302048635,
+                0.15568991175553792,
+                0.1689516010334263,
+                0.18512538764774306
+              ],
+              "angle_p50_p95_p99_max_deg": [
+                0.15440714594397975,
+                0.31387720773599503,
+                0.39655006346685895,
+                0.6563865501089766
+              ],
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 1,
+                  "max_first_last_span_s": 0
+                },
+                "danger": {
+                  "max_consecutive_epochs": 0,
+                  "max_first_last_span_s": 0
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 13,
+                  "max_first_last_span_s": 2.50050357
+                }
+              }
+            },
+            "driver_returncode": 0,
+            "native_complete": true,
+            "native_returncode": 0,
+            "resources": {
+              "rss_hwm_kib": 1238548,
+              "cpu_s": 13.686813,
+              "wall_s": 7.130668136000054
+            },
+            "score_sha256": "0e9b4d49a7841dd4fc9a08a092a558500a8582bb4fa4133e4c7412b3acfedd4f",
+            "epoch_sha256": "1b0b54a2d237fbcb9664f58658f08dcce57c073dd24e6ed130974fc79403f9c3"
+          }
+        ],
+        "resource_summary": {
+          "rss_hwm_kib": {
+            "min": 1235960,
+            "median": 1238548,
+            "max": 1238708,
+            "relative_range": 0.00221872709010874
+          },
+          "cpu_s": {
+            "min": 11.354141,
+            "median": 13.353282,
+            "max": 13.686813,
+            "relative_range": 0.1746890389943087
+          },
+          "wall_s": {
+            "min": 5.926576735000026,
+            "median": 6.979647575999934,
+            "max": 7.130668136000054,
+            "relative_range": 0.17251464173354406
+          }
+        },
+        "diagnostic_repeatability": {
+          "counts": {
+            "matched": {
+              "min": 431,
+              "median": 431,
+              "max": 431,
+              "relative_range": 0
+            },
+            "correct": {
+              "min": 400,
+              "median": 400,
+              "max": 400,
+              "relative_range": 0
+            },
+            "danger": {
+              "min": 0,
+              "median": 0,
+              "max": 0,
+              "relative_range": null
+            },
+            "missing": {
+              "min": 1,
+              "median": 1,
+              "max": 1,
+              "relative_range": 0
+            }
+          },
+          "flags": {
+            "all_driver_success": true,
+            "all_native_complete": true,
+            "all_coverage_at_least_95pct": true,
+            "all_danger_at_most_1pct": true,
+            "count_span_at_most_9_epochs": true
+          },
+          "screen_pass": true
+        },
+        "formal_accuracy": false,
+        "promotion": false,
+        "rank_allowed": false,
+        "comparable_online_resources": false
+      },
+      "result_sha256": "ca92358de50c25f6b7c869d628167db0b081f6c5122d3ec11f79ed139d08ef44",
+      "verified_receipts": [
+        "3dad60140251dca6e59759bf5880628e4f9b5a0e5cc70ebd80565d024c4300df",
+        "9e5c60f3ac2459f036a21dd1f39fc39bbe4d0afbc415ee2c995d7982a7faeb2f",
+        "e0f1143ec206c39699c37a5a0b149c1dc70a19a9d589eca6b65d9eef9b62c986"
+      ],
+      "per_epoch_sha256": [
+        "1b0b54a2d237fbcb9664f58658f08dcce57c073dd24e6ed130974fc79403f9c3",
+        "1b0b54a2d237fbcb9664f58658f08dcce57c073dd24e6ed130974fc79403f9c3",
+        "1b0b54a2d237fbcb9664f58658f08dcce57c073dd24e6ed130974fc79403f9c3"
+      ]
+    }
+  },
+  "formal_accuracy": false,
+  "promotion": false,
+  "rank_allowed": false,
+  "comparable_online_resources": false
+}

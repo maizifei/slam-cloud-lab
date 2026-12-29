@@ -17,6 +17,7 @@ from e06_b2e2a_seed import maybe_seed
 from e06_b2e2b_gap import Gap
 from e06_b2e3a_mask import Mask,STAGE as MASK_STAGE
 from e06_b2e3b_native import runtime_map,STAGE as MAP_STAGE
+from e06_b2e4b_pacing import target_ns,RATES
 from diagnostic_msgs.msg import DiagnosticArray
 from rosgraph_msgs.msg import Clock
 from std_msgs.msg import Bool
@@ -42,6 +43,7 @@ def cloud(data):
 
 def main(ds,method,runtime,install,lio,out):
     assert method in ('NDT_OMP','SMALL_GICP');out.mkdir(parents=True,exist_ok=True)
+    rate=os.environ.get('E06_PACING_PROFILE','ONE');assert rate in RATES
     assert {p.name for p in runtime.iterdir()}=={'map.pcd','tape.sqlite','seed.json','manifest.json'}
     m=read(runtime/'manifest.json');seed=read(runtime/'seed.json')
     assert m['dataset']==seed['dataset']==ds and m['diagnostic_only']
@@ -57,6 +59,7 @@ def main(ds,method,runtime,install,lio,out):
     params.update(publish_tf=True,enable_map_odom_tf=True,use_odom_tf_prediction=True,odom_frame_id='odom',level_map_to_odom=False,level_map_to_odom_tf_only=False)
     y=out/'params.yaml';y.write_text(yaml.safe_dump({'/**':{'ros__parameters':params}}))
     receipt=dict(stage='E06-B2-C-S1-LIO-TF',dataset=ds,method=method,diagnostic_only=True,formal_accuracy=False,promotion=False,native_build_reused=True,external_odom=True,external_source_stage="E06-B1-R1-S3-LIO-only",external_pose_policy="T_world_imu * T_imu_lidar, scan-time bounded ZOH prediction (not source measurement); max 100ms; both source and arrival causal",imu_gyro_only=True,reference_runtime_access=False,manifest_sha256=sha(runtime/'manifest.json'),seed_sha256=m['seed_sha256'],map_sha256=m['map_sha256'],binary_sha256=sha(exe),seed_sent=0,seed_ack=False,seed_stamp_ns=seed["stamp_ns"],sent_clouds=0,sent_imu=0,complete=False)
+    if 'E06_PACING_PROFILE' in os.environ:receipt.update(pacing_profile=rate,pacing_rate=list(RATES[rate]),pacing_basis='integer bag-arrival delta / wall rate; sensor timestamps unchanged')
     if intervention is not None:receipt.update(stage='E06-B2-E2-A-S1',seed_intervention=intervention)
     if map_variant is not None:receipt.update(stage=MAP_STAGE+'-S1',map_variant=map_variant)
     def save():(out/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
@@ -145,7 +148,7 @@ def main(ds,method,runtime,install,lio,out):
             t0=time.monotonic_ns();receipt['schedule_mono_ns']=t0;receipt['first_bag_ns']=first
             next_sample=t0
             for topic,ts,arrival,data in db.execute('SELECT topic,stamp_ns,bag_ns,data FROM packets WHERE topic IN (?,?) ORDER BY seq',(cloud_topic,'/livox/imu')):
-                target=t0+arrival-first
+                target=target_ns(t0,first,arrival,rate)
                 while time.monotonic_ns()<target:pump(max(0.,min(.005,(target-time.monotonic_ns())/1e9)))
                 clk(arrival);pump()
                 skip=gap.observe(topic==cloud_topic,ts,arrival,data)
