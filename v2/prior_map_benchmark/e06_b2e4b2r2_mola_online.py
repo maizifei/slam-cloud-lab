@@ -43,8 +43,25 @@ def main(rt,mapdir,old,out,work):
     assert rc==0 and set(opts)<=launch_args(txt)
     cmd=['ros2','launch','mola_lidar_odometry',lf.name]+[f'{k}:={v}' for k,v in opts.items()]
     write(out/'command.json',cmd);write(out/'environment.json',dict(cfg,MOLA_LOAD_MM=env['MOLA_LOAD_MM']));write(out/'launch-overrides.json',opts)
-    result=dict(stage='E06-B2-E4-B2-R2',method='S4',dataset='D04',input_interface_ready=False,online_interface_ready=False,map_unchanged=False,launch_sha256=LAUNCH,pipeline_sha256=PIPE,map_before=lock['native_files'],reference_access=False,formal_accuracy=False,promotion=False,rank_allowed=False)
-    r=dict(stage='E06-B2-E4-B2-R2',method='S4',dataset='D04',source_manifest_sha256=CLIP,seed_sha256=m['seed_sha256'],source_map_sha256=m['map_sha256'],seed_stamp_ns=s['stamp_ns'],seed_calls=0,constructor_seed_count=1,seed_pose_xyzw=s['pose_xyzw'],rate=1.,complete=False,reference_access=False,formal_accuracy=False,promotion=False,rank_allowed=False,qualification='single fixed constructor seed; no pre-seed scans or IMUs, same offline input interval; only direct T_map_livox_frame native TF accepted')
+    profile=os.environ.get('E06_MOLA_PACING_PROFILE','')
+    num,den={'HALF':(1,2),'ONE':(1,1),'DOUBLE':(2,1)}[profile] if profile else (1,1)
+    stage='E06-B2-E4-B4-B' if profile else 'E06-B2-E4-B2-R2'
+    result=dict(stage=stage,method='S4',dataset='D04',input_interface_ready=False,online_interface_ready=False,map_unchanged=False,launch_sha256=LAUNCH,pipeline_sha256=PIPE,map_before=lock['native_files'],reference_access=False,formal_accuracy=False,promotion=False,rank_allowed=False)
+    r=dict(stage=stage,method='S4',dataset='D04',source_manifest_sha256=CLIP,seed_sha256=m['seed_sha256'],source_map_sha256=m['map_sha256'],seed_stamp_ns=s['stamp_ns'],seed_calls=0,constructor_seed_count=1,seed_pose_xyzw=s['pose_xyzw'],rate=num/den,pacing_profile=profile or 'ONE',complete=False,reference_access=False,formal_accuracy=False,promotion=False,rank_allowed=False,qualification='single fixed constructor seed; no pre-seed scans or IMUs, same offline input interval; only direct T_map_livox_frame native TF accepted')
+    def native_resources(pid):
+        todo=[pid];found=[]
+        while todo:
+            q=todo.pop()
+            try:
+                base=Path('/proc')/str(q)
+                todo.extend(map(int,(base/'task'/str(q)/'children').read_text().split()))
+                exe=Path(os.readlink(base/'exe')).name
+                if exe in ('mola-cli','mola-lidar-odometry-cli'):
+                    stat=(base/'stat').read_text().rsplit(')',1)[1].split()
+                    hwm=next(int(x.split()[1]) for x in (base/'status').read_text().splitlines() if x.startswith('VmHWM:'))
+                    found.append(dict(pid=q,exe=exe,native_cpu_ticks=int(stat[11])+int(stat[12]),clock_ticks_per_sec=os.sysconf('SC_CLK_TCK'),native_rss_hwm_kib=hwm))
+            except (OSError,ValueError,StopIteration):pass
+        return dict(**found[0],scope='single observed native MOLA descendant; excludes launcher and driver') if len(found)==1 else None
     p=None;log=None;node=None;ex=None;thread=None;poses=[];alltf=[];sends=[];counts={'/livox/imu':0,'/livox/points':0}
     try:
         log=(out/'native.log').open('w');p=subprocess.Popen(cmd,stdout=log,stderr=subprocess.STDOUT,start_new_session=True,env=env,cwd=work)
@@ -75,7 +92,7 @@ def main(rt,mapdir,old,out,work):
             db.execute('PRAGMA trusted_schema=OFF')
             for topic,stamp,arrival,data in db.execute("SELECT topic,stamp_ns,bag_ns,data FROM packets WHERE topic IN ('/livox/points','/livox/imu') AND stamp_ns>=? AND bag_ns>=? ORDER BY seq",(s['stamp_ns'],s['bag_ns'])):
                 if first is None:first=arrival;t0=time.monotonic_ns()+200_000_000
-                assert p.poll() is None and (last is None or arrival>=last);last=arrival;target=t0+arrival-first
+                assert p.poll() is None and (last is None or arrival>=last);last=arrival;target=t0+(arrival-first)*den//num
                 msg=deserialize_message(data,Imu if topic=='/livox/imu' else PointCloud2);assert ns(msg.header.stamp)==stamp
                 if topic=='/livox/imu':
                     for a in ('x','y','z'):setattr(msg.linear_acceleration,a,getattr(msg.linear_acceleration,a)*9.80665)
@@ -88,6 +105,7 @@ def main(rt,mapdir,old,out,work):
         assert sends and sends[0][0]==s['stamp_ns']
         time.sleep(3);r['complete']=p.poll() is None
         result['online_interface_ready']=r['complete'] and len(poses)>1
+        r['resources']=native_resources(p.pid)
         result['post_replay_graph']=graph(out,p)
     finally:
         if ex:ex.shutdown(timeout_sec=3)
@@ -104,3 +122,4 @@ def main(rt,mapdir,old,out,work):
         write(out/'replay-receipt.json',r);write(out/'result.json',result)
     assert result['map_unchanged'] and result['online_interface_ready'],'native direct TF not qualified; retain actual data'
 if __name__=='__main__':main(*map(Path,sys.argv[1:]))
+

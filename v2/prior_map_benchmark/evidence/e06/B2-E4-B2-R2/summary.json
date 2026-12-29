@@ -1,0 +1,176 @@
+{
+  "stage": "E06-B2-E4-B2-R2",
+  "run_id": 52613013648,
+  "results": {
+    "D04": {
+      "native_artifact_id": 18182753580,
+      "score_artifact_id": 18183982938,
+      "native_archive_sha256": "1e66df0f726c55cf1c10c0a112e3c473bb6c5189f4f3afb56387b433e01d3eb5",
+      "score_archive_sha256": "17aa7216757cb6f80baa76fcfc5a7e959c285fe2abbf77015079feeeb084211d",
+      "native_receipt": {
+        "stage": "E06-B2-E4-B2-R2",
+        "method": "S4",
+        "dataset": "D04",
+        "source_manifest_sha256": "b3ba74b6ac22ba9d558cef2dcf1d1930ab687706612f1abae41490c880479845",
+        "seed_sha256": "85e50f67c8c9fed965d4705e01ac3c1bd7367421ca708a0be58543fa9db09b5f",
+        "source_map_sha256": "d80854cdcb6c6cf7bbb57fa69e4ced11770bda6a154253b21781d0e757eace08",
+        "seed_stamp_ns": 1694532829099839183,
+        "seed_calls": 0,
+        "constructor_seed_count": 1,
+        "seed_pose_xyzw": [
+          -86.02767,
+          -8.85182,
+          -11.07143,
+          -0.011200005815733329,
+          -0.015072007826315424,
+          -0.6559423406056921,
+          0.7545773918230901
+        ],
+        "rate": 1.0,
+        "complete": true,
+        "reference_access": false,
+        "formal_accuracy": false,
+        "promotion": false,
+        "rank_allowed": false,
+        "qualification": "single fixed constructor seed; no pre-seed scans or IMUs, same offline input interval; only direct T_map_livox_frame native TF accepted",
+        "cloud-sends.csv_sha256": "1a45d95326a5be5c6a5e41e20d70ebe67fa61c3cde4d3282ba78f6d983da3b9c",
+        "poses.csv_sha256": "3bed338eb9f892edfdd3a8689c3df234538b12e6b96035ea818b9f2391418044",
+        "tf-all.csv_sha256": "7157a2e5b388955cd082235beabb09d98fceef7b8b20fafab6476f8249d71e38",
+        "published_counts": {
+          "/livox/imu": 11159,
+          "/livox/points": 433
+        },
+        "pose_rows": 430,
+        "tf_rows": 430,
+        "native_status_available": false
+      },
+      "score": {
+        "stage": "E06-B2-E4-B2-R2",
+        "pacing_profile": "ONE",
+        "rate": 1.0,
+        "method": "S4",
+        "dataset": "D04",
+        "complete": true,
+        "seed_accepted": null,
+        "constructor_seed_count": 1,
+        "metrics": {
+          "expected": 432,
+          "matched": 429,
+          "correct": 397,
+          "danger": 0,
+          "missing": 3,
+          "intermediate": 32,
+          "coverage": 0.9930555555555556,
+          "correct_rate_expected": 0.9189814814814815,
+          "danger_rate_expected": 0.0,
+          "rmse_m": 0.0986590045594865,
+          "xy_rmse_m": 0.09077355294948547,
+          "z_rmse_m": 0.03864920782623798,
+          "position_p50_p95_p99_max_m": [
+            0.09123516626390132,
+            0.15772717303868164,
+            0.1723317337704531,
+            0.19992820108296536
+          ],
+          "angle_p50_p95_p99_max_deg": [
+            0.4328748171201672,
+            0.9729438196675285,
+            1.2018395075318247,
+            1.4985837340954442
+          ],
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 2,
+              "max_first_last_span_s": 0.101141781
+            },
+            "danger": {
+              "max_consecutive_epochs": 0,
+              "max_first_last_span_s": 0.0
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 4,
+              "max_first_last_span_s": 0.600128115
+            }
+          }
+        },
+        "deadlines_ms": {
+          "50": {
+            "expected": 432,
+            "matched": 305,
+            "correct": 286,
+            "danger": 0,
+            "not_timely_correct": 146
+          },
+          "100": {
+            "expected": 432,
+            "matched": 420,
+            "correct": 389,
+            "danger": 0,
+            "not_timely_correct": 43
+          },
+          "200": {
+            "expected": 432,
+            "matched": 429,
+            "correct": 397,
+            "danger": 0,
+            "not_timely_correct": 35
+          },
+          "250": {
+            "expected": 432,
+            "matched": 429,
+            "correct": 397,
+            "danger": 0,
+            "not_timely_correct": 35
+          },
+          "500": {
+            "expected": 432,
+            "matched": 429,
+            "correct": 397,
+            "danger": 0,
+            "not_timely_correct": 35
+          }
+        },
+        "release_to_output_ms": {
+          "p50": 37.284541,
+          "p95": 80.50714159999997,
+          "p99": 113.40086103999994,
+          "max": 139.24997
+        },
+        "send_to_output_ms": {
+          "p50": 37.204727,
+          "p95": 80.41493639999997,
+          "p99": 113.30889883999994,
+          "max": 139.099997
+        },
+        "sender_lateness_ms": {
+          "p50": 0.080718,
+          "p95": 0.0963436,
+          "p99": 0.34860124000000003,
+          "max": 0.945954
+        },
+        "resources": null,
+        "duplicate": 0,
+        "invalid": 0,
+        "unmatched": 0,
+        "seedrows": 1,
+        "status_states": {},
+        "max_reset_count": null,
+        "receipt_sha256": "b92a9dab4674cf1dcb39257be94b8bca044e25392bb585a5fb4e1c3dbfc8eeb6",
+        "interface_sha256": "f14b79a894ebba8c7888e957e4750d49f2514bb4c96e0943345392386ffecd50",
+        "reference_access": false,
+        "formal_accuracy": false,
+        "promotion": false,
+        "rank_allowed": false,
+        "qualification": "online ROS output callback latency includes DDS; first valid observed pose; no alignment; missing retained; not identical offline algorithm settings"
+      },
+      "score_file_hashes": {
+        "per-epoch.csv": "6b0217b4c11ea1feba77c625a378ddd03faa1ee01719829dae9476e2c7daac40",
+        "result.json": "059c374c783b470d6677e6eba1c3f5276609835fb624890c77ee51614685f81e"
+      }
+    }
+  },
+  "qualification": "direct T_map_livox_frame ROS TF; identical fixed native map; no native confidence status",
+  "formal_accuracy": false,
+  "promotion": false,
+  "rank_allowed": false
+}

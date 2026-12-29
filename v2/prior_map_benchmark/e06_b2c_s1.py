@@ -46,7 +46,13 @@ def main(ds,method,runtime,install,lio,out):
     rate=os.environ.get('E06_PACING_PROFILE','ONE');assert rate in RATES
     assert {p.name for p in runtime.iterdir()}=={'map.pcd','tape.sqlite','seed.json','manifest.json'}
     m=read(runtime/'manifest.json');seed=read(runtime/'seed.json')
-    assert m['dataset']==seed['dataset']==ds and m['diagnostic_only']
+    full=os.environ.get('E06_LONG_PROFILE')=='FULL_CATALOG'
+    assert m['dataset']==seed['dataset']==ds
+    if full:
+        from e06_b2e5b_runtime import verify_runtime
+        verify_runtime(ds,runtime)
+        assert rate=='ONE' and not any(os.environ.get(k) for k in ('E06_SEED_PROFILE','E06_MAP_PROFILE','E06_SCAN_GAP_PROFILE','E06_SCAN_MASK_PROFILE'))
+    else:assert m['diagnostic_only']
     for f,k in [('map.pcd','map_sha256'),('tape.sqlite','tape_sha256'),('seed.json','seed_sha256')]:assert sha(runtime/f)==m[k]
     selected_map,map_variant=runtime_map(ds,runtime,out)
     def map_intact():return sha(runtime/'map.pcd')==m['map_sha256'] and (map_variant is None or sha(selected_map)==map_variant['selected_map_sha256'])
@@ -63,11 +69,15 @@ def main(ds,method,runtime,install,lio,out):
     if intervention is not None:receipt.update(stage='E06-B2-E2-A-S1',seed_intervention=intervention)
     if map_variant is not None:receipt.update(stage=MAP_STAGE+'-S1',map_variant=map_variant)
     def save():(out/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
+    if full:receipt.update(stage='E06-B2-E5-D2-S1',external_source_stage='E06-B2-E5-D1',catalog_sha256=m['catalog_sha256'],causal_skip_policy='skip original cloud when no causal TF; keep all IMU and full denominator')
     save()
     with sqlite3.connect((runtime/'tape.sqlite').resolve().as_uri()+'?mode=ro&immutable=1',uri=True) as db:
         db.execute('PRAGMA trusted_schema=OFF')
         queries=list(db.execute('SELECT stamp_ns,bag_ns FROM packets WHERE topic=? AND stamp_ns>=? ORDER BY seq',(cloud_topic,seed['stamp_ns'])))
-    plan,miss,src=from_artifact(ds,lio,m,receipt['manifest_sha256'],queries)
+    if full:
+        from e06_b2e5d2_causal import from_full
+        plan,miss,src=from_full(ds,lio,Path(os.environ['E06_LIO_AUDIT']),m,queries)
+    else:plan,miss,src=from_artifact(ds,lio,m,receipt['manifest_sha256'],queries)
     ages=[v['source_age_ns']/1e6 for v in plan.values()]
     receipt.update(odom_expected=len(queries),odom_available=len(plan),odom_missing=len(miss),odom_age_ms_p50_p95_p99_max=np.percentile(ages,[50,95,99,100]).tolist() if ages else None,lio_receipt_sha256=sha(lio/'receipt.json'),lio_pose_sha256=sha(lio/'imu-odom.jsonl'),tf_emitted=0,seed_anchor_tf=False)
     (out/'tf-plan.jsonl').write_text(''.join(json.dumps(x)+'\n' for x in plan.values()))
@@ -75,7 +85,7 @@ def main(ds,method,runtime,install,lio,out):
     save()
     # No missing post-seed TF allowed in this experiment; otherwise native tf2
     # could interpolate a later query prediction. Retain explicit failure evidence.
-    assert len(plan)==len(queries) and seed['stamp_ns'] in plan,'causal input qualification failed'
+    assert (full or len(plan)==len(queries)) and seed['stamp_ns'] in plan,'causal input qualification failed'
     log=(out/'native.log').open('w')
     proc=subprocess.Popen([str(exe),'--ros-args','--params-file',str(y.resolve())],stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
     rclpy.init();node=rclpy.create_node('e06_driver')
@@ -85,7 +95,7 @@ def main(ds,method,runtime,install,lio,out):
     pub_clk=node.create_publisher(Clock,'/clock',QoSProfile(depth=10,reliability=ReliabilityPolicy.BEST_EFFORT))
     pub_seed=node.create_publisher(PoseWithCovarianceStamped,'/initialpose',10)
     pub_tf=node.create_publisher(TFMessage,'/tf',QoSProfile(depth=100,reliability=ReliabilityPolicy.RELIABLE))
-    anchors=[];tf_sent=[]
+    anchors=[];tf_sent=[];causal_skipped=[]
     poses=[];statuses=[];requests=[];sent=[];samples=[];seed_wait=False;launch_t=time.monotonic_ns()
     def pose_cb(p):
         vv=[p.pose.pose.position.x,p.pose.pose.position.y,p.pose.pose.position.z,p.pose.pose.orientation.x,p.pose.pose.orientation.y,p.pose.pose.orientation.z,p.pose.pose.orientation.w]
@@ -153,6 +163,8 @@ def main(ds,method,runtime,install,lio,out):
                 clk(arrival);pump()
                 skip=gap.observe(topic==cloud_topic,ts,arrival,data)
                 if topic==cloud_topic and ts>=seed['stamp_ns']:
+                    if full and ts not in plan:
+                        causal_skipped.append([ts,arrival]);continue
                     odom_tf(ts)
                 if topic==cloud_topic and ts==seed['stamp_ns']:
                     assert receipt['seed_sent']==0
@@ -187,10 +199,10 @@ def main(ds,method,runtime,install,lio,out):
             receipt['playback_wall_s']=(time.monotonic_ns()-t0)/1e9
             for _ in range(20):pump(.25);sample()
         native=[x for x in poses if not x['seed_ack_phase']]
-        assert len(sent)+gap.dropped==m['counts'][cloud_topic] and receipt['sent_imu']==m['counts']['/livox/imu'] and receipt['seed_ack']
+        assert len(sent)+gap.dropped+len(causal_skipped)==m['counts'][cloud_topic] and receipt['sent_imu']==m['counts']['/livox/imu'] and receipt['seed_ack']
         receipt.update(sent_clouds=len(sent),native_poses=len(native),alignment_status_events=len(statuses),reinit_true_events=sum(x['request'] for x in requests),map_unchanged=map_intact(),rss_hwm_kib=max([x['hwm_kib'] for x in samples],default=0),cpu_ticks=0 if not samples else samples[-1]['cpu_ticks'],clock_ticks_per_sec=os.sysconf('SC_CLK_TCK'),complete=True)
         receipt['smoke_pass']=bool(native and statuses and receipt['map_unchanged'])
-        assert receipt['tf_emitted']==receipt['odom_expected'] and receipt['seed_anchor_tf']
+        assert receipt['tf_emitted']==receipt['odom_available'] and receipt['seed_anchor_tf']
         save()
         assert receipt['map_unchanged'],'map altered'
     except BaseException as exc:
@@ -206,6 +218,10 @@ def main(ds,method,runtime,install,lio,out):
                 for x in rows:f.write(json.dumps(x)+'\n')
         with (out/'cloud-sends.csv').open('w') as f:
             w=csv.writer(f);w.writerow(['stamp_ns','bag_ns','sent_mono_ns','target_mono_ns','seed_admitted']);w.writerows(sent)
+        if full:
+            with (out/'causal-skipped.csv').open('w') as f:
+                w=csv.writer(f);w.writerow(['stamp_ns','bag_ns']);w.writerows(causal_skipped)
+            receipt.update(causal_skipped=len(causal_skipped),evidence_hashes={name:sha(out/name) for name in ('cloud-sends.csv','causal-skipped.csv','poses.jsonl','status.jsonl','tf-plan.jsonl','tf-sent.jsonl','tf-missing.json')})
         from collections import Counter
         sources=Counter(z['values'].get('registration_seed_source','not_reported') for x in statuses for z in x['status'])
         receipt['registration_seed_sources']=dict(sources)
@@ -222,4 +238,5 @@ def main(ds,method,runtime,install,lio,out):
     print(ds,method,receipt)
     assert receipt['complete'] and receipt['native_odom_seed_attempts']>0,'no native odom-TF registration seed observed; not qualified'
 if __name__=='__main__':main(sys.argv[1],sys.argv[2],*map(Path,sys.argv[3:]))
+
 

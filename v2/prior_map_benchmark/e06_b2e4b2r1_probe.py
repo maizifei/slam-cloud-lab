@@ -129,7 +129,10 @@ def main(method,mapdir,out,work,old=None):
             from e06_b2e4b3_online import replay
             r['stage']='E06-B2-E4-B3';r['no_sensor_published']=False
             r['qualification']='native online graph plus independently scored paced replay; no formal accuracy'
-            replay(Path(os.environ['E06_ONLINE_REPLAY_RUNTIME']),out,p)
+            rt=Path(os.environ['E06_ONLINE_REPLAY_RUNTIME'])
+            assert read(rt/'manifest.json')['map_sha256']==lock['map_variant']['source_map_sha256']
+            if os.environ.get('E06_LONG_PROFILE')=='FULL_CATALOG':r['stage']='E06-B2-E5-E1'
+            replay(rt,out,p)
     finally:
         stop(p)
         if log:log.close()
@@ -137,3 +140,4 @@ def main(method,mapdir,out,work,old=None):
         write(out/'result.json',r);assert r['map_unchanged']
         print(method,'online interface',r['online_interface_ready'],r.get('blocker',''),flush=True)
 if __name__=='__main__':main(sys.argv[1],*map(Path,sys.argv[2:]))
+

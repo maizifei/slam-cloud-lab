@@ -1,0 +1,238 @@
+{
+  "stage": "E06-B2-E5-D1",
+  "run_id": 52613013768,
+  "results": {
+    "D03": {
+      "native_artifact_id": 18183133016,
+      "score_artifact_id": 18183214918,
+      "native_archive_sha256": "83c51de246a4c2d9acb280e9fe2d2099fb02c79037f44b78c10ebc123da67862",
+      "score_archive_sha256": "6b37ae8618bc7c1d894f67d989bb1f94bb6737595e3693ad1f38f14ac7db35c6",
+      "native_receipt": {
+        "stage": "E06-B1-R1-S3-LIO-only",
+        "dataset": "D03",
+        "diagnostic_only": true,
+        "formal_accuracy": false,
+        "promotion": false,
+        "native_build_reused": true,
+        "map_access": false,
+        "reference_access": false,
+        "seed_access": false,
+        "manifest_sha256": "a3d832fb952fc9703853b51eb27d73ee52723ddebd1c210c59a332ba0853771c",
+        "tape_sha256": "73ff243431d146c33294a1c37e1ce5810c9c80096fc6d1c1ab1c11d3497027db",
+        "native_binary_sha256": "8d99cbb391d62437f54d6d3ec05062304d872cf8775a7475cdd0b6afca0cf4eb",
+        "upstream_config_sha256": "fc8ac1871ae86d56fdb3eafe2a13d89a1e97651edb6fffdf5b927061e5c9d30e",
+        "input_imu_units": "raw; native initial mean norm scaling, no adapter scale",
+        "extrinsic_policy": "native livox_360 nominal, dataset-specific survey pending",
+        "native_output_semantics": "T_world_imu; /lio/odom header from native state, no rewrite",
+        "complete": true,
+        "counts": {
+          "/livox/imu": 21111,
+          "/livox/lidar": 2111
+        },
+        "schedule_mono_ns": 370772483528,
+        "first_bag_ns": 1787732217468522001,
+        "first_imu_frame": "livox_frame",
+        "first_lidar_schema": {
+          "frame": "livox_frame",
+          "point_num": 9984,
+          "timebase": 1787732217447585123,
+          "first_offset_ns": 0,
+          "last_offset_ns": 49265786
+        },
+        "playback_wall_s": 105.535655348,
+        "smoke_pass": true,
+        "lio_outputs": 2021,
+        "imu_outputs": 21012,
+        "lio_unique_stamps": 2007,
+        "lio_stamp_noninc": 14,
+        "lio_first_stamp_ns": 1787732217988208532,
+        "lio_last_stamp_ns": 1787732322952861785,
+        "lio_frames": [
+          "world"
+        ],
+        "rss_hwm_kib": 68436,
+        "cpu_s": 12.03
+      },
+      "score": {
+        "stage": "E06-B2-E5-D1",
+        "dataset": "D03",
+        "source_manifest_sha256": "a3d832fb952fc9703853b51eb27d73ee52723ddebd1c210c59a332ba0853771c",
+        "receipt_sha256": "558302d1c237b5f9f3b44750296822543bde717c8d4c73a2886173f72ad56b36",
+        "lio_pose_sha256": "ea6d1496c10e236567c9915d42047a756c57057557f923b6614ba938a308d971",
+        "imu_pose_sha256": "3cb11c2416ce2671f863294c92649df2f8ea7a0202d88c496e3adf91a70705e9",
+        "causal_plan_sha256": "fcedfd4042121d5b63db492461b8c37ef8f925587a373696d1795be972668b33",
+        "complete": true,
+        "input_clouds_expected": 2111,
+        "input_clouds_sent": 2111,
+        "input_counts": {
+          "/livox/imu": 21111,
+          "/livox/lidar": 2111
+        },
+        "expected": 2029,
+        "available": 2029,
+        "missing": 0,
+        "age_ms_p50_p95_p99_max": [
+          3.214602,
+          5.4215816,
+          5.63910184,
+          5.804504
+        ],
+        "low_rate": {
+          "rows": 2021,
+          "valid": 2021,
+          "unique_stamps": 2007,
+          "nonincreasing": 14,
+          "frames": [
+            "world"
+          ],
+          "children": [
+            ""
+          ]
+        },
+        "high_rate": {
+          "rows": 21012,
+          "valid": 21012,
+          "unique_stamps": 21012,
+          "nonincreasing": 0,
+          "frames": [
+            "world"
+          ],
+          "children": [
+            ""
+          ]
+        },
+        "resources": {
+          "rss_hwm_kib": 68436,
+          "cpu_s": 12.03,
+          "playback_wall_s": 105.535655348
+        },
+        "formal_accuracy": false,
+        "promotion": false,
+        "rank_allowed": false,
+        "qualification": "candidate causal ZOH availability only; does not certify LIO pose accuracy or timestamp continuity; no reference, no global frame, no seed sent"
+      },
+      "score_file_hashes": {
+        "causal-plan.csv": "fcedfd4042121d5b63db492461b8c37ef8f925587a373696d1795be972668b33",
+        "result.json": "a0719d75345ae598639643e384ab76f55f7782112f9acdd9998d335b2882461f"
+      }
+    },
+    "D04": {
+      "native_artifact_id": 18184694554,
+      "score_artifact_id": 18184697440,
+      "native_archive_sha256": "f0c10c18bdad7266eb0c686a713f698dbf62a0fdb32686704ffb64e341bd0bee",
+      "score_archive_sha256": "8c0da349fe157588cdd64065a4ef99636b064c7ccaa26582c2fa1e07e6c0feb9",
+      "native_receipt": {
+        "stage": "E06-B1-R1-S3-LIO-only",
+        "dataset": "D04",
+        "diagnostic_only": true,
+        "formal_accuracy": false,
+        "promotion": false,
+        "native_build_reused": true,
+        "map_access": false,
+        "reference_access": false,
+        "seed_access": false,
+        "manifest_sha256": "716fc184e631c39e0df3a698bf9548651f969e404d6b84c360b650bdc4676192",
+        "tape_sha256": "0a32544ad559f970951c661ffc8b50aa7314b0c50389dd3d6a534e9c39aa6a5c",
+        "native_binary_sha256": "8d99cbb391d62437f54d6d3ec05062304d872cf8775a7475cdd0b6afca0cf4eb",
+        "upstream_config_sha256": "fc8ac1871ae86d56fdb3eafe2a13d89a1e97651edb6fffdf5b927061e5c9d30e",
+        "input_imu_units": "raw; native initial mean norm scaling, no adapter scale",
+        "extrinsic_policy": "native livox_360 nominal, dataset-specific survey pending",
+        "native_output_semantics": "T_world_imu; /lio/odom header from native state, no rewrite",
+        "complete": true,
+        "counts": {
+          "/livox/imu": 136422,
+          "/livox/lidar": 5225
+        },
+        "schedule_mono_ns": 1774425995668,
+        "first_bag_ns": 1694532825004913831,
+        "first_imu_frame": "livox_frame",
+        "first_lidar_schema": {
+          "frame": "livox_frame",
+          "point_num": 19968,
+          "timebase": 1694532825000704946,
+          "first_offset_ns": 0,
+          "last_offset_ns": 99317763
+        },
+        "playback_wall_s": 683.658416926,
+        "smoke_pass": true,
+        "lio_outputs": 5190,
+        "imu_outputs": 136170,
+        "lio_unique_stamps": 5185,
+        "lio_stamp_noninc": 5,
+        "lio_first_stamp_ns": 1694532826299736261,
+        "lio_last_stamp_ns": 1694533508596587896,
+        "lio_frames": [
+          "world"
+        ],
+        "rss_hwm_kib": 253660,
+        "cpu_s": 125.08
+      },
+      "score": {
+        "stage": "E06-B2-E5-D1",
+        "dataset": "D04",
+        "source_manifest_sha256": "716fc184e631c39e0df3a698bf9548651f969e404d6b84c360b650bdc4676192",
+        "receipt_sha256": "92e096fa8235da37fd1fbeb3847a94f2c83ca41605a37e2afdbdf3c7c75f8fb4",
+        "lio_pose_sha256": "d96ada812826f05562c703fc05410615847e5d6116fc0a94a164e5a36a7f5f12",
+        "imu_pose_sha256": "fe82afc2a2348799e1949f1ba15aa6cfa0122a070c15a0ded64100b787b7c47d",
+        "causal_plan_sha256": "c36a22a4c77b074c6f8a0327dc021c186e266a2f509332636c5e32552b65baf9",
+        "complete": true,
+        "input_clouds_expected": 5225,
+        "input_clouds_sent": 5225,
+        "input_counts": {
+          "/livox/imu": 136422,
+          "/livox/lidar": 5225
+        },
+        "expected": 5119,
+        "available": 5112,
+        "missing": 7,
+        "age_ms_p50_p95_p99_max": [
+          3.0141785,
+          5.366629,
+          5.681687460000001,
+          93.255529
+        ],
+        "low_rate": {
+          "rows": 5190,
+          "valid": 5190,
+          "unique_stamps": 5185,
+          "nonincreasing": 5,
+          "frames": [
+            "world"
+          ],
+          "children": [
+            ""
+          ]
+        },
+        "high_rate": {
+          "rows": 136170,
+          "valid": 136170,
+          "unique_stamps": 136170,
+          "nonincreasing": 0,
+          "frames": [
+            "world"
+          ],
+          "children": [
+            ""
+          ]
+        },
+        "resources": {
+          "rss_hwm_kib": 253660,
+          "cpu_s": 125.08,
+          "playback_wall_s": 683.658416926
+        },
+        "formal_accuracy": false,
+        "promotion": false,
+        "rank_allowed": false,
+        "qualification": "candidate causal ZOH availability only; does not certify LIO pose accuracy or timestamp continuity; no reference, no global frame, no seed sent"
+      },
+      "score_file_hashes": {
+        "causal-plan.csv": "c36a22a4c77b074c6f8a0327dc021c186e266a2f509332636c5e32552b65baf9",
+        "result.json": "361b26515193f0b65253856e50ac6199142fceb2f2c67a6809a7178adc459c05"
+      }
+    }
+  },
+  "qualification": "candidate causal coverage only; no LIO accuracy promotion",
+  "formal_accuracy": false,
+  "promotion": false,
+  "rank_allowed": false
+}

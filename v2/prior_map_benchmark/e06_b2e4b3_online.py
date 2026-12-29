@@ -16,16 +16,23 @@ def replay(rt,out,p):
     from glim_localization_msgs.msg import LocalizationStatus
     from glim_localization_msgs.srv import Initialize
     assert {f.name for f in rt.iterdir()}=={'map.pcd','tape.sqlite','seed.json','manifest.json'}
-    assert sha(rt/'manifest.json')==CLIP
+    full=os.environ.get('E06_LONG_PROFILE')=='FULL_CATALOG'
+    if full:
+        from e06_b2e5b_runtime import verify_runtime
+        verify_runtime('D04',rt)
+    else:assert sha(rt/'manifest.json')==CLIP
     m=read(rt/'manifest.json');s=read(rt/'seed.json');assert m['dataset']=='D04' and s['frame']=='map' and s['base_frame']=='livox_frame'
     for f,k in [('map.pcd','map_sha256'),('tape.sqlite','tape_sha256'),('seed.json','seed_sha256')]:assert sha(rt/f)==m[k]
     profile=os.environ.get('E06_GLIM_PACING_PROFILE','')
     rates={'HALF':(1,2),'ONE':(1,1),'DOUBLE':(2,1)}
     num,den=rates[profile] if profile else (1,1)
-    r=dict(stage='E06-B2-E4-B4-A' if profile else 'E06-B2-E4-B3' ,method='S5',dataset='D04',source_manifest_sha256=CLIP,source_map_sha256=m['map_sha256'],
+    r=dict(stage='E06-B2-E5-E1' if full else ('E06-B2-E4-B4-A' if profile else 'E06-B2-E4-B3'),method='S5',dataset='D04',source_manifest_sha256=sha(rt/'manifest.json'),source_map_sha256=m['map_sha256'],
         seed_sha256=m['seed_sha256'],seed_stamp_ns=s['stamp_ns'],seed_bag_ns=s['bag_ns'],rate=num/den,pacing_profile=profile or 'ONE',seed_calls=0,
         complete=False,reference_access=False,formal_accuracy=False,promotion=False,rank_allowed=False,
         qualification='ROS native paced bag-arrival replay, original CDR and headers, one external seed, no external LIO; ROS pose base frame')
+    if full:
+        assert not profile and m['s1_cloud_topic']=='/livox/points'
+        r['catalog_sha256']=m['catalog_sha256']
     write(out/'replay-receipt.json',r)
     rclpy.init();node=Node('e06_paced_driver')
     reli=lambda d:QoSProfile(depth=d,reliability=ReliabilityPolicy.RELIABLE)
@@ -93,4 +100,5 @@ def replay(rt,out,p):
         r.update(pose_rows=len(poses),status_rows=len(statuses),published_counts=counts)
         write(out/'replay-receipt.json',r)
     assert r['complete'] and poses,'no usable live poses; retain receipts'
+
 
