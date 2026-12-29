@@ -1,0 +1,371 @@
+{
+  "stage": "Map-1-C2-B3-M-R1",
+  "run_id": 52439289698,
+  "head_sha": "6b0b2a34ff2e78d3b5e807e507aa4613a0a52735",
+  "job_ids": {
+    "shared": 162218054407,
+    "M050": 162219116347,
+    "M025": 162219116370,
+    "H2": 162219116373,
+    "compare": 162225061564
+  },
+  "all_jobs_passed": true,
+  "archive_sha256_verified_for_paired_and_three_arms": true,
+  "paired": {
+    "stage": "Map-1-C2-B3-M-R1-paired",
+    "passed": true,
+    "same_raw_sensor_cdr_all_arms": true,
+    "shared_receipt_sha256": "84e9c705b76f56d9ac957478860e2751c586ed2d8217a4d1d42a2e1535979210",
+    "historical_H_raw_cdr_identity_claim": false,
+    "prior_H_regression": {
+      "full_xyz_difference_m": {
+        "n": 11910,
+        "median": 1.1552531864104422e-05,
+        "p95": 1.9371040345091134e-05,
+        "max": 0.02060433647625758,
+        "rms": 0.000956091336016116
+      }
+    },
+    "primary_control": "H2",
+    "arms": {
+      "M025": {
+        "passed": true,
+        "checks": {
+          "pre_map_consistency": true,
+          "material_effect": true
+        },
+        "relative_to_H2": {
+          "full_xyz_difference_m": {
+            "n": 11910,
+            "median": 0.6810408998855175,
+            "p95": 1.3401340484927382,
+            "max": 1.8325995476268102,
+            "rms": 0.7845894499565901
+          },
+          "pre_map_xyz_difference_m": {
+            "n": 509,
+            "median": 1.000000082740371e-09,
+            "p95": 6.094733939630327e-06,
+            "max": 0.0076919387393563025,
+            "rms": 0.0005243677059151359
+          },
+          "post_map_xyz_difference_m": {
+            "n": 11401,
+            "median": 0.7136356072406842,
+            "p95": 1.4007131478494275,
+            "max": 1.8325995476268102,
+            "rms": 0.8019122869564885
+          }
+        },
+        "map_factors": 547,
+        "events": {
+          "submit": 547
+        }
+      },
+      "M050": {
+        "passed": true,
+        "checks": {
+          "pre_map_consistency": true,
+          "material_effect": true
+        },
+        "relative_to_H2": {
+          "full_xyz_difference_m": {
+            "n": 11910,
+            "median": 0.6899022996051465,
+            "p95": 1.3332128382744348,
+            "max": 1.8408854084475903,
+            "rms": 0.7743600478610864
+          },
+          "pre_map_xyz_difference_m": {
+            "n": 509,
+            "median": 2.9999999891690757e-09,
+            "p95": 3.7008523842241843e-06,
+            "max": 0.003936075931859404,
+            "rms": 0.0002463410513375718
+          },
+          "post_map_xyz_difference_m": {
+            "n": 11401,
+            "median": 0.707357058286042,
+            "p95": 1.3961539031696508,
+            "max": 1.8408854084475903,
+            "rms": 0.7914570372141492
+          }
+        },
+        "map_factors": 547,
+        "events": {
+          "submit": 547
+        }
+      }
+    },
+    "no_trajectory_alignment": true,
+    "gnss_off": true,
+    "formal_accuracy_admission": false,
+    "promotion": false
+  },
+  "arm_reports": {
+    "H2": {
+      "stage": "Map-1-C2-B3-H2",
+      "summary": {
+        "lio_received": 5867,
+        "lio_submitted": 5864,
+        "gnss_submitted": 0,
+        "global_samples": 0,
+        "heading_locked": false,
+        "gnss_seen": 0,
+        "gnss_rejected": 0,
+        "gnss_waiting": 0,
+        "gnss_admitted": 0,
+        "gnss_matched": 0,
+        "strict_rejected": 0,
+        "gnss_nonmonotonic": 0,
+        "gnss_queue_drop": 0,
+        "gnss_pending_at_shutdown": 0,
+        "lio_pending_at_shutdown": 0
+      },
+      "comparison_to_historical_H": {
+        "full_xyz_difference_m": {
+          "n": 11910,
+          "median": 1.1552531864104422e-05,
+          "p95": 1.9371040345091134e-05,
+          "max": 0.02060433647625758,
+          "rms": 0.000956091336016116
+        }
+      },
+      "identical_cdr_within_R1": true,
+      "historical_raw_cdr_identity_claim": false,
+      "gnss_off": true,
+      "map_off": true,
+      "passed": true,
+      "promotion": false
+    },
+    "M025": {
+      "stage": "Map-1-C2-B3-M025",
+      "passed": true,
+      "checks": {
+        "exact_callbacks": true,
+        "one_time_same_run_bootstrap_binding": true,
+        "provisional_covariance_only": true,
+        "exact_factor_receipts": true,
+        "factor_coverage": true
+      },
+      "summary": {
+        "lio_received": 5867,
+        "lio_submitted": 5864,
+        "gnss_submitted": 0,
+        "global_samples": 0,
+        "heading_locked": false,
+        "gnss_seen": 0,
+        "gnss_rejected": 0,
+        "gnss_waiting": 0,
+        "gnss_admitted": 0,
+        "gnss_matched": 0,
+        "strict_rejected": 0,
+        "gnss_nonmonotonic": 0,
+        "gnss_queue_drop": 0,
+        "gnss_pending_at_shutdown": 0,
+        "lio_pending_at_shutdown": 0,
+        "map_seen": 547,
+        "map_submitted": 547,
+        "map_rejected": 0,
+        "map_pending": 0
+      },
+      "events": {
+        "submit": 547
+      },
+      "factors": {
+        "LioAbsolute": 5864,
+        "MapAbsolute": 547
+      },
+      "max_association_s": {
+        "LioAbsolute": 0.015871525,
+        "MapAbsolute": 0.01439929
+      },
+      "T_map_world": [
+        [
+          0.6701016382447361,
+          -0.7422686812889909,
+          -0.0009995995313141497,
+          -0.021987213278266374
+        ],
+        [
+          0.7422661148884937,
+          0.670102084751601,
+          -0.002051999000828925,
+          0.023630181183737452
+        ],
+        [
+          0.0021929683222019487,
+          0.0006330790315791115,
+          0.9999973950470459,
+          -0.0018342972171879882
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "comparison_to_historical_H": {
+        "full_xyz_difference_m": {
+          "n": 11910,
+          "median": 0.6810399941256571,
+          "p95": 1.3401357720610296,
+          "max": 1.832598645130795,
+          "rms": 0.7845868156019057
+        },
+        "pre_map_xyz_difference_m": {
+          "n": 509,
+          "median": 0.0,
+          "p95": 1.3452939206663292e-07,
+          "max": 0.002575968852359427,
+          "rms": 0.00013165176214416556
+        },
+        "post_map_xyz_difference_m": {
+          "n": 11401,
+          "median": 0.7136318674479524,
+          "p95": 1.400714535551534,
+          "max": 1.832598645130795,
+          "rms": 0.8019096016097941
+        }
+      },
+      "first_map_submit_state_s": 1764590394.3737173,
+      "innovation_position_m": {
+        "n": 547,
+        "median": 0.03994430644417467,
+        "p95": 0.12308064542637474,
+        "max": 0.18671129074960993,
+        "rms": 0.05937764818714246
+      },
+      "innovation_rotation_rad": {
+        "n": 547,
+        "median": 0.009031081062323146,
+        "p95": 0.02123128857006144,
+        "max": 0.033311164151678244,
+        "rms": 0.011694887796743719
+      },
+      "gnss_off": true,
+      "real_recorded_map_pose": true,
+      "live_frontend": false,
+      "calibrated_covariance": false,
+      "same_run_binding": true,
+      "formal_accuracy_admission": false,
+      "promotion": false
+    },
+    "M050": {
+      "stage": "Map-1-C2-B3-M050",
+      "passed": true,
+      "checks": {
+        "exact_callbacks": true,
+        "one_time_same_run_bootstrap_binding": true,
+        "provisional_covariance_only": true,
+        "exact_factor_receipts": true,
+        "factor_coverage": true
+      },
+      "summary": {
+        "lio_received": 5867,
+        "lio_submitted": 5864,
+        "gnss_submitted": 0,
+        "global_samples": 0,
+        "heading_locked": false,
+        "gnss_seen": 0,
+        "gnss_rejected": 0,
+        "gnss_waiting": 0,
+        "gnss_admitted": 0,
+        "gnss_matched": 0,
+        "strict_rejected": 0,
+        "gnss_nonmonotonic": 0,
+        "gnss_queue_drop": 0,
+        "gnss_pending_at_shutdown": 0,
+        "lio_pending_at_shutdown": 0,
+        "map_seen": 547,
+        "map_submitted": 547,
+        "map_rejected": 0,
+        "map_pending": 0
+      },
+      "events": {
+        "submit": 547
+      },
+      "factors": {
+        "LioAbsolute": 5864,
+        "MapAbsolute": 547
+      },
+      "max_association_s": {
+        "LioAbsolute": 0.015871525,
+        "MapAbsolute": 0.01439929
+      },
+      "T_map_world": [
+        [
+          0.6701016484974608,
+          -0.7422686720304027,
+          -0.000999601524814129,
+          -0.021987213365145482
+        ],
+        [
+          0.7422661056321264,
+          0.6701020950096692,
+          -0.0020519974097351684,
+          0.023630204183954288
+        ],
+        [
+          0.002192968468286757,
+          0.0006330765159683371,
+          0.9999973950483183,
+          -0.0018343396014937658
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "comparison_to_historical_H": {
+        "full_xyz_difference_m": {
+          "n": 11910,
+          "median": 0.6898903291602799,
+          "p95": 1.3332145351050155,
+          "max": 1.8408844897624255,
+          "rms": 0.7743575754326848
+        },
+        "pre_map_xyz_difference_m": {
+          "n": 509,
+          "median": 3.3166247635038152e-09,
+          "p95": 4.334524160027019e-06,
+          "max": 0.007691937248047905,
+          "rms": 0.0005529839436100155
+        },
+        "post_map_xyz_difference_m": {
+          "n": 11401,
+          "median": 0.7072506091824857,
+          "p95": 1.3961552719694301,
+          "max": 1.8408844897624255,
+          "rms": 0.7914545032841916
+        }
+      },
+      "first_map_submit_state_s": 1764590394.3737173,
+      "innovation_position_m": {
+        "n": 547,
+        "median": 0.052866597211970436,
+        "p95": 0.17708128658177297,
+        "max": 0.2569669851086809,
+        "rms": 0.08552201833332887
+      },
+      "innovation_rotation_rad": {
+        "n": 547,
+        "median": 0.00974161408243362,
+        "p95": 0.020687391555788262,
+        "max": 0.032921586131462774,
+        "rms": 0.012164737963851506
+      },
+      "gnss_off": true,
+      "real_recorded_map_pose": true,
+      "live_frontend": false,
+      "calibrated_covariance": false,
+      "same_run_binding": true,
+      "formal_accuracy_admission": false,
+      "promotion": false
+    }
+  },
+  "promotion": false
+}

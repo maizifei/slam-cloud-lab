@@ -1,0 +1,71 @@
+name: V2 Unified Map-1-C2-B4 · independent surveyed checkpoint evaluation
+'on':
+  push:
+    branches:
+    - feature/v2-unified-fusion-baseline
+    paths:
+    - .github/workflows/v2-unified-map-1-c2-b4.yml
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Install evaluator-only dependencies
+      run: sudo apt-get update && sudo apt-get install -y python3-numpy python3-scipy
+    - name: Verify artifact metadata before restoring files
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        mkdir -p evidence official
+        u=v2/unified_fusion
+        /usr/bin/python3 "$u/p3ar1/receipt.py" metadata "$u/map1c2b4/artifacts-lock.json" evidence/paired-metadata.json
+        /usr/bin/python3 "$u/map1c2b/source.py" metadata fixed evidence/source-metadata.json
+    - uses: actions/download-artifact@v4
+      with:
+        github-token: ${{ github.token }}
+        run-id: 52439289698
+        name: map1c2-B3-M-R1-H2-evidence
+        path: restore/H2
+    - uses: actions/download-artifact@v4
+      with:
+        github-token: ${{ github.token }}
+        run-id: 52439289698
+        name: map1c2-B3-M-R1-M025-evidence
+        path: restore/M025
+    - uses: actions/download-artifact@v4
+      with:
+        github-token: ${{ github.token }}
+        run-id: 52439289698
+        name: map1c2-B3-M-R1-M050-evidence
+        path: restore/M050
+    - uses: actions/download-artifact@v4
+      with:
+        github-token: ${{ github.token }}
+        run-id: 52439289698
+        name: map1c2-B3-M-R1-paired-report
+        path: restore/paired
+    - uses: actions/download-artifact@v4
+      with:
+        github-token: ${{ github.token }}
+        run-id: 51025274549
+        name: v2-c0c1-qualified-fixture
+        path: restore/fixed
+    - name: Reproduce sparse checkpoint results with frozen transforms, no fitting
+      run: |
+        u=v2/unified_fusion/map1c2b4
+        /usr/bin/python3 "$u/eval.py" restore official evidence/B4_CI_REPORT.json
+        /usr/bin/python3 "$u/compare.py" "$u/B4_LOCAL_REPORT.json" evidence/B4_CI_REPORT.json | tee evidence/reproduction.txt
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map1c2-B4-checkpoint-evidence
+        path: evidence/
+        if-no-files-found: error
+        retention-days: 90
