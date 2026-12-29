@@ -1,0 +1,64 @@
+{
+  "D03": {
+    "manifest_sha256": "f5592c5fd01eb7326ddeab134ed389e867ed5d14ae046b06836a913da668cfd3",
+    "manifest": {
+      "stage": "E06-B1-prepare",
+      "dataset": "D03",
+      "source_run": 52203040083,
+      "source_db_sha256": "deb48b0689ec3be8c236b45fe7108eeb61a9c27d52d57a02abacbc6c9414fd91",
+      "map_sha256": "0934237c00731289ec0102b62ebd200fcd6fa18e7d9fd2811f40ddc107751c1d",
+      "tape_sha256": "d96db9dc6ac27979e7a65f1697a42809b0145f90852c7398ef00112a6b7afbdc",
+      "seed_sha256": "5da9d0d09ecdfc380212fcf0b37c334649220a9a1fa9e47e0bc85131d3a96afd",
+      "clip_start_ns": 1787732217447585123,
+      "clip_stop_ns": 1787732277447585123,
+      "counts": {
+        "/livox/imu": 11998,
+        "/livox/lidar": 1201
+      },
+      "topics": {
+        "/livox/imu": "sensor_msgs/msg/Imu",
+        "/livox/lidar": "livox_ros_driver2/msg/CustomMsg"
+      },
+      "s1_cloud_topic": "/livox/lidar",
+      "reference_rows": 1171,
+      "reference_sha256": "c167cae2e04fe62928b2c0b3d12b0ae6f2b3a9e95af8f9b523dea2d1e11ccc84",
+      "clouds_sha256": "279baf19a0b2285ba851d11407d8f1b6f3380e195cd261d872eef045298b2694",
+      "reference_pose_frame_hypothesis": "T_map_lidar, no alignment",
+      "diagnostic_only": true,
+      "formal_accuracy": false,
+      "promotion": false
+    }
+  },
+  "D04": {
+    "manifest_sha256": "b3ba74b6ac22ba9d558cef2dcf1d1930ab687706612f1abae41490c880479845",
+    "manifest": {
+      "stage": "E06-B1-prepare",
+      "dataset": "D04",
+      "source_run": 52203040083,
+      "source_db_sha256": "aa6fbf763ea7695915ca4c0989c52ca883ee7065c00ea0e60c929f23749ab7be",
+      "map_sha256": "d80854cdcb6c6cf7bbb57fa69e4ced11770bda6a154253b21781d0e757eace08",
+      "tape_sha256": "5faad408af0eb4653eb869fbd1fd4086a5aecedf88b06cbe840df6ce7f3fc731",
+      "seed_sha256": "85e50f67c8c9fed965d4705e01ac3c1bd7367421ca708a0be58543fa9db09b5f",
+      "clip_start_ns": 1694532825000704946,
+      "clip_stop_ns": 1694532885000704946,
+      "counts": {
+        "/livox/points": 460,
+        "/livox/lidar": 465,
+        "/livox/imu": 11999
+      },
+      "topics": {
+        "/livox/points": "sensor_msgs/msg/PointCloud2",
+        "/livox/lidar": "livox_ros_driver2/msg/CustomMsg",
+        "/livox/imu": "sensor_msgs/msg/Imu"
+      },
+      "s1_cloud_topic": "/livox/points",
+      "reference_rows": 460,
+      "reference_sha256": "e473afdd00684188e45fc18dc10fb897908005f39ea7a41aee03dfc31ef2b32f",
+      "clouds_sha256": "694704990746263666258451f87284d98d8d354e981eb00b4171bf1c724c8e47",
+      "reference_pose_frame_hypothesis": "T_map_lidar, no alignment",
+      "diagnostic_only": true,
+      "formal_accuracy": false,
+      "promotion": false
+    }
+  }
+}
