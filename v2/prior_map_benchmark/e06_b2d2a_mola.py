@@ -21,7 +21,12 @@ def main(ds,runtime,maps,out,work):
     assert profile in ('original','header')
     header_mode=profile=='header'
     assert {p.name for p in runtime.iterdir()}=={'map.pcd','tape.sqlite','seed.json','manifest.json'}
-    assert sha(runtime/'manifest.json')==MANIFEST[ds]
+    full=os.environ.get('E06_LONG_PROFILE','')
+    if full:
+        assert full=='FULL_CATALOG' and not any(os.environ.get(k) for k in ('E06_SEED_PROFILE','E06_SCAN_GAP_PROFILE','E06_SCAN_MASK_PROFILE','E06_MAP_PROFILE'))
+        from e06_b2e5b_runtime import verify_runtime
+        verify_runtime(ds,runtime)
+    else:assert sha(runtime/'manifest.json')==MANIFEST[ds]
     m=json.loads((runtime/'manifest.json').read_text());seed=json.loads((runtime/'seed.json').read_text())
     for name,key in [('map.pcd','map_sha256'),('seed.json','seed_sha256'),('tape.sqlite','tape_sha256')]:
         assert sha(runtime/name)==m[key]
@@ -51,6 +56,7 @@ def main(ds,runtime,maps,out,work):
            reference_access=False,complete=False,mode='offline point-to-point fixed-pose map localization with IMU feed; linear deskew; not certified LIO',
            seed_policy='constructor fixed SE3 at first post-seed cloud; never replay earlier scans',
            imu_acc_scale=9.80665,imu_gyro_scale=1.0,nominal_T_lidar_imu_translation_m=[.011,.02329,-.04412])
+    if full:r.update(stage='E06-B2-E5-B-S4',catalog_sha256=m['catalog_sha256'],rank_allowed=False)
     if intervention is not None:r.update(stage='E06-B2-E2-A-S4',seed_intervention=intervention)
     attest(r,'S4',map_variant);write(out/'receipt.json',r)
     bag=work/'input'
@@ -152,7 +158,7 @@ def main(ds,runtime,maps,out,work):
     write(out/'command.json',cmd)
     src_map.chmod(0o444)
     with (out/'native.log').open('w') as log:
-        cp=subprocess.run(cmd,env=env,cwd=work,stdout=log,stderr=subprocess.STDOUT,timeout=600)
+        cp=subprocess.run(cmd,env=env,cwd=work,stdout=log,stderr=subprocess.STDOUT,timeout=1200 if full else 600)
     r.update(returncode=cp.returncode,map_unchanged=snapshot(maps/'native')==frozen['native_files'])
     native=out/'native-tum.txt'
     r['native_rows']=sum(1 for line in native.read_text().splitlines() if line.strip() and not line.lstrip().startswith('#')) if native.exists() else 0
@@ -162,3 +168,4 @@ def main(ds,runtime,maps,out,work):
     assert r['complete'],'native replay not qualified; retain receipts'
 if __name__=='__main__':
     main(sys.argv[1],*map(Path,sys.argv[2:]))
+

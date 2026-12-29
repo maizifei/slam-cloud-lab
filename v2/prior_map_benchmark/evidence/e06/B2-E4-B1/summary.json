@@ -1,0 +1,405 @@
+{
+  "stage": "E06-B2-E4-B1",
+  "run_id": 52553414315,
+  "results": {
+    "HALF": {
+      "stage": "E06-B2-E4-B1",
+      "method": "S1",
+      "dataset": "D04",
+      "profile": "HALF",
+      "rate": 0.5,
+      "expected": 432,
+      "metrics": {
+        "expected": 432,
+        "matched": 430,
+        "correct": 387,
+        "danger": 2,
+        "missing": 2,
+        "intermediate": 41,
+        "coverage": 0.9953703703703703,
+        "correct_rate_expected": 0.8958333333333334,
+        "danger_rate_expected": 0.004629629629629629,
+        "rmse_m": 0.08836594060983424,
+        "xy_rmse_m": 0.07551277919922741,
+        "z_rmse_m": 0.04589509382787534,
+        "position_p50_p95_p99_max_m": [
+          0.07288232516608689,
+          0.132233603939994,
+          0.2513694629300698,
+          0.3752783088247501
+        ],
+        "angle_p50_p95_p99_max_deg": [
+          0.3675243692411603,
+          2.644707192060601,
+          3.805812399205207,
+          4.710568852764229
+        ],
+        "runs": {
+          "missing": {
+            "max_consecutive_epochs": 1,
+            "max_first_last_span_s": 0.0
+          },
+          "danger": {
+            "max_consecutive_epochs": 2,
+            "max_first_last_span_s": 0.200786534
+          },
+          "not_correct": {
+            "max_consecutive_epochs": 4,
+            "max_first_last_span_s": 0.700069504
+          }
+        }
+      },
+      "deadlines_ms": {
+        "50": {
+          "expected": 432,
+          "matched": 132,
+          "correct": 132,
+          "danger": 0,
+          "not_timely_correct": 300
+        },
+        "100": {
+          "expected": 432,
+          "matched": 351,
+          "correct": 342,
+          "danger": 1,
+          "not_timely_correct": 90
+        },
+        "200": {
+          "expected": 432,
+          "matched": 408,
+          "correct": 381,
+          "danger": 2,
+          "not_timely_correct": 51
+        },
+        "250": {
+          "expected": 432,
+          "matched": 421,
+          "correct": 384,
+          "danger": 2,
+          "not_timely_correct": 48
+        },
+        "500": {
+          "expected": 432,
+          "matched": 430,
+          "correct": 387,
+          "danger": 2,
+          "not_timely_correct": 45
+        }
+      },
+      "matched_release_to_output_ms": {
+        "min": 40.124194,
+        "p50": 53.157558,
+        "p95": 199.13069904999972,
+        "p99": 298.51637549999987,
+        "max": 391.896096
+      },
+      "matched_send_to_output_ms": {
+        "min": 32.423537,
+        "p50": 45.2882625,
+        "p95": 188.77234634999982,
+        "p99": 286.93611718999983,
+        "max": 380.495657
+      },
+      "all_postseed_sender_lateness_ms": {
+        "min": 7.555376,
+        "p50": 7.741111,
+        "p95": 9.963805599999997,
+        "p99": 12.616522080000001,
+        "max": 14.351561
+      },
+      "resources": {
+        "receipt_sha256": "af9573a2643ce2db329786a86c239697b2bb92a9e70a462ec9eb84ea63772818",
+        "unmatched": 0,
+        "duplicate": 0,
+        "invalid": 0,
+        "rss_hwm_kib": 254968,
+        "cpu_ticks": 3234,
+        "clock_ticks_per_sec": 100,
+        "wall_s": 120.003167189,
+        "reinit_true_events": 0,
+        "native_odom_seed_attempts": 431
+      },
+      "receipt_sha256": "af9573a2643ce2db329786a86c239697b2bb92a9e70a462ec9eb84ea63772818",
+      "strict_score_sha256": "cb3caca38cbe5e72f757f19d642bf1e66a026c92cbfe55f4728aa5adb927858c",
+      "deadline_epochs_sha256": "27bbf3c1e72c4171aa42662665de7e62bb0b2beb6d89256142f4f93b136d6551",
+      "host_cpu_sha256": "d53395eb22c253f3a0299c1dbdbdd80d7487a420a47f2f957b93828db88909cc",
+      "formal_accuracy": false,
+      "promotion": false,
+      "rank_allowed": false,
+      "qualification": "one independent runner per pacing profile; wall deadline; matched latency excludes missing, deadline counts retain all reference epochs; frozen external LIO resource not included"
+    },
+    "ONE": {
+      "stage": "E06-B2-E4-B1",
+      "method": "S1",
+      "dataset": "D04",
+      "profile": "ONE",
+      "rate": 1.0,
+      "expected": 432,
+      "metrics": {
+        "expected": 432,
+        "matched": 431,
+        "correct": 389,
+        "danger": 2,
+        "missing": 1,
+        "intermediate": 40,
+        "coverage": 0.9976851851851852,
+        "correct_rate_expected": 0.9004629629629629,
+        "danger_rate_expected": 0.004629629629629629,
+        "rmse_m": 0.08848392941064943,
+        "xy_rmse_m": 0.07577664426579403,
+        "z_rmse_m": 0.04568704354370173,
+        "position_p50_p95_p99_max_m": [
+          0.0724205464528431,
+          0.1290632324511483,
+          0.25117744423429483,
+          0.3752783088247501
+        ],
+        "angle_p50_p95_p99_max_deg": [
+          0.3574041668892697,
+          2.6780929517238525,
+          3.956761233859085,
+          4.710568852764229
+        ],
+        "runs": {
+          "missing": {
+            "max_consecutive_epochs": 1,
+            "max_first_last_span_s": 0.0
+          },
+          "danger": {
+            "max_consecutive_epochs": 2,
+            "max_first_last_span_s": 0.200786534
+          },
+          "not_correct": {
+            "max_consecutive_epochs": 4,
+            "max_first_last_span_s": 0.700069504
+          }
+        }
+      },
+      "deadlines_ms": {
+        "50": {
+          "expected": 432,
+          "matched": 12,
+          "correct": 12,
+          "danger": 0,
+          "not_timely_correct": 420
+        },
+        "100": {
+          "expected": 432,
+          "matched": 272,
+          "correct": 269,
+          "danger": 0,
+          "not_timely_correct": 163
+        },
+        "200": {
+          "expected": 432,
+          "matched": 363,
+          "correct": 342,
+          "danger": 2,
+          "not_timely_correct": 90
+        },
+        "250": {
+          "expected": 432,
+          "matched": 385,
+          "correct": 358,
+          "danger": 2,
+          "not_timely_correct": 74
+        },
+        "500": {
+          "expected": 432,
+          "matched": 431,
+          "correct": 389,
+          "danger": 2,
+          "not_timely_correct": 43
+        }
+      },
+      "matched_release_to_output_ms": {
+        "min": 47.31223800000001,
+        "p50": 66.302998,
+        "p95": 321.41254050000003,
+        "p99": 433.1328754999998,
+        "max": 461.55364299999997
+      },
+      "matched_send_to_output_ms": {
+        "min": 39.099729,
+        "p50": 58.048902,
+        "p95": 310.1847715,
+        "p99": 423.16581769999976,
+        "max": 453.197282
+      },
+      "all_postseed_sender_lateness_ms": {
+        "min": 7.840441,
+        "p50": 8.30728,
+        "p95": 11.816983199999997,
+        "p99": 14.031951600000003,
+        "max": 16.473407
+      },
+      "resources": {
+        "receipt_sha256": "b15efddc83014feb6f9901c1cde3ce0f454de191cdf6142f73e232014b2a31d0",
+        "unmatched": 0,
+        "duplicate": 0,
+        "invalid": 0,
+        "rss_hwm_kib": 262948,
+        "cpu_ticks": 3859,
+        "clock_ticks_per_sec": 100,
+        "wall_s": 60.006278893,
+        "reinit_true_events": 0,
+        "native_odom_seed_attempts": 432
+      },
+      "receipt_sha256": "b15efddc83014feb6f9901c1cde3ce0f454de191cdf6142f73e232014b2a31d0",
+      "strict_score_sha256": "886e293f4f54cb14f139205300e3d75528fe654523238046bea7e125229a8752",
+      "deadline_epochs_sha256": "f592ca75e4688ec382e5da0d2aa6bfd8222b33610fd7dd9ce77899a6f1a158eb",
+      "host_cpu_sha256": "d893a2e1fe38c883e9c6304826742490a3e71cb4324cac80c4809870147219b4",
+      "formal_accuracy": false,
+      "promotion": false,
+      "rank_allowed": false,
+      "qualification": "one independent runner per pacing profile; wall deadline; matched latency excludes missing, deadline counts retain all reference epochs; frozen external LIO resource not included"
+    },
+    "DOUBLE": {
+      "stage": "E06-B2-E4-B1",
+      "method": "S1",
+      "dataset": "D04",
+      "profile": "DOUBLE",
+      "rate": 2.0,
+      "expected": 432,
+      "metrics": {
+        "expected": 432,
+        "matched": 384,
+        "correct": 356,
+        "danger": 1,
+        "missing": 48,
+        "intermediate": 27,
+        "coverage": 0.8888888888888888,
+        "correct_rate_expected": 0.8240740740740741,
+        "danger_rate_expected": 0.0023148148148148147,
+        "rmse_m": 0.0835577869951914,
+        "xy_rmse_m": 0.07098618064585605,
+        "z_rmse_m": 0.04407795282051639,
+        "position_p50_p95_p99_max_m": [
+          0.0703502731683903,
+          0.12667941577539765,
+          0.19893271503095675,
+          0.3656864353498426
+        ],
+        "angle_p50_p95_p99_max_deg": [
+          0.352835737375869,
+          2.447667051938826,
+          3.2202857444632036,
+          3.964267029988554
+        ],
+        "runs": {
+          "missing": {
+            "max_consecutive_epochs": 6,
+            "max_first_last_span_s": 0.800080724
+          },
+          "danger": {
+            "max_consecutive_epochs": 1,
+            "max_first_last_span_s": 0.0
+          },
+          "not_correct": {
+            "max_consecutive_epochs": 7,
+            "max_first_last_span_s": 1.100152495
+          }
+        }
+      },
+      "deadlines_ms": {
+        "50": {
+          "expected": 432,
+          "matched": 11,
+          "correct": 11,
+          "danger": 0,
+          "not_timely_correct": 421
+        },
+        "100": {
+          "expected": 432,
+          "matched": 41,
+          "correct": 41,
+          "danger": 0,
+          "not_timely_correct": 391
+        },
+        "200": {
+          "expected": 432,
+          "matched": 74,
+          "correct": 73,
+          "danger": 0,
+          "not_timely_correct": 359
+        },
+        "250": {
+          "expected": 432,
+          "matched": 80,
+          "correct": 78,
+          "danger": 0,
+          "not_timely_correct": 354
+        },
+        "500": {
+          "expected": 432,
+          "matched": 213,
+          "correct": 204,
+          "danger": 0,
+          "not_timely_correct": 228
+        }
+      },
+      "matched_release_to_output_ms": {
+        "min": 45.501387,
+        "p50": 455.6556965,
+        "p95": 750.5081487499996,
+        "p99": 882.0557476600001,
+        "max": 1023.39882
+      },
+      "matched_send_to_output_ms": {
+        "min": 37.391831,
+        "p50": 446.84141550000004,
+        "p95": 740.2302640499996,
+        "p99": 872.96401083,
+        "max": 1011.208907
+      },
+      "all_postseed_sender_lateness_ms": {
+        "min": 7.725557,
+        "p50": 8.242478,
+        "p95": 12.0674686,
+        "p99": 14.03008108,
+        "max": 15.059168
+      },
+      "resources": {
+        "receipt_sha256": "f670d831ea1a0fc43dd1a8439147d415e22575ccfc1777d790f7402bbed9dcfd",
+        "unmatched": 0,
+        "duplicate": 0,
+        "invalid": 0,
+        "rss_hwm_kib": 269004,
+        "cpu_ticks": 3356,
+        "clock_ticks_per_sec": 100,
+        "wall_s": 30.007333953,
+        "reinit_true_events": 0,
+        "native_odom_seed_attempts": 385
+      },
+      "receipt_sha256": "f670d831ea1a0fc43dd1a8439147d415e22575ccfc1777d790f7402bbed9dcfd",
+      "strict_score_sha256": "ddf647435030922e997f208805d4bd49f0f00016d778c8f023fd91f80861521e",
+      "deadline_epochs_sha256": "91b7748dacaa42f9a00b0fcca83fb6b94e540ff40ebcf6b7d3223cfe74a711f9",
+      "host_cpu_sha256": "4476e601951bb5e5dc85ca4b9d2e3bc795bb83c0d4e62b8d9f2bdec6659b0e7a",
+      "formal_accuracy": false,
+      "promotion": false,
+      "rank_allowed": false,
+      "qualification": "one independent runner per pacing profile; wall deadline; matched latency excludes missing, deadline counts retain all reference epochs; frozen external LIO resource not included"
+    }
+  },
+  "artifacts": [
+    {
+      "artifact_id": 18158553227,
+      "zip_sha256": "95c471c396b389b775171ec47c1e93da5dd371e87387be0079ce36ee771e8376",
+      "control_download_sha_verified": true
+    },
+    {
+      "artifact_id": 18158832578,
+      "zip_sha256": "9a44b39b23e6a457dbb90d61baf88e74a7e36e8129cf13a8ff08bba6e3b94379",
+      "control_download_sha_verified": true
+    },
+    {
+      "artifact_id": 18159656305,
+      "zip_sha256": "b2fae219ce14e1d2aca346a46f4d68b104692d895a7ea17329e4591c499b5c94",
+      "control_download_sha_verified": true
+    }
+  ],
+  "formal_accuracy": false,
+  "promotion": false,
+  "rank_allowed": false,
+  "interpretation": "one run per rate, 2x drops 48 epochs; lower conditional RMSE not improvement"
+}
