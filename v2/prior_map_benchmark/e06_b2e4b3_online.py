@@ -33,6 +33,18 @@ def replay(rt,out,p):
     if full:
         assert not profile and m['s1_cloud_topic']=='/livox/points'
         r['catalog_sha256']=m['catalog_sha256']
+    recovery=os.environ.get('E06_GLIM_RECOVERY_PROFILE','')
+    plan={};events=[];attempted=set()
+    if recovery:
+        from e06_b2e5e2_recovery import PROFILES,candidate
+        from e06_b2e5d2_causal import from_full
+        assert full and recovery in PROFILES
+        with sqlite3.connect((rt/'tape.sqlite').resolve().as_uri()+'?mode=ro&immutable=1',uri=True) as db:
+            queries=list(db.execute("SELECT stamp_ns,bag_ns FROM packets WHERE topic='/livox/points' AND stamp_ns>=? ORDER BY seq",(s['stamp_ns'],)))
+        plan,miss,src=from_full('D04',Path(os.environ['E06_RECOVERY_LIO']),Path(os.environ['E06_RECOVERY_AUDIT']),m,queries)
+        (out/'recovery-plan.jsonl').write_text(''.join(json.dumps(v)+'\n' for v in plan.values()))
+        r.update(stage='E06-B2-E5-E2',recovery_profile=recovery,recovery_plan_sha256=sha(out/'recovery-plan.jsonl'),recovery_input_missing=len(miss),
+            qualification='only native LOST, previously received TRACKING pose, 5s anchor, bounded causal LIO delta; max four resets, no truth; HOLD is motion-free ablation')
     write(out/'replay-receipt.json',r)
     rclpy.init();node=Node('e06_paced_driver')
     reli=lambda d:QoSProfile(depth=d,reliability=ReliabilityPolicy.RELIABLE)
@@ -45,7 +57,7 @@ def replay(rt,out,p):
         t=time.monotonic_ns();v=m.pose.pose
         poses.append([ns(m.header.stamp),t,m.header.frame_id,v.position.x,v.position.y,v.position.z,v.orientation.x,v.orientation.y,v.orientation.z,v.orientation.w])
     def status(m):
-        statuses.append([ns(m.header.stamp),time.monotonic_ns(),m.state,m.reset_count,m.last_reset_reason,m.init_search,m.first_pose_wait_drops,m.processing_time])
+        statuses.append([ns(m.header.stamp),time.monotonic_ns(),m.state,m.reset_count,m.last_reset_reason,m.init_search,m.first_pose_wait_drops,m.processing_time,m.inlier_ratio,m.residual,m.input_backlog_drops,m.frames_without_gyro])
     node.create_subscription(PoseWithCovarianceStamped,'/glim_localization/pose',pose,best(1000))
     node.create_subscription(LocalizationStatus,'/glim_localization/status',status,best(1000))
     cli=node.create_client(Initialize,'/glim_localization/initialize')
@@ -76,6 +88,23 @@ def replay(rt,out,p):
                 while time.monotonic_ns()<target:
                     time.sleep(max(0,min(.002,(target-time.monotonic_ns())/1e9)))
                 c=Clock();c.clock.sec=arrival//10**9;c.clock.nanosec=arrival%10**9;clock.publish(c)
+                # Reinit only before sending this actual cloud. Do not request global_search
+                # or change sensor time. Only callbacks available at scheduled release.
+                if recovery and topic=='/livox/points' and len(events)<4:
+                    cand=candidate(recovery,stamp,target,plan,list(poses),list(statuses),sends)
+                    if cand and cand['lost_reset_count'] not in attempted:
+                        attempted.add(cand['lost_reset_count'])
+                        rr=Initialize.Request();rr.pose.header.frame_id='map';rr.global_search=False
+                        v=cand['seed_pose'];pos=rr.pose.pose.pose.position;q=rr.pose.pose.pose.orientation
+                        pos.x,pos.y,pos.z=v[:3];q.x,q.y,q.z,q.w=v[3:]
+                        rr.pose.header.stamp.sec=stamp//10**9;rr.pose.header.stamp.nanosec=stamp%10**9
+                        cand['request_mono_ns']=time.monotonic_ns();fut=cli.call_async(rr)
+                        end=time.monotonic()+2
+                        while not fut.done() and time.monotonic()<end and p.poll() is None:time.sleep(.005)
+                        res=fut.result() if fut.done() else None
+                        cand.update(response_mono_ns=time.monotonic_ns(),accepted=bool(res and res.success),response=str(res.message) if res else 'timeout')
+                        events.append(cand)
+                        print('E5-E2 recovery',cand['query_ns'],cand['profile'],cand['delta_m'],cand['delta_deg'],cand['accepted'],flush=True)
                 sent=time.monotonic_ns()
                 if topic=='/livox/imu':pubi.publish(msg) # node's pinned acc_scale handles g -> SI
                 else:
@@ -94,9 +123,12 @@ def replay(rt,out,p):
         ex.shutdown(timeout_sec=3);thread.join(timeout=3);node.destroy_node();rclpy.shutdown()
         for fn,header,rows in [('cloud-sends.csv',['stamp_ns','bag_ns','release_ns','send_ns'],sends),
              ('poses.csv',['stamp_ns','receive_ns','frame_id','x','y','z','qx','qy','qz','qw'],poses),
-             ('status.csv',['stamp_ns','receive_ns','state','reset_count','last_reset_reason','init_search','first_pose_wait_drops','processing_time'],statuses)]:
+             ('status.csv',['stamp_ns','receive_ns','state','reset_count','last_reset_reason','init_search','first_pose_wait_drops','processing_time','inlier_ratio','residual','input_backlog_drops','frames_without_gyro'],statuses)]:
             with (out/fn).open('w') as f:w=csv.writer(f);w.writerow(header);w.writerows(rows)
             r[fn+'_sha256']=sha(out/fn)
+        if recovery:
+            (out/'recovery-events.jsonl').write_text(''.join(json.dumps(v,allow_nan=False)+'\n' for v in events))
+            r.update(recovery_attempts=len(events),recovery_accepted=sum(v['accepted'] for v in events),recovery_events_sha256=sha(out/'recovery-events.jsonl'))
         r.update(pose_rows=len(poses),status_rows=len(statuses),published_counts=counts)
         write(out/'replay-receipt.json',r)
     assert r['complete'] and poses,'no usable live poses; retain receipts'

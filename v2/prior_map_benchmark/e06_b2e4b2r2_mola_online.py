@@ -19,7 +19,12 @@ def main(rt,mapdir,old,out,work):
     from rosgraph_msgs.msg import Clock
     from tf2_msgs.msg import TFMessage
     out.mkdir(parents=True,exist_ok=True);work.mkdir(parents=True,exist_ok=True)
-    assert sha(rt/'manifest.json')==CLIP and sha(old)==ENV
+    full=os.environ.get('E06_LONG_PROFILE')=='FULL_CATALOG'
+    if full:
+        from e06_b2e5b_runtime import verify_runtime
+        verify_runtime('D04',rt)
+    else:assert sha(rt/'manifest.json')==CLIP
+    assert sha(old)==ENV
     m=read(rt/'manifest.json');s=read(rt/'seed.json')
     for f,k in [('map.pcd','map_sha256'),('tape.sqlite','tape_sha256'),('seed.json','seed_sha256')]:assert sha(rt/f)==m[k]
     lp=Path(__file__).parent/'evidence/e06/B2-E3-B2/native-maps-lock.json';assert sha(lp)==LOCK_SHA
@@ -45,9 +50,12 @@ def main(rt,mapdir,old,out,work):
     write(out/'command.json',cmd);write(out/'environment.json',dict(cfg,MOLA_LOAD_MM=env['MOLA_LOAD_MM']));write(out/'launch-overrides.json',opts)
     profile=os.environ.get('E06_MOLA_PACING_PROFILE','')
     num,den={'HALF':(1,2),'ONE':(1,1),'DOUBLE':(2,1)}[profile] if profile else (1,1)
-    stage='E06-B2-E4-B4-B' if profile else 'E06-B2-E4-B2-R2'
+    stage='E06-B2-E5-E3' if full else ('E06-B2-E4-B4-B' if profile else 'E06-B2-E4-B2-R2')
     result=dict(stage=stage,method='S4',dataset='D04',input_interface_ready=False,online_interface_ready=False,map_unchanged=False,launch_sha256=LAUNCH,pipeline_sha256=PIPE,map_before=lock['native_files'],reference_access=False,formal_accuracy=False,promotion=False,rank_allowed=False)
-    r=dict(stage=stage,method='S4',dataset='D04',source_manifest_sha256=CLIP,seed_sha256=m['seed_sha256'],source_map_sha256=m['map_sha256'],seed_stamp_ns=s['stamp_ns'],seed_calls=0,constructor_seed_count=1,seed_pose_xyzw=s['pose_xyzw'],rate=num/den,pacing_profile=profile or 'ONE',complete=False,reference_access=False,formal_accuracy=False,promotion=False,rank_allowed=False,qualification='single fixed constructor seed; no pre-seed scans or IMUs, same offline input interval; only direct T_map_livox_frame native TF accepted')
+    r=dict(stage=stage,method='S4',dataset='D04',source_manifest_sha256=sha(rt/'manifest.json'),seed_sha256=m['seed_sha256'],source_map_sha256=m['map_sha256'],seed_stamp_ns=s['stamp_ns'],seed_calls=0,constructor_seed_count=1,seed_pose_xyzw=s['pose_xyzw'],rate=num/den,pacing_profile=profile or 'ONE',complete=False,reference_access=False,formal_accuracy=False,promotion=False,rank_allowed=False,qualification='single fixed constructor seed; no pre-seed scans or IMUs, same offline input interval; only direct T_map_livox_frame native TF accepted')
+    if full:
+        assert not profile and m['s1_cloud_topic']=='/livox/points'
+        r['catalog_sha256']=m['catalog_sha256']
     def native_resources(pid):
         todo=[pid];found=[]
         while todo:

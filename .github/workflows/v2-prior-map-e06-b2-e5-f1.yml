@@ -1,0 +1,51 @@
+name: V2 Prior Map E06 B2 E5 F1 causal LIO and native status diagnostic
+run-name: V2 Prior Map · E06-B2-E5-F1 D03 D04 one-seed LIO and S1 failure decomposition
+on:
+  push:
+    branches: [experiment/v2-prior-map-benchmark]
+    paths: ['v2/prior_map_benchmark/e06-b2-e5-f1-request.json']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evaluator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        dataset: [D03,D04]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52634872850
+          name: pm-e06-b2-e5-d2-S1-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/native
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52634872850
+          name: pm-e06-b2-e5-d2-S1-score-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/score
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52554151733
+          name: pm-e06-b2-e5-a-evaluator-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/evaluator
+      - name: One seed coordinate transform and diagnostic counterfactual
+        run: |
+          set -eo pipefail
+          sudo apt-get -qq -o Acquire::Retries=2 update
+          sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy
+          /usr/bin/python3 v2/prior_map_benchmark/e06_b2e5f1_diagnose.py ${{ matrix.dataset }} "$RUNNER_TEMP/evaluator" "$RUNNER_TEMP/native" "$RUNNER_TEMP/score" "$RUNNER_TEMP/diagnostic"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e06-b2-e5-f1-diagnostic-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/diagnostic
+          retention-days: 21

@@ -1,0 +1,140 @@
+name: V2 Prior Map E06 B2 E5 E2 S5 causal recovery
+run-name: V2 Prior Map · E06-B2-E5-E2 GLIM D04 bounded LOST recovery HOLD vs LIO delta
+on:
+  push:
+    branches: [experiment/v2-prior-map-benchmark]
+    paths: ['v2/prior_map_benchmark/e06-b2-e5-e2-request.json']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  S5_online:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [HOLD,LIO_DELTA]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52238723616
+          name: pm-e06-b2-d1-S5-build
+          path: ${{ runner.temp }}/build-artifact
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52238723616
+          name: pm-e06-b2-d1-S5-D04
+          path: ${{ runner.temp }}/native-map
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52554151733
+          name: pm-e06-b2-e5-a-catalog-D04
+          path: ${{ runner.temp }}/catalog
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52186048676
+          name: pm-e05-global-consumer-D04
+          path: ${{ runner.temp }}/consumer
+      - name: Reacquire verified full D04 only, no evaluator
+        timeout-minutes: 55
+        run: |
+          set -eo pipefail
+          mkdir -p "$RUNNER_TEMP/evidence"
+          sudo apt-get -qq -o Acquire::Retries=2 update
+          sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy
+          /usr/bin/python3 v2/prior_map_benchmark/test_e06_b2e5b_runtime.py
+          /usr/bin/python3 -u v2/prior_map_benchmark/e06_b2e5b_runtime.py D04 "$RUNNER_TEMP/catalog" "$RUNNER_TEMP/consumer" "$RUNNER_TEMP/runtime" "$RUNNER_TEMP/evidence" 2>&1 | tee "$RUNNER_TEMP/evidence/source.log"
+          chmod a-w "$RUNNER_TEMP/runtime/"*
+          rm -rf "$RUNNER_TEMP/catalog" "$RUNNER_TEMP/consumer"
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52554691557
+          name: pm-e06-b2-e4-b2-S5-interface
+          path: ${{ runner.temp }}/admission
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52613013768
+          name: pm-e06-b2-e5-d1-S3-LIO-D04
+          path: ${{ runner.temp }}/lio
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52613013768
+          name: pm-e06-b2-e5-d1-S3-audit-D04
+          path: ${{ runner.temp }}/audit
+      - name: Locked R2 ROS native D04 with bounded causal LOST recovery
+        timeout-minutes: 30
+        run: |
+          set -eo pipefail
+          mkdir -p "$RUNNER_TEMP"/{evidence,work,build}
+          echo "bee9c6f2b83a561710658432867d02e614b27896d12f81e88811f00b9cebb3e3  $RUNNER_TEMP/admission/result.json" | sha256sum -c -
+          python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))["online_interface_ready"]' "$RUNNER_TEMP/admission/result.json"
+          lscpu > "$RUNNER_TEMP/evidence/cpu.txt"
+          echo "ac19153a395b822635b0626f8166e79eb5d8adace4c20ac9b936bbba381a1ab0  $RUNNER_TEMP/build-artifact/S5-install.tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/build-artifact/S5-install.tgz" -C "$RUNNER_TEMP/build"
+          image=ghcr.io/atinfinity/glim_localization@sha256:4f5bebc2d0a7d763b5522956b701641fbdd8ead166456e3b33c1784c4dee4657
+          docker pull "$image"
+          test "$(docker image inspect -f '{{.Id}}' "$image")" = sha256:15d86b04c83d2adae6a1a3efe0de02d343d615887b17dc008001033dbc6079c7
+          docker image inspect "$image" > "$RUNNER_TEMP/evidence/image-inspect.json"
+          docker run --rm --network none \
+            -e E06_GLIM_RECOVERY_PROFILE=${{ matrix.profile }} -e E06_RECOVERY_LIO=/lio -e E06_RECOVERY_AUDIT=/audit -e E06_LONG_PROFILE=FULL_CATALOG -e E06_ONLINE_REPLAY_RUNTIME=/runtime -e OMP_NUM_THREADS=2 -e OPENBLAS_NUM_THREADS=1 -e ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST \
+            -v "$RUNNER_TEMP/build:/ws/build:ro" \
+            -v "$RUNNER_TEMP/build-artifact/native-binaries.sha256:/locks.sha256:ro" \
+            -v "$RUNNER_TEMP/native-map/native:/native:ro" \
+            -v "$RUNNER_TEMP/lio:/lio:ro" -v "$RUNNER_TEMP/audit:/audit:ro" \
+            -v "$RUNNER_TEMP/runtime:/runtime:ro" \
+            -v "$GITHUB_WORKSPACE/v2/prior_map_benchmark:/benchmark:ro" \
+            -v "$RUNNER_TEMP/work:/work" -v "$RUNNER_TEMP/evidence:/evidence" \
+            "$image" bash -ec 'source /ws/build/install/setup.bash; sha256sum -c /locks.sha256; python3 -B /benchmark/test_e06_b2e4b2_online_probe.py; python3 -B -u /benchmark/e06_b2e4b2r1_probe.py S5 /native /evidence /work' 2>&1 | tee "$RUNNER_TEMP/evidence/driver.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e06-b2-e5-e2-S5-online-${{ matrix.profile }}
+          path: ${{ runner.temp }}/evidence
+          retention-days: 21
+  score:
+    needs: S5_online
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [HOLD,LIO_DELTA]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm-e06-b2-e5-e2-S5-online-${{ matrix.profile }}
+          path: ${{ runner.temp }}/native
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52554151733
+          name: pm-e06-b2-e5-a-evaluator-D04
+          path: ${{ runner.temp }}/evaluator
+      - name: Independent postseed pose and deadline score
+        run: |
+          sudo apt-get -qq -o Acquire::Retries=2 update
+          sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy
+          /usr/bin/python3 v2/prior_map_benchmark/e06_b2e4b3_score.py "$RUNNER_TEMP/evaluator" "$RUNNER_TEMP/native" "$RUNNER_TEMP/score"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e06-b2-e5-e2-S5-score-${{ matrix.profile }}
+          path: ${{ runner.temp }}/score
+          retention-days: 21
+
+

@@ -1,0 +1,777 @@
+{
+  "stage": "E06-B2-E5-D2",
+  "run_id": 52634872850,
+  "results": {
+    "D03": {
+      "native_artifact_id": 18192713599,
+      "score_artifact_id": 18194518041,
+      "native_archive_sha256": "b7b055c750f7291c689e66ca36223581595a6f34400cf800e15f318f48f22ba1",
+      "score_archive_sha256": "f5d0695588ad7e8deeb2bc33ca50536093ffcc97db9b2cee7a015f39cee473cb",
+      "native_receipt": {
+        "stage": "E06-B2-E5-D2-S1",
+        "dataset": "D03",
+        "method": "NDT_OMP",
+        "diagnostic_only": true,
+        "formal_accuracy": false,
+        "promotion": false,
+        "native_build_reused": true,
+        "external_odom": true,
+        "external_source_stage": "E06-B2-E5-D1",
+        "external_pose_policy": "T_world_imu * T_imu_lidar, scan-time bounded ZOH prediction (not source measurement); max 100ms; both source and arrival causal",
+        "imu_gyro_only": true,
+        "reference_runtime_access": false,
+        "manifest_sha256": "4868909e52bdfd3ca65df091471cb1555bf6848ee399e8bd670239e246858bb2",
+        "seed_sha256": "5da9d0d09ecdfc380212fcf0b37c334649220a9a1fa9e47e0bc85131d3a96afd",
+        "map_sha256": "0934237c00731289ec0102b62ebd200fcd6fa18e7d9fd2811f40ddc107751c1d",
+        "binary_sha256": "487e6a3d794a15dc52769ec02f55a4a3dcdf9d898e17d561211d7a98a3a7e1fd",
+        "seed_sent": 1,
+        "seed_ack": true,
+        "seed_stamp_ns": 1787732221497510685,
+        "sent_clouds": 2111,
+        "sent_imu": 21111,
+        "complete": true,
+        "pacing_profile": "ONE",
+        "pacing_rate": [
+          1,
+          1
+        ],
+        "pacing_basis": "integer bag-arrival delta / wall rate; sensor timestamps unchanged",
+        "catalog_sha256": "23c74cfda7680bdf65d42900dc7e085a46d1d8e4d490844fedc2af1e07f99c61",
+        "causal_skip_policy": "skip original cloud when no causal TF; keep all IMU and full denominator",
+        "odom_expected": 2030,
+        "odom_available": 2030,
+        "odom_missing": 0,
+        "odom_age_ms_p50_p95_p99_max": [
+          3.214746,
+          5.4241268,
+          5.6390848700000005,
+          5.804504
+        ],
+        "lio_receipt_sha256": "558302d1c237b5f9f3b44750296822543bde717c8d4c73a2886173f72ad56b36",
+        "lio_pose_sha256": "3cb11c2416ce2671f863294c92649df2f8ea7a0202d88c496e3adf91a70705e9",
+        "tf_emitted": 2030,
+        "seed_anchor_tf": true,
+        "schedule_mono_ns": 218671447076,
+        "first_bag_ns": 1787732217468522001,
+        "seed_ack_ms": 5.238374,
+        "playback_wall_s": 105.541599407,
+        "native_poses": 1860,
+        "alignment_status_events": 2030,
+        "reinit_true_events": 0,
+        "map_unchanged": true,
+        "rss_hwm_kib": 92484,
+        "cpu_ticks": 3628,
+        "clock_ticks_per_sec": 100,
+        "smoke_pass": true,
+        "causal_skipped": 0,
+        "evidence_hashes": {
+          "cloud-sends.csv": "704fbf80cf9d101cd9b8cd83412159eed9150c9aa24e5d089f89dbf34b2ea151",
+          "causal-skipped.csv": "f1c5ecb59032f565626e72727045d280ae85c3cc39dae2e2efea635644243621",
+          "poses.jsonl": "f64a4ecb9526075bfafa818d07c8fa6adcac4f50d471ef99a181f32634e46419",
+          "status.jsonl": "b69b126526771db51cd09792193ab0cd23b9ca5146073230c9f798a46479bbd7",
+          "tf-plan.jsonl": "3c2c22ddbdd385524bdee10cb185d06d460ecdfdf013b6a0bd5ab053c49a3cf7",
+          "tf-sent.jsonl": "873aee3134be52b54a7cfac7f56dbbfbe1f0f6666025e05b20929a284f147155",
+          "tf-missing.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+        },
+        "registration_seed_sources": {
+          "odom_tf_prediction": 2030
+        },
+        "native_odom_seed_attempts": 2030,
+        "map_odom_tf_count": 3891
+      },
+      "score": {
+        "stage": "E06-B2-E5-D2-S1",
+        "dataset": "D03",
+        "method": "S1",
+        "complete": true,
+        "metrics": {
+          "expected": 2009,
+          "matched": 1841,
+          "correct": 372,
+          "danger": 1431,
+          "missing": 168,
+          "intermediate": 38,
+          "coverage": 0.9163763066202091,
+          "correct_rate_expected": 0.18516674962667995,
+          "danger_rate_expected": 0.7122946739671479,
+          "rmse_m": 2.9666579809573803,
+          "xy_rmse_m": 2.9665876895753707,
+          "z_rmse_m": 0.02042194990651533,
+          "position_p50_p95_p99_max_m": [
+            2.3807705831534913,
+            4.714378910851574,
+            4.891163130730636,
+            5.366479269623594
+          ],
+          "angle_p50_p95_p99_max_deg": [
+            1.5117843694165793,
+            4.810793138736552,
+            23.333200207544557,
+            39.14200446036573
+          ],
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 1,
+              "max_first_last_span_s": 0.0
+            },
+            "danger": {
+              "max_consecutive_epochs": 105,
+              "max_first_last_span_s": 5.199218707
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 346,
+              "max_first_last_span_s": 17.40048806
+            }
+          }
+        },
+        "windows": [
+          {
+            "begin_ns": 1787732217447585123,
+            "end_exclusive_ns": 1787732322946548539,
+            "clouds": 2111,
+            "reference_epochs": 2072,
+            "postseed_reference_epochs": 2009,
+            "metrics": {
+              "expected": 2009,
+              "matched": 1841,
+              "correct": 372,
+              "danger": 1431,
+              "missing": 168,
+              "intermediate": 38,
+              "coverage": 0.9163763066202091,
+              "correct_rate_expected": 0.18516674962667995,
+              "danger_rate_expected": 0.7122946739671479,
+              "rmse_m": 2.9666579809573803,
+              "xy_rmse_m": 2.9665876895753707,
+              "z_rmse_m": 0.02042194990651533,
+              "position_p50_p95_p99_max_m": [
+                2.3807705831534913,
+                4.714378910851574,
+                4.891163130730636,
+                5.366479269623594
+              ],
+              "angle_p50_p95_p99_max_deg": [
+                1.5117843694165793,
+                4.810793138736552,
+                23.333200207544557,
+                39.14200446036573
+              ],
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 1,
+                  "max_first_last_span_s": 0.0
+                },
+                "danger": {
+                  "max_consecutive_epochs": 105,
+                  "max_first_last_span_s": 5.199218707
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 346,
+                  "max_first_last_span_s": 17.40048806
+                }
+              }
+            }
+          }
+        ],
+        "deadlines_ms": {
+          "50": {
+            "expected": 2009,
+            "matched": 1705,
+            "correct": 346,
+            "danger": 1329,
+            "not_timely_correct": 1663
+          },
+          "100": {
+            "expected": 2009,
+            "matched": 1830,
+            "correct": 370,
+            "danger": 1423,
+            "not_timely_correct": 1639
+          },
+          "200": {
+            "expected": 2009,
+            "matched": 1841,
+            "correct": 372,
+            "danger": 1431,
+            "not_timely_correct": 1637
+          },
+          "250": {
+            "expected": 2009,
+            "matched": 1841,
+            "correct": 372,
+            "danger": 1431,
+            "not_timely_correct": 1637
+          },
+          "500": {
+            "expected": 2009,
+            "matched": 1841,
+            "correct": 372,
+            "danger": 1431,
+            "not_timely_correct": 1637
+          }
+        },
+        "release_to_output_ms": {
+          "p50": 18.475886,
+          "p95": 60.124721,
+          "p99": 92.15624699999996,
+          "max": 116.172588
+        },
+        "send_to_output_ms": {
+          "p50": 12.395862,
+          "p95": 54.107956,
+          "p99": 86.05620979999999,
+          "max": 110.117406
+        },
+        "causal_skipped": 0,
+        "causal_skipped_reference_epochs": 0,
+        "invalid": 0,
+        "unmatched": 18,
+        "duplicate": 0,
+        "registration_seed_sources": {
+          "odom_tf_prediction": 2030
+        },
+        "reinit_true_events": 0,
+        "resource_scope": "S1 native only, excludes frozen S3 LIO",
+        "rss_hwm_kib": 92484,
+        "cpu_ticks": 3628,
+        "map_unchanged": true,
+        "receipt_sha256": "a7740320934098859604748d741dd5aa530f3040bb04e706eedfdc982b425748",
+        "formal_accuracy": false,
+        "promotion": false,
+        "rank_allowed": false
+      },
+      "score_files": {
+        "result.json": "9f80c0badcc64d08014841b695e9f91b2a2637df8314d9a1b4abcaada593eb34",
+        "per-epoch.csv": "c8706080ecbc0611b733a9a2eca9db55de3fbe88041f8e53ec0f311d3fae1eb4"
+      }
+    },
+    "D04": {
+      "native_artifact_id": 18194497924,
+      "score_artifact_id": 18193967908,
+      "native_archive_sha256": "a9cee70d8c75772dfef0b88a80dade66a590170ccada905960cc823e5a18960b",
+      "score_archive_sha256": "7c22436e56a83788acc3ca1c783ffb0bef71fdb6ee610d6ad19f98a52d220a44",
+      "native_receipt": {
+        "stage": "E06-B2-E5-D2-S1",
+        "dataset": "D04",
+        "method": "NDT_OMP",
+        "diagnostic_only": true,
+        "formal_accuracy": false,
+        "promotion": false,
+        "native_build_reused": true,
+        "external_odom": true,
+        "external_source_stage": "E06-B2-E5-D1",
+        "external_pose_policy": "T_world_imu * T_imu_lidar, scan-time bounded ZOH prediction (not source measurement); max 100ms; both source and arrival causal",
+        "imu_gyro_only": true,
+        "reference_runtime_access": false,
+        "manifest_sha256": "4013b18d803fc37ec6aeb3a6e53977a87c9c64aaa8a72ab3d5ecbe3ae7f508a6",
+        "seed_sha256": "85e50f67c8c9fed965d4705e01ac3c1bd7367421ca708a0be58543fa9db09b5f",
+        "map_sha256": "d80854cdcb6c6cf7bbb57fa69e4ced11770bda6a154253b21781d0e757eace08",
+        "binary_sha256": "487e6a3d794a15dc52769ec02f55a4a3dcdf9d898e17d561211d7a98a3a7e1fd",
+        "seed_sent": 1,
+        "seed_ack": true,
+        "seed_stamp_ns": 1694532829099839183,
+        "sent_clouds": 5140,
+        "sent_imu": 136422,
+        "complete": true,
+        "pacing_profile": "ONE",
+        "pacing_rate": [
+          1,
+          1
+        ],
+        "pacing_basis": "integer bag-arrival delta / wall rate; sensor timestamps unchanged",
+        "catalog_sha256": "d638dbd1051c60da9fa58ac979a4cc8285082e53b735498edfe500ec52eabdd4",
+        "causal_skip_policy": "skip original cloud when no causal TF; keep all IMU and full denominator",
+        "odom_expected": 5120,
+        "odom_available": 5113,
+        "odom_missing": 7,
+        "odom_age_ms_p50_p95_p99_max": [
+          3.012911,
+          5.366622,
+          5.681668320000001,
+          93.255529
+        ],
+        "lio_receipt_sha256": "92e096fa8235da37fd1fbeb3847a94f2c83ca41605a37e2afdbdf3c7c75f8fb4",
+        "lio_pose_sha256": "fe82afc2a2348799e1949f1ba15aa6cfa0122a070c15a0ded64100b787b7c47d",
+        "tf_emitted": 5113,
+        "seed_anchor_tf": true,
+        "schedule_mono_ns": 1040366676081,
+        "first_bag_ns": 1694532825004913831,
+        "pc2_fields": [
+          {
+            "name": "x",
+            "offset": 0,
+            "datatype": 7,
+            "count": 1
+          },
+          {
+            "name": "y",
+            "offset": 4,
+            "datatype": 7,
+            "count": 1
+          },
+          {
+            "name": "z",
+            "offset": 8,
+            "datatype": 7,
+            "count": 1
+          },
+          {
+            "name": "t",
+            "offset": 12,
+            "datatype": 6,
+            "count": 1
+          },
+          {
+            "name": "intensity",
+            "offset": 16,
+            "datatype": 7,
+            "count": 1
+          },
+          {
+            "name": "tag",
+            "offset": 20,
+            "datatype": 2,
+            "count": 1
+          },
+          {
+            "name": "line",
+            "offset": 21,
+            "datatype": 2,
+            "count": 1
+          }
+        ],
+        "seed_ack_ms": 5.234647,
+        "playback_wall_s": 683.658370229,
+        "native_poses": 3752,
+        "alignment_status_events": 5085,
+        "reinit_true_events": 934,
+        "map_unchanged": true,
+        "rss_hwm_kib": 306852,
+        "cpu_ticks": 35560,
+        "clock_ticks_per_sec": 100,
+        "smoke_pass": true,
+        "causal_skipped": 7,
+        "evidence_hashes": {
+          "cloud-sends.csv": "483d4a14248bd570e3c585f2926b224c6e58046337cbe2f61e408ffc2d5a4f0b",
+          "causal-skipped.csv": "103b69917655ad35ec9077a0c86430a90975df90806e1e3bda72147665f193e1",
+          "poses.jsonl": "c6a4c5c76e22f629300f325e05eb6e352700b1fb59a4cb808fbdd92d31256a9d",
+          "status.jsonl": "31888829939fa54a17446c6e6a0c87ac1571be5b5c2623b0c25c19776af13c4e",
+          "tf-plan.jsonl": "f71bbde993ac826c38495009ee9d369b52930882a27911bede6a7b7e6406328b",
+          "tf-sent.jsonl": "fa7bd4d822f162ab7eea0aaaad66c5c35978609073359fe3859a120885b5cd34",
+          "tf-missing.json": "4212344328b3d67a193b4fb53f801b822f494d97aa3fed91474da02d1370f11f"
+        },
+        "registration_seed_sources": {
+          "odom_tf_prediction": 5063,
+          "not_selected": 22
+        },
+        "native_odom_seed_attempts": 5063,
+        "map_odom_tf_count": 8838
+      },
+      "score": {
+        "stage": "E06-B2-E5-D2-S1",
+        "dataset": "D04",
+        "method": "S1",
+        "complete": true,
+        "metrics": {
+          "expected": 5119,
+          "matched": 3751,
+          "correct": 3014,
+          "danger": 226,
+          "missing": 1368,
+          "intermediate": 511,
+          "coverage": 0.7327603047470209,
+          "correct_rate_expected": 0.5887868724360227,
+          "danger_rate_expected": 0.04414924789998047,
+          "rmse_m": 1.2586837593128417,
+          "xy_rmse_m": 1.2506956332446806,
+          "z_rmse_m": 0.14158120970169388,
+          "position_p50_p95_p99_max_m": [
+            0.08106518705513989,
+            0.32625591351441374,
+            8.05725425806958,
+            8.49933798224202
+          ],
+          "angle_p50_p95_p99_max_deg": [
+            0.32987885257145166,
+            2.6234654201903354,
+            9.744457892035546,
+            27.098230314009058
+          ],
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 878,
+              "max_first_last_span_s": 120.899616121
+            },
+            "danger": {
+              "max_consecutive_epochs": 107,
+              "max_first_last_span_s": 11.698719816
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 990,
+              "max_first_last_span_s": 133.199529891
+            }
+          }
+        },
+        "windows": [
+          {
+            "begin_ns": 1694532825000704946,
+            "end_exclusive_ns": 1694532945000704946,
+            "clouds": 897,
+            "reference_epochs": 897,
+            "postseed_reference_epochs": 869,
+            "metrics": {
+              "expected": 869,
+              "matched": 859,
+              "correct": 793,
+              "danger": 2,
+              "missing": 10,
+              "intermediate": 64,
+              "coverage": 0.9884925201380897,
+              "correct_rate_expected": 0.9125431530494822,
+              "danger_rate_expected": 0.0023014959723820483,
+              "rmse_m": 0.07626359081478053,
+              "xy_rmse_m": 0.06407081522874825,
+              "z_rmse_m": 0.041365032574481056,
+              "position_p50_p95_p99_max_m": [
+                0.060116606609911034,
+                0.12510197098269762,
+                0.2205716287265208,
+                0.3752783088247501
+              ],
+              "angle_p50_p95_p99_max_deg": [
+                0.33474170173350376,
+                2.4606108548325194,
+                3.47966696004967,
+                4.710568852764229
+              ],
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 5,
+                  "max_first_last_span_s": 0.399934784
+                },
+                "danger": {
+                  "max_consecutive_epochs": 2,
+                  "max_first_last_span_s": 0.200786534
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 5,
+                  "max_first_last_span_s": 0.700069504
+                }
+              }
+            }
+          },
+          {
+            "begin_ns": 1694532945000704946,
+            "end_exclusive_ns": 1694533065000704946,
+            "clouds": 946,
+            "reference_epochs": 946,
+            "postseed_reference_epochs": 946,
+            "metrics": {
+              "expected": 946,
+              "matched": 589,
+              "correct": 430,
+              "danger": 13,
+              "missing": 357,
+              "intermediate": 146,
+              "coverage": 0.6226215644820295,
+              "correct_rate_expected": 0.45454545454545453,
+              "danger_rate_expected": 0.013742071881606765,
+              "rmse_m": 0.1431683213769243,
+              "xy_rmse_m": 0.10208465119959666,
+              "z_rmse_m": 0.10037874394184743,
+              "position_p50_p95_p99_max_m": [
+                0.12079909999516374,
+                0.20133358507699262,
+                0.34931704190374613,
+                0.9248128388718533
+              ],
+              "angle_p50_p95_p99_max_deg": [
+                0.2838207057863163,
+                0.7528806978148873,
+                3.773414514206379,
+                13.655856853206673
+              ],
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 345,
+                  "max_first_last_span_s": 50.800582485
+                },
+                "danger": {
+                  "max_consecutive_epochs": 3,
+                  "max_first_last_span_s": 0.200078616
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 345,
+                  "max_first_last_span_s": 50.800582485
+                }
+              }
+            }
+          },
+          {
+            "begin_ns": 1694533065000704946,
+            "end_exclusive_ns": 1694533185000704946,
+            "clouds": 915,
+            "reference_epochs": 915,
+            "postseed_reference_epochs": 915,
+            "metrics": {
+              "expected": 915,
+              "matched": 377,
+              "correct": 229,
+              "danger": 110,
+              "missing": 538,
+              "intermediate": 38,
+              "coverage": 0.41202185792349727,
+              "correct_rate_expected": 0.2502732240437158,
+              "danger_rate_expected": 0.12021857923497267,
+              "rmse_m": 3.9515619572618,
+              "xy_rmse_m": 3.936695428170958,
+              "z_rmse_m": 0.3424485478091428,
+              "position_p50_p95_p99_max_m": [
+                0.11659462567238926,
+                8.416773854145749,
+                8.478032297437398,
+                8.49933798224202
+              ],
+              "angle_p50_p95_p99_max_deg": [
+                0.7281826959349803,
+                10.030331344575321,
+                10.898045646129258,
+                11.04223718810867
+              ],
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 533,
+                  "max_first_last_span_s": 69.799113759
+                },
+                "danger": {
+                  "max_consecutive_epochs": 107,
+                  "max_first_last_span_s": 11.698719816
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 645,
+                  "max_first_last_span_s": 82.099027529
+                }
+              }
+            }
+          },
+          {
+            "begin_ns": 1694533185000704946,
+            "end_exclusive_ns": 1694533305000704946,
+            "clouds": 898,
+            "reference_epochs": 898,
+            "postseed_reference_epochs": 898,
+            "metrics": {
+              "expected": 898,
+              "matched": 871,
+              "correct": 625,
+              "danger": 75,
+              "missing": 27,
+              "intermediate": 171,
+              "coverage": 0.9699331848552338,
+              "correct_rate_expected": 0.6959910913140311,
+              "danger_rate_expected": 0.08351893095768374,
+              "rmse_m": 0.16429313247911564,
+              "xy_rmse_m": 0.06224194938831406,
+              "z_rmse_m": 0.15204661494470306,
+              "position_p50_p95_p99_max_m": [
+                0.07538984205613752,
+                0.3450142612831339,
+                0.5416751668050583,
+                0.5932435686737929
+              ],
+              "angle_p50_p95_p99_max_deg": [
+                0.3213121519093954,
+                1.355096584737673,
+                3.7179396447709188,
+                7.013311505671757
+              ],
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 9,
+                  "max_first_last_span_s": 0.800090081
+                },
+                "danger": {
+                  "max_consecutive_epochs": 40,
+                  "max_first_last_span_s": 7.20024958
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 193,
+                  "max_first_last_span_s": 29.199032426
+                }
+              }
+            }
+          },
+          {
+            "begin_ns": 1694533305000704946,
+            "end_exclusive_ns": 1694533425000704946,
+            "clouds": 858,
+            "reference_epochs": 858,
+            "postseed_reference_epochs": 858,
+            "metrics": {
+              "expected": 858,
+              "matched": 631,
+              "correct": 543,
+              "danger": 26,
+              "missing": 227,
+              "intermediate": 62,
+              "coverage": 0.7354312354312355,
+              "correct_rate_expected": 0.6328671328671329,
+              "danger_rate_expected": 0.030303030303030304,
+              "rmse_m": 0.13501315456798457,
+              "xy_rmse_m": 0.11747345512684078,
+              "z_rmse_m": 0.06654727077018725,
+              "position_p50_p95_p99_max_m": [
+                0.07052777201794831,
+                0.20394974760240414,
+                0.39694570868735746,
+                1.157349636589768
+              ],
+              "angle_p50_p95_p99_max_deg": [
+                0.3234559875199702,
+                3.1720124201372237,
+                9.97902542760172,
+                27.098230314009058
+              ],
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 213,
+                  "max_first_last_span_s": 32.000901064
+                },
+                "danger": {
+                  "max_consecutive_epochs": 3,
+                  "max_first_last_span_s": 0.400096607
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 225,
+                  "max_first_last_span_s": 33.600992069
+                }
+              }
+            }
+          },
+          {
+            "begin_ns": 1694533425000704946,
+            "end_exclusive_ns": 1694533508499735808,
+            "clouds": 633,
+            "reference_epochs": 633,
+            "postseed_reference_epochs": 633,
+            "metrics": {
+              "expected": 633,
+              "matched": 424,
+              "correct": 394,
+              "danger": 0,
+              "missing": 209,
+              "intermediate": 30,
+              "coverage": 0.669826224328594,
+              "correct_rate_expected": 0.6224328593996841,
+              "danger_rate_expected": 0.0,
+              "rmse_m": 0.09436438596996002,
+              "xy_rmse_m": 0.08594491631571903,
+              "z_rmse_m": 0.03896291440551692,
+              "position_p50_p95_p99_max_m": [
+                0.08217075678611024,
+                0.16402735955253597,
+                0.21423505232912302,
+                0.2632153136741078
+              ],
+              "angle_p50_p95_p99_max_deg": [
+                0.33298854947608036,
+                0.7721169729923577,
+                1.3750718169774028,
+                2.6262802830950434
+              ],
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 209,
+                  "max_first_last_span_s": 25.399125296
+                },
+                "danger": {
+                  "max_consecutive_epochs": 0,
+                  "max_first_last_span_s": 0.0
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 209,
+                  "max_first_last_span_s": 25.399125296
+                }
+              }
+            }
+          }
+        ],
+        "deadlines_ms": {
+          "50": {
+            "expected": 5119,
+            "matched": 1330,
+            "correct": 1138,
+            "danger": 38,
+            "not_timely_correct": 3981
+          },
+          "100": {
+            "expected": 5119,
+            "matched": 2682,
+            "correct": 2262,
+            "danger": 100,
+            "not_timely_correct": 2857
+          },
+          "200": {
+            "expected": 5119,
+            "matched": 3243,
+            "correct": 2679,
+            "danger": 146,
+            "not_timely_correct": 2440
+          },
+          "250": {
+            "expected": 5119,
+            "matched": 3369,
+            "correct": 2764,
+            "danger": 161,
+            "not_timely_correct": 2355
+          },
+          "500": {
+            "expected": 5119,
+            "matched": 3583,
+            "correct": 2905,
+            "danger": 188,
+            "not_timely_correct": 2214
+          }
+        },
+        "release_to_output_ms": {
+          "p50": 59.375695,
+          "p95": 443.18246,
+          "p99": 997.6468110000001,
+          "max": 1596.22359
+        },
+        "send_to_output_ms": {
+          "p50": 53.769204,
+          "p95": 437.559521,
+          "p99": 991.999591,
+          "max": 1590.58995
+        },
+        "causal_skipped": 7,
+        "causal_skipped_reference_epochs": 7,
+        "invalid": 0,
+        "unmatched": 0,
+        "duplicate": 0,
+        "registration_seed_sources": {
+          "odom_tf_prediction": 5063,
+          "not_selected": 22
+        },
+        "reinit_true_events": 934,
+        "resource_scope": "S1 native only, excludes frozen S3 LIO",
+        "rss_hwm_kib": 306852,
+        "cpu_ticks": 35560,
+        "map_unchanged": true,
+        "receipt_sha256": "85dcf0e13d06b1e8633f366feff6829c913017c8f136a42959d8d0e3e487e9df",
+        "formal_accuracy": false,
+        "promotion": false,
+        "rank_allowed": false
+      },
+      "score_files": {
+        "result.json": "149210429287a959d5cf5e0ead0aff595cf0114b179f3bdf531640b821e97a04",
+        "per-epoch.csv": "b681ba14548cf1e5349520b6c6ef9c9479cd785c308d18b352d9b6a4e8e96435"
+      }
+    }
+  },
+  "qualification": "S1 native alone with frozen high-rate causal S3; no simultaneous front-end resource or formal ranking; all seven missing causal D04 scans retained",
+  "formal_accuracy": false,
+  "promotion": false,
+  "rank_allowed": false
+}

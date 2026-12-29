@@ -1,0 +1,556 @@
+{
+  "stage": "E06-B2-E4-B4-B",
+  "run_id": 52634872810,
+  "results": {
+    "HALF": {
+      "native_artifact_id": 18193526492,
+      "score_artifact_id": 18193371800,
+      "native_archive_sha256": "74d6fc885250ceed0a93460049b4645a02475ed25c2ca6e4b660b714f7b85d16",
+      "score_archive_sha256": "db3fef2d3a8b684bed91c9857737ef8ae9f8831785268046ffe28b092db84fbc",
+      "native_receipt": {
+        "stage": "E06-B2-E4-B4-B",
+        "method": "S4",
+        "dataset": "D04",
+        "source_manifest_sha256": "b3ba74b6ac22ba9d558cef2dcf1d1930ab687706612f1abae41490c880479845",
+        "seed_sha256": "85e50f67c8c9fed965d4705e01ac3c1bd7367421ca708a0be58543fa9db09b5f",
+        "source_map_sha256": "d80854cdcb6c6cf7bbb57fa69e4ced11770bda6a154253b21781d0e757eace08",
+        "seed_stamp_ns": 1694532829099839183,
+        "seed_calls": 0,
+        "constructor_seed_count": 1,
+        "seed_pose_xyzw": [
+          -86.02767,
+          -8.85182,
+          -11.07143,
+          -0.011200005815733329,
+          -0.015072007826315424,
+          -0.6559423406056921,
+          0.7545773918230901
+        ],
+        "rate": 0.5,
+        "pacing_profile": "HALF",
+        "complete": true,
+        "reference_access": false,
+        "formal_accuracy": false,
+        "promotion": false,
+        "rank_allowed": false,
+        "qualification": "single fixed constructor seed; no pre-seed scans or IMUs, same offline input interval; only direct T_map_livox_frame native TF accepted",
+        "resources": {
+          "pid": 4590,
+          "exe": "mola-cli",
+          "native_cpu_ticks": 2987,
+          "clock_ticks_per_sec": 100,
+          "native_rss_hwm_kib": 180240,
+          "scope": "single observed native MOLA descendant; excludes launcher and driver"
+        },
+        "cloud-sends.csv_sha256": "3cec318d4f3d45db2699b568ebbe59410f72743e4f56b3728aa5165ef2811e53",
+        "poses.csv_sha256": "1858275e78fc392437257ecfce8343b168b2da98c41eca963e9c32b32ac23275",
+        "tf-all.csv_sha256": "9e3d315676638ea8f3794f83d067485ee451fd71ac287c77df63041d6e20b251",
+        "published_counts": {
+          "/livox/imu": 11159,
+          "/livox/points": 433
+        },
+        "pose_rows": 431,
+        "tf_rows": 431,
+        "native_status_available": false
+      },
+      "score": {
+        "stage": "E06-B2-E4-B4-B",
+        "pacing_profile": "HALF",
+        "rate": 0.5,
+        "method": "S4",
+        "dataset": "D04",
+        "complete": true,
+        "seed_accepted": null,
+        "constructor_seed_count": 1,
+        "metrics": {
+          "expected": 432,
+          "matched": 430,
+          "correct": 395,
+          "danger": 0,
+          "missing": 2,
+          "intermediate": 35,
+          "coverage": 0.9953703703703703,
+          "correct_rate_expected": 0.9143518518518519,
+          "danger_rate_expected": 0.0,
+          "rmse_m": 0.09861278361849891,
+          "xy_rmse_m": 0.09049050261463212,
+          "z_rmse_m": 0.03919119836825793,
+          "position_p50_p95_p99_max_m": [
+            0.08891180321600833,
+            0.1578956542433258,
+            0.1748140674410981,
+            0.18411252279957355
+          ],
+          "angle_p50_p95_p99_max_deg": [
+            0.4288338428089511,
+            0.9787869609368312,
+            1.2954084387751246,
+            1.5042029669656403
+          ],
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 1,
+              "max_first_last_span_s": 0.0
+            },
+            "danger": {
+              "max_consecutive_epochs": 0,
+              "max_first_last_span_s": 0.0
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 4,
+              "max_first_last_span_s": 0.600128115
+            }
+          }
+        },
+        "deadlines_ms": {
+          "50": {
+            "expected": 432,
+            "matched": 126,
+            "correct": 111,
+            "danger": 0,
+            "not_timely_correct": 321
+          },
+          "100": {
+            "expected": 432,
+            "matched": 328,
+            "correct": 303,
+            "danger": 0,
+            "not_timely_correct": 129
+          },
+          "200": {
+            "expected": 432,
+            "matched": 423,
+            "correct": 388,
+            "danger": 0,
+            "not_timely_correct": 44
+          },
+          "250": {
+            "expected": 432,
+            "matched": 428,
+            "correct": 393,
+            "danger": 0,
+            "not_timely_correct": 39
+          },
+          "500": {
+            "expected": 432,
+            "matched": 430,
+            "correct": 395,
+            "danger": 0,
+            "not_timely_correct": 37
+          }
+        },
+        "release_to_output_ms": {
+          "p50": 67.89698250000001,
+          "p95": 151.32464514999972,
+          "p99": 224.09808894999992,
+          "max": 275.286406
+        },
+        "send_to_output_ms": {
+          "p50": 67.780201,
+          "p95": 151.21108579999972,
+          "p99": 223.96703120999993,
+          "max": 275.163579
+        },
+        "sender_lateness_ms": {
+          "p50": 0.121682,
+          "p95": 0.140684,
+          "p99": 0.1797304800000002,
+          "max": 1.283194
+        },
+        "resources": {
+          "pid": 4590,
+          "exe": "mola-cli",
+          "native_cpu_ticks": 2987,
+          "clock_ticks_per_sec": 100,
+          "native_rss_hwm_kib": 180240,
+          "scope": "single observed native MOLA descendant; excludes launcher and driver"
+        },
+        "duplicate": 0,
+        "invalid": 0,
+        "unmatched": 0,
+        "seedrows": 1,
+        "status_states": {},
+        "max_reset_count": null,
+        "receipt_sha256": "c9f6b092f2fc520fead719275e334ae858d9aa54d72f02429e40f82b26e4d1d8",
+        "interface_sha256": "0228a1ae85a9e985e9fa69a189ed12778c3f35037fb52257b73f36b358b8b357",
+        "reference_access": false,
+        "formal_accuracy": false,
+        "promotion": false,
+        "rank_allowed": false,
+        "qualification": "online ROS output callback latency includes DDS; first valid observed pose; no alignment; missing retained; not identical offline algorithm settings"
+      },
+      "score_files": {
+        "result.json": "6a61c6285ad59a94b874618544017f61c6740236f811abaca86ba7b64009ba94",
+        "per-epoch.csv": "f2c133e0929369f6860a8a2202dc782efa437715d8359b3bc73a764645310f42"
+      }
+    },
+    "ONE": {
+      "native_artifact_id": 18191333954,
+      "score_artifact_id": 18191873447,
+      "native_archive_sha256": "d2afa6cbebf475413ac5c017b7ebd403b2bc8f951f09d2aa24f39b9aa08e4f9e",
+      "score_archive_sha256": "5461d3b9081a4e408848b23b68716e8b4b3aec8b62ddaff40ad3dcc69680713d",
+      "native_receipt": {
+        "stage": "E06-B2-E4-B4-B",
+        "method": "S4",
+        "dataset": "D04",
+        "source_manifest_sha256": "b3ba74b6ac22ba9d558cef2dcf1d1930ab687706612f1abae41490c880479845",
+        "seed_sha256": "85e50f67c8c9fed965d4705e01ac3c1bd7367421ca708a0be58543fa9db09b5f",
+        "source_map_sha256": "d80854cdcb6c6cf7bbb57fa69e4ced11770bda6a154253b21781d0e757eace08",
+        "seed_stamp_ns": 1694532829099839183,
+        "seed_calls": 0,
+        "constructor_seed_count": 1,
+        "seed_pose_xyzw": [
+          -86.02767,
+          -8.85182,
+          -11.07143,
+          -0.011200005815733329,
+          -0.015072007826315424,
+          -0.6559423406056921,
+          0.7545773918230901
+        ],
+        "rate": 1.0,
+        "pacing_profile": "ONE",
+        "complete": true,
+        "reference_access": false,
+        "formal_accuracy": false,
+        "promotion": false,
+        "rank_allowed": false,
+        "qualification": "single fixed constructor seed; no pre-seed scans or IMUs, same offline input interval; only direct T_map_livox_frame native TF accepted",
+        "resources": {
+          "pid": 4590,
+          "exe": "mola-cli",
+          "native_cpu_ticks": 2365,
+          "clock_ticks_per_sec": 100,
+          "native_rss_hwm_kib": 179256,
+          "scope": "single observed native MOLA descendant; excludes launcher and driver"
+        },
+        "cloud-sends.csv_sha256": "b0adccdc7e40697619e775af8bddc923d710ef965baadc181ac6063914e2c490",
+        "poses.csv_sha256": "b894023d8f6795946ec2c524415868f905a30aa5aee9e20a58660702580bccb0",
+        "tf-all.csv_sha256": "adb5a2b4f28e7b828b0deb65c1dcd9526fc926edaa967446e940ca0290b699b9",
+        "published_counts": {
+          "/livox/imu": 11159,
+          "/livox/points": 433
+        },
+        "pose_rows": 429,
+        "tf_rows": 429,
+        "native_status_available": false
+      },
+      "score": {
+        "stage": "E06-B2-E4-B4-B",
+        "pacing_profile": "ONE",
+        "rate": 1.0,
+        "method": "S4",
+        "dataset": "D04",
+        "complete": true,
+        "seed_accepted": null,
+        "constructor_seed_count": 1,
+        "metrics": {
+          "expected": 432,
+          "matched": 428,
+          "correct": 398,
+          "danger": 0,
+          "missing": 4,
+          "intermediate": 30,
+          "coverage": 0.9907407407407407,
+          "correct_rate_expected": 0.9212962962962963,
+          "danger_rate_expected": 0.0,
+          "rmse_m": 0.0989598872671793,
+          "xy_rmse_m": 0.09067383086264251,
+          "z_rmse_m": 0.039639824477736216,
+          "position_p50_p95_p99_max_m": [
+            0.09142366723192522,
+            0.1533584948637537,
+            0.1740329810719553,
+            0.18773596124039887
+          ],
+          "angle_p50_p95_p99_max_deg": [
+            0.43396886991721206,
+            0.9645794115760989,
+            1.2804018065034002,
+            1.4539728235481844
+          ],
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 3,
+              "max_first_last_span_s": 0.299842492
+            },
+            "danger": {
+              "max_consecutive_epochs": 0,
+              "max_first_last_span_s": 0.0
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 4,
+              "max_first_last_span_s": 0.600128115
+            }
+          }
+        },
+        "deadlines_ms": {
+          "50": {
+            "expected": 432,
+            "matched": 262,
+            "correct": 245,
+            "danger": 0,
+            "not_timely_correct": 187
+          },
+          "100": {
+            "expected": 432,
+            "matched": 416,
+            "correct": 388,
+            "danger": 0,
+            "not_timely_correct": 44
+          },
+          "200": {
+            "expected": 432,
+            "matched": 428,
+            "correct": 398,
+            "danger": 0,
+            "not_timely_correct": 34
+          },
+          "250": {
+            "expected": 432,
+            "matched": 428,
+            "correct": 398,
+            "danger": 0,
+            "not_timely_correct": 34
+          },
+          "500": {
+            "expected": 432,
+            "matched": 428,
+            "correct": 398,
+            "danger": 0,
+            "not_timely_correct": 34
+          }
+        },
+        "release_to_output_ms": {
+          "p50": 43.858566499999995,
+          "p95": 88.1423411,
+          "p99": 120.21666986000002,
+          "max": 147.442177
+        },
+        "send_to_output_ms": {
+          "p50": 43.755151999999995,
+          "p95": 87.96986614999999,
+          "p99": 120.11065929000002,
+          "max": 147.104489
+        },
+        "sender_lateness_ms": {
+          "p50": 0.103889,
+          "p95": 0.16238619999999945,
+          "p99": 0.8213841200000004,
+          "max": 1.413255
+        },
+        "resources": {
+          "pid": 4590,
+          "exe": "mola-cli",
+          "native_cpu_ticks": 2365,
+          "clock_ticks_per_sec": 100,
+          "native_rss_hwm_kib": 179256,
+          "scope": "single observed native MOLA descendant; excludes launcher and driver"
+        },
+        "duplicate": 0,
+        "invalid": 0,
+        "unmatched": 0,
+        "seedrows": 1,
+        "status_states": {},
+        "max_reset_count": null,
+        "receipt_sha256": "d64c270008f7d436c06824c50b8ca72ac2c57ea52ed94a85c11de06a9db1b1ae",
+        "interface_sha256": "0228a1ae85a9e985e9fa69a189ed12778c3f35037fb52257b73f36b358b8b357",
+        "reference_access": false,
+        "formal_accuracy": false,
+        "promotion": false,
+        "rank_allowed": false,
+        "qualification": "online ROS output callback latency includes DDS; first valid observed pose; no alignment; missing retained; not identical offline algorithm settings"
+      },
+      "score_files": {
+        "result.json": "80e13671321fd71178e9cd7774f60687f5913b82b52fe01fe6c2484d91d8f030",
+        "per-epoch.csv": "e20d8344a01834cdc19772c46b206876cb3acab7478539cf9bac9475a223ca5c"
+      }
+    },
+    "DOUBLE": {
+      "native_artifact_id": 18191374909,
+      "score_artifact_id": 18193666215,
+      "native_archive_sha256": "f44898fa3b12ff44d5cd53e0dcc791d0dd2ad54054dc61ff756c19544a74a41d",
+      "score_archive_sha256": "ddebd41f0540ca35681f78570d0c3369b743f8edde10eb748d857b57d83df67b",
+      "native_receipt": {
+        "stage": "E06-B2-E4-B4-B",
+        "method": "S4",
+        "dataset": "D04",
+        "source_manifest_sha256": "b3ba74b6ac22ba9d558cef2dcf1d1930ab687706612f1abae41490c880479845",
+        "seed_sha256": "85e50f67c8c9fed965d4705e01ac3c1bd7367421ca708a0be58543fa9db09b5f",
+        "source_map_sha256": "d80854cdcb6c6cf7bbb57fa69e4ced11770bda6a154253b21781d0e757eace08",
+        "seed_stamp_ns": 1694532829099839183,
+        "seed_calls": 0,
+        "constructor_seed_count": 1,
+        "seed_pose_xyzw": [
+          -86.02767,
+          -8.85182,
+          -11.07143,
+          -0.011200005815733329,
+          -0.015072007826315424,
+          -0.6559423406056921,
+          0.7545773918230901
+        ],
+        "rate": 2.0,
+        "pacing_profile": "DOUBLE",
+        "complete": true,
+        "reference_access": false,
+        "formal_accuracy": false,
+        "promotion": false,
+        "rank_allowed": false,
+        "qualification": "single fixed constructor seed; no pre-seed scans or IMUs, same offline input interval; only direct T_map_livox_frame native TF accepted",
+        "resources": {
+          "pid": 4590,
+          "exe": "mola-cli",
+          "native_cpu_ticks": 2428,
+          "clock_ticks_per_sec": 100,
+          "native_rss_hwm_kib": 180728,
+          "scope": "single observed native MOLA descendant; excludes launcher and driver"
+        },
+        "cloud-sends.csv_sha256": "bec36906ecef30d16c135aaadf2a2e874a639acb130f073fcf28dc37157d1bd3",
+        "poses.csv_sha256": "a2146bd618cab739cb04ee29caa844b0061c829fbdbdb3700fe1d16e26197132",
+        "tf-all.csv_sha256": "8c26c244d87236ff1ee879ad6ca0883d68220114ed5a1ffa2356177a2b17ceb0",
+        "published_counts": {
+          "/livox/imu": 11159,
+          "/livox/points": 433
+        },
+        "pose_rows": 423,
+        "tf_rows": 423,
+        "native_status_available": false
+      },
+      "score": {
+        "stage": "E06-B2-E4-B4-B",
+        "pacing_profile": "DOUBLE",
+        "rate": 2.0,
+        "method": "S4",
+        "dataset": "D04",
+        "complete": true,
+        "seed_accepted": null,
+        "constructor_seed_count": 1,
+        "metrics": {
+          "expected": 432,
+          "matched": 422,
+          "correct": 394,
+          "danger": 0,
+          "missing": 10,
+          "intermediate": 28,
+          "coverage": 0.9768518518518519,
+          "correct_rate_expected": 0.9120370370370371,
+          "danger_rate_expected": 0.0,
+          "rmse_m": 0.09799319055498647,
+          "xy_rmse_m": 0.09010139975930279,
+          "z_rmse_m": 0.038527952924600116,
+          "position_p50_p95_p99_max_m": [
+            0.0889318077456746,
+            0.15474545675634835,
+            0.17196117021243476,
+            0.1807676239810392
+          ],
+          "angle_p50_p95_p99_max_deg": [
+            0.4332495398512466,
+            0.9796563603445703,
+            1.1874000309496775,
+            1.4998940647532792
+          ],
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 9,
+              "max_first_last_span_s": 0.901189864
+            },
+            "danger": {
+              "max_consecutive_epochs": 0,
+              "max_first_last_span_s": 0.0
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 9,
+              "max_first_last_span_s": 0.901189864
+            }
+          }
+        },
+        "deadlines_ms": {
+          "50": {
+            "expected": 432,
+            "matched": 337,
+            "correct": 316,
+            "danger": 0,
+            "not_timely_correct": 116
+          },
+          "100": {
+            "expected": 432,
+            "matched": 419,
+            "correct": 391,
+            "danger": 0,
+            "not_timely_correct": 41
+          },
+          "200": {
+            "expected": 432,
+            "matched": 422,
+            "correct": 394,
+            "danger": 0,
+            "not_timely_correct": 38
+          },
+          "250": {
+            "expected": 432,
+            "matched": 422,
+            "correct": 394,
+            "danger": 0,
+            "not_timely_correct": 38
+          },
+          "500": {
+            "expected": 432,
+            "matched": 422,
+            "correct": 394,
+            "danger": 0,
+            "not_timely_correct": 38
+          }
+        },
+        "release_to_output_ms": {
+          "p50": 36.906145,
+          "p95": 70.51554225,
+          "p99": 90.36059595000005,
+          "max": 113.358687
+        },
+        "send_to_output_ms": {
+          "p50": 36.7871345,
+          "p95": 70.3923813,
+          "p99": 90.24737160000005,
+          "max": 113.236034
+        },
+        "sender_lateness_ms": {
+          "p50": 0.114426,
+          "p95": 0.5046675999999998,
+          "p99": 1.3087576000000007,
+          "max": 1.705259
+        },
+        "resources": {
+          "pid": 4590,
+          "exe": "mola-cli",
+          "native_cpu_ticks": 2428,
+          "clock_ticks_per_sec": 100,
+          "native_rss_hwm_kib": 180728,
+          "scope": "single observed native MOLA descendant; excludes launcher and driver"
+        },
+        "duplicate": 0,
+        "invalid": 0,
+        "unmatched": 0,
+        "seedrows": 1,
+        "status_states": {},
+        "max_reset_count": null,
+        "receipt_sha256": "d267fd3df05e08f0ab8f29dae12e925b45a736f614b32f6cb22a797a51167bb6",
+        "interface_sha256": "0228a1ae85a9e985e9fa69a189ed12778c3f35037fb52257b73f36b358b8b357",
+        "reference_access": false,
+        "formal_accuracy": false,
+        "promotion": false,
+        "rank_allowed": false,
+        "qualification": "online ROS output callback latency includes DDS; first valid observed pose; no alignment; missing retained; not identical offline algorithm settings"
+      },
+      "score_files": {
+        "result.json": "bede1a810db8362b9505da72b153dc9cc87522878814260adb16c010290ac863",
+        "per-epoch.csv": "d3f7c73652f45bf158d69f626a6528bb3fbe2246d68d119dc9e0e79661ffe448"
+      }
+    }
+  },
+  "qualification": "all three ROS paced MOLA short D04; native mola-cli RSS observed; differing output coverage, independent runner, no performance ranking",
+  "formal_accuracy": false,
+  "promotion": false,
+  "rank_allowed": false
+}
