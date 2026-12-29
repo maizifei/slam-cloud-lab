@@ -47,8 +47,8 @@ def run(ds,geometry,evaluator,rawscore,out):
     old=receipt.read(rawscore/'report.json');assert old['dataset']==ds and old['approximate_past_twist'] and old['all_source_epochs']==len(stamps) and old['exact_reference_epochs']==den
     for key in MODELS[:2]:
         assert old['summary'][key]['matched']==summary[key]['matched'] and old['summary'][key]['correct']==summary[key]['correct']
-        for m in ('xyz_rmse_m','angle_rmse_deg'):
-            a,b=old['summary'][key][m],summary[key][m];assert (a is None and b is None) or (a is not None and b is not None and abs(a-b)<1e-6)
+        for metric_name in ('xyz_rmse_m','angle_rmse_deg'):
+            a,b=old['summary'][key][metric_name],summary[key][metric_name];assert (a is None and b is None) or (a is not None and b is not None and abs(a-b)<1e-6)
     out.mkdir(parents=True,exist_ok=True)
     result=dict(stage='Map-2-C2-D-R2-normal-radius-shadow-score',dataset=ds,all_source_epochs=len(stamps),exact_reference_epochs=den,
         no_reference_epochs=missing_ref,summary=summary,prior_causal_twist_summary=old['summary'],paired_common=common,geometry=r['summary'],

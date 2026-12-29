@@ -65,7 +65,14 @@ def replay_native(o):
     if mask:
         assert mask['stage']=='Map-3-B1-availability' and mask['source_time_only'] and not mask['query_truth_read']
         assert masked=={t for t in want if any(lo<=t<hi for lo,hi in mask['unavailable_windows_ns'])}
-    g.ck(o/'map.pcd',g.LOCK['map_sha256']);m=g.Map(o/'map.pcd')
+    g.ck(o/'map.pcd',g.LOCK['map_sha256'])
+    map_path=o/'map.pcd';spatial=None
+    if (o/'spatial-map.json').exists():
+        spatial=p.read(o/'spatial-map.json')
+        assert mask is None and spatial['stage']=='Map-3-C1-spatial-retention' and not spatial['query_truth_read'] and not spatial['query_data_used_for_retention']
+        assert spatial['original_map_sha256']==g.LOCK['map_sha256'] and spatial['all_coordinates_unchanged']
+        map_path=o/'retained-map.pcd';g.ck(map_path,spatial['retained_map_sha256'])
+    m=g.Map(map_path)
     rclpy.init();node=Node('map2_online_matcher');pool=ThreadPoolExecutor(max_workers=1)
     imu=[];lios=[];scans=[];anchors=[];decisions={};pending={};seeds={};future=None;active=None
     def qos(depth):return QoSProfile(depth=depth,reliability=ReliabilityPolicy.RELIABLE)
@@ -168,6 +175,7 @@ def replay_native(o):
     assert ex['estimator_exit']==0 and p.fingerprint(p.rows(o/'bag'))==q
     assert all((d/k).is_file() for k in ('adapter_summary.json','hf_local.tum','traj_online.txt','map_prior_decisions.csv','joint_gnss_lifecycle.csv'))
     g.ck(o/'map.pcd',g.LOCK['map_sha256'])
+    if spatial:g.ck(map_path,spatial['retained_map_sha256'])
 
 
 
