@@ -54,8 +54,17 @@ def replay_native(o):
     from nav_msgs.msg import Odometry
     from rosbag2_interfaces.srv import IsPaused,Resume
     o=o.resolve();d=o/'run';d.mkdir()
+    cfg=yaml.safe_load((o/'adapter.yaml').read_text());params=cfg['/rtk_hf_estimator']['ros__parameters']['adapter']
+    previous_output=params['output_dir'];params['output_dir']=str(d)
+    (o/'adapter.yaml').write_text(yaml.safe_dump(cfg));assert yaml.safe_load((o/'adapter.yaml').read_text())['/rtk_hf_estimator']['ros__parameters']['adapter']['output_dir']==str(d)
+    p.write(o/'output-path-receipt.json',dict(previous_output_dir=previous_output,actual_output_dir=str(d),runtime_only=True))
     q=p.read(o/'bag-input.json');assert p.fingerprint(p.rows(o/'bag'))==q and set(q)==set(SPECS)
     roster=p.read(o/'roster.json');want={x['source_ns']:x for x in roster}
+    mask=p.read(o/'map-availability.json') if (o/'map-availability.json').exists() else None
+    masked=set(mask['masked_source_ns']) if mask else set()
+    if mask:
+        assert mask['stage']=='Map-3-B1-availability' and mask['source_time_only'] and not mask['query_truth_read']
+        assert masked=={t for t in want if any(lo<=t<hi for lo,hi in mask['unavailable_windows_ns'])}
     g.ck(o/'map.pcd',g.LOCK['map_sha256']);m=g.Map(o/'map.pcd')
     rclpy.init();node=Node('map2_online_matcher');pool=ThreadPoolExecutor(max_workers=1)
     imu=[];lios=[];scans=[];anchors=[];decisions={};pending={};seeds={};future=None;active=None
@@ -81,7 +90,10 @@ def replay_native(o):
         assert msg.height==1 and msg.width==x['point_count'] and msg.point_step==12 and msg.row_step==len(b)==12*msg.width and not msg.is_bigendian
         assert [(z.name,z.offset,z.datatype,z.count) for z in msg.fields]==[('x',0,7,1),('y',4,7,1),('z',8,7,1)]
         assert sha(b)==x['xyz_sha256']
-        scans.append(t);pending[t]=(np.frombuffer(b,dtype='<f4').reshape(-1,3).astype(float),time.monotonic_ns())
+        scans.append(t)
+        if t in masked:
+            event(t,'map_unavailable',source_scan_sha256=x['scan_sha256'],availability_case=mask['case']);return
+        pending[t]=(np.frombuffer(b,dtype='<f4').reshape(-1,3).astype(float),time.monotonic_ns())
     subs=[node.create_subscription(Imu,IMU,onimu,qos(512)),node.create_subscription(Odometry,LIO,onlio,qos(100)),
         node.create_subscription(Odometry,ANCHOR,onanchor,qos(100)),node.create_subscription(PointCloud2,SCAN,onscan,qos(100))]
     def work(x,T):
@@ -154,6 +166,7 @@ def replay_native(o):
         trace.close();node.destroy_node();rclpy.shutdown()
         p.write(o/'execution.json',ex);p.write(o/'producer-callbacks.json',dict(imu=imu,lio=lios,scan=scans,anchor=anchors,pending=list(pending),inflight=active is not None))
     assert ex['estimator_exit']==0 and p.fingerprint(p.rows(o/'bag'))==q
+    assert all((d/k).is_file() for k in ('adapter_summary.json','hf_local.tum','traj_online.txt','map_prior_decisions.csv','joint_gnss_lifecycle.csv'))
     g.ck(o/'map.pcd',g.LOCK['map_sha256'])
 
 
@@ -292,3 +305,4 @@ if __name__=='__main__':
     if mode=='prepare':prepare(Path(o),Path(arg))
     elif mode=='replay':replay(Path(o),arg)
     else:assert mode=='audit';audit(Path(o),arg)
+
