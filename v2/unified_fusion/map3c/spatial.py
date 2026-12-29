@@ -23,6 +23,8 @@ def replay(o,case):
 def audit(o,case,baseline):
     r=check_lock(verify(o,j.g.LOCK['map_sha256'],case),case)
     j.audit(o,POLICY)
+    post_audit(o,case,baseline,r)
+def post_audit(o,case,baseline,r):
     z=p.read(o/'JOINT-report.json');m=p.read(o/'map-model.json')
     assert m['policy']==POLICY and m['selected_map_model']['points']==r['retained_points']
     # Source scans and causal seed are exactly the original tape, independent of crop.

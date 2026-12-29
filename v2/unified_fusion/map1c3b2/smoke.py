@@ -111,7 +111,7 @@ def replay(o):
 def csvrows(path):
     with path.open() as f:return list(csv.DictReader(f))
 def nsrows(path):return list(map(int,path.read_text().splitlines()))
-def audit(o):
+def audit(o,*,diagnostic_low_map_count=False):
     d=o/'run';q=p.read(o/'input.json');P=p.read(o/'plan.json');src=p.read(o/'source.json');arm=src['arm'];s=p.read(d/'adapter_summary.json');geo=p.read(o/'georef.json')
     assert nsrows(d/'imu_received_ns.txt')==q[IMU]['header_ns'] and nsrows(d/'gnss_received_ns.txt')==q[GNSS]['header_ns']
     tr=np.loadtxt(d/'hf_local.tum');lio=np.loadtxt(d/'lio_local.tum')
@@ -170,7 +170,11 @@ def audit(o):
         assert s['map_pending']==0;dec=csvrows(d/'map_prior_decisions.csv');mc=C.Counter(x['event'] for x in dec)
         assert len(dec)==s['map_seen']==q[MAP]['count']==s['map_submitted']+s['map_rejected']
         assert np.all(abs(np.array([float(x['epoch']) for x in dec])-np.array(q[MAP]['header_ns'])*1e-9)<=1e-6)
-        accepted=[x for x in dec if x['event']=='submit'];assert len(accepted)==s['map_submitted']>=20
+        accepted=[x for x in dec if x['event']=='submit'];assert len(accepted)==s['map_submitted']
+        # Keep the original acceptance floor. An explicit diagnostic can audit
+        # the integrity of a failed low-coverage stress arm, never admit it.
+        if diagnostic_low_map_count:assert 0<s['map_submitted']<20
+        else:assert s['map_submitted']>=20
         for x in accepted:
             assert 0<=float(x['process_state'])-float(x['epoch'])<=.50 and abs(float(x['witness'])-float(x['epoch']))<=.0250001
             assert abs(float(x['sigma_pos'])-.5)<1e-12 and abs(float(x['sigma_rot'])-.2)<1e-12
@@ -197,6 +201,9 @@ def audit(o):
         gnss_innovation_m=m.stats(innovation),map_innovation_position_m=m.stats([float(x['position_m']) for x in innov]) if innov else None,
         map_innovation_rotation_rad=m.stats([float(x['rotation_rad']) for x in innov]) if innov else None,hf_samples=len(tr),covariance_qualified=False,
         live_frontend=False,query_truth_read=False,formal_accuracy_admission=False,promotion=False)
+    if diagnostic_low_map_count:
+        assert MAP in q and 0<s['map_submitted']<20
+        report.update(diagnostic_low_map_count=True,map_count_screen_pass=False,integrity_only=True)
     p.write(o/'report.json',report);print(json.dumps(report,indent=2))
 def compare(root,out):
     d={k:p.read(root/k/'arm/report.json') for k in p.ARMS};assert all(v['passed'] for v in d.values())

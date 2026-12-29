@@ -37,6 +37,10 @@ def run(mode,arm,baseline,restore,official,out):
       sparse_groups=score['groups'],unmasked_guard_sparse_groups=base['groups'],candidate_minus_unmasked_sparse_m=delta,
       producer_decisions=jr['producer_decisions'],raw_step_m=jr['raw_step_m'],postgap_first_5s_step_m=jr['postgap_first_5s_step_m'],
       trajectory=tr,continuous_truth=False,formal_accuracy_admission=False,promotion=False)
-    if mode=='spatial':res['spatial_diagnostic']=jr['spatial_diagnostic']
+    if mode=='spatial':
+        res['spatial_diagnostic']=jr['spatial_diagnostic']
+        if jr.get('diagnostic_only'):
+            assert not jr['original_map_count_screen_pass'] and jr['actual_map_coverage_failure']
+            res.update(diagnostic_only=True,original_map_count_screen_pass=False,actual_map_coverage_failure=True)
     s.c.receipt.write(out/'report.json',res);print(json.dumps(res,indent=2),flush=True)
 if __name__=='__main__':run(sys.argv[1],*map(Path,sys.argv[2:]))

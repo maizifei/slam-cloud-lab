@@ -50,7 +50,7 @@ def replay_native(o):
     from rclpy.serialization import serialize_message
     from rclpy.node import Node
     from rclpy.qos import QoSProfile,ReliabilityPolicy
-    from sensor_msgs.msg import Imu,PointCloud2
+    from sensor_msgs.msg import Imu,PointCloud2,NavSatFix
     from nav_msgs.msg import Odometry
     from rosbag2_interfaces.srv import IsPaused,Resume
     o=o.resolve();d=o/'run';d.mkdir()
@@ -73,11 +73,25 @@ def replay_native(o):
         assert spatial['original_map_sha256']==g.LOCK['map_sha256'] and spatial['all_coordinates_unchanged']
         map_path=o/'retained-map.pcd';g.ck(map_path,spatial['retained_map_sha256'])
     m=g.Map(map_path)
+    sched=None
+    if (o/'scheduler-config.json').exists():
+        sys.path.insert(0,str(U/'map3d'))
+        from scheduler import Scheduler,config,fix_data
+        policy=p.read(o/'scheduler-config.json');assert policy==config(policy['case']) and mask is None
+        assert (spatial['case'] if spatial else 'tiles-100')==policy['map_case']
+        geo=p.read(o/'georef.json');assert params['antenna']==geo['antenna_in_imu_m']
+        sched=Scheduler(policy['case'],geo,A)
     rclpy.init();node=Node('map2_online_matcher');pool=ThreadPoolExecutor(max_workers=1)
     imu=[];lios=[];scans=[];anchors=[];decisions={};pending={};seeds={};future=None;active=None
     def qos(depth):return QoSProfile(depth=depth,reliability=ReliabilityPolicy.RELIABLE)
     pub=node.create_publisher(Odometry,MAP,qos(100))
     trace=(d/'producer.jsonl').open('w',buffering=1)
+    sched_trace=(d/'scheduler.jsonl').open('w',buffering=1) if sched else None
+    sched_seq=0
+    def sched_record(kind,**fields):
+        nonlocal sched_seq
+        assert sched_trace is not None
+        sched_trace.write(json.dumps(dict(seq=sched_seq,kind=kind,**fields),allow_nan=False)+'\n');sched_seq+=1
     def event(t,reason,**kw):
         assert t not in decisions
         z=dict(source_ns=t,reason=reason,imu_watermark_ns=imu[-1] if imu else None,**kw)
@@ -86,7 +100,13 @@ def replay_native(o):
     def onlio(msg):
         t=epoch(msg);assert msg.header.frame_id=='lio_world' and msg.child_frame_id=='imu'
         lios.append(t)
-        if t in want:seeds[t]=pose(msg)
+        if sched:
+            T=pose(msg);sched.lio(t,T);sched_record('lio',source_ns=t,T_lio_imu=T.tolist())
+            if t in want:seeds[t]=T
+        elif t in want:seeds[t]=pose(msg)
+    def ongnss(msg):
+        t=epoch(msg);x=fix_data(msg)
+        sched.gnss(t,x);sched_record('gnss',source_ns=t,data=x)
     def onanchor(msg):
         t=epoch(msg);assert msg.header.frame_id=='prior_map' and msg.child_frame_id=='imu' and t==P['bootstrap_ns']
         assert np.max(abs(pose(msg)-np.array(BOOT['T_map_imu_at_bootstrap'])))<1e-8
@@ -103,6 +123,7 @@ def replay_native(o):
         pending[t]=(np.frombuffer(b,dtype='<f4').reshape(-1,3).astype(float),time.monotonic_ns())
     subs=[node.create_subscription(Imu,IMU,onimu,qos(512)),node.create_subscription(Odometry,LIO,onlio,qos(100)),
         node.create_subscription(Odometry,ANCHOR,onanchor,qos(100)),node.create_subscription(PointCloud2,SCAN,onscan,qos(100))]
+    if sched:subs.append(node.create_subscription(NavSatFix,GNSS,ongnss,qos(100)))
     def work(x,T):
         began=time.monotonic_ns();out,stats=estimate(m,x,T);return out,stats,began,time.monotonic_ns()
     def tick():
@@ -122,7 +143,12 @@ def replay_native(o):
             if (imu and imu[-1]-t>400_000_000) or time.monotonic_ns()-received>400_000_000:
                 event(t,'pending_deadline');del pending[t];continue
             if future is None and t in seeds and anchors==[P['bootstrap_ns']] and imu and imu[-1]>=t:
-                seed=A@seeds[t];active=(t,received,seed);future=pool.submit(work,x,seed);del pending[t];break
+                seed=A@seeds[t]
+                if sched:
+                    ds=sched.decide(t);sched_record('decision',source_ns=t,imu_watermark_ns=imu[-1],decision=ds)
+                    if not ds['attempt']:
+                        event(t,'scheduled_skip',source_scan_sha256=want[t]['scan_sha256'],schedule=ds);del pending[t];continue
+                active=(t,received,seed);future=pool.submit(work,x,seed);del pending[t];break
     def call(client,req):
         f=client.call_async(req);rclpy.spin_until_future_complete(node,f,timeout_sec=8)
         assert f.done() and f.result() is not None
@@ -131,6 +157,7 @@ def replay_native(o):
         expected={IMU:('rosbag2_player',{'rtk_hf_estimator','map2_online_matcher'}),LIO:('rosbag2_player',{'rtk_hf_estimator','map2_online_matcher'}),
             ANCHOR:('rosbag2_player',{'rtk_hf_estimator','map2_online_matcher'}),SCAN:('rosbag2_player',{'map2_online_matcher'}),
             MAP:('map2_online_matcher',{'rtk_hf_estimator'}),GNSS:('rosbag2_player',{'rtk_hf_estimator'})}
+        if sched:expected[GNSS][1].add('map2_online_matcher')
         out={};passed=True
         for k,(pn,sn) in expected.items():
             pp=node.get_publishers_info_by_topic(k);ss=node.get_subscriptions_info_by_topic(k)
@@ -158,6 +185,7 @@ def replay_native(o):
                 else:stable=None;prev=None
             else:raise RuntimeError('reliable graph readiness failed: '+str(z))
             assert not scans and not lios and not imu and not anchors and call(paused,IsPaused.Request()).paused
+            if sched:assert not sched.gt and not sched.lt and sched_seq==0
             p.write(o/'endpoints.json',dict(ready=True,gnss_physically_absent=False,gnss_expected=True,fixture_absent=True,topics=z))
             call(resume,Resume.Request());assert not call(paused,IsPaused.Request()).paused
             start=time.monotonic()
@@ -170,7 +198,9 @@ def replay_native(o):
             ex.update(player_exit=player.returncode,estimator_alive=True,wall_s=time.monotonic()-start)
     finally:
         stop(player);ex['estimator_exit']=stop(hf);pool.shutdown(wait=True)
-        trace.close();node.destroy_node();rclpy.shutdown()
+        trace.close()
+        if sched_trace:sched_trace.close()
+        node.destroy_node();rclpy.shutdown()
         p.write(o/'execution.json',ex);p.write(o/'producer-callbacks.json',dict(imu=imu,lio=lios,scan=scans,anchor=anchors,pending=list(pending),inflight=active is not None))
     assert ex['estimator_exit']==0 and p.fingerprint(p.rows(o/'bag'))==q
     assert all((d/k).is_file() for k in ('adapter_summary.json','hf_local.tum','traj_online.txt','map_prior_decisions.csv','joint_gnss_lifecycle.csv'))

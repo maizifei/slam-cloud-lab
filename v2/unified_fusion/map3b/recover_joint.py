@@ -71,7 +71,7 @@ def recover(archive,live,prior,out,policy):
         archived_native_output_rel='prepared/live/run',archived_callback_output_rel='arm/run',copied_native_sha256=copied,native_replay_repeated=False,
         exact_reconstructed_bag_fingerprint=q,runtime_before_after_identical=True,original_output_directory=act['output_dir'],query_truth_read=False))
     audit(out,policy)
-def audit(o,policy):
+def audit(o,policy,*,diagnostic_low_map_count=False):
     d=o/'run';q=p.read(o/'bag-input.json');cb=p.read(o/'producer-callbacks.json');src=p.read(o/'source.json')
     roster=p.read(o/'roster.json');expected=[x['source_ns'] for x in roster]
     assert cb['imu']==q[IMU]['header_ns'] and cb['lio']==q[LIO]['header_ns']
@@ -90,7 +90,8 @@ def audit(o,policy):
     assert p.read(o/'input.json')==inp
     ms=[dict(source_ns=x['source_ns'],record=dict(measurement=dict(position_m=x['position_m']))) for x in sent]
     assert src['map_rows']==ms
-    f.s.audit(o);jr=p.read(o/'report.json');(o/'report.json').rename(o/'joint_contract.json')
+    f.s.audit(o,diagnostic_low_map_count=diagnostic_low_map_count);jr=p.read(o/'report.json');(o/'report.json').rename(o/'joint_contract.json')
+    if diagnostic_low_map_count:assert jr['diagnostic_low_map_count'] and not jr['map_count_screen_pass']
     summary=p.read(d/'adapter_summary.json');buf,mx=f.factor_audit(d,summary)
     W,accepted,events,stats=f.map_audit(o,summary,buf,src,dict(P,clean_map_count=len(ts)))
     E=np.array(jr['T_enu_world']);assert np.max(abs(E-np.array(p.read(o/'georef.json')['T_enu_map'])@W))<1e-8
@@ -119,6 +120,10 @@ def audit(o,policy):
         compute_ms=stat([x['compute_ms'] for x in rows if 'compute_ms' in x]),source_age_ms=stat([x['source_age_ms'] for x in sent]),
         raw_step_m=stat(steps),postgap_first_5s_step_m=stat(recovery),online_map_matcher=True,hf_feedback=False,query_truth_read=False,
         formal_accuracy_admission=False,covariance_qualified=False,promotion=False)
+    if diagnostic_low_map_count:
+        assert 0<len(buf['MapAbsolute'])<20 and not report['coverage_screen_pass']
+        report.update(stage='Map-3-C1-low-coverage-recovery',source_run=52552726441,
+            diagnostic_only=True,original_map_count_screen_pass=False,integrity_only=True)
     p.write(o/'JOINT-report.json',report);print(json.dumps(report,indent=2),flush=True)
 
 if __name__=='__main__':recover(*map(Path,sys.argv[1:5]),sys.argv[5])
