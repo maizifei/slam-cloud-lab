@@ -1,0 +1,510 @@
+name: V2 Unified Map-3-G / Map-4-A · closure and independent map intake
+'on':
+  push:
+    branches:
+    - feature/v2-unified-fusion-baseline
+    paths:
+    - .github/workflows/v2-unified-map-3-g.yml
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  actions: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+  CMAKE_BUILD_PARALLEL_LEVEL: '2'
+  MAKEFLAGS: -j2
+jobs:
+  recover_balanced_26:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb
+    defaults:
+      run:
+        shell: bash
+    env:
+      ROS_DOMAIN_ID: '63'
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+    name: Map-3-G1 · F1-R1 balanced-26 archive integrity re-audit
+    timeout-minutes: 25
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        path: benchmark-control
+        persist-credentials: false
+    - name: Install same signed Jazzy runtime and numerical dependencies
+      run: |
+        set -eo pipefail
+        mkdir -p evidence
+        apt-get update
+        apt-get install -y --no-install-recommends build-essential pkg-config binutils cmake git libeigen3-dev libboost-all-dev libtbb-dev libpcl-dev libgoogle-glog-dev libgflags-dev libyaml-cpp-dev python3-colcon-common-extensions python3-numpy python3-scipy python3-yaml curl zstd ros-jazzy-pcl-conversions ros-jazzy-tf2-eigen ros-jazzy-urdf ros-jazzy-kdl-parser ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-rosidl-default-generators ros-jazzy-visualization-msgs ros-jazzy-rosbag2-transport ros-jazzy-ros2bag ros-jazzy-rclpy ros-jazzy-rosbag2-py
+    - name: Verify exact joint GNSS source artifact metadata
+      run: |-
+        python3 benchmark-control/v2/unified_fusion/p3ar1/receipt.py metadata benchmark-control/v2/unified_fusion/map2f/ARTIFACT_LOCK.json evidence/new-input-metadata.json
+        python3 benchmark-control/v2/unified_fusion/p3ar1/receipt.py metadata benchmark-control/v2/unified_fusion/map3b/ARTIFACT_LOCK.json evidence/map3-r1-metadata.json
+        python3 benchmark-control/v2/unified_fusion/p3ar1/receipt.py metadata benchmark-control/v2/unified_fusion/map3d/ARTIFACT_LOCK.json evidence/map3c-metadata.json
+        python3 benchmark-control/v2/unified_fusion/p3ar1/receipt.py metadata benchmark-control/v2/unified_fusion/map3f/ARTIFACT_LOCK.json evidence/map3e-metadata.json
+        python3 benchmark-control/v2/unified_fusion/p3ar1/receipt.py metadata benchmark-control/v2/unified_fusion/map3g/ARTIFACT_LOCK.json evidence/map3f-metadata.json
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - name: Verify immutable input and backend identity metadata
+      run: python3 benchmark-control/v2/unified_fusion/p3ar1/receipt.py metadata benchmark-control/v2/unified_fusion/map2e/ARTIFACT_LOCK.json evidence/runtime-input-metadata.json
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map3-F1-balanced-26-evidence
+        path: archive
+        run-id: 52635278552
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map2-B1-input-live
+        path: live
+        run-id: 52500694524
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map1c3-B3-input-G-anchor
+        path: prior
+        run-id: 52466208227
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map3-E1-balanced-26-evidence
+        path: baseline
+        run-id: 52612662639
+        github-token: ${{ github.token }}
+    - name: Rebuild exact input CDR and audit original native outputs without replay
+      run: |-
+        set -eo pipefail
+        source /opt/ros/jazzy/setup.bash
+        u=benchmark-control/v2/unified_fusion
+        python3 "$u/map3g/recover26.py" archive live prior baseline evidence/arm
+        (cd evidence/arm && sha256sum JOINT-report.json RECOVERY26.json map-model.json spatial-map.json scheduler-config.json run/scheduler.jsonl run/hf_local.tum run/producer.jsonl run/map_prior_decisions.csv run/joint_gnss_lifecycle.csv fixed_enu_base.tum > SCHED_SHA256SUMS)
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map3-G1-recovered-balanced-26-evidence
+        path: evidence/
+        if-no-files-found: error
+        retention-days: 90
+        compression-level: 3
+  score_recovered_balanced_26:
+    name: Map-3-G1-S · independent score of recovered balanced-26
+    needs: recover_balanced_26
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Install numerical evaluator only
+      run: sudo apt-get update && sudo apt-get install -y python3-numpy python3-scipy python3-yaml curl
+    - name: Verify exact prior evidence metadata
+      run: |-
+        mkdir -p evidence official
+        /usr/bin/python3 v2/unified_fusion/p3ar1/receipt.py metadata v2/unified_fusion/map2e/ARTIFACT_LOCK.json evidence/artifact-metadata.json
+        /usr/bin/python3 v2/unified_fusion/map1c2b/source.py metadata fixed evidence/source-metadata.json
+        python3 v2/unified_fusion/p3ar1/receipt.py metadata v2/unified_fusion/map3b/ARTIFACT_LOCK.json evidence/map3-r1-metadata.json
+        python3 v2/unified_fusion/p3ar1/receipt.py metadata v2/unified_fusion/map3d/ARTIFACT_LOCK.json evidence/map3c-metadata.json
+        python3 v2/unified_fusion/p3ar1/receipt.py metadata v2/unified_fusion/map3f/ARTIFACT_LOCK.json evidence/map3e-metadata.json
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map2-B1-H-evidence
+        path: restore/H
+        run-id: 52500694524
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map2-B1-B2-R1-evidence
+        path: official
+        run-id: 52507907678
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: v2-c0c1-qualified-fixture
+        path: restore/fixed
+        run-id: 51025274549
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map3-G1-recovered-balanced-26-evidence
+        path: joint
+    - uses: actions/download-artifact@v4
+      with:
+        name: map3-E1-balanced-26-evidence
+        path: geometry
+        run-id: 52612662639
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map3-E2-balanced-26-score
+        path: geometry-score
+        run-id: 52612662639
+        github-token: ${{ github.token }}
+    - name: Score frozen control points and bounded same-map trajectory difference
+      run: |-
+        set -euo pipefail
+        /usr/bin/python3 v2/unified_fusion/p3ar1/receipt.py tree v2/unified_fusion/map2e/ARTIFACT_LOCK.json H restore/H
+        /usr/bin/python3 v2/unified_fusion/p3ar1/receipt.py tree v2/unified_fusion/map2e/ARTIFACT_LOCK.json official official
+        /usr/bin/python3 v2/unified_fusion/p3ar1/receipt.py tree v2/unified_fusion/map3f/ARTIFACT_LOCK.json map3-E1-balanced-26-evidence geometry
+        /usr/bin/python3 v2/unified_fusion/p3ar1/receipt.py tree v2/unified_fusion/map3f/ARTIFACT_LOCK.json map3-E2-balanced-26-score geometry-score
+        (cd joint/arm && sha256sum -c SCHED_SHA256SUMS)
+        /usr/bin/python3 v2/unified_fusion/map3d/schedule_score.py joint/arm geometry geometry-score restore official evidence
+        (cd evidence && sha256sum report.json sparse-score.json > SHA256SUMS)
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map3-G1-recovered-balanced-26-score
+        path: evidence/
+        if-no-files-found: error
+        retention-days: 90
+        compression-level: 3
+  live_normal_watchdog:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb
+    defaults:
+      run:
+        shell: bash
+    env:
+      ROS_DOMAIN_ID: '63'
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+    name: Map-3-G2 · normal-priority-26 + Watchdog native
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        path: benchmark-control
+        persist-credentials: false
+    - name: Install same signed Jazzy runtime and numerical dependencies
+      run: |
+        set -eo pipefail
+        mkdir -p evidence
+        apt-get update
+        apt-get install -y --no-install-recommends build-essential pkg-config binutils cmake git libeigen3-dev libboost-all-dev libtbb-dev libpcl-dev libgoogle-glog-dev libgflags-dev libyaml-cpp-dev python3-colcon-common-extensions python3-numpy python3-scipy python3-yaml curl zstd ros-jazzy-pcl-conversions ros-jazzy-tf2-eigen ros-jazzy-urdf ros-jazzy-kdl-parser ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-rosidl-default-generators ros-jazzy-visualization-msgs ros-jazzy-rosbag2-transport ros-jazzy-ros2bag ros-jazzy-rclpy ros-jazzy-rosbag2-py
+    - name: Spatial materialization and timestamp comparator self-tests
+      run: |-
+        python3 benchmark-control/v2/unified_fusion/map3c/selftest.py
+        python3 benchmark-control/v2/unified_fusion/map3d/selftest.py
+    - name: Coherent Jazzy ABI and native timer smoke
+      run: |
+        set -eo pipefail
+        here="$(pwd)"
+        (cd benchmark-control && bash v2/map/p09b2r/ros_coherent.sh "$here/evidence/ros-abi")
+    - name: Verify exact runtime and shared input metadata
+      run: python3 benchmark-control/v2/unified_fusion/p3ar1/receipt.py metadata benchmark-control/v2/unified_fusion/map2e/ARTIFACT_LOCK.json evidence/runtime-input-metadata.json
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map1c3-B1-candidate-runtime
+        path: candidate
+        run-id: 52458822209
+        github-token: ${{ github.token }}
+    - name: Restore previously accepted candidate without rebuilding
+      run: |
+        set -eo pipefail
+        u=benchmark-control/v2/unified_fusion
+        python3 "$u/p3ar1/receipt.py" tree "$u/map2b/ARTIFACT_LOCK.json" runtime candidate
+        (cd candidate && sha256sum -c SHA256SUMS)
+        cmp candidate/map1c3b-source-delta.json "$u/map1c3b/LOCAL_DELTA.json"
+        tar -C / -I zstd -xf candidate/native.tar.zst
+        ldconfig
+        tar -I zstd -xf candidate/runtime.tar.zst
+        source /opt/ros/jazzy/setup.bash
+        source ws/install/setup.bash
+        source v2_unified_overlay/install/local_setup.bash
+        python3 "$u/p2b/binary_receipt.py" evidence/runtime-before
+        python3 "$u/p2b/verify_runtime_identity.py" evidence/runtime-before/runtime-binaries.json candidate/runtime-binaries.json
+        ros2 run rtk_hf_adapter rtk_hf_estimator --self-test | tee evidence/adapter-self-test.txt
+    - uses: actions/download-artifact@v4
+      with:
+        name: map2-B1-input-live
+        path: evidence/arm
+        run-id: 52500694524
+        github-token: ${{ github.token }}
+    - name: Verify exact joint GNSS source artifact metadata
+      run: |-
+        python3 benchmark-control/v2/unified_fusion/p3ar1/receipt.py metadata benchmark-control/v2/unified_fusion/map2f/ARTIFACT_LOCK.json evidence/new-input-metadata.json
+        python3 benchmark-control/v2/unified_fusion/p3ar1/receipt.py metadata benchmark-control/v2/unified_fusion/map3b/ARTIFACT_LOCK.json evidence/map3-r1-metadata.json
+        python3 benchmark-control/v2/unified_fusion/p3ar1/receipt.py metadata benchmark-control/v2/unified_fusion/map3d/ARTIFACT_LOCK.json evidence/map3c-metadata.json
+        python3 benchmark-control/v2/unified_fusion/p3ar1/receipt.py metadata benchmark-control/v2/unified_fusion/map3f/ARTIFACT_LOCK.json evidence/map3e-metadata.json
+        python3 benchmark-control/v2/unified_fusion/p3ar1/receipt.py metadata benchmark-control/v2/unified_fusion/map3g/ARTIFACT_LOCK.json evidence/map3f-metadata.json
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map1c3-B3-input-G-anchor
+        path: prior-gnss
+        run-id: 52466208227
+        github-token: ${{ github.token }}
+    - name: Prepare frozen retained map and identical watchdog; true 1x replay
+      run: |-
+        set -eo pipefail
+        source /opt/ros/jazzy/setup.bash
+        source ws/install/setup.bash
+        source v2_unified_overlay/install/local_setup.bash
+        python3 -c 'import rclpy, rosbag2_py'
+        u=benchmark-control/v2/unified_fusion
+        python3 "$u/p3ar1/receipt.py" tree "$u/map2e/ARTIFACT_LOCK.json" input evidence/arm
+        python3 "$u/p3ar1/receipt.py" tree "$u/map2f/ARTIFACT_LOCK.json" G-anchor-input prior-gnss
+        python3 "$u/map3d/schedule_runner.py" prepare evidence/arm prior-gnss "watchdog-normal-priority-26"
+        rm -rf prior-gnss
+        python3 "$u/map3d/schedule_runner.py" replay evidence/arm "watchdog-normal-priority-26"
+        python3 "$u/p2b/binary_receipt.py" evidence/runtime-after
+        python3 "$u/p2b/verify_runtime_identity.py" evidence/runtime-after/runtime-binaries.json candidate/runtime-binaries.json
+    - uses: actions/download-artifact@v4
+      with:
+        name: map3-F4-normal-priority-26-evidence
+        path: baseline
+        run-id: 52635278552
+        github-token: ${{ github.token }}
+    - name: Audit every callback, causal scheduling decision, exact graph factor and geometry
+      run: |-
+        set -eo pipefail
+        source /opt/ros/jazzy/setup.bash
+        source ws/install/setup.bash
+        source v2_unified_overlay/install/local_setup.bash
+        u=benchmark-control/v2/unified_fusion
+        python3 "$u/p3ar1/receipt.py" tree "$u/map3g/ARTIFACT_LOCK.json" map3-F4-normal-priority-26-evidence baseline
+        python3 "$u/map3d/schedule_runner.py" audit evidence/arm "watchdog-normal-priority-26" baseline
+        (cd evidence/arm && sha256sum JOINT-report.json map-model.json spatial-map.json scheduler-config.json run/scheduler.jsonl run/hf_local.tum run/producer.jsonl run/map_prior_decisions.csv run/joint_gnss_lifecycle.csv fixed_enu_base.tum > SCHED_SHA256SUMS)
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map3-G2-normal-priority-26-watchdog-evidence
+        path: |-
+          evidence/
+          !evidence/arm/bag/**
+          !evidence/arm/map.pcd
+          !evidence/arm/joint-bag/**
+          !evidence/arm/retained-map.pcd
+        if-no-files-found: error
+        retention-days: 90
+        compression-level: 3
+    timeout-minutes: 45
+  score_normal_watchdog:
+    name: Map-3-G3 · independent same-map normal-priority score
+    needs: live_normal_watchdog
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Install numerical evaluator only
+      run: sudo apt-get update && sudo apt-get install -y python3-numpy python3-scipy python3-yaml curl
+    - name: Verify exact prior evidence metadata
+      run: |-
+        mkdir -p evidence official
+        /usr/bin/python3 v2/unified_fusion/p3ar1/receipt.py metadata v2/unified_fusion/map2e/ARTIFACT_LOCK.json evidence/artifact-metadata.json
+        /usr/bin/python3 v2/unified_fusion/map1c2b/source.py metadata fixed evidence/source-metadata.json
+        python3 v2/unified_fusion/p3ar1/receipt.py metadata v2/unified_fusion/map3b/ARTIFACT_LOCK.json evidence/map3-r1-metadata.json
+        python3 v2/unified_fusion/p3ar1/receipt.py metadata v2/unified_fusion/map3d/ARTIFACT_LOCK.json evidence/map3c-metadata.json
+        python3 v2/unified_fusion/p3ar1/receipt.py metadata v2/unified_fusion/map3f/ARTIFACT_LOCK.json evidence/map3e-metadata.json
+        python3 v2/unified_fusion/p3ar1/receipt.py metadata v2/unified_fusion/map3g/ARTIFACT_LOCK.json evidence/map3f-metadata.json
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map2-B1-H-evidence
+        path: restore/H
+        run-id: 52500694524
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map2-B1-B2-R1-evidence
+        path: official
+        run-id: 52507907678
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: v2-c0c1-qualified-fixture
+        path: restore/fixed
+        run-id: 51025274549
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map3-G2-normal-priority-26-watchdog-evidence
+        path: joint
+    - uses: actions/download-artifact@v4
+      with:
+        name: map3-F4-normal-priority-26-evidence
+        path: geometry
+        run-id: 52635278552
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map3-F5-normal-priority-26-score
+        path: geometry-score
+        run-id: 52635278552
+        github-token: ${{ github.token }}
+    - name: Score frozen control points and bounded same-map trajectory difference
+      run: |-
+        set -euo pipefail
+        /usr/bin/python3 v2/unified_fusion/p3ar1/receipt.py tree v2/unified_fusion/map2e/ARTIFACT_LOCK.json H restore/H
+        /usr/bin/python3 v2/unified_fusion/p3ar1/receipt.py tree v2/unified_fusion/map2e/ARTIFACT_LOCK.json official official
+        /usr/bin/python3 v2/unified_fusion/p3ar1/receipt.py tree v2/unified_fusion/map3g/ARTIFACT_LOCK.json map3-F4-normal-priority-26-evidence geometry
+        /usr/bin/python3 v2/unified_fusion/p3ar1/receipt.py tree v2/unified_fusion/map3g/ARTIFACT_LOCK.json map3-F5-normal-priority-26-score geometry-score
+        (cd joint/arm && sha256sum -c SCHED_SHA256SUMS)
+        /usr/bin/python3 v2/unified_fusion/map3d/schedule_score.py joint/arm geometry geometry-score restore official evidence
+        (cd evidence && sha256sum report.json sparse-score.json > SHA256SUMS)
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map3-G3-normal-priority-26-watchdog-score
+        path: evidence/
+        if-no-files-found: error
+        retention-days: 90
+        compression-level: 3
+  scheduler_fault_observability:
+    name: Map-3-G4 · synthetic GNSS fault observability on actual callback trace
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Install numerical audit dependencies
+      run: sudo apt-get update && sudo apt-get install -y python3-numpy python3-scipy
+    - name: Lock actual native archives
+      run: |-
+        mkdir -p evidence
+        python3 v2/unified_fusion/p3ar1/receipt.py metadata v2/unified_fusion/map3g/ARTIFACT_LOCK.json evidence/archive-metadata.json
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map3-F1-balanced-52-evidence
+        path: base52
+        run-id: 52635278552
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map3-F1-balanced-26-evidence
+        path: base26
+        run-id: 52635278552
+        github-token: ${{ github.token }}
+    - name: Reproduce trace and stress synthetic source faults; no graph replay
+      run: |-
+        set -euo pipefail
+        u=v2/unified_fusion
+        python3 "$u/p3ar1/receipt.py" tree "$u/map3g/ARTIFACT_LOCK.json" map3-F1-balanced-52-evidence base52
+        python3 "$u/p3ar1/receipt.py" tree "$u/map3g/ARTIFACT_LOCK.json" map3-F1-balanced-26-evidence base26
+        python3 "$u/map3g/scheduler_stress.py" base52/arm base26/arm evidence
+        (cd evidence && sha256sum report.json > SHA256SUMS)
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map3-G4-synthetic-scheduler-observability
+        path: evidence/
+        if-no-files-found: error
+        retention-days: 90
+        compression-level: 3
+  intake_d03:
+    name: Map-4-A1 · independent map/source interface intake · D03
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Install numerical audit dependencies
+      run: sudo apt-get update && sudo apt-get install -y python3-numpy python3-scipy
+    - name: Verify immutable partner-branch artifact metadata
+      run: |-
+        mkdir -p evidence sources
+        python3 v2/unified_fusion/p3ar1/receipt.py metadata v2/unified_fusion/map4a/ASSET_LOCK.json evidence/partner-metadata.json
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: pm-e05-global-consumer-D03
+        path: sources/pm-e05-global-consumer-D03
+        run-id: 52186048676
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: pm-e06-b2-e5-a-catalog-D03
+        path: sources/pm-e06-b2-e5-a-catalog-D03
+        run-id: 52554151733
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: pm-e06-b2-e5-d1-S3-LIO-D03
+        path: sources/pm-e06-b2-e5-d1-S3-LIO-D03
+        run-id: 52613013768
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: pm-e06-b2-e5-d1-S3-audit-D03
+        path: sources/pm-e06-b2-e5-d1-S3-audit-D03
+        run-id: 52613013768
+        github-token: ${{ github.token }}
+    - name: Transfer exact-record light map selection and reproduce high-rate causal source availability
+      run: |-
+        set -euo pipefail
+        python3 v2/unified_fusion/map4a/intake.py D03 sources evidence
+        (cd evidence && sha256sum report.json *.pcd > SHA256SUMS)
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4-A1-D03-intake
+        path: evidence/
+        if-no-files-found: error
+        retention-days: 90
+        compression-level: 3
+  intake_d04:
+    name: Map-4-A1 · independent map/source interface intake · D04
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Install numerical audit dependencies
+      run: sudo apt-get update && sudo apt-get install -y python3-numpy python3-scipy
+    - name: Verify immutable partner-branch artifact metadata
+      run: |-
+        mkdir -p evidence sources
+        python3 v2/unified_fusion/p3ar1/receipt.py metadata v2/unified_fusion/map4a/ASSET_LOCK.json evidence/partner-metadata.json
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: pm-e05-global-consumer-D04
+        path: sources/pm-e05-global-consumer-D04
+        run-id: 52186048676
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: pm-e06-b2-e5-a-catalog-D04
+        path: sources/pm-e06-b2-e5-a-catalog-D04
+        run-id: 52554151733
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: pm-e06-b2-e5-d1-S3-LIO-D04
+        path: sources/pm-e06-b2-e5-d1-S3-LIO-D04
+        run-id: 52613013768
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: pm-e06-b2-e5-d1-S3-audit-D04
+        path: sources/pm-e06-b2-e5-d1-S3-audit-D04
+        run-id: 52613013768
+        github-token: ${{ github.token }}
+    - name: Transfer exact-record light map selection and reproduce high-rate causal source availability
+      run: |-
+        set -euo pipefail
+        python3 v2/unified_fusion/map4a/intake.py D04 sources evidence
+        (cd evidence && sha256sum report.json *.pcd > SHA256SUMS)
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4-A1-D04-intake
+        path: evidence/
+        if-no-files-found: error
+        retention-days: 90
+        compression-level: 3

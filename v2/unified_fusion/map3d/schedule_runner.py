@@ -7,7 +7,14 @@ H=Path(__file__).resolve().parent;U=H.parent
 sys.path.insert(0,str(U/'map3c'))
 import spatial
 j=spatial.j;p=j.p
-COVERAGE_CASES={'balanced-52','balanced-26','historical-light'}
+COVERAGE_CASES={'balanced-52','balanced-26','historical-light','normal-priority-26'}
+NORMAL='normal-priority-26'
+sys.path.insert(0,str(U/'map3g'))
+from anchor_consistency import compare as anchor_compare
+def normal_geometry():
+    sys.path.insert(0,str(U/'map3f'))
+    import normal_retention as n
+    return n
 def coverage_geometry():
     sys.path.insert(0,str(U/'map3e'))
     import coverage_geometry as c
@@ -16,6 +23,8 @@ def coverage_geometry():
 def prepare(o,prior,case):
     cfg=config(case)
     if cfg['map_case']=='tiles-75':spatial.prepare(o,prior,'tiles-75')
+    elif cfg['map_case']==NORMAL:
+        normal_geometry().prepare(o);j.prepare(o,prior)
     elif cfg['map_case'] in COVERAGE_CASES:
         coverage_geometry().prepare(o,cfg['map_case']);j.prepare(o,prior)
     else:j.prepare(o,prior)
@@ -23,6 +32,8 @@ def prepare(o,prior,case):
 def replay(o,case):
     cfg=p.read(o/'scheduler-config.json');assert cfg==config(case) and not (o/'map-availability.json').exists()
     if cfg['map_case']=='tiles-75':spatial.replay(o,'tiles-75')
+    elif cfg['map_case']==NORMAL:
+        normal_geometry().verify(o);j.replay(o,spatial.POLICY)
     elif cfg['map_case'] in COVERAGE_CASES:
         coverage_geometry().verify(o,cfg['map_case']);j.replay(o,spatial.POLICY)
     else:
@@ -35,6 +46,7 @@ def audit(o,case,geometry):
     cfg=config(case);assert p.read(o/'scheduler-config.json')==cfg
     if cfg['map_case']=='tiles-75':
         r=spatial.check_lock(spatial.verify(o,j.g.LOCK['map_sha256'],'tiles-75'),'tiles-75')
+    elif cfg['map_case']==NORMAL:r=normal_geometry().verify(o)
     elif cfg['map_case'] in COVERAGE_CASES:r=coverage_geometry().verify(o,cfg['map_case'])
     else:r=None
     j.audit(o,spatial.POLICY)
@@ -44,9 +56,9 @@ def audit(o,case,geometry):
         z.update(spatial_map=r,spatial_retention_verified=True,matcher_loaded_retained_map_only=True)
     if cfg['map_case'] in COVERAGE_CASES:
         old_receipt=p.read(geometry/'arm/JOINT-report.json')
-        assert old_receipt['stage']=='Map-3-E1' and old_receipt['passed'] and old_receipt['spatial_map']==r
+        assert old_receipt['stage']==('Map-3-F4' if cfg['map_case']==NORMAL else 'Map-3-E1') and old_receipt['passed'] and old_receipt['spatial_map']==r
         assert old_receipt['source_identity']==z['source_identity']
-        assert np.max(abs(np.array(old_receipt['T_map_world'])-np.array(z['T_map_world'])))<1e-5
+        z['anchor_consistency']=anchor_compare(geometry/'arm',o)
     gm=p.read(geometry/'arm/map-model.json');nm=p.read(o/'map-model.json')
     assert gm==nm, (gm,nm)
     src=p.read(o/'source.json')
@@ -119,12 +131,15 @@ def audit(o,case,geometry):
         longest_map_factor_outage_s=float(max(dt)),all_gnss_callbacks_exact=True,all_lio_callbacks_exact=True,
         trace_causal_reproduction=True,known_fixed_gap_used_only_in_post_audit=True,no_skipped_map_emissions=True,
         fixed_only_tape_not_general_rtk_status=True,gnss_factor_filtering=False)
-    z.update(stage='Map-3-F1' if cfg['map_case'] in COVERAGE_CASES else 'Map-3-D1',scheduler_config=cfg,scheduler_diagnostic=schedule,scheduler_integrity_pass=True,
-        map_model_same_as_control=True,formal_accuracy_admission=False,promotion=False)
+    z.update(stage='Map-3-G2' if cfg['map_case']==NORMAL else ('Map-3-F1' if cfg['map_case'] in COVERAGE_CASES else 'Map-3-D1'),scheduler_config=cfg,scheduler_diagnostic=schedule,scheduler_integrity_pass=True,
+        map_model_same_as_control=True,original_all_scan_coverage_screen_pass=z['coverage_screen_pass'],
+        attempted_publish_fraction=z['producer_published']/len(attempted),
+        formal_accuracy_admission=False,promotion=False)
     p.write(o/'JOINT-report.json',z);print(json.dumps(z,indent=2),flush=True)
 if __name__=='__main__':
     mode=sys.argv[1];o=Path(sys.argv[2])
     if mode=='prepare':prepare(o,Path(sys.argv[3]),sys.argv[4])
     elif mode=='replay':replay(o,sys.argv[3])
     else:assert mode=='audit';audit(o,sys.argv[3],Path(sys.argv[4]))
+
 
