@@ -1,0 +1,165 @@
+{
+  "stage": "Map-2-A1",
+  "actual_job_id": 162338580920,
+  "conclusion": "success",
+  "archive_digest_verified": true,
+  "artifact": {
+    "id": 18126194039,
+    "name": "map2-A1-live-map-HF-prefix-evidence",
+    "digest": "sha256:02823545a19ad772389c1ada74fdd527511afaa1132757c81066a6b8dea15e24",
+    "size_in_bytes": 1813020,
+    "expired": false,
+    "run_id": 52475941434,
+    "head_sha": "14c2331e5e78a821bab50710122d75d0736b87a4"
+  },
+  "tree": {
+    "tree_sha256": "7b4c70f874aa75119c7d5606db6718f3de796f31fdb2255e441be563d56fa5f0",
+    "file_count": 61,
+    "uncompressed_bytes": 7872552
+  },
+  "report_sha256": "d60275f836cc3bb502c28228a11bbb92105f4ca2f6e2ef019d43d154e95ba30d",
+  "report": {
+    "stage": "Map-2-A1",
+    "passed": true,
+    "expected_scans": 39,
+    "producer_published": 39,
+    "producer_decisions": {
+      "published": 39
+    },
+    "actual_graph_factors": {
+      "LioAbsolute": 635,
+      "MapAbsolute": 39,
+      "GNSS_fixed": 0
+    },
+    "map_events": {
+      "submit": 39
+    },
+    "innovation": {
+      "anchor_bound_state_s": 1764590393.3639233,
+      "position_m": {
+        "n": 39,
+        "median": 0.05434643500666953,
+        "p95": 0.09067107307883865,
+        "max": 0.10257814522261609,
+        "rms": 0.06089040806478386
+      },
+      "rotation_rad": {
+        "n": 39,
+        "median": 0.006993392857455424,
+        "p95": 0.01695884790049639,
+        "max": 0.021263783221951195,
+        "rms": 0.010316900296943949
+      }
+    },
+    "graph_association_max_s": {
+      "LioAbsolute": 0.015871525,
+      "MapAbsolute": 0.010268211
+    },
+    "compute_ms": {
+      "n": 39,
+      "p50": 13.89826,
+      "p95": 19.130847100000004,
+      "max": 20.208318
+    },
+    "callback_to_decision_ms": {
+      "n": 39,
+      "p50": 19.099895,
+      "p95": 20.368935200000006,
+      "max": 25.189414
+    },
+    "source_age_ms": {
+      "n": 39,
+      "p50": 69.994595,
+      "p95": 75.8357466,
+      "max": 80.11852
+    },
+    "T_map_world": [
+      [
+        0.6701016463642767,
+        -0.7422686739604091,
+        -0.000999598390388447,
+        -0.021987222454464918
+      ],
+      [
+        0.74226610755588,
+        0.6701020928672407,
+        -0.0020520011664496383,
+        0.02363020999591237
+      ],
+      [
+        0.0021929691582118086,
+        0.0006330813536265633,
+        0.9999973950437426,
+        -0.001834336916489806
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "hf_samples": 1296,
+    "hf_span_s": 64.7496988773346,
+    "exact_callback_accounting": true,
+    "gnss_off": true,
+    "live_map_matcher": true,
+    "recorded_deskewed_cloud_and_LIO": true,
+    "prequalified_bootstrap_anchor": true,
+    "hf_feedback": false,
+    "query_truth_read": false,
+    "covariance_qualified": false,
+    "formal_accuracy_admission": false,
+    "promotion": false
+  },
+  "independently_recounted_factors": {
+    "LioAbsolute": 635,
+    "MapAbsolute": 39
+  },
+  "exact_source_callbacks": true,
+  "common_archived_map_source_epochs": 39,
+  "archived_live_position_disagreement_m": {
+    "rms": 0.016693749679030558,
+    "p95": 0.02705983080804974,
+    "max": 0.048931837292359566
+  },
+  "archived_live_rotation_disagreement_deg": {
+    "rms": 0.09566109629027417,
+    "p95": 0.16896275375074776,
+    "max": 0.2121282672439804
+  },
+  "preflight_fault_plan": [
+    {
+      "index": 3,
+      "source_ns": 1764590397234117031,
+      "kind": "no_overlap"
+    },
+    {
+      "index": 10,
+      "source_ns": 1764590404359425783,
+      "kind": "worker_delay"
+    },
+    {
+      "index": 17,
+      "source_ns": 1764590411469765424,
+      "kind": "missing_seed"
+    },
+    {
+      "index": 24,
+      "source_ns": 1764590418624095201,
+      "kind": "innovation"
+    },
+    {
+      "index": 31,
+      "source_ns": 1764590425754185676,
+      "kind": "duplicate"
+    }
+  ],
+  "local_shifted_cloud_geometry_rejection": {
+    "reason": "rank",
+    "iterations": 0,
+    "n": 0
+  },
+  "query_truth_read": false,
+  "promotion": false
+}
