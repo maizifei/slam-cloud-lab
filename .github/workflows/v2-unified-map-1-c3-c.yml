@@ -1,0 +1,90 @@
+name: V2 Unified Map-1-C3-C · independent six-arm sparse survey evaluation
+'on':
+  push:
+    branches:
+    - feature/v2-unified-fusion-baseline
+    paths:
+    - .github/workflows/v2-unified-map-1-c3-c.yml
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Install evaluator-only dependencies
+      run: sudo apt-get update && sudo apt-get install -y python3-numpy python3-scipy
+    - name: Verify full B3 artifact metadata and historical fixed source metadata
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence official
+        u=v2/unified_fusion
+        /usr/bin/python3 "$u/p3ar1/receipt.py" metadata "$u/map1c3c/artifacts-lock.json" evidence/paired-metadata.json
+        /usr/bin/python3 "$u/map1c2b/source.py" metadata fixed evidence/source-metadata.json
+    - uses: actions/download-artifact@v4
+      with:
+        github-token: ${{ github.token }}
+        run-id: 52466208227
+        name: map1c3-B3-H-evidence
+        path: restore/H
+    - uses: actions/download-artifact@v4
+      with:
+        github-token: ${{ github.token }}
+        run-id: 52466208227
+        name: map1c3-B3-G-native-evidence
+        path: restore/G-native
+    - uses: actions/download-artifact@v4
+      with:
+        github-token: ${{ github.token }}
+        run-id: 52466208227
+        name: map1c3-B3-M050-evidence
+        path: restore/M050
+    - uses: actions/download-artifact@v4
+      with:
+        github-token: ${{ github.token }}
+        run-id: 52466208227
+        name: map1c3-B3-G-anchor-evidence
+        path: restore/G-anchor
+    - uses: actions/download-artifact@v4
+      with:
+        github-token: ${{ github.token }}
+        run-id: 52466208227
+        name: map1c3-B3-J050-evidence
+        path: restore/J050
+    - uses: actions/download-artifact@v4
+      with:
+        github-token: ${{ github.token }}
+        run-id: 52466208227
+        name: map1c3-B3-paired-report
+        path: restore/paired
+    - uses: actions/download-artifact@v4
+      with:
+        github-token: ${{ github.token }}
+        run-id: 51025274549
+        name: v2-c0c1-qualified-fixture
+        path: restore/fixed
+    - name: Offline independent surveyed checkpoint evaluation and local result reproduction
+      run: |-
+        set -eo pipefail
+        export OPENBLAS_NUM_THREADS=1
+        u=v2/unified_fusion
+        /usr/bin/python3 "$u/map1c3c/evaluate.py" restore official evidence/C3_C_CI_REPORT.json
+        /usr/bin/python3 "$u/map1c2b4/compare.py" "$u/map1c3c/C3_C_LOCAL_REPORT.json" evidence/C3_C_CI_REPORT.json | tee evidence/reproduction.txt
+        cp official/construction_seq1.csv evidence/
+        cp official/construction_seq2.csv evidence/
+        sha256sum evidence/C3_C_CI_REPORT.json evidence/construction_seq1.csv evidence/construction_seq2.csv > evidence/SHA256SUMS
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map1c3-C-checkpoint-evidence
+        path: evidence/
+        if-no-files-found: error
+        retention-days: 90
+    name: Reproduce C3-C checkpoint accuracy from exact full-run artifacts
