@@ -13,26 +13,16 @@ import fixture as f
 from r1_replay import start_gate
 import fpv2_replay as d1
 IMU='/livox/imu';LIO='/lio/odom'
-def parse(p,n):
-    rows=[z.split() for z in p.read_text().splitlines()]
-    t=[int(z[0]) for z in rows];vals=[[float(x) for x in z[1:]] for z in rows]
-    assert all(a<b for a,b in zip(t,t[1:])) and all(len(z)==n and all(map(math.isfinite,z)) for z in vals)
-    return t,vals
+from recorded_input import preflight
 def prepare(root,out):
     import rosbag2_py as rb
     from rclpy.serialization import serialize_message
     from sensor_msgs.msg import Imu
     from nav_msgs.msg import Odometry
     fixed=fetch('fixed',root)
-    ck(fixed/'sensor/local.txt',LOCK['local_sha256']);ck(fixed/'sensor/imu.txt',LOCK['imu_tape_sha256'])
-    i,iv=parse(fixed/'sensor/imu.txt',6);l,lv=parse(fixed/'sensor/local.txt',7)
-    assert len(i)==119819 and len(l)==5867
-    assert 8.<np.linalg.norm(np.array(iv[:200])[:,:3],axis=1).mean()<12.
-    receipt=read(fixed/'sensor/live-receipt.json');boot=int(receipt['bootstrap_source_ns']);assert boot in l
-    keep=[k for k,t in enumerate(l) if t+80_000_000<=i[-1]]
-    # Explicit real IMU support, no synthetic tail. Reuse archived historical 50ms LIO delivery.
-    dispatch=[i[bisect.bisect_left(i,l[k]+50_000_000)] for k in keep]
+    i,iv,l,lv,boot,keep,dispatch,numeric=preflight(fixed)
     out.mkdir(parents=True);d=out/'run';d.mkdir()
+    write(out/'numeric-source-preflight.json',numeric)
     def stamp(m,t):m.header.stamp.sec=int(t//10**9);m.header.stamp.nanosec=int(t%10**9)
     data=[]
     for t,z in zip(i,iv):
@@ -40,7 +30,7 @@ def prepare(root,out):
         m.linear_acceleration.x,m.linear_acceleration.y,m.linear_acceleration.z=z[:3]
         m.angular_velocity.x,m.angular_velocity.y,m.angular_velocity.z=z[3:];data.append((t,IMU,serialize_message(m)))
     for k,rec in zip(keep,dispatch):
-        t=l[k];z=lv[k];assert abs(np.linalg.norm(z[3:])-1)<1e-5
+        t=l[k];z=lv[k];assert abs(np.linalg.norm(z[3:])-1)<1e-12
         m=Odometry();stamp(m,t);m.header.frame_id='lio_world';m.child_frame_id='imu'
         m.pose.pose.position.x,m.pose.pose.position.y,m.pose.pose.position.z=z[:3]
         m.pose.pose.orientation.x,m.pose.pose.orientation.y,m.pose.pose.orientation.z,m.pose.pose.orientation.w=z[3:]
@@ -64,7 +54,7 @@ def prepare(root,out):
     (out/'qos.yaml').write_text(yaml.safe_dump({k:dict(history='keep_last',depth=512 if k==IMU else 100,reliability='reliable',durability='volatile') for k in (IMU,LIO)}))
     write(out/'source-provenance.json',dict(imu_sha256=sha(fixed/'sensor/imu.txt'),lio_sha256=sha(fixed/'sensor/local.txt'),
         imu_count=len(i),lio_archived_count=len(l),lio_replayed_count=len(keep),explicit_tail_omitted=[z for z in l if z+80_000_000>i[-1]],
-        bootstrap_ns=boot,lio_delivery_ns=50_000_000,factor_delay_ns=80_000_000,live_frontend=False,normalized_from_recorded_numeric_source=True,raw_cdr_identity_claim=False,query_truth_read=False,map_used=False,gnss_used=False))
+        bootstrap_ns=boot,lio_delivery_ns=50_000_000,factor_delay_ns=80_000_000,live_frontend=False,normalized_from_recorded_numeric_source=True,quaternion_normalization=numeric,raw_cdr_identity_claim=False,query_truth_read=False,map_used=False,gnss_used=False))
 def replay(p):
     import rclpy
     from rclpy.node import Node
@@ -110,7 +100,7 @@ def audit(p):
     # No map pose/evaluator entered this no-map H process. The witness is NOT
     # a runtime certificate for another execution.
     boot=prov['bootstrap_ns']*1e-9;k=int(np.argmin(abs(tr[:,0]-boot)));w=tr[k]
-    write(p/'report.json',dict(stage='Map-1-C2-B3-H',passed=True,gnss_off=True,map_off=True,recorded_lio=True,same_run_live_frontend=False,
+    write(p/'report.json',dict(stage='Map-1-C2-B3-H-R1',passed=True,gnss_off=True,map_off=True,recorded_lio=True,same_run_live_frontend=False,
         imu_callbacks=len(q[IMU]['header_ns']),lio_callbacks=len(lio),lio_factors=len(buf),max_graph_association_s=max(dt),
         hf_samples=len(tr),bootstrap_witness=dict(requested_stamp_ns=prov['bootstrap_ns'],actual_state_stamp_s=float(w[0]),nearest_difference_ms=float(abs(w[0]-boot)*1e3),
         T_world_imu_xyz_xyzw=w[1:].tolist(),requires_same_run_in_process_binding=True),source_binding_qualified=False,formal_accuracy_admission=False,promotion=False))

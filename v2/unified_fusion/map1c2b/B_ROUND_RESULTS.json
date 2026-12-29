@@ -1,0 +1,114 @@
+{
+  "branch_head_tested": "74e6ec25af43016a0657c349a600521547882931",
+  "B1": {
+    "run_id": 52423720094,
+    "job_id": 162165858240,
+    "conclusion": "success",
+    "artifact_id": 18102194222,
+    "archive_sha256": "f6911d42b0fb997fd48502366cd2392fc45878c49ac60b8ad40b313678d8d530",
+    "archive_bytes": 3050,
+    "archive_verified_locally": true,
+    "source_metadata": {
+      "full": {
+        "id": 17550268011,
+        "name": "v2-p09b2r-map-full",
+        "run": 51068330665,
+        "digest": "sha256:988bc3df9b0e565e66cc4151cb6046ac7a9193f7945754bc2abe559171476da9",
+        "bytes": 5576771
+      },
+      "fixed": {
+        "id": 17532603398,
+        "name": "v2-c0c1-qualified-fixture",
+        "run": 51025274549,
+        "digest": "sha256:63ed118f5956e1dc433aeddfe3061e1483c857e32b640d6d1cd6c5872e8bcaf7",
+        "bytes": 4634829
+      },
+      "source": {
+        "id": 17528452348,
+        "name": "v2-p1-07-a2-c0-b3-c1-full-source-attempt-1",
+        "run": 51009202693,
+        "digest": "sha256:1ce9a14b18d3ef8ee5f0b609d05d2d65e703c256ec15de7bf513aa0175aa0720",
+        "bytes": 25655757
+      }
+    },
+    "report": "B1_CI_REPORT.json",
+    "geometry_gate_pass": true,
+    "hf_world_binding_qualified": false
+  },
+  "B2": {
+    "run_id": 52423720094,
+    "job_id": 162165858817,
+    "conclusion": "failure",
+    "failed_step": "download v2-p09b2r-live-query",
+    "failure": "socket hang up at archive API before algorithm execution",
+    "experimental_algorithm_executed_in_CI": false,
+    "partial_artifact_id": 18104381062,
+    "local_only_report": {
+      "stage": "Map-1-C2-B2",
+      "records": 547,
+      "conditional_models": 546,
+      "unobservable": 1,
+      "planar_heldout_before_m": {
+        "n": 546,
+        "min": 0.02519044792035609,
+        "median": 0.036094014577733376,
+        "p95": 0.047181634013168085,
+        "max": 0.1521826865970906,
+        "rms": 0.03820974580593722
+      },
+      "planar_heldout_after_m": {
+        "n": 546,
+        "min": 0.02498043362353584,
+        "median": 0.03544984510087659,
+        "p95": 0.04649825787688973,
+        "max": 0.14593929689487284,
+        "rms": 0.03753479251968404
+      },
+      "split_translation_disagreement_m": {
+        "n": 546,
+        "min": 0.0006811707641329424,
+        "median": 0.00881233186136256,
+        "p95": 0.021956625379617317,
+        "max": 0.038289492934477976,
+        "rms": 0.011706715655261594
+      },
+      "split_rotation_disagreement_deg": {
+        "n": 546,
+        "min": 0.005529216350865907,
+        "median": 0.058635358892406425,
+        "p95": 0.14138677732664642,
+        "max": 0.37774701326551685,
+        "rms": 0.07877589627930243
+      },
+      "disagreement_squared_model_units": {
+        "n": 546,
+        "min": 0.2667017702376181,
+        "median": 6.518913310784326,
+        "p95": 16.034497949967957,
+        "max": 38.992318517001415,
+        "rms": 9.0120216381261
+      },
+      "squared_disagreement_above_12_59": 77,
+      "covariance_qualified": false,
+      "source_approved": false,
+      "fusion_eligible": false,
+      "query_truth_read": false,
+      "promotion": false
+    },
+    "retry": "B2-R1, unchanged cov calculation, locked exact raw archive with retries"
+  },
+  "B3-H": {
+    "run_id": 52423720084,
+    "job_id": 162165858215,
+    "conclusion": "failure",
+    "failure": "baseline.py prepare applied 1e-5 quaternion norm tolerance to historical numeric LIO source qualified at 2e-3",
+    "runtime_identity_before_replay_pass": true,
+    "actual_ROS_H_replay_started": false,
+    "partial_artifact_id": 18102818414,
+    "retry": "B3-H-R1, validate archive and 2e-3 existing source norm contract, normalize to unit before serialization; unchanged estimator",
+    "local_numeric_preflight": "R1_NUMERIC_PREFLIGHT.json"
+  },
+  "approved_for_real_map_fusion": false,
+  "formal_accuracy_admission": false,
+  "promotion": false
+}

@@ -1,0 +1,60 @@
+name: V2 Unified Map-1-C2-B2-R1 · locked source covariance diagnostics
+'on':
+  push:
+    branches: [feature/v2-unified-fusion-baseline]
+    paths: [.github/workflows/v2-unified-map-1-c2-b2-r1.yml]
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  actions: read
+jobs:
+  covariance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y python3-numpy python3-scipy
+      - name: Verify locked source artifact metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p evidence
+          /usr/bin/python3 v2/unified_fusion/map1c2b/source.py metadata full,fixed,query evidence/metadata.json
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51068330665
+          name: v2-p09b2r-map-full
+          path: ${{ runner.temp }}/map1c2b/full
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51025274549
+          name: v2-c0c1-qualified-fixture
+          path: ${{ runner.temp }}/map1c2b/fixed
+      - name: Retry exact query archive retrieval with bounded network retries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eo pipefail
+          root="$RUNNER_TEMP/map1c2b"
+          mkdir -p "$root"
+          curl --silent --show-error --fail --location --retry 4 --retry-all-errors --retry-delay 5 --retry-max-time 300 --connect-timeout 20 --max-time 120 \
+            -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/17550717075/zip" -o "$root/query.zip.part"
+          test "$(stat -c %s "$root/query.zip.part")" = 20202854
+          echo "c85967baa453a8376ecdb36caccb2d4fa52808cdd1bd31e1e7efc97ddbb84e18  $root/query.zip.part" | sha256sum -c -
+          mv "$root/query.zip.part" "$root/query.zip"
+      - name: Run unchanged B2 experiment on verified inputs
+        run: /usr/bin/python3 v2/unified_fusion/map1c2b/source.py cov "$RUNNER_TEMP/map1c2b" evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: map1c2-B2-R1-cov
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
