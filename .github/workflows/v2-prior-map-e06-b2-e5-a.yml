@@ -1,0 +1,63 @@
+name: V2 Prior Map E06 B2 E5 A full sequence catalog
+run-name: V2 Prior Map · E06-B2-E5-A full D03 and D04 source catalog qualification
+on:
+  push:
+    branches: [experiment/v2-prior-map-benchmark]
+    paths: ['v2/prior_map_benchmark/e06-b2-e5-a-request.json']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  catalog:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      matrix:
+        dataset: [D03, D04]
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52186048676
+          name: pm-e05-global-consumer-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/consumer
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52207020837
+          name: pm-e06-b1-evaluator-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/clip
+      - name: Complete frozen source catalog and isolated full reference
+        run: |
+          set -eo pipefail
+          sudo apt-get -qq -o Acquire::Retries=2 update
+          sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy
+          /usr/bin/python3 v2/prior_map_benchmark/test_e06_b2e5a_catalog.py
+          /usr/bin/python3 -u v2/prior_map_benchmark/e06_b2e5a_prepare.py ${{ matrix.dataset }} "$RUNNER_TEMP/consumer" "$RUNNER_TEMP/clip" "$RUNNER_TEMP/full"
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: pm-e06-b2-e5-a-catalog-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/full/catalog
+          retention-days: 21
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: pm-e06-b2-e5-a-evaluator-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/full/evaluator
+          retention-days: 21
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e06-b2-e5-a-receipt-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/full/receipt
+          retention-days: 21
