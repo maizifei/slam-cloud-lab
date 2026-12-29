@@ -42,3 +42,28 @@ accuracy benchmark. H-R1 is downloaded only after runtime exits for
 audit. B4 independent truth evaluation and joint GNSS+map remain blocked
 until evidence review. R4, frozen 17-sequence baseline, production config,
 and HF shared core are untouched.
+
+## B3-M-R1 retry: shared CDR, not a weaker input gate
+
+Original run 52430924778 built successfully; three replay jobs failed
+before starting because the historical H-R1 LIO per-topic CDR hash differs
+from all three newly generated bags, despite identical source numeric
+hashes, timestamps, source provenance, HF core/config and IMU CDR.
+The three new LIO hashes were equal. Prior H raw bag was excluded from
+artifacts; exact byte-level explanation cannot be established. See
+B3_M_FAILURE_RECEIPT.json for verified archives and hashes.
+
+R1 restores the existing candidate archive 18107685478 (exact metadata,
+extracted tree, SHA256SUMS and runtime identity); no new C++ or runtime
+build. The common job reconstructs **one physical bag** from the same
+locked numeric inputs, checks every decoded ROS message (all fields,
+header and delivery stamps) against independently populated expected
+messages, and archives bag, exact CDR fingerprints and file hashes.
+Each arm restores and verifies that exact shared bag. Map arms merge only
+the two explicit map topics; IMU/LIO CDR and delivery stamps are verified
+again before/after replay. The historical H-R1 comparison is a regression
+check on the same numeric source, not a cross-run raw CDR identity claim.
+The primary mechanism effect comparison uses same-round H2, not historical
+H-R1. All original graph, anchor, innovation and covariance checks remain;
+same-round pre-map consistency and material-effect checks are applied
+after all three arms. No independent accuracy claim or production promotion.

@@ -1,0 +1,228 @@
+name: V2 Unified Map-1-C2-B3-M-R1 · shared sensor CDR and paired graph replay
+'on':
+  push:
+    branches:
+    - feature/v2-unified-fusion-baseline
+    paths:
+    - .github/workflows/v2-unified-map-1-c2-b3-m-r1.yml
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  actions: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  CMAKE_BUILD_PARALLEL_LEVEL: '2'
+  MAKEFLAGS: -j2
+jobs:
+  shared:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb
+    defaults:
+      run:
+        shell: bash
+    env:
+      ROS_DOMAIN_ID: '63'
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+    name: Prepare one source-verified shared sensor bag
+    timeout-minutes: 20
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        path: benchmark-control
+        persist-credentials: false
+    - name: Install signed package dependencies
+      run: |
+        set -eo pipefail
+        mkdir -p evidence
+        apt-get update
+        apt-get install -y --no-install-recommends build-essential pkg-config binutils cmake git libeigen3-dev libboost-all-dev libtbb-dev libpcl-dev libgoogle-glog-dev libgflags-dev libyaml-cpp-dev python3-colcon-common-extensions python3-numpy python3-scipy python3-yaml curl zstd ros-jazzy-pcl-conversions ros-jazzy-tf2-eigen ros-jazzy-urdf ros-jazzy-kdl-parser ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-rosidl-default-generators ros-jazzy-visualization-msgs ros-jazzy-rosbag2-transport ros-jazzy-ros2bag ros-jazzy-rclpy ros-jazzy-rosbag2-py
+    - name: Coherent Jazzy ABI and native timer smoke
+      run: |
+        set -eo pipefail
+        here="$(pwd)"
+        (cd benchmark-control && bash v2/map/p09b2r/ros_coherent.sh "$here/evidence/ros-abi")
+    - name: Verify exact Construction sensor source metadata
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: python3 benchmark-control/v2/unified_fusion/map1c2b/source.py metadata fixed evidence/source-metadata.json
+    - uses: actions/download-artifact@v4
+      with:
+        github-token: ${{ github.token }}
+        run-id: 51025274549
+        name: v2-c0c1-qualified-fixture
+        path: historical/fixed
+    - name: Reconstruct once and verify every decoded sensor message against exact numeric source
+      run: |
+        set -eo pipefail
+        source /opt/ros/jazzy/setup.bash
+        python3 benchmark-control/v2/unified_fusion/map1c2m/replay.py common historical evidence/common
+        cat evidence/common/shared_receipt.json
+    - uses: actions/upload-artifact@v4
+      with:
+        name: map1c2-B3-M-R1-shared-sensors
+        path: evidence/common/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map1c2-B3-M-R1-prep-evidence
+        path: |-
+          evidence/
+          !evidence/common/bag/**
+        retention-days: 90
+        if-no-files-found: error
+  paired:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb
+    defaults:
+      run:
+        shell: bash
+    env:
+      ROS_DOMAIN_ID: '63'
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+    name: B3-M-R1 paired ${{ matrix.arm }}
+    needs: shared
+    strategy:
+      fail-fast: false
+      matrix:
+        arm:
+        - H2
+        - M025
+        - M050
+    timeout-minutes: 35
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        path: benchmark-control
+        persist-credentials: false
+    - name: Install signed package dependencies
+      run: |
+        set -eo pipefail
+        mkdir -p evidence
+        apt-get update
+        apt-get install -y --no-install-recommends build-essential pkg-config binutils cmake git libeigen3-dev libboost-all-dev libtbb-dev libpcl-dev libgoogle-glog-dev libgflags-dev libyaml-cpp-dev python3-colcon-common-extensions python3-numpy python3-scipy python3-yaml curl zstd ros-jazzy-pcl-conversions ros-jazzy-tf2-eigen ros-jazzy-urdf ros-jazzy-kdl-parser ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-rosidl-default-generators ros-jazzy-visualization-msgs ros-jazzy-rosbag2-transport ros-jazzy-ros2bag ros-jazzy-rclpy ros-jazzy-rosbag2-py
+    - name: Coherent Jazzy ABI and native timer smoke
+      run: |
+        set -eo pipefail
+        here="$(pwd)"
+        (cd benchmark-control && bash v2/map/p09b2r/ros_coherent.sh "$here/evidence/ros-abi")
+    - name: Verify already-built candidate artifact metadata
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: python3 benchmark-control/v2/unified_fusion/p3ar1/receipt.py metadata benchmark-control/v2/unified_fusion/map1c2m/R1_RUNTIME_LOCK.json evidence/candidate-metadata.json
+    - uses: actions/download-artifact@v4
+      with:
+        github-token: ${{ github.token }}
+        run-id: 52430924778
+        name: map1c2-B3-M-candidate-runtime
+        path: candidate
+    - name: Verify and restore single candidate executable
+      run: |2
+
+        set -eo pipefail
+        u=benchmark-control/v2/unified_fusion
+        python3 "$u/p3ar1/receipt.py" tree "$u/map1c2m/R1_RUNTIME_LOCK.json" runtime candidate
+        (cd candidate && sha256sum -c SHA256SUMS)
+        cmp candidate/map1c2m-source-delta.json "$u/map1c2m/LOCAL_DELTA.json"
+        tar -C / -I zstd -xf candidate/native.tar.zst
+        ldconfig
+        tar -I zstd -xf candidate/runtime.tar.zst
+        source /opt/ros/jazzy/setup.bash
+        source ws/install/setup.bash
+        source v2_unified_overlay/install/local_setup.bash
+        python3 "$u/p2b/binary_receipt.py" evidence/runtime-before
+        python3 "$u/p2b/verify_runtime_identity.py" evidence/runtime-before/runtime-binaries.json candidate/runtime-binaries.json
+        ros2 run rtk_hf_adapter rtk_hf_estimator --self-test | tee evidence/adapter-self-test.txt
+    - name: Verify exact Construction sensor source metadata
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: python3 benchmark-control/v2/unified_fusion/map1c2b/source.py metadata fixed evidence/source-metadata.json
+    - uses: actions/download-artifact@v4
+      with:
+        github-token: ${{ github.token }}
+        run-id: 51025274549
+        name: v2-c0c1-qualified-fixture
+        path: historical/fixed
+    - uses: actions/download-artifact@v4
+      with:
+        name: map1c2-B3-M-R1-shared-sensors
+        path: shared
+    - name: Verify common CDR and merge only archived map topics
+      env:
+        ARM: ${{ matrix.arm }}
+      run: |2
+
+        set -eo pipefail
+        source /opt/ros/jazzy/setup.bash
+        source ws/install/setup.bash
+        source v2_unified_overlay/install/local_setup.bash
+        python3 benchmark-control/v2/unified_fusion/map1c2m/replay.py prepare historical evidence/arm "$ARM" shared
+        rm -rf historical
+    - name: Full 1x recorded ROS2/HF replay
+      run: |2
+
+        set -eo pipefail
+        source /opt/ros/jazzy/setup.bash
+        source ws/install/setup.bash
+        source v2_unified_overlay/install/local_setup.bash
+        u=benchmark-control/v2/unified_fusion
+        python3 "$u/map1c2m/replay.py" replay evidence/arm
+        python3 "$u/p2b/binary_receipt.py" evidence/runtime-after
+        python3 "$u/p2b/verify_runtime_identity.py" evidence/runtime-after/runtime-binaries.json candidate/runtime-binaries.json
+    - uses: actions/download-artifact@v4
+      with:
+        github-token: ${{ github.token }}
+        run-id: 52424794808
+        name: map1c2-B3-H-R1-evidence
+        path: prior
+    - name: Audit exact graph entries and same-run binding; compare without trajectory alignment
+      run: |2
+
+        set -eo pipefail
+        source /opt/ros/jazzy/setup.bash
+        source ws/install/setup.bash
+        source v2_unified_overlay/install/local_setup.bash
+        python3 benchmark-control/v2/unified_fusion/map1c2m/replay.py audit evidence/arm prior/H
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map1c2-B3-M-R1-${{ matrix.arm }}-evidence
+        path: |-
+          evidence/
+          !evidence/arm/bag/**
+          !evidence/arm/merged/**
+        if-no-files-found: error
+        retention-days: 90
+  compare:
+    name: Compare H2 and both map arms on identical CDR
+    runs-on: ubuntu-24.04
+    needs: paired
+    timeout-minutes: 10
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - run: sudo apt-get update && sudo apt-get install -y python3-numpy
+    - uses: actions/download-artifact@v4
+      with:
+        name: map1c2-B3-M-R1-H2-evidence
+        path: paired/H2
+    - uses: actions/download-artifact@v4
+      with:
+        name: map1c2-B3-M-R1-M025-evidence
+        path: paired/M025
+    - uses: actions/download-artifact@v4
+      with:
+        name: map1c2-B3-M-R1-M050-evidence
+        path: paired/M050
+    - name: Audit exact raw IMU/LIO identity and map effect against H2
+      run: /usr/bin/python3 v2/unified_fusion/map1c2m/pair_audit.py paired evidence/paired-report.json
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map1c2-B3-M-R1-paired-report
+        path: evidence/
+        if-no-files-found: warn
+        retention-days: 90
