@@ -1,0 +1,134 @@
+{
+  "stage": "Map-1-C1-R1",
+  "run_id": 52416429010,
+  "verified_runtime": {
+    "artifact": {
+      "run_id": 52416429010,
+      "head_sha": "8d8ace518255a470642bee76eb50a5f6a52eae1c",
+      "expired": false,
+      "id": 18100218124,
+      "name": "map1c1-candidate-runtime",
+      "digest": "sha256:866a5bdc0abb4fb3018ad30bc2b91cf595ee96b6fc50f54395fa19db01849046",
+      "size_in_bytes": 10773261
+    },
+    "tree": {
+      "tree_sha256": "d46569261638f59afc67a6e70b1c864453b9802c41ec69519654b878629ba75d",
+      "file_count": 14,
+      "uncompressed_bytes": 10771461
+    }
+  },
+  "verified_evidence": {
+    "artifact": {
+      "run_id": 52416429010,
+      "head_sha": "8d8ace518255a470642bee76eb50a5f6a52eae1c",
+      "expired": false,
+      "id": 18101102276,
+      "name": "map1c1-build-and-graph-evidence",
+      "digest": "sha256:005372a4fc77d25dc47d8288f4105222b55848b7296c4abf3ae25e524ee095ea",
+      "size_in_bytes": 4068897
+    },
+    "tree": {
+      "tree_sha256": "a289ebd4925dca179cf5d964246cc1431c953d3837c4b3e472e5d81ecc946365",
+      "file_count": 112,
+      "uncompressed_bytes": 18176714
+    }
+  },
+  "exact_summary_member_sha256": "548589c66861f3032ddf1501b44911630934b8b32acd65217396e14ca7867620",
+  "summary": {
+    "passed": true,
+    "fixture_only": true,
+    "live_map_factor": true,
+    "real_map_accuracy": false,
+    "gnss_off": true,
+    "source_registration_qualified": false,
+    "promotion": false,
+    "arms": {
+      "disabled": {
+        "summary": {
+          "lio_received": 889,
+          "lio_submitted": 886,
+          "gnss_submitted": 0,
+          "global_samples": 0,
+          "heading_locked": false,
+          "gnss_seen": 0,
+          "gnss_rejected": 0,
+          "gnss_waiting": 0,
+          "gnss_admitted": 0,
+          "gnss_matched": 0,
+          "strict_rejected": 0,
+          "gnss_nonmonotonic": 0,
+          "gnss_queue_drop": 0,
+          "gnss_pending_at_shutdown": 0,
+          "lio_pending_at_shutdown": 0,
+          "standalone_first_graph_state_t": 1772092980.1173086,
+          "standalone_lio_pregraph_rejected": 1,
+          "standalone_factor_candidates": 0,
+          "standalone_sigma_rejected": 0
+        },
+        "factors": {
+          "LioAbsolute": 886,
+          "MapAbsolute": 0
+        },
+        "max_association_s": {
+          "LioAbsolute": 0.010210514
+        }
+      },
+      "fixture": {
+        "summary": {
+          "lio_received": 889,
+          "lio_submitted": 886,
+          "gnss_submitted": 0,
+          "global_samples": 0,
+          "heading_locked": false,
+          "gnss_seen": 0,
+          "gnss_rejected": 0,
+          "gnss_waiting": 0,
+          "gnss_admitted": 0,
+          "gnss_matched": 0,
+          "strict_rejected": 0,
+          "gnss_nonmonotonic": 0,
+          "gnss_queue_drop": 0,
+          "gnss_pending_at_shutdown": 0,
+          "lio_pending_at_shutdown": 0,
+          "standalone_first_graph_state_t": 1772092980.1115823,
+          "standalone_lio_pregraph_rejected": 1,
+          "standalone_factor_candidates": 0,
+          "standalone_sigma_rejected": 0,
+          "map_seen": 51,
+          "map_submitted": 47,
+          "map_rejected": 4,
+          "map_pending": 0
+        },
+        "factors": {
+          "LioAbsolute": 886,
+          "MapAbsolute": 47
+        },
+        "max_association_s": {
+          "LioAbsolute": 0.010210514,
+          "MapAbsolute": 0.015893936
+        }
+      }
+    },
+    "max_controlled_trajectory_difference_m": 0.27143095157122127
+  },
+  "identity": {
+    "parent_artifact": 18045810818,
+    "changed_only": "rtk_hf_estimator",
+    "unchanged_linked_objects": 147,
+    "executables": {
+      "rtk_hf_estimator": "c6d52961bb1e7ab8bba243dcb847c6cf4395c3a6bc0cf63415195db618ad4321",
+      "super_lio_node": "e62212f890ad40ff5cf4f7fb11211a3c681f78095cd5d57eb69878f2ad1fba3e"
+    },
+    "live_map": true,
+    "fixture_only": true,
+    "promotion": false
+  },
+  "negative_configs": {
+    "fixture_missing": true,
+    "gnss_and_fixture": true,
+    "fixture_without_map": true
+  },
+  "source_admission": false,
+  "real_map_accuracy": false,
+  "promotion": false
+}

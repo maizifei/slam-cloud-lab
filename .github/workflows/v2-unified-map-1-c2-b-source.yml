@@ -1,0 +1,72 @@
+name: V2 Unified Map-1-C2-B1/B2 · independent map registration and uncertainty diagnostics
+'on':
+  push:
+    branches: [feature/v2-unified-fusion-baseline]
+    paths: [.github/workflows/v2-unified-map-1-c2-b-source.yml]
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source:
+    name: Map-1-C2 ${{ matrix.stage }} ${{ matrix.mode }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - stage: B1
+            mode: anchor
+            names: full,fixed,source
+          - stage: B2
+            mode: cov
+            names: full,fixed,query
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y python3-numpy python3-scipy
+      - name: Verify locked source artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p evidence
+          /usr/bin/python3 v2/unified_fusion/map1c2b/source.py metadata ${{ matrix.names }} evidence/metadata.json
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51068330665
+          name: v2-p09b2r-map-full
+          path: ${{ runner.temp }}/map1c2b/full
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51025274549
+          name: v2-c0c1-qualified-fixture
+          path: ${{ runner.temp }}/map1c2b/fixed
+      - uses: actions/download-artifact@v4
+        if: matrix.mode == 'anchor'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51009202693
+          name: v2-p1-07-a2-c0-b3-c1-full-source-attempt-1
+          path: ${{ runner.temp }}/map1c2b/source
+      - uses: actions/download-artifact@v4
+        if: matrix.mode == 'cov'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51068330665
+          name: v2-p09b2r-live-query
+          path: ${{ runner.temp }}/map1c2b/query
+      - name: Independent startup geometry or conditional covariance experiment
+        run: /usr/bin/python3 v2/unified_fusion/map1c2b/source.py ${{ matrix.mode }} "$RUNNER_TEMP/map1c2b" evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: map1c2-${{ matrix.stage }}-${{ matrix.mode }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
