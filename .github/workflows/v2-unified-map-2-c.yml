@@ -1,0 +1,301 @@
+name: V2 Unified Map-2 · B1/B2-R1 recovery + C1 parallel geometry qualification
+'on':
+  push:
+    branches:
+    - feature/v2-unified-fusion-baseline
+    paths:
+    - .github/workflows/v2-unified-map-2-c.yml
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  actions: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+jobs:
+  recovery:
+    name: Map-2-B1-R1/B2-R1 · recovered pairing and independent 16 controls
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Install numerical evaluator only
+      run: sudo apt-get update && sudo apt-get install -y python3-numpy python3-scipy python3-yaml curl
+    - name: Verify exact immutable source artifact metadata
+      run: |-
+        mkdir -p evidence restore/paired official
+        /usr/bin/python3 v2/unified_fusion/p3ar1/receipt.py metadata v2/unified_fusion/map2c/ARTIFACT_LOCK.json evidence/artifact-metadata.json
+        /usr/bin/python3 v2/unified_fusion/map1c2b/source.py metadata fixed evidence/source-metadata.json
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map2-B1-H-evidence
+        path: restore/H
+        run-id: 52500694524
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map2-B1-M-recorded-evidence
+        path: restore/M-recorded
+        run-id: 52500694524
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map2-B1-M-live-1-evidence
+        path: restore/M-live-1
+        run-id: 52500694524
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map2-B1-M-live-2-evidence
+        path: restore/M-live-2
+        run-id: 52500694524
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map1c3-C-checkpoint-evidence
+        path: official
+        run-id: 52471936399
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: v2-c0c1-qualified-fixture
+        path: restore/fixed
+        run-id: 51025274549
+        github-token: ${{ github.token }}
+    - name: Verify every extracted member and recover raw world comparisons
+      run: |-
+        set -euo pipefail
+        for k in H M-recorded M-live-1 M-live-2; do /usr/bin/python3 v2/unified_fusion/p3ar1/receipt.py tree v2/unified_fusion/map2c/ARTIFACT_LOCK.json "$k" "restore/$k"; done
+        /usr/bin/python3 v2/unified_fusion/p3ar1/receipt.py tree v2/unified_fusion/map2c/ARTIFACT_LOCK.json official official
+        /usr/bin/python3 v2/unified_fusion/map2c/recover.py restore restore/paired/paired-report.json
+        cp restore/paired/paired-report.json evidence/paired-report.json
+    - name: Independent evaluator-only score using unchanged frozen calibration and source controls
+      run: |-
+        set -euo pipefail
+        /usr/bin/python3 v2/unified_fusion/map2b/score.py restore official evidence/B2-report.json
+        cp official/construction_seq1.csv evidence/
+        cp official/construction_seq2.csv evidence/
+        sha256sum evidence/paired-report.json evidence/B2-report.json evidence/construction_seq1.csv evidence/construction_seq2.csv > evidence/SHA256SUMS
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map2-B1-B2-R1-evidence
+        path: evidence/
+        if-no-files-found: error
+        retention-days: 90
+        compression-level: 3
+  diagnostic:
+    name: Map-2-C1-A · geometry rejection decomposition
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Install numerical evaluator only
+      run: sudo apt-get update && sudo apt-get install -y python3-numpy python3-scipy python3-yaml curl
+    - name: Verify immutable map, query and runtime evidence metadata
+      run: |-
+        mkdir -p evidence
+        /usr/bin/python3 v2/unified_fusion/p3ar1/receipt.py metadata v2/unified_fusion/map2c/ARTIFACT_LOCK.json evidence/artifact-metadata.json
+        /usr/bin/python3 v2/unified_fusion/map1c2b/source.py metadata full,query,fixed evidence/source-metadata.json
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: v2-p09b2r-map-full
+        path: assets/full
+        run-id: 51068330665
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: v2-p09b2r-live-query
+        path: assets/query
+        run-id: 51068330665
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: v2-c0c1-qualified-fixture
+        path: assets/fixed
+        run-id: 51025274549
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map2-B1-M-live-1-evidence
+        path: runtime
+        run-id: 52500694524
+        github-token: ${{ github.token }}
+    - name: Read only source scan and exact causal LIO seeds; no HF or survey reference
+      run: |-
+        set -euo pipefail
+        /usr/bin/python3 v2/unified_fusion/p3ar1/receipt.py tree v2/unified_fusion/map2c/ARTIFACT_LOCK.json M-live-1 runtime
+        /usr/bin/python3 v2/unified_fusion/map2c/geometry.py "diagnostic" assets runtime/arm evidence "0"
+        sha256sum evidence/report.json evidence/rows.json > evidence/SHA256SUMS
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map2-C1-A-geometry
+        path: evidence/
+        if-no-files-found: error
+        retention-days: 90
+        compression-level: 3
+  shadow:
+    name: Map-2-C1-B · ${{ matrix.label }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+        - label: B robust point-to-point shadow · part 1
+          mode: shadow
+          shard: 0
+          artifact: map2-C1-B-shadow-0
+        - label: B robust point-to-point shadow · part 2
+          mode: shadow
+          shard: 1
+          artifact: map2-C1-B-shadow-1
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Install numerical evaluator only
+      run: sudo apt-get update && sudo apt-get install -y python3-numpy python3-scipy python3-yaml curl
+    - name: Verify immutable map, query and runtime evidence metadata
+      run: |-
+        mkdir -p evidence
+        /usr/bin/python3 v2/unified_fusion/p3ar1/receipt.py metadata v2/unified_fusion/map2c/ARTIFACT_LOCK.json evidence/artifact-metadata.json
+        /usr/bin/python3 v2/unified_fusion/map1c2b/source.py metadata full,query,fixed evidence/source-metadata.json
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: v2-p09b2r-map-full
+        path: assets/full
+        run-id: 51068330665
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: v2-p09b2r-live-query
+        path: assets/query
+        run-id: 51068330665
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: v2-c0c1-qualified-fixture
+        path: assets/fixed
+        run-id: 51025274549
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map2-B1-M-live-1-evidence
+        path: runtime
+        run-id: 52500694524
+        github-token: ${{ github.token }}
+    - name: Read only source scan and exact causal LIO seeds; no HF or survey reference
+      run: |-
+        set -euo pipefail
+        /usr/bin/python3 v2/unified_fusion/p3ar1/receipt.py tree v2/unified_fusion/map2c/ARTIFACT_LOCK.json M-live-1 runtime
+        /usr/bin/python3 v2/unified_fusion/map2c/geometry.py "${{ matrix.mode }}" assets runtime/arm evidence "${{ matrix.shard }}"
+        sha256sum evidence/report.json evidence/rows.json > evidence/SHA256SUMS
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: ${{ matrix.artifact }}
+        path: evidence/
+        if-no-files-found: error
+        retention-days: 90
+        compression-level: 3
+  shadow_merge:
+    name: Map-2-C1 · aggregate both shadow chunks
+    needs: shadow
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Install numerical evaluator only
+      run: sudo apt-get update && sudo apt-get install -y python3-numpy python3-scipy python3-yaml curl
+    - uses: actions/download-artifact@v4
+      with:
+        name: map2-C1-B-shadow-0
+        path: parts/0
+    - uses: actions/download-artifact@v4
+      with:
+        name: map2-C1-B-shadow-1
+        path: parts/1
+    - name: Verify complete 562 source epochs and aggregate shadow evidence
+      run: |-
+        set -euo pipefail
+        for i in 0 1; do (cd "parts/$i" && sed 's@ evidence/@ @g' SHA256SUMS | sha256sum -c); done
+        /usr/bin/python3 v2/unified_fusion/map2c/geometry.py merge parts evidence
+        sha256sum evidence/report.json evidence/rows.json > evidence/SHA256SUMS
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map2-C1-B-shadow-complete
+        path: evidence/
+        if-no-files-found: error
+        retention-days: 90
+        compression-level: 3
+  normal_scale:
+    name: Map-2-C1-C · fixed geometry gates and map PCA scale sensitivity
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Install numerical evaluator only
+      run: sudo apt-get update && sudo apt-get install -y python3-numpy python3-scipy python3-yaml curl
+    - name: Verify immutable map, query and runtime evidence metadata
+      run: |-
+        mkdir -p evidence
+        /usr/bin/python3 v2/unified_fusion/p3ar1/receipt.py metadata v2/unified_fusion/map2c/ARTIFACT_LOCK.json evidence/artifact-metadata.json
+        /usr/bin/python3 v2/unified_fusion/map1c2b/source.py metadata full,query,fixed evidence/source-metadata.json
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: v2-p09b2r-map-full
+        path: assets/full
+        run-id: 51068330665
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: v2-p09b2r-live-query
+        path: assets/query
+        run-id: 51068330665
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: v2-c0c1-qualified-fixture
+        path: assets/fixed
+        run-id: 51025274549
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map2-B1-M-live-1-evidence
+        path: runtime
+        run-id: 52500694524
+        github-token: ${{ github.token }}
+    - name: Compare predeclared map normal neighborhoods without changing acceptance thresholds
+      run: |-
+        set -euo pipefail
+        /usr/bin/python3 v2/unified_fusion/p3ar1/receipt.py tree v2/unified_fusion/map2c/ARTIFACT_LOCK.json M-live-1 runtime
+        /usr/bin/python3 v2/unified_fusion/map2c/normal.py assets runtime/arm evidence
+        sha256sum evidence/report.json evidence/rows.json > evidence/SHA256SUMS
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map2-C1-C-normal-scale
+        path: evidence/
+        if-no-files-found: error
+        retention-days: 90
+        compression-level: 3
