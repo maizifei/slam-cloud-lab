@@ -40,7 +40,9 @@ def mola_resources(p):
         wall_s=field(r'Elapsed \(wall clock\) time \(h:mm:ss or m:ss\): (\S+)',elapsed),
         rss_hwm_kib=field(r'Maximum resident set size \(kbytes\): (\d+)',int))
 
-def main(method,ev,root,cov,out):
+def main(method,ev,root,cov,out,profiles=None):
+    profiles=tuple(PROFILES if profiles is None else profiles)
+    assert profiles and profiles[0]=='FULL' and len(profiles)==len(set(profiles)) and set(profiles)<=set(PROFILES)
     assert method in ('S4','S5')
     locks=map_locks()[method];assert sha(ROOT/'baseline-input-locks.json')=='b02cd606c54e86bf21435bfe639e5ef415bd77fa7c340efb769d43f4717cdb48'
     baseline=read(ROOT/'baseline-input-locks.json')
@@ -53,7 +55,7 @@ def main(method,ev,root,cov,out):
     assert len(epochs)==432 and seed in refs
     cr,cv=coverage_index(cov,mh,epochs,seed);assert cr['source_seed_sha256']==m['seed_sha256'] and cr['reference_sha256']==m['reference_sha256']
     err={};results={};paired={}
-    for profile in PROFILES:
+    for profile in profiles:
         p=root/profile;r=read(p/'receipt.json');s=read(p/'source-seed.json');z=read(p/'seed-intervention.json');v=read(p/'map-variant.json');lock=locks[profile]
         assert r['stage']==STAGE+'-'+method and r['dataset']=='D04' and r['native_map_lock_sha256']==LOCK_SHA
         assert r['reference_access'] is False and not r['formal_accuracy'] and not r['promotion'] and r['map_unchanged']
@@ -128,15 +130,15 @@ def main(method,ev,root,cov,out):
             support_bins={mode:strata(e,epochs,cv[mode][profile]) for mode in cv},diagnostics=dict(receipt_sha256=sha(p/'receipt.json'),
             native_complete=r['complete'],returncode=r['returncode'],unmatched=unmatched,duplicate=duplicate,invalid=invalid,
             native_state_counts=dict(Counter(state.values())),**resources))
-    for p in PROFILES[1:]:
+    for p in profiles[1:]:
         common=sorted(set(err['FULL'])&set(err[p]));paired[p]=dict(common=len(common),full=summarize(err['FULL'],common),subset=summarize(err[p],common))
-    result=dict(stage=STAGE,dataset='D04',method=method,expected=len(epochs),profiles=list(PROFILES),results=results,full_common=paired,
+    result=dict(stage=STAGE,dataset='D04',method=method,expected=len(epochs),profiles=list(profiles),results=results,full_common=paired,
         fixed_input_lock=baseline[method],native_map_lock_sha256=LOCK_SHA,coverage_receipt_sha256=sha(cov/'result.json'),coverage_csv_sha256=cr['per_scan_coverage_sha256'],
         formal_accuracy=False,promotion=False,rank_allowed=False,qualification='single D04 clip; native offline CPU tracks; only prior map varied; all prior inputs/config/seed verified; missing/LOST non-success retained; resources diagnostic not comparable online')
     out.mkdir(parents=True,exist_ok=True);(out/'result.json').write_text(json.dumps(result,indent=2,allow_nan=False)+'\n')
     with (out/'per-epoch.csv').open('w') as f:
         w=csv.DictWriter(f,fieldnames=['profile','stamp_ns','header_support_050','point_time_support_050','class','xyz_m','xy_m','z_m','angle_deg','header_gap_ns','native_state']);w.writeheader()
-        for p in PROFILES:
+        for p in profiles:
             for t in epochs:w.writerow(dict(profile=p,stamp_ns=t,header_support_050=cv['HEADER_RIGID'][p][t],point_time_support_050=cv['POINT_TIME_INTERPOLATED'][p][t],**err[p].get(t,{'class':'missing'})))
     print(method,{p:[x['metrics']['matched'],x['metrics']['correct'],x['metrics']['danger'],x['diagnostics']['returncode']] for p,x in results.items()})
 

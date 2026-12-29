@@ -31,7 +31,9 @@ def strata(e,epochs,coverage):
     assert sum(x['expected'] for x in bins.values())==len(epochs)
     return bins
 
-def main(ev,root,cov,out):
+def main(ev,root,cov,out,profiles=None):
+    profiles=tuple(PROFILES if profiles is None else profiles)
+    assert profiles and profiles[0]=='FULL' and len(profiles)==len(set(profiles)) and set(profiles)<=set(PROFILES)
     m=read(ev/'manifest.json');mh=sha(ev/'manifest.json')
     assert m['dataset']=='D04' and sha(ev/'reference.csv')==m['reference_sha256'] and sha(ev/'clouds.csv')==m['clouds_sha256']
     refs={int(x['stamp_ns']):np.array([float(x[k]) for k in ('x','y','z','qx','qy','qz','qw')]) for x in rows(ev/'reference.csv')}
@@ -41,7 +43,7 @@ def main(ev,root,cov,out):
     assert len(epochs)==432 and seed in refs
     cr,cv=coverage_index(cov,mh,epochs,seed);assert cr['source_seed_sha256']==m['seed_sha256'] and cr['reference_sha256']==m['reference_sha256']
     fixed=None;raw_lock=None;err={};results={};paired={}
-    for profile in PROFILES:
+    for profile in profiles:
         p=root/profile;r=read(p/'receipt.json');s=read(p/'source-seed.json');z=read(p/'seed-intervention.json');v=read(p/'map-variant.json')
         assert r['stage']==STAGE+'-S1' and r['dataset']=='D04' and r['method']=='NDT_OMP'
         assert r['reference_runtime_access'] is False and not r['formal_accuracy'] and not r['promotion'] and r['map_unchanged']
@@ -83,16 +85,16 @@ def main(ev,root,cov,out):
         err[profile]=e;results[profile]=dict(map_variant=v,metrics=summarize(e,epochs),initial_capture=stable(e,epochs,seed),
             support_bins={mode:strata(e,epochs,cv[mode][profile]) for mode in cv},
             diagnostics=dict(receipt_sha256=sha(p/'receipt.json'),unmatched=unmatched,duplicate=duplicate,invalid=invalid,rss_hwm_kib=r.get('rss_hwm_kib'),cpu_ticks=r.get('cpu_ticks'),clock_ticks_per_sec=r.get('clock_ticks_per_sec'),wall_s=r.get('playback_wall_s'),reinit_true_events=r.get('reinit_true_events'),native_odom_seed_attempts=r.get('native_odom_seed_attempts')))
-    for p in PROFILES[1:]:
+    for p in profiles[1:]:
         common=sorted(set(err['FULL'])&set(err[p]))
         paired[p]=dict(common=len(common),full=summarize(err['FULL'],common),subset=summarize(err[p],common))
-    result=dict(stage=STAGE,dataset='D04',method='S1',expected=len(epochs),profiles=list(PROFILES),results=results,full_common=paired,fixed_input_lock=fixed,raw_input_lock=raw_lock,
+    result=dict(stage=STAGE,dataset='D04',method='S1',expected=len(epochs),profiles=list(profiles),results=results,full_common=paired,fixed_input_lock=fixed,raw_input_lock=raw_lock,
         coverage_receipt_sha256=sha(cov/'result.json'),coverage_csv_sha256=cr['per_scan_coverage_sha256'],formal_accuracy=False,promotion=False,rank_allowed=False,
         qualification='single clip, exact seed, unmodified sensor streams and causal frozen LIO, distinct immutable map geometry only; nearest-point support reference-conditioned, never runtime; diagnostic resources not formal performance')
     out.mkdir(parents=True,exist_ok=True);(out/'result.json').write_text(json.dumps(result,indent=2,allow_nan=False)+'\n')
     with (out/'per-epoch.csv').open('w') as f:
         w=csv.DictWriter(f,fieldnames=['profile','stamp_ns','header_support_050','point_time_support_050','class','xyz_m','xy_m','z_m','angle_deg','send_to_output_ms']);w.writeheader()
-        for p in PROFILES:
+        for p in profiles:
             for t in epochs:w.writerow(dict(profile=p,stamp_ns=t,header_support_050=cv['HEADER_RIGID'][p][t],point_time_support_050=cv['POINT_TIME_INTERPOLATED'][p][t],**err[p].get(t,{'class':'missing'})))
     print({p:[r['metrics']['matched'],r['metrics']['correct'],r['metrics']['danger']] for p,r in results.items()})
 

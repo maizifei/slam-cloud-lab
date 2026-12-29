@@ -1,0 +1,34 @@
+{
+  "stage": "E06-B2-E4-A",
+  "predecessor": 52425146143,
+  "predecessor_artifact": 18103229504,
+  "dataset": "D04",
+  "map_profile": "FULL",
+  "expected_epochs": 432,
+  "repeat_count": 3,
+  "methods": {
+    "S1": "NDT_OMP 1x with causal frozen external LIO TF",
+    "S4": "MOLA fixed-release offline CPU, header timestamp",
+    "S5": "GLIM frozen CPU replay, original point times"
+  },
+  "native_code_commit": "df137d2e8716046baaf69a963116c8eb903b1740",
+  "conditions": "Each track uses its own single runner, three sequential fresh process executions with original exact seed, fixed manifest/map, unchanged scan/IMU/control/config. No GT read during replay. Page cache not forced. Wall windows validated sequential. Independent FULL-only reference score and proof of fixed inputs vs frozen original FULL.",
+  "metrics": [
+    "correct/danger/missing/coverage/full-denominator",
+    "native completion and driver rc",
+    "RSS HWM",
+    "CPU seconds",
+    "wall seconds",
+    "S1 matched-output latency percentiles"
+  ],
+  "screening": {
+    "matched_min": 411,
+    "danger_max": 4,
+    "count_span_max": 9,
+    "scope": "diagnostic within-track repeatability; not product gate"
+  },
+  "restrictions": "Do not compare/rank offline vs online performance or generalize from this clip. Track-specific resource scope, no online equivalence, no promotion. Later matched online pacing and long sequences.",
+  "formal_accuracy": false,
+  "promotion": false,
+  "rank_allowed": false
+}
