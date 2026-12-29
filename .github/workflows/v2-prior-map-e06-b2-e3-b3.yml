@@ -1,0 +1,273 @@
+name: V2 Prior Map E06 B2 E3 B3 native replay and comparison
+run-name: V2 Prior Map · E06-B2-E3-B3 MOLA and GLIM map coverage localization
+on:
+  push:
+    branches: [experiment/v2-prior-map-benchmark]
+    paths: ['v2/prior_map_benchmark/e06-b2-e3-b3-request.json']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  S4_native:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        dataset: [D04]
+        profile: [FULL, GRID75, GRID50, GRID25, CORE_ONLY]
+    defaults:
+      run:
+        shell: bash
+    env:
+      E06_SEED_PROFILE: EXACT
+      E06_SCAN_MASK_PROFILE: CONTROL
+      E06_MAP_PROFILE: ${{ matrix.profile }}
+      DEBIAN_FRONTEND: noninteractive
+      E06_MOLA_TIME_PROFILE: header
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - name: Frozen MOLA release and ROS bag tools
+        run: |
+          set -eo pipefail
+          mkdir -p "$RUNNER_TEMP/evidence"
+          apt-get -qq -o Acquire::Retries=2 update
+          apt-get -y -qq --no-install-recommends -o Acquire::Retries=2 install git ca-certificates python3-numpy python3-scipy python3-yaml time ros-jazzy-mola-lidar-odometry=3.8.0-1noble.20261220.082936 ros-jazzy-mp2p-icp=3.4.0-1noble.20261220.015704 ros-jazzy-mola-input-rosbag2=3.8.0-1noble.20261220.012320 ros-jazzy-mola-state-estimation-simple=3.6.0-1noble.20261220.012408 ros-jazzy-rosbag2-py ros-jazzy-rosbag2-storage-mcap ros-jazzy-lifecycle-msgs ros-jazzy-diagnostic-msgs ros-jazzy-rosgraph-msgs ros-jazzy-std-msgs
+          dpkg-query -W -f='${Package}\t${Version}\n' > "$RUNNER_TEMP/evidence/packages.tsv"
+          lscpu > "$RUNNER_TEMP/evidence/cpu.txt"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        if: matrix.profile == 'FULL'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52238723616
+          name: pm-e06-b2-d1-S4-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/native-map
+      - uses: actions/download-artifact@v4
+        if: matrix.profile != 'FULL'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52328076135
+          name: pm-e06-b2-e3-b2-S4-map-${{ matrix.profile }}
+          path: ${{ runner.temp }}/native-map
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52207020837
+          name: pm-e06-b1-runtime-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/runtime
+      - name: Offline native map localization, exact seed and bag inventory
+        timeout-minutes: 15
+        run: |
+          set -eo pipefail
+          source /opt/ros/jazzy/setup.bash
+          /usr/bin/python3 -u v2/prior_map_benchmark/e06_b2d2a_mola.py ${{ matrix.dataset }} "$RUNNER_TEMP/runtime" "$RUNNER_TEMP/native-map" "$RUNNER_TEMP/evidence" "$RUNNER_TEMP/work" 2>&1 | tee "$RUNNER_TEMP/evidence/driver.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e06-b2-e3-b3-S4-${{ matrix.profile }}
+          path: ${{ runner.temp }}/evidence
+          retention-days: 21
+  S5_native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        dataset: [D04]
+        profile: [FULL, GRID75, GRID50, GRID25, CORE_ONLY]
+    env:
+      E06_SEED_PROFILE: EXACT
+      E06_SCAN_MASK_PROFILE: CONTROL
+      E06_MAP_PROFILE: ${{ matrix.profile }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: atinfinity/glim_localization
+          ref: df7c548796f749e069fc9ece57271f9ab733b4ad
+          path: glim-src
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52238723616
+          name: pm-e06-b2-d1-S5-build
+          path: ${{ runner.temp }}/build-artifact
+      - uses: actions/download-artifact@v4
+        if: matrix.profile == 'FULL'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52238723616
+          name: pm-e06-b2-d1-S5-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/native-map
+      - uses: actions/download-artifact@v4
+        if: matrix.profile != 'FULL'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52328076135
+          name: pm-e06-b2-e3-b2-S5-map-${{ matrix.profile }}
+          path: ${{ runner.temp }}/native-map
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52207020837
+          name: pm-e06-b1-runtime-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/runtime
+      - name: Frozen native CPU replay with original point times
+        timeout-minutes: 23
+        run: |
+          mkdir -p "$RUNNER_TEMP/evidence"
+          lscpu > "$RUNNER_TEMP/evidence/cpu.txt"
+          bash v2/prior_map_benchmark/e06_b2d2b_glim.sh ${{ matrix.dataset }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e06-b2-e3-b3-S5-${{ matrix.profile }}
+          path: ${{ runner.temp }}/evidence
+          retention-days: 21
+  S4_score:
+    needs: S4_native
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52207020837
+          name: pm-e06-b1-evaluator-D04
+          path: ${{ runner.temp }}/evaluator
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm-e06-b2-e3-b3-S4-FULL
+          path: ${{ runner.temp }}/native/FULL
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm-e06-b2-e3-b3-S4-GRID75
+          path: ${{ runner.temp }}/native/GRID75
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm-e06-b2-e3-b3-S4-GRID50
+          path: ${{ runner.temp }}/native/GRID50
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm-e06-b2-e3-b3-S4-GRID25
+          path: ${{ runner.temp }}/native/GRID25
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm-e06-b2-e3-b3-S4-CORE_ONLY
+          path: ${{ runner.temp }}/native/CORE_ONLY
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52299238746
+          name: pm-e06-b2-e3-b1-coverage-D04
+          path: ${{ runner.temp }}/coverage
+      - name: Independent native map coverage score
+        run: |
+          sudo apt-get -qq -o Acquire::Retries=2 update
+          sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy python3-yaml
+          /usr/bin/python3 v2/prior_map_benchmark/test_e06_b2e3b_replay.py
+          /usr/bin/python3 -u v2/prior_map_benchmark/e06_b2e3b_native_score.py S4 "$RUNNER_TEMP/evaluator" "$RUNNER_TEMP/native" "$RUNNER_TEMP/coverage" "$RUNNER_TEMP/score"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e06-b2-e3-b3-S4-score
+          path: ${{ runner.temp }}/score
+          retention-days: 21
+  S5_score:
+    needs: S5_native
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52207020837
+          name: pm-e06-b1-evaluator-D04
+          path: ${{ runner.temp }}/evaluator
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm-e06-b2-e3-b3-S5-FULL
+          path: ${{ runner.temp }}/native/FULL
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm-e06-b2-e3-b3-S5-GRID75
+          path: ${{ runner.temp }}/native/GRID75
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm-e06-b2-e3-b3-S5-GRID50
+          path: ${{ runner.temp }}/native/GRID50
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm-e06-b2-e3-b3-S5-GRID25
+          path: ${{ runner.temp }}/native/GRID25
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm-e06-b2-e3-b3-S5-CORE_ONLY
+          path: ${{ runner.temp }}/native/CORE_ONLY
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52299238746
+          name: pm-e06-b2-e3-b1-coverage-D04
+          path: ${{ runner.temp }}/coverage
+      - name: Independent native map coverage score
+        run: |
+          sudo apt-get -qq -o Acquire::Retries=2 update
+          sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy python3-yaml
+          /usr/bin/python3 v2/prior_map_benchmark/test_e06_b2e3b_replay.py
+          /usr/bin/python3 -u v2/prior_map_benchmark/e06_b2e3b_native_score.py S5 "$RUNNER_TEMP/evaluator" "$RUNNER_TEMP/native" "$RUNNER_TEMP/coverage" "$RUNNER_TEMP/score"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e06-b2-e3-b3-S5-score
+          path: ${{ runner.temp }}/score
+          retention-days: 21
+  compare:
+    needs: [S4_score, S5_score]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52328076066
+          name: pm-e06-b2-e3-b2-S1-score
+          path: ${{ runner.temp }}/scores/S1
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm-e06-b2-e3-b3-S4-score
+          path: ${{ runner.temp }}/scores/S4
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm-e06-b2-e3-b3-S5-score
+          path: ${{ runner.temp }}/scores/S5
+      - name: Strict same-epoch three-track comparison
+        run: |
+          sudo apt-get -qq -o Acquire::Retries=2 update
+          sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy python3-yaml
+          /usr/bin/python3 -u v2/prior_map_benchmark/e06_b2e3b_compare.py "$RUNNER_TEMP/scores" "$RUNNER_TEMP/compare"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e06-b2-e3-b3-comparison
+          path: ${{ runner.temp }}/compare
+          retention-days: 21

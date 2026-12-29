@@ -11,6 +11,7 @@ from e06_b2d_geometry import sha,write,snapshot
 from e06_b2e2a_seed import maybe_seed
 from e06_b2e2b_gap import Gap
 from e06_b2e3a_mask import Mask,STAGE as MASK_STAGE
+from e06_b2e3b_replay import admit_native,attest
 
 MANIFEST={'D03':'f5592c5fd01eb7326ddeab134ed389e867ed5d14ae046b06836a913da668cfd3','D04':'b3ba74b6ac22ba9d558cef2dcf1d1930ab687706612f1abae41490c880479845'}
 BINARY='baf96ef4098cee402557a9d32009d6afbca700246526a3cd468eb19892f70ed5'
@@ -28,8 +29,10 @@ def main(ds,runtime,maps,out,work):
     gap=Gap(ds,seed['stamp_ns'],out)
     mask=Mask(ds,seed['stamp_ns'],out)
     src_map=maps/'native/map.mm'
-    frozen=json.loads((Path(__file__).parent/'evidence/e06/B2-D1/summary.json').read_text())['maps']['S4-'+ds]
-    assert frozen['geometry_pass'] and frozen['source_map_sha256']==m['map_sha256']
+    frozen,map_variant=admit_native(ds,'S4',runtime,maps/'native',out)
+    if frozen is None:
+        frozen=json.loads((Path(__file__).parent/'evidence/e06/B2-D1/summary.json').read_text())['maps']['S4-'+ds]
+        assert frozen['geometry_pass'] and frozen['source_map_sha256']==m['map_sha256']
     assert snapshot(maps/'native')==frozen['native_files']
     exe=Path('/opt/ros/jazzy/bin/mola-lidar-odometry-cli');assert sha(exe)==BINARY
     assert seed['frame']=='map' and seed['base_frame']=='livox_frame'
@@ -49,7 +52,7 @@ def main(ds,runtime,maps,out,work):
            seed_policy='constructor fixed SE3 at first post-seed cloud; never replay earlier scans',
            imu_acc_scale=9.80665,imu_gyro_scale=1.0,nominal_T_lidar_imu_translation_m=[.011,.02329,-.04412])
     if intervention is not None:r.update(stage='E06-B2-E2-A-S4',seed_intervention=intervention)
-    write(out/'receipt.json',r)
+    attest(r,'S4',map_variant);write(out/'receipt.json',r)
     bag=work/'input'
     writer=rb.SequentialWriter()
     writer.open(rb.StorageOptions(uri=str(bag),storage_id='mcap'),rb.ConverterOptions('cdr','cdr'))
@@ -116,7 +119,7 @@ def main(ds,runtime,maps,out,work):
     r.update(input_counts=counts,bag_stream_sha256=inventory.hexdigest(),cloud_inventory_sha256=sha(out/'cloud-inventory.csv'))
     if gap.active:r.update(stage=gap.stage+'-S4',scan_gap=gap.finish())
     if mask.active:r.update(stage=MASK_STAGE+'-S4',scan_mask=mask.finish())
-    write(out/'receipt.json',r)
+    attest(r,'S4',map_variant);write(out/'receipt.json',r)
     pose=seed['pose_xyzw'];angles=Rotation.from_quat(pose[3:]).as_euler('ZYX',degrees=True)
     env=dict(os.environ)
     config={
@@ -155,7 +158,7 @@ def main(ds,runtime,maps,out,work):
     r['native_rows']=sum(1 for line in native.read_text().splitlines() if line.strip() and not line.lstrip().startswith('#')) if native.exists() else 0
     r['complete']=cp.returncode==0 and r['map_unchanged'] and r['native_rows']>1
     if native.exists():r['native_tum_sha256']=sha(native)
-    write(out/'receipt.json',r)
+    attest(r,'S4',map_variant);write(out/'receipt.json',r)
     assert r['complete'],'native replay not qualified; retain receipts'
 if __name__=='__main__':
     main(sys.argv[1],*map(Path,sys.argv[2:]))

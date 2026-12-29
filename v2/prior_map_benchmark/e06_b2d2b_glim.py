@@ -9,6 +9,7 @@ from e06_b2d_geometry import sha,write,snapshot
 from e06_b2e2a_seed import maybe_seed
 from e06_b2e2b_gap import Gap
 from e06_b2e3a_mask import Mask,STAGE as MASK_STAGE
+from e06_b2e3b_replay import admit_native,attest
 MANIFEST={'D03':'f5592c5fd01eb7326ddeab134ed389e867ed5d14ae046b06836a913da668cfd3','D04':'b3ba74b6ac22ba9d558cef2dcf1d1930ab687706612f1abae41490c880479845'}
 EXE_SHA='ce10ccd1b58d62d00027b5ce423d6ea1b935fcc789513d11575c35d9ab8011bb'
 TLI=np.array([.011,.02329,-.04412])
@@ -41,8 +42,11 @@ def main(ds):
     s,intervention=maybe_seed(s,rt/'seed.json',ev)
     gap=Gap(ds,s['stamp_ns'],ev)
     mask=Mask(ds,s['stamp_ns'],ev)
-    lock=json.loads((Path(__file__).parent/'evidence/e06/B2-D1-R1-D2-A/summary.json').read_text())['glim_geometry'][ds]
-    assert lock['geometry_pass'] and lock['source_sha256']==m['map_sha256'] and snapshot(mp)==lock['native_files']
+    lock,map_variant=admit_native(ds,'S5',rt,mp,ev)
+    if lock is None:
+        lock=json.loads((Path(__file__).parent/'evidence/e06/B2-D1-R1-D2-A/summary.json').read_text())['glim_geometry'][ds]
+        assert lock['geometry_pass'] and lock['source_sha256']==m['map_sha256']
+    assert snapshot(mp)==lock['native_files']
     exe=install/'lib/glim_localization/glim_localization_replay'
     assert sha(exe)==EXE_SHA and s['frame']=='map' and s['base_frame']=='livox_frame'
     cfg=w/'config';shutil.copytree(install/'share/glim_localization/config',cfg)
@@ -58,7 +62,7 @@ def main(ds):
       converter_sha256=sha(src/'scripts/bag_to_replay.py'),complete=False,
       native_pose_semantics='T_world_imu at normalized first-point stamp; native replay, not online or formal accuracy')
     if intervention is not None:r.update(stage='E06-B2-E2-A-S5',seed_intervention=intervention)
-    write(ev/'receipt.json',r);shutil.copytree(cfg,ev/'config')
+    attest(r,'S5',map_variant);write(ev/'receipt.json',r);shutil.copytree(cfg,ev/'config')
     sys.path.insert(0,str(src/'scripts'))
     from bag_to_replay import Converter,parse_args,decode_cloud
     dsout=w/'dataset';(dsout/'points').mkdir(parents=True)
@@ -100,7 +104,7 @@ def main(ds):
              seed_to_first_point_offset_ns=inventory[0][2]-s['stamp_ns'],meta_sha256=sha(dsout/'meta.json'),imu_sha256=sha(dsout/'imu.csv'))
     if gap.active:r.update(stage=gap.stage+'-S5',scan_gap=gap.finish())
     if mask.active:r.update(stage=MASK_STAGE+'-S5',scan_mask=mask.finish())
-    write(ev/'receipt.json',r)
+    attest(r,'S5',map_variant);write(ev/'receipt.json',r)
     native=ev/'native';native.mkdir()
     cmd=[str(exe),'--data',str(dsout),'--config',str(cfg),'--map',str(mp),'--out',str(native),
          '--init-pose',*map(str,seed),'--init-stamp',f"{s['stamp_ns']//10**9}.{s['stamp_ns']%10**9:09d}",
@@ -115,6 +119,6 @@ def main(ds):
     for name in ('traj_localization.txt','frames.csv','summary.json'):
         if (native/name).is_file(): r[name+'_sha256']=sha(native/name)
     r['complete']=cp.returncode==0 and r['map_unchanged'] and (native/'traj_localization.txt').is_file()
-    write(ev/'receipt.json',r)
+    attest(r,'S5',map_variant);write(ev/'receipt.json',r)
     assert r['complete'],'native GLIM returned non-success; retain partial outputs'
 if __name__=='__main__':main(sys.argv[1])
