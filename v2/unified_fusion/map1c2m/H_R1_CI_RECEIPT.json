@@ -1,0 +1,151 @@
+{
+  "run_id": 52424794808,
+  "job_id": 162169473928,
+  "artifact_id": 18103528770,
+  "archive_bytes": 12543957,
+  "archive_sha256": "c87e91102fb70e04c68682f4dfd0c97c9f7b5c2ff4bb881aea05084575fa9292",
+  "archive_verified_locally": true,
+  "ci_status": "success",
+  "report": {
+    "stage": "Map-1-C2-B3-H-R1",
+    "passed": true,
+    "gnss_off": true,
+    "map_off": true,
+    "recorded_lio": true,
+    "same_run_live_frontend": false,
+    "imu_callbacks": 119819,
+    "lio_callbacks": 5867,
+    "lio_factors": 5864,
+    "max_graph_association_s": 0.015871525,
+    "hf_samples": 11910,
+    "bootstrap_witness": {
+      "requested_stamp_ns": 1764590372779548168,
+      "actual_state_stamp_s": 1764590372.75964,
+      "nearest_difference_ms": 19.90818977355957,
+      "T_world_imu_xyz_xyzw": [
+        -0.001118255,
+        0.000682691,
+        -0.001950561,
+        0.003279848,
+        -0.165648738,
+        0.000602482,
+        0.98617918
+      ],
+      "requires_same_run_in_process_binding": true
+    },
+    "source_binding_qualified": false,
+    "formal_accuracy_admission": false,
+    "promotion": false
+  },
+  "sensor_fingerprints": {
+    "/livox/imu": {
+      "count": 119819,
+      "sha256": "a791290ccbe6039dcdc2daff667041c5f2fca3976c5618a7ae33184a8e53af20"
+    },
+    "/lio/odom": {
+      "count": 5867,
+      "sha256": "2061e78f8333cc18976fc23702287473e15e33818d786a4ca5a5603eac743e59"
+    }
+  },
+  "core_sha256": "93f11fa49068babf2bcea79ecdccee35455ffd164abb887faea6892cc21e227d",
+  "normalized_adapter_config": {
+    "/rtk_hf_estimator": {
+      "ros__parameters": {
+        "adapter": {
+          "align_sigma": [
+            0.05,
+            0.05,
+            0.1,
+            0.3,
+            0.3,
+            0.5
+          ],
+          "alignment_policy": "baseline",
+          "antenna": [
+            0.023,
+            -0.023,
+            0.09
+          ],
+          "base": [
+            -0.073,
+            -0.023,
+            -0.172
+          ],
+          "c1_diagnostics": true,
+          "enable_gnss": false,
+          "enable_map": false,
+          "factor_delay_s": 0.08,
+          "fallback_sigma": [
+            0.05,
+            0.05,
+            0.1
+          ],
+          "gnss_covariance_policy": "causal_report_history",
+          "gnss_gate_profile": "native_10hz",
+          "gnss_huber": 3.0,
+          "gnss_quality_mode": "off",
+          "gnss_rate_hz": 10.0,
+          "lio_huber": 3.0,
+          "map_fixture_only": false,
+          "max_dt": 0.02,
+          "max_rmse": 0.2,
+          "max_yaw_delta_deg": 5.0,
+          "min_samples": 10,
+          "min_sigma": [
+            0.03,
+            0.03,
+            0.06
+          ],
+          "min_span": 5.0,
+          "pose_sigma": [
+            0.03,
+            0.03,
+            0.03,
+            0.1,
+            0.1,
+            0.15
+          ],
+          "recovery": 3,
+          "walk": [
+            0.005,
+            0.005,
+            0.01,
+            0.03,
+            0.03,
+            0.05
+          ]
+        },
+        "common_params": {
+          "logLatencyAndUpdateDurationToMemory": false,
+          "logRealTimeStateToMemory": false,
+          "odomNotJumpAtStart": false,
+          "verbosity": 0
+        },
+        "extrinsics": {
+          "baseLinkFrame": "base_center",
+          "imuFrame": "imu",
+          "initializeZeroYawAndPositionOfFrame": "imu",
+          "odomFrame": "hf_odom",
+          "worldFrame": "hf_world"
+        },
+        "name_ids": {
+          "referenceFrameAligned": "_holistic_fusion_aligned",
+          "sensorFrameCorrected": "_corrected"
+        }
+      }
+    }
+  },
+  "files": {
+    "report.json": "02ba37d51a8a7a17a2ca447ac051d17972e0a6c97b37695473976c4533a82b90",
+    "input.json": "bdff17787d7fa05cb5d1e2d2b88258bcb22969670ebd50cbe78dfc6528ec4c18",
+    "core.yaml": "93f11fa49068babf2bcea79ecdccee35455ffd164abb887faea6892cc21e227d",
+    "adapter.yaml": "8cb88293db13bdc782c73944c26e528da04b55c3c1c8eb103a36be931bc49b40",
+    "run/hf_local.tum": "6b37569cbd40a7f860d323a58e6358a86f237ffea0004f6d8bcc05f44ee576d0",
+    "run/hf_optimized.tum": "105369bb9fc013d6dcbd6a11f0292b9599d31ff1b0c9f93700afe80415d196b9",
+    "run/adapter_summary.json": "61747667be6bc998761c25041a886c7d9ee83a47e83d11947514833a40345b25",
+    "run/imu_received_ns.txt": "409399a235e56bc707b40baa0f40feb324bc27ff2616fa73eeb5a2d3de8206f8",
+    "run/lio_local.tum": "1ea4105791682d1ffce3f54b36240c8bfc320ae3b827d65a48bdc99a30c57111"
+  },
+  "actual_hf_binding_for_M": false,
+  "promotion": false
+}

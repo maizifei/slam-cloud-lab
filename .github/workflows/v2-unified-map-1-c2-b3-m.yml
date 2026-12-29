@@ -1,0 +1,257 @@
+name: V2 Unified Map-1-C2-B3-M · recorded real map graph and paired noise arms
+'on':
+  push:
+    branches:
+    - feature/v2-unified-fusion-baseline
+    paths:
+    - .github/workflows/v2-unified-map-1-c2-b3-m.yml
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  actions: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  CMAKE_BUILD_PARALLEL_LEVEL: '2'
+  MAKEFLAGS: -j2
+jobs:
+  build:
+    name: Exact C1-R1 reconstruction and isolated recorded map adapter build
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      ROS_DOMAIN_ID: '63'
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        path: benchmark-control
+        persist-credentials: false
+    - name: Install signed package dependencies
+      run: |
+        set -eo pipefail
+        mkdir -p evidence
+        apt-get update
+        apt-get install -y --no-install-recommends build-essential pkg-config binutils cmake git libeigen3-dev libboost-all-dev libtbb-dev libpcl-dev libgoogle-glog-dev libgflags-dev libyaml-cpp-dev python3-colcon-common-extensions python3-numpy python3-scipy python3-yaml curl zstd ros-jazzy-pcl-conversions ros-jazzy-tf2-eigen ros-jazzy-urdf ros-jazzy-kdl-parser ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-rosidl-default-generators ros-jazzy-visualization-msgs ros-jazzy-rosbag2-transport ros-jazzy-ros2bag ros-jazzy-rclpy
+    - name: Coherent Jazzy ABI and native timer smoke
+      run: |
+        set -eo pipefail
+        here="$(pwd)"
+        (cd benchmark-control && bash v2/map/p09b2r/ros_coherent.sh "$here/evidence/ros-abi")
+    - name: Verify locked runtime metadata
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: python3 benchmark-control/v2/unified_fusion/p3a/verify.py metadata runtime evidence/runtime-metadata.json
+    - name: Verify exact Map-1-A and no-GNSS fixture source metadata
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: python3 benchmark-control/v2/unified_fusion/p3ar1/receipt.py metadata benchmark-control/v2/unified_fusion/map1c1/lock.json evidence/map1c1-source-metadata.json
+    - uses: actions/download-artifact@v4
+      with:
+        github-token: ${{ github.token }}
+        run-id: 52282434417
+        name: map1a-candidate-runtime
+        path: map1a-parent
+    - uses: actions/download-artifact@v4
+      with:
+        github-token: ${{ github.token }}
+        run-id: 52219920829
+        name: p2eb1r4-runtime
+        path: r4-runtime
+    - name: Restore and attest exact single candidate
+      run: |
+        set -eo pipefail
+        p=benchmark-control/v2/unified_fusion/p2b
+        python3 benchmark-control/v2/unified_fusion/p3a/verify.py tree runtime r4-runtime
+        (cd r4-runtime && sha256sum -c SHA256SUMS)
+        tar -C / -I zstd -xf r4-runtime/native.tar.zst
+        ldconfig
+        tar -I zstd -xf r4-runtime/runtime.tar.zst
+        source /opt/ros/jazzy/setup.bash
+        source ws/install/setup.bash
+        source v2_unified_overlay/install/local_setup.bash
+        python3 "$p/binary_receipt.py" evidence/runtime-before
+        python3 "$p/verify_runtime_identity.py" evidence/runtime-before/runtime-binaries.json r4-runtime/runtime-binaries.json
+    - name: Verify C1-R1 candidate identity metadata
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: python3 benchmark-control/v2/unified_fusion/p3ar1/receipt.py metadata benchmark-control/v2/unified_fusion/map1c2b/runtime-lock.json evidence/c1-metadata.json
+    - uses: actions/download-artifact@v4
+      with:
+        github-token: ${{ github.token }}
+        run-id: 52416429010
+        name: map1c1-candidate-runtime
+        path: c1-parent
+    - name: Reconstruct exact C1-R1 source then apply recorded-prior-only delta and compile
+      run: |2
+
+        set -eo pipefail
+        u=benchmark-control/v2/unified_fusion
+        p="$u/p2b"
+        m="$u/map1a"
+        c="$u/map1c1"
+        r="$u/map1c2m"
+        e=evidence/candidate-build
+        python3 "$u/p3ar1/receipt.py" tree "$u/map1c2b/runtime-lock.json" runtime c1-parent
+        (cd c1-parent && sha256sum -c SHA256SUMS)
+        rm -rf v2_unified_overlay
+        python3 "$p/stage.py" v2_unified_overlay/src/rtk_hf_adapter "$e/source-receipt.json"
+        src=v2_unified_overlay/src/rtk_hf_adapter/src
+        python3 "$u/p2e_b1_r1/trace_patch.py" "$src/estimator.cpp" "$e/source-receipt.json" r4-runtime/parent-source-receipt.json "$e"
+        python3 "$u/p2e_b1_r4/patch.py" "$src/estimator.cpp" "$e/source-receipt.json" r4-runtime/r2-source-receipt.json "$e"
+        python3 "$m/stage.py" "$src/estimator.cpp" "$e/source-receipt.json" r4-runtime/source-receipt.json "$e"
+        python3 "$u/map1b/activate.py" map1a-parent r4-runtime
+        python3 "$c/stage.py" "$src/estimator.cpp" "$e/source-receipt.json" map1a-parent/source-receipt.json "$e"
+        python3 "$r/stage.py" "$src/estimator.cpp" "$e/source-receipt.json" c1-parent/source-receipt.json "$e"
+        cmp "$e/map1c2m-source-delta.json" "$r/LOCAL_DELTA.json"
+        g++ -std=c++17 -O1 -UNDEBUG -I/usr/include/eigen3 -I"$src" "$r/contract_test.cpp" -o /tmp/map1c2m-contract
+        /tmp/map1c2m-contract | tee "$e/map1c2m-contract.txt"
+        source /opt/ros/jazzy/setup.bash
+        source ws/install/setup.bash
+        (cd v2_unified_overlay && colcon build --base-paths src --packages-select rtk_hf_adapter --executor sequential --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF) 2>&1 | tee "$e/colcon-build.txt"
+        source v2_unified_overlay/install/local_setup.bash
+        test "$(ros2 pkg prefix rtk_hf_adapter)" = "$(realpath v2_unified_overlay/install/rtk_hf_adapter)"
+        ros2 run rtk_hf_adapter rtk_hf_estimator --self-test | tee "$e/adapter-self-test.txt"
+        python3 "$p/binary_receipt.py" "$e"
+        python3 - <<'PYCODE'
+        import json
+        from pathlib import Path
+        a=json.load(open('c1-parent/runtime-binaries.json'));b=json.load(open('evidence/candidate-build/runtime-binaries.json'))
+        assert a['executables']['super_lio_node']==b['executables']['super_lio_node'] and a['executables']['rtk_hf_estimator']!=b['executables']['rtk_hf_estimator']
+        assert a['linked_objects']==b['linked_objects'] and len(b['linked_objects'])==147
+        Path('evidence/candidate-build/identity-delta.json').write_text(json.dumps(dict(parent_artifact=18100218124,changed_only='rtk_hf_estimator',unchanged_linked_objects=len(b['linked_objects']),executables=b['executables'],recorded_map_only=True,promotion=False),indent=2))
+        PYCODE
+        mkdir m-runtime
+        cp r4-runtime/native.tar.zst m-runtime/
+        tar -I 'zstd -3 -T2' -cf m-runtime/runtime.tar.zst ws/install v2_unified_overlay/install
+        cp "$e"/{runtime-binaries,source-receipt,identity-delta,map1c2m-source-delta}.json m-runtime/
+        cp "$e"/{map1c2m.patch,map1c2m-contract.txt,adapter-self-test.txt,binary-sha256.txt} m-runtime/
+        (cd m-runtime && sha256sum *.tar.zst *.json *.patch *.txt > SHA256SUMS)
+    - uses: actions/upload-artifact@v4
+      with:
+        name: map1c2-B3-M-candidate-runtime
+        path: m-runtime/
+        compression-level: 0
+        if-no-files-found: error
+        retention-days: 90
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map1c2-B3-M-build-evidence
+        path: evidence/
+        if-no-files-found: error
+        retention-days: 90
+  paired:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb
+    defaults:
+      run:
+        shell: bash
+    env:
+      ROS_DOMAIN_ID: '63'
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+    name: B3 paired ${{ matrix.arm }}
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        arm:
+        - H2
+        - M025
+        - M050
+    timeout-minutes: 35
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        path: benchmark-control
+        persist-credentials: false
+    - name: Install signed package dependencies
+      run: |
+        set -eo pipefail
+        mkdir -p evidence
+        apt-get update
+        apt-get install -y --no-install-recommends build-essential pkg-config binutils cmake git libeigen3-dev libboost-all-dev libtbb-dev libpcl-dev libgoogle-glog-dev libgflags-dev libyaml-cpp-dev python3-colcon-common-extensions python3-numpy python3-scipy python3-yaml curl zstd ros-jazzy-pcl-conversions ros-jazzy-tf2-eigen ros-jazzy-urdf ros-jazzy-kdl-parser ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-rosidl-default-generators ros-jazzy-visualization-msgs ros-jazzy-rosbag2-transport ros-jazzy-ros2bag ros-jazzy-rclpy ros-jazzy-rosbag2-py
+    - name: Coherent Jazzy ABI and native timer smoke
+      run: |
+        set -eo pipefail
+        here="$(pwd)"
+        (cd benchmark-control && bash v2/map/p09b2r/ros_coherent.sh "$here/evidence/ros-abi")
+    - uses: actions/download-artifact@v4
+      with:
+        name: map1c2-B3-M-candidate-runtime
+        path: candidate
+    - name: Verify and restore single candidate executable
+      run: |2
+
+        set -eo pipefail
+        u=benchmark-control/v2/unified_fusion
+        (cd candidate && sha256sum -c SHA256SUMS)
+        cmp candidate/map1c2m-source-delta.json "$u/map1c2m/LOCAL_DELTA.json"
+        tar -C / -I zstd -xf candidate/native.tar.zst
+        ldconfig
+        tar -I zstd -xf candidate/runtime.tar.zst
+        source /opt/ros/jazzy/setup.bash
+        source ws/install/setup.bash
+        source v2_unified_overlay/install/local_setup.bash
+        python3 "$u/p2b/binary_receipt.py" evidence/runtime-before
+        python3 "$u/p2b/verify_runtime_identity.py" evidence/runtime-before/runtime-binaries.json candidate/runtime-binaries.json
+        ros2 run rtk_hf_adapter rtk_hf_estimator --self-test | tee evidence/adapter-self-test.txt
+    - name: Verify exact Construction sensor source metadata
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: python3 benchmark-control/v2/unified_fusion/map1c2b/source.py metadata fixed evidence/source-metadata.json
+    - uses: actions/download-artifact@v4
+      with:
+        github-token: ${{ github.token }}
+        run-id: 51025274549
+        name: v2-c0c1-qualified-fixture
+        path: historical/fixed
+    - name: Create source-identical recorded bag with explicit map-only mode
+      env:
+        ARM: ${{ matrix.arm }}
+      run: |2
+
+        set -eo pipefail
+        source /opt/ros/jazzy/setup.bash
+        source ws/install/setup.bash
+        source v2_unified_overlay/install/local_setup.bash
+        python3 benchmark-control/v2/unified_fusion/map1c2m/replay.py prepare historical evidence/arm "$ARM"
+        rm -rf historical
+    - name: Full 1x recorded ROS2/HF replay
+      run: |2
+
+        set -eo pipefail
+        source /opt/ros/jazzy/setup.bash
+        source ws/install/setup.bash
+        source v2_unified_overlay/install/local_setup.bash
+        u=benchmark-control/v2/unified_fusion
+        python3 "$u/map1c2m/replay.py" replay evidence/arm
+        python3 "$u/p2b/binary_receipt.py" evidence/runtime-after
+        python3 "$u/p2b/verify_runtime_identity.py" evidence/runtime-after/runtime-binaries.json candidate/runtime-binaries.json
+    - uses: actions/download-artifact@v4
+      with:
+        github-token: ${{ github.token }}
+        run-id: 52424794808
+        name: map1c2-B3-H-R1-evidence
+        path: prior
+    - name: Audit exact graph entries and same-run binding; compare without trajectory alignment
+      run: |2
+
+        set -eo pipefail
+        source /opt/ros/jazzy/setup.bash
+        source ws/install/setup.bash
+        source v2_unified_overlay/install/local_setup.bash
+        python3 benchmark-control/v2/unified_fusion/map1c2m/replay.py audit evidence/arm prior/H
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map1c2-B3-${{ matrix.arm }}-evidence
+        path: |-
+          evidence/
+          !evidence/arm/bag/**
+          !evidence/arm/merged/**
+        if-no-files-found: error
+        retention-days: 90
