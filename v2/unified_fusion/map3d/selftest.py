@@ -31,5 +31,14 @@ def run():
     a=Scheduler('motion-full',G,np.eye(4))
     for i in range(31):a.gnss(i*100_000_000,fix())
     assert a.decide(3*S)['reason']=='motion_lio_bracket_unavailable'
-    print('causal scheduler (future stamps, gap/recovery, motion, watchdog) PASS')
+    # Retention case is a map-load selector only; it must not affect policy.
+    cases=['watchdog-full','watchdog-balanced-52','watchdog-balanced-26','watchdog-historical-light']
+    reference=None
+    for case in cases:
+        q=Scheduler(case,G,np.eye(4));fill(q,150)
+        r=[q.decide(t*S) for t in range(3,15)]
+        if reference is None:reference=r
+        else:assert r==reference
+    print('causal scheduler (future stamps, gap/recovery, motion, watchdog and retention equivalence) PASS')
 if __name__=='__main__':run()
+

@@ -10,6 +10,9 @@ CASES={
  'motion-full':dict(motion=True,watchdog_s=None,map_case='tiles-100'),
  'watchdog-full':dict(motion=True,watchdog_s=10.,map_case='tiles-100'),
  'watchdog-75':dict(motion=True,watchdog_s=10.,map_case='tiles-75'),
+ 'watchdog-balanced-52':dict(motion=True,watchdog_s=10.,map_case='balanced-52'),
+ 'watchdog-balanced-26':dict(motion=True,watchdog_s=10.,map_case='balanced-26'),
+ 'watchdog-historical-light':dict(motion=True,watchdog_s=10.,map_case='historical-light'),
 }
 FRESH_NS=300_000_000
 STABLE_NS=2_000_000_000
@@ -111,3 +114,4 @@ class Scheduler:
                         else:d.update(attempt=False,reason='healthy_skip')
         if d['attempt']:self.last_attempt=t
         return d
+

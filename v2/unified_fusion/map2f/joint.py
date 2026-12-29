@@ -69,7 +69,7 @@ def replay_native(o):
     map_path=o/'map.pcd';spatial=None
     if (o/'spatial-map.json').exists():
         spatial=p.read(o/'spatial-map.json')
-        assert mask is None and spatial['stage'] in ('Map-3-C1-spatial-retention','Map-3-E1-coverage-retention') and not spatial['query_truth_read'] and not spatial['query_data_used_for_retention']
+        assert mask is None and spatial['stage'] in ('Map-3-C1-spatial-retention','Map-3-E1-coverage-retention','Map-3-F4-normal-retention') and not spatial['query_truth_read'] and not spatial['query_data_used_for_retention']
         assert spatial['original_map_sha256']==g.LOCK['map_sha256'] and spatial['all_coordinates_unchanged']
         map_path=o/'retained-map.pcd';g.ck(map_path,spatial['retained_map_sha256'])
     m=g.Map(map_path)
@@ -343,4 +343,5 @@ if __name__=='__main__':
     if mode=='prepare':prepare(Path(o),Path(arg))
     elif mode=='replay':replay(Path(o),arg)
     else:assert mode=='audit';audit(Path(o),arg)
+
 

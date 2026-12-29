@@ -7,14 +7,24 @@ H=Path(__file__).resolve().parent;U=H.parent
 sys.path.insert(0,str(U/'map3c'))
 import spatial
 j=spatial.j;p=j.p
+COVERAGE_CASES={'balanced-52','balanced-26','historical-light'}
+def coverage_geometry():
+    sys.path.insert(0,str(U/'map3e'))
+    import coverage_geometry as c
+    return c
+
 def prepare(o,prior,case):
     cfg=config(case)
     if cfg['map_case']=='tiles-75':spatial.prepare(o,prior,'tiles-75')
+    elif cfg['map_case'] in COVERAGE_CASES:
+        coverage_geometry().prepare(o,cfg['map_case']);j.prepare(o,prior)
     else:j.prepare(o,prior)
     p.write(o/'scheduler-config.json',cfg)
 def replay(o,case):
     cfg=p.read(o/'scheduler-config.json');assert cfg==config(case) and not (o/'map-availability.json').exists()
     if cfg['map_case']=='tiles-75':spatial.replay(o,'tiles-75')
+    elif cfg['map_case'] in COVERAGE_CASES:
+        coverage_geometry().verify(o,cfg['map_case']);j.replay(o,spatial.POLICY)
     else:
         assert not (o/'spatial-map.json').exists()
         j.replay(o,spatial.POLICY)
@@ -25,12 +35,18 @@ def audit(o,case,geometry):
     cfg=config(case);assert p.read(o/'scheduler-config.json')==cfg
     if cfg['map_case']=='tiles-75':
         r=spatial.check_lock(spatial.verify(o,j.g.LOCK['map_sha256'],'tiles-75'),'tiles-75')
+    elif cfg['map_case'] in COVERAGE_CASES:r=coverage_geometry().verify(o,cfg['map_case'])
     else:r=None
     j.audit(o,spatial.POLICY)
     z=p.read(o/'JOINT-report.json');q=p.read(o/'bag-input.json')
     if r:
         assert p.read(o/'map-model.json')['selected_map_model']['points']==r['retained_points']
         z.update(spatial_map=r,spatial_retention_verified=True,matcher_loaded_retained_map_only=True)
+    if cfg['map_case'] in COVERAGE_CASES:
+        old_receipt=p.read(geometry/'arm/JOINT-report.json')
+        assert old_receipt['stage']=='Map-3-E1' and old_receipt['passed'] and old_receipt['spatial_map']==r
+        assert old_receipt['source_identity']==z['source_identity']
+        assert np.max(abs(np.array(old_receipt['T_map_world'])-np.array(z['T_map_world'])))<1e-5
     gm=p.read(geometry/'arm/map-model.json');nm=p.read(o/'map-model.json')
     assert gm==nm, (gm,nm)
     src=p.read(o/'source.json')
@@ -103,7 +119,7 @@ def audit(o,case,geometry):
         longest_map_factor_outage_s=float(max(dt)),all_gnss_callbacks_exact=True,all_lio_callbacks_exact=True,
         trace_causal_reproduction=True,known_fixed_gap_used_only_in_post_audit=True,no_skipped_map_emissions=True,
         fixed_only_tape_not_general_rtk_status=True,gnss_factor_filtering=False)
-    z.update(stage='Map-3-D1',scheduler_config=cfg,scheduler_diagnostic=schedule,scheduler_integrity_pass=True,
+    z.update(stage='Map-3-F1' if cfg['map_case'] in COVERAGE_CASES else 'Map-3-D1',scheduler_config=cfg,scheduler_diagnostic=schedule,scheduler_integrity_pass=True,
         map_model_same_as_control=True,formal_accuracy_admission=False,promotion=False)
     p.write(o/'JOINT-report.json',z);print(json.dumps(z,indent=2),flush=True)
 if __name__=='__main__':
@@ -111,3 +127,4 @@ if __name__=='__main__':
     if mode=='prepare':prepare(o,Path(sys.argv[3]),sys.argv[4])
     elif mode=='replay':replay(o,sys.argv[3])
     else:assert mode=='audit';audit(o,sys.argv[3],Path(sys.argv[4]))
+
