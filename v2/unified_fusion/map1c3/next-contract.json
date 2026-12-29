@@ -1,0 +1,47 @@
+{
+  "stage": "Map-1-C3-B",
+  "status": "gated_on_C3_A_independent_reproduction",
+  "scope": "isolated candidate adapter, recorded real map observations and prequalified GNSS sidecar; not live or production",
+  "frozen": ["R4", "17-sequence benchmark", "HF core", "existing C2 map-only candidate", "existing default adapter parameters"],
+  "one_world_binding": {
+    "physical_registration": "georef.json from Seq1 only; locked fixture and source hashes",
+    "map_world": "use the in-process C2 exact epoch witness and B1 approval, no historical HF pose",
+    "joint_enu_world": "T_E_M * T_M_W",
+    "gnss_only_native": "unchanged motion-heading initialization; record native origin and transform, convert only for evaluation",
+    "joint_never_motion_reanchors": true,
+    "map_anchor_only_control": "explicit map bootstrap but no MapAbsolute factors",
+    "before_bind": "bounded queue, no enqueue of graph factor until exact binding; retain source timestamp, reject explicated stale/duplicate/invalid or terminal",
+    "no_runtime_survey_truth": true
+  },
+  "replay": {
+    "same_sensor_cdr": "restore verified single R1 bag or create one source-verified common bag for all arms; compare decoded and raw CDR receipts",
+    "same_gnss_cdr": "one common GNSS tape for the three GNSS-enabled arms; 1124 delivered fixed-status candidates; no measurements synthesized or selected using query truth",
+    "map_source_observations": 547,
+    "map_sigma_position_m": 0.5,
+    "map_sigma_rotation_rad": 0.2,
+    "gnss_sigma_enu_m": [0.2,0.2,0.3],
+    "sigma_qualified": false,
+    "gnss_delay_is_controlled_not_measured": true,
+    "factor_delay_s": 0.08,
+    "recovery": 3,
+    "quality_mode": "off",
+    "terminal_fix_policy": "1123 maximum candidates after real tail timing; explicitly account receive/reject/pending/submit; no fake IMU or time extension",
+    "map_gnss_covariance_world": "rotate position covariance by R_E_W transpose; diagonal majorizer if only independent sigmas supported; test PSD bound",
+    "lever": "antenna_in_imu one time at the GNSS sensor-frame factor; base_center for final output only"
+  },
+  "arms": [
+    {"id":"LIO","map_anchor":false,"map_factors":false,"gnss_factors":false,"runtime":false},
+    {"id":"H","map_anchor":false,"map_factors":false,"gnss_factors":false,"runtime":true},
+    {"id":"G-native","map_anchor":false,"map_factors":false,"gnss_factors":true,"runtime":true},
+    {"id":"M050","map_anchor":true,"map_factors":true,"gnss_factors":false,"runtime":true},
+    {"id":"G-anchor","map_anchor":true,"map_factors":false,"gnss_factors":true,"runtime":true},
+    {"id":"J050","map_anchor":true,"map_factors":true,"gnss_factors":true,"runtime":true}
+  ],
+  "sequencing": [
+    "C3-B1 candidate-only unit tests and compilation; reject implicit dual-enable, wrong map/georef receipt, conflicting fixture, duplicate or second binding, nonfinite transform and invalid covariance",
+    "C3-B2 one runtime smoke test covering delayed anchor, early GNSS, graph witness, missing/duplicate/stale and terminal behavior",
+    "C3-B3 matched full replay and regressions; exact input/output accounting, graph witnesses, no silent drops or reanchoring",
+    "C3-C sparse checkpoint evaluator only; frozen survey transformation, no per-arm truth fitting; report horizontal, vertical, xyz, environment, fixed gap, recovery and initialization coverage"
+  ],
+  "promotion": false
+}

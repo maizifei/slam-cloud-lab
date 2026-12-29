@@ -1,0 +1,67 @@
+name: V2 Unified Map-1-C3-A · physical ENU registration and GNSS source admission
+'on':
+  push:
+    branches:
+    - feature/v2-unified-fusion-baseline
+    paths:
+    - .github/workflows/v2-unified-map-1-c3-a.yml
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  actions: read
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Install evaluator-only dependencies
+      run: sudo apt-get update && sudo apt-get install -y python3-numpy python3-scipy python3-yaml
+    - name: Verify immutable fixture metadata
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        mkdir -p evidence official/data/construction_seq1 official/data/construction_seq2 official/calib
+        /usr/bin/python3 v2/unified_fusion/map1c2b/source.py metadata fixed evidence/fixed-metadata.json
+    - uses: actions/download-artifact@v4
+      with:
+        github-token: ${{ github.token }}
+        run-id: 51025274549
+        name: v2-c0c1-qualified-fixture
+        path: restore/fixed
+    - name: Download and hash original Seq1 mapping asset archive
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        api="https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/17066024061"
+        curl -fsSL --retry 3 --max-time 90 -H "Authorization: Bearer $GH_TOKEN" "$api" -o evidence/mapping-metadata.json
+        /usr/bin/python3 - <<'PY'
+        import json
+        a=json.load(open('evidence/mapping-metadata.json'))
+        assert a['id']==17066024061 and not a['expired']
+        assert a['digest']=='sha256:e8dbe944ab1a3ca17dcf23514bc700f431a5baf60e271c9e6f02e4f0a406579f'
+        PY
+        curl -fsSL --retry 3 --max-time 180 -H "Authorization: Bearer $GH_TOKEN" "$api/zip" -o mapping.zip
+        echo 'e8dbe944ab1a3ca17dcf23514bc700f431a5baf60e271c9e6f02e4f0a406579f  mapping.zip' | sha256sum -c -
+    - name: Fetch pinned official sidecars and calibration only
+      run: |
+        set -euo pipefail
+        url=https://raw.githubusercontent.com/Willyzw/rtk-slam-eval/f2921a58caf5a87c1f4f73b48c6f2a5e35f92924
+        for p in data/construction_seq1/rtk.txt data/construction_seq2/rtk.txt calib/calib.yaml; do
+          curl -fsSL --retry 3 --max-time 90 "$url/$p" -o "official/$p"
+        done
+    - name: Reproduce Seq1 ENU calibration, exact Seq2 GNSS accounting and frame contract
+      run: |
+        u=v2/unified_fusion/map1c3
+        /usr/bin/python3 "$u/preflight.py" restore mapping.zip official evidence/C3_A_CI_REPORT.json
+        /usr/bin/python3 v2/unified_fusion/map1c2b4/compare.py "$u/C3_A_LOCAL_REPORT.json" evidence/C3_A_CI_REPORT.json | tee evidence/reproduction.txt
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map1c3-A-source-preflight
+        path: evidence/
+        if-no-files-found: error
+        retention-days: 90

@@ -1,0 +1,198 @@
+{
+  "stage": "Map-1-C3-A",
+  "source_preflight_pass": true,
+  "query_truth_read": false,
+  "query_fit": false,
+  "checkpoint_fit": false,
+  "promotion": false,
+  "production_admission": false,
+  "actual_graph_verified": false,
+  "physical_registration": {
+    "source": "Construction Seq1 only",
+    "map_sha256": "cdbc1b851cc36b2cf051e3cb6bcfe4f6f606a9b43731b68f61ce1ccfd4a187c5",
+    "origin_lat_lon_ellipsoid_h": [
+      48.863295577,
+      9.326655249,
+      342.766
+    ],
+    "T_enu_map": [
+      [
+        0.969160296052874,
+        0.24643116798551631,
+        0.0,
+        0.004900149878207749
+      ],
+      [
+        -0.2464311679855165,
+        0.9691602960528739,
+        0.0,
+        0.00576601888416306
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        -0.07345518047910686
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "fit": {
+      "n": 1599,
+      "rmse_m": 0.09303964972080954,
+      "xy_rmse_m": 0.03903407816577352,
+      "z_rmse_m": 0.0844554152314653,
+      "max_m": 0.5332351658828939,
+      "mean_m": [
+        9.832729446861548e-15,
+        -2.0140931518653245e-15,
+        3.7798962764598825e-16
+      ]
+    },
+    "heldout_terminal": {
+      "n": 203,
+      "rmse_m": 0.03817300788445095,
+      "xy_rmse_m": 0.024533717990188643,
+      "z_rmse_m": 0.02924508869065451,
+      "max_m": 0.1222054098973541,
+      "mean_m": [
+        0.013230319352764922,
+        -0.007095254014225258,
+        0.006453139168587999
+      ]
+    },
+    "fit_ids_disjoint": true,
+    "height_datum": "ellipsoidal",
+    "map_archive_sha256": "e8dbe944ab1a3ca17dcf23514bc700f431a5baf60e271c9e6f02e4f0a406579f"
+  },
+  "calibration": {
+    "antenna_in_imu_m": [
+      0.023,
+      -0.023,
+      0.09
+    ],
+    "base_center_in_imu_m": [
+      -0.073,
+      -0.023,
+      -0.172
+    ],
+    "calib_sha256": "5122c12b6fff44cf6ebea2e41f9ad80e1d24b342dce3e6966e69f8ebf63bb9c7"
+  },
+  "gnss": {
+    "accounting": {
+      "nonfixed": 4611,
+      "before_registration": 254,
+      "tail": 4,
+      "delivered": 1124
+    },
+    "raw_fixed_count": 1382,
+    "raw_sidecar_count": 5993,
+    "fix_windows": [
+      1121,
+      261
+    ],
+    "source_gap_s": 461.4,
+    "source_gap_ns": [
+      1764590480000000000,
+      1764590941400000000
+    ],
+    "retained_windows": [
+      867,
+      257
+    ],
+    "first_source_ns": 1764590393400000000,
+    "last_source_ns": 1764590967000000000,
+    "first_delivery_ns": 1764590393454001408,
+    "last_delivery_ns": 1764590967050058240,
+    "controlled_delay_ms": {
+      "min": 50.011392,
+      "p95": 60.429785599999995,
+      "max": 61.133056
+    },
+    "first_fix_source_after_approval_ms": 36.0768,
+    "first_fix_delivery_after_approval_ms": 90.078208,
+    "first_map_delivery_after_approval_ms": 1015.550464,
+    "inherited_factor_delay_s": 0.08,
+    "last_real_imu_ns": 1764590967054272512,
+    "terminal_ineligible_ns": [
+      1764590967000000000
+    ],
+    "max_potential_factors_after_delay": 1123,
+    "provisional_sigma_enu_m": [
+      0.2,
+      0.2,
+      0.3
+    ],
+    "receiver_covariance_qualified": false,
+    "controlled_transport_not_measured_latency": true,
+    "all_retained_rows_reproduced": true
+  },
+  "joint_frame": {
+    "binding_owner": "same-run map bootstrap, once; never legacy motion re-anchor",
+    "compose": "T_E_W=T_E_M*T_M_W; z_W=inverse(T_E_W)*z_E; HF applies antenna lever once",
+    "no_runtime_historical_world_transform": true,
+    "illustrative_B3_M050_T_enu_world": [
+      [
+        0.8323534154103035,
+        -0.5542432839929845,
+        -0.0014744502281080572,
+        -0.010585765519346264
+      ],
+      [
+        0.5542409067761961,
+        0.8323544805927325,
+        -0.0017423814458386172,
+        0.03408580923719362
+      ],
+      [
+        0.002192968468286757,
+        0.0006330765159683371,
+        0.9999973950483183,
+        -0.07528952008060062
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "illustrative_B3_covariance_world_m2": [
+      [
+        0.04000024045553516,
+        6.941584187286074e-08,
+        0.00010964813778549287
+      ],
+      [
+        6.941584187019547e-08,
+        0.040000020039293795,
+        3.165374334173011e-05
+      ],
+      [
+        0.00010964813778549287,
+        3.165374334173011e-05,
+        0.08999973950517114
+      ]
+    ],
+    "candidate_conservative_diagonal_sigma_m": [
+      0.20027470636394035,
+      0.20007934225820864,
+      0.30023497695354945
+    ],
+    "covariance_rule": "Dii=Cii+sum(abs(Cij),j!=i); D-C positive semidefinite",
+    "prebind_fix_policy": "queue until bound within delay/lag; reject explicitly if stale; never restamp",
+    "first_fix_delivery_precedes_anchor_worst_allowed_deadline": true,
+    "selftest": {
+      "composition_direction": true,
+      "lever_once": true,
+      "covariance_majorizer_psd": true,
+      "isotropic_invariant": true,
+      "synthetic_noncommuting_transforms": true
+    }
+  },
+  "runtime_gate": "C3-B must prove one-time same-run binding, exact decoded CDR, no silent terminal drop, explicit joint opt-in; GNSS and map factor witnesses"
+}
