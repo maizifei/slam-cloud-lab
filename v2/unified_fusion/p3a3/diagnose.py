@@ -75,17 +75,29 @@ def main(tape,out):
     with (tape/'private-reference.csv').open() as f: ref=np.array([[float(z[k]) for k in ('timestamp','x','y','z')] for z in csv.DictReader(f)])
     r,ok=interp(ref,t);lv,ok2=interp(lio,t)
     early=(t<=t[0]+90)&valid&ok&ok2
-    assert early.sum()>15
-    R,b=fit(g[early],r[early]);err=np.linalg.norm(g@R+b-r,axis=1)
     holdout=(t>t[0]+90)&valid&ok&ok2
-    report=dict(stage='P3-A3',reference_blind_scores_sha256=scorehash,epoch_count=len(t),valid_cov_status=int(valid.sum()),synthetic_controls=selftest(),hypothesis_only=True,source_admitted=False,formal_accuracy_admission=False,reference_independence_verified=False,crs_verified=False,physical_lever_verified=False,recorded_lio_not_live=True,windows={},holdout={})
+    # Do not move the predeclared early-fit window or relax status/covariance
+    # admission to force a registration. Scoring is valid independently of
+    # the optional reference diagnostic. Retain explicit unavailable evidence.
+    fit_available=bool(early.sum()>15)
+    err=None
+    if fit_available:
+        R,b=fit(g[early],r[early]);err=np.linalg.norm(g@R+b-r,axis=1)
+    common=valid&ok&ok2
+    reference_protocol=dict(window_s=90,minimum_training_n=16,training_n=int(early.sum()),
+        later_common_n=int(holdout.sum()),common_n=int(common.sum()),fit_available=fit_available,
+        first_valid_elapsed_s=float(t[valid][0]-t[0]) if valid.any() else None,
+        first_common_elapsed_s=float(t[common][0]-t[0]) if common.any() else None,
+        reason='diagnostic_fit_only' if fit_available else 'insufficient_valid_early_common_epochs',
+        moved_window=False,validity_relaxed=False)
+    report=dict(stage='P3-A3',reference_blind_scores_sha256=scorehash,epoch_count=len(t),valid_cov_status=int(valid.sum()),synthetic_controls=selftest(),hypothesis_only=True,source_admitted=False,formal_accuracy_admission=False,reference_independence_verified=False,crs_verified=False,physical_lever_verified=False,recorded_lio_not_live=True,reference_protocol=reference_protocol,windows={},holdout={})
     for w in ('1','5','10'):
         v=[z['windows'][w] for z in rows if w in z['windows']]
-        assert len(v)>50
+        assert len(v)>50 # unchanged window evidence requirement
         report['windows'][w]={k:stat([z[k] for z in v]) for k in ('gnss_displacement_m','lio_displacement_m','abs_difference_m','cov_proxy_m','score')}
     for mode in ('unobservable','reject','consistent_not_qualified'):
         sel=np.array([z['candidate']==mode for z in rows]);h=sel&holdout
-        report['holdout'][mode]=dict(all_epochs=int(sel.sum()),holdout_n=int(h.sum()),diagnostic_reference_error_m=stat(err[h]) if h.any() else None)
+        report['holdout'][mode]=dict(all_epochs=int(sel.sum()),holdout_n=int(h.sum()),diagnostic_reference_error_m=stat(err[h]) if fit_available and h.any() else None)
     assert hashlib.sha256(frozen.read_bytes()).hexdigest()==scorehash
     (out/'report.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n')
     print(json.dumps(report,indent=2))

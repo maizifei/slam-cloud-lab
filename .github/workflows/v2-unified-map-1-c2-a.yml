@@ -1,0 +1,36 @@
+name: V2 Unified Map-1-C2-A · real prior-map observation input preflight
+'on':
+  push:
+    branches: [feature/v2-unified-fusion-baseline]
+    paths: [.github/workflows/v2-unified-map-1-c2-a.yml]
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  actions: read
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify exact archived map observation metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 v2/unified_fusion/map1c2a/preflight.py metadata evidence/metadata.json
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51025274549
+          name: v2-c0c1-qualified-fixture
+          path: ${{ runner.temp }}/map1c2a/fixed
+      - name: Verify historical observations and enumerate blockers (no HF, no GNSS)
+        run: python3 v2/unified_fusion/map1c2a/preflight.py audit "$RUNNER_TEMP/map1c2a" evidence/report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: map1c2a-real-source-preflight
+          path: evidence/
+          retention-days: 90
+          if-no-files-found: error
