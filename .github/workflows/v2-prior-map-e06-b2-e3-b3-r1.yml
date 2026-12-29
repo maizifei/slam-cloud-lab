@@ -1,0 +1,71 @@
+name: V2 Prior Map E06 B2 E3 B3 R1 retained comparison
+run-name: V2 Prior Map · E06-B2-E3-B3-R1 score-only retained comparison
+on:
+  push:
+    branches: [experiment/v2-prior-map-benchmark]
+    paths: ['v2/prior_map_benchmark/e06-b2-e3-b3-r1-request.json']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: df137d2e8716046baaf69a963116c8eb903b1740
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52328076066
+          name: pm-e06-b2-e3-b2-S1-score
+          path: ${{ runner.temp }}/scores/S1
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52415392874
+          name: pm-e06-b2-e3-b3-S4-score
+          path: ${{ runner.temp }}/scores/S4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52415392874
+          name: pm-e06-b2-e3-b3-S5-score
+          path: ${{ runner.temp }}/scores/S5
+      - name: Verify exact retained score bytes and recompute comparison
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/scores"
+          sha256sum -c <<'LOCK'
+          8b4c11a7f6422adfd0d620b7ac99d8bd3ad0efa9e463d9f8dc6d64bd9ebce280  S1/result.json
+          86ed32bd93afff84452eb8b1c6f0efd525f5d4b00eb7c64ebbba4487c0a78bff  S1/per-epoch.csv
+          124636ca60d3c62fd5c3d4954c4326ee0f2ab6015f730b049b4fa5ebb5ea6c7d  S4/result.json
+          c5d78ea739cdd56bd686714cfbea6b7817d745de691663ef4aca08374efdadb3  S4/per-epoch.csv
+          e45c1a6c517ac2114daa129377fa33cc8eaffde97bd83f24eb60d83eefe08bb4  S5/result.json
+          f7d73d7557afcfc523364cc4be21d0a04d8fe44504ac04ed8e007cf483897c23  S5/per-epoch.csv
+          LOCK
+          sudo apt-get -qq -o Acquire::Retries=2 update
+          sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy python3-yaml
+          cd "$GITHUB_WORKSPACE"
+          /usr/bin/python3 -u v2/prior_map_benchmark/e06_b2e3b_compare.py "$RUNNER_TEMP/scores" "$RUNNER_TEMP/compare"
+          /usr/bin/python3 - "$RUNNER_TEMP/compare/result.json" <<'PY'
+          import json,sys
+          r=json.load(open(sys.argv[1]))
+          assert r['expected']==432 and not r['promotion'] and not r['formal_accuracy'] and not r['rank_allowed']
+          expected={'FULL':[431,343],'GRID75':[427,336],'GRID50':[338,256],'GRID25':[218,79],'CORE_ONLY':[58,4]}
+          assert set(r['results'])==set(expected)
+          for k,v in r['results'].items():
+              assert [v['all_methods_matched'],v['all_methods_correct']]==expected[k]
+          for k in ('GRID25','CORE_ONLY'):
+              d=r['results'][k]['methods']['S5']['diagnostics']
+              assert d['returncode']==1 and not d['native_complete'] and d['native_state_counts']['LOST']==1
+          print('Accepted retained comparison including native LOST, no rerun or promotion')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: pm-e06-b2-e3-b3-r1-comparison
+          path: ${{ runner.temp }}/compare
+          retention-days: 21

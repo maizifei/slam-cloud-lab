@@ -1,0 +1,1491 @@
+{
+  "stage": "E06-B2-E3-B3",
+  "expected": 432,
+  "profiles": [
+    "FULL",
+    "GRID75",
+    "GRID50",
+    "GRID25",
+    "CORE_ONLY"
+  ],
+  "methods": [
+    "S1",
+    "S4",
+    "S5"
+  ],
+  "score_sha256": {
+    "S1": "8b4c11a7f6422adfd0d620b7ac99d8bd3ad0efa9e463d9f8dc6d64bd9ebce280",
+    "S4": "124636ca60d3c62fd5c3d4954c4326ee0f2ab6015f730b049b4fa5ebb5ea6c7d",
+    "S5": "e45c1a6c517ac2114daa129377fa33cc8eaffde97bd83f24eb60d83eefe08bb4"
+  },
+  "epoch_sha256": {
+    "S1": "86ed32bd93afff84452eb8b1c6f0efd525f5d4b00eb7c64ebbba4487c0a78bff",
+    "S4": "c5d78ea739cdd56bd686714cfbea6b7817d745de691663ef4aca08374efdadb3",
+    "S5": "f7d73d7557afcfc523364cc4be21d0a04d8fe44504ac04ed8e007cf483897c23"
+  },
+  "qualification": "D04 single-clip controlled sensitivity, S1 online frozen external LIO vs S4/S5 native offline internal prediction; diagnostic resource numbers are not directly comparable; no global ranking",
+  "formal_accuracy": false,
+  "promotion": false,
+  "rank_allowed": false,
+  "parent_run": 52415392874,
+  "parent_commit": "df137d2e8716046baaf69a963116c8eb903b1740",
+  "local_exact_repository_compare_pass": true,
+  "compare_result_sha256": "da1227cec7a38921a99745f879d2636630525c4ad46375441c4f0ac44cd85a18",
+  "paired_classes_sha256": "05e8c6591c8e5dc86eab6e881b5a394b8d563e8652c572a2c537a57d4592b31f",
+  "results": {
+    "FULL": {
+      "map_points": 1981707,
+      "map_sha256": "d80854cdcb6c6cf7bbb57fa69e4ced11770bda6a154253b21781d0e757eace08",
+      "all_methods_matched": 431,
+      "all_methods_correct": 343,
+      "methods": {
+        "S1": {
+          "metrics": {
+            "expected": 432,
+            "matched": 432,
+            "correct": 389,
+            "danger": 2,
+            "missing": 0,
+            "intermediate": 41,
+            "coverage": 1,
+            "correct_rate_expected": 0.9004629629629629,
+            "danger_rate_expected": 0.004629629629629629,
+            "rmse_m": 0.08857368206012081,
+            "xy_rmse_m": 0.07595174129721431,
+            "z_rmse_m": 0.04557005757740927,
+            "position_p50_p95_p99_max_m": [
+              0.07252561123187488,
+              0.13169228936067964,
+              0.25098542553851994,
+              0.3752783088247501
+            ],
+            "angle_p50_p95_p99_max_deg": [
+              0.3589317341794217,
+              2.6733732375308468,
+              3.95651104065477,
+              4.710568852764229
+            ],
+            "runs": {
+              "missing": {
+                "max_consecutive_epochs": 0,
+                "max_first_last_span_s": 0
+              },
+              "danger": {
+                "max_consecutive_epochs": 2,
+                "max_first_last_span_s": 0.200786534
+              },
+              "not_correct": {
+                "max_consecutive_epochs": 4,
+                "max_first_last_span_s": 0.700069504
+              }
+            }
+          },
+          "initial_capture": {
+            "stable_correct_epochs": 5,
+            "max_reference_gap_s": 0.35,
+            "first_stable_start_s": 0.09986733,
+            "first_stable_confirmation_s": 0.600168871,
+            "captured": true
+          },
+          "native_returncode": null,
+          "native_complete": null,
+          "native_state_counts": null,
+          "on_all_methods_common": {
+            "expected": 431,
+            "matched": 431,
+            "correct": 388,
+            "danger": 2,
+            "missing": 0,
+            "intermediate": 41,
+            "coverage": 1,
+            "correct_rate_expected": 0.9002320185614849,
+            "danger_rate_expected": 0.004640371229698376,
+            "rmse_m": 0.08856467741534774,
+            "xy_rmse_m": 0.07600701861485867,
+            "z_rmse_m": 0.04546025964471756,
+            "position_p50_p95_p99_max_m": [
+              0.07249423951784739,
+              0.1318176734518099,
+              0.25117744423429483,
+              0.3752783088247501
+            ],
+            "angle_p50_p95_p99_max_deg": [
+              0.35880188787603773,
+              2.6780929517238525,
+              3.956761233859085,
+              4.710568852764229
+            ],
+            "runs": {
+              "missing": {
+                "max_consecutive_epochs": 0,
+                "max_first_last_span_s": 0
+              },
+              "danger": {
+                "max_consecutive_epochs": 2,
+                "max_first_last_span_s": 0.200786534
+              },
+              "not_correct": {
+                "max_consecutive_epochs": 4,
+                "max_first_last_span_s": 0.700069504
+              }
+            }
+          },
+          "receipt_sha256": "5fb8f87d11c92e08766b8d35c639f4562b41b82dc99fc6b80329af584351fb40"
+        },
+        "S4": {
+          "metrics": {
+            "expected": 432,
+            "matched": 432,
+            "correct": 394,
+            "danger": 0,
+            "missing": 0,
+            "intermediate": 38,
+            "coverage": 1,
+            "correct_rate_expected": 0.9120370370370371,
+            "danger_rate_expected": 0,
+            "rmse_m": 0.09913997707500466,
+            "xy_rmse_m": 0.09088068897329703,
+            "z_rmse_m": 0.03961610059270469,
+            "position_p50_p95_p99_max_m": [
+              0.0893861478715985,
+              0.15662967188187274,
+              0.17965707543829895,
+              0.21425732611511172
+            ],
+            "angle_p50_p95_p99_max_deg": [
+              0.4246304750027352,
+              0.9493052503897288,
+              1.3276458917301812,
+              1.5864760237501432
+            ],
+            "runs": {
+              "missing": {
+                "max_consecutive_epochs": 0,
+                "max_first_last_span_s": 0
+              },
+              "danger": {
+                "max_consecutive_epochs": 0,
+                "max_first_last_span_s": 0
+              },
+              "not_correct": {
+                "max_consecutive_epochs": 5,
+                "max_first_last_span_s": 0.899729574
+              }
+            }
+          },
+          "initial_capture": {
+            "stable_correct_epochs": 5,
+            "max_reference_gap_s": 0.35,
+            "first_stable_start_s": 0.09986733,
+            "first_stable_confirmation_s": 0.600168871,
+            "captured": true
+          },
+          "native_returncode": 0,
+          "native_complete": true,
+          "native_state_counts": {},
+          "on_all_methods_common": {
+            "expected": 431,
+            "matched": 431,
+            "correct": 393,
+            "danger": 0,
+            "missing": 0,
+            "intermediate": 38,
+            "coverage": 1,
+            "correct_rate_expected": 0.9118329466357309,
+            "danger_rate_expected": 0,
+            "rmse_m": 0.09915465549840079,
+            "xy_rmse_m": 0.09092624494512531,
+            "z_rmse_m": 0.0395482450582275,
+            "position_p50_p95_p99_max_m": [
+              0.08935610330581713,
+              0.15673931123440427,
+              0.17969074178932276,
+              0.21425732611511172
+            ],
+            "angle_p50_p95_p99_max_deg": [
+              0.4251207094073214,
+              0.9498173013583513,
+              1.3280704917871053,
+              1.5864760237501432
+            ],
+            "runs": {
+              "missing": {
+                "max_consecutive_epochs": 0,
+                "max_first_last_span_s": 0
+              },
+              "danger": {
+                "max_consecutive_epochs": 0,
+                "max_first_last_span_s": 0
+              },
+              "not_correct": {
+                "max_consecutive_epochs": 5,
+                "max_first_last_span_s": 0.899729574
+              }
+            }
+          },
+          "receipt_sha256": "e010908ab26fcd301650836fa63768bee7186f9bc993d684f59593b2ef6b7433"
+        },
+        "S5": {
+          "metrics": {
+            "expected": 432,
+            "matched": 431,
+            "correct": 400,
+            "danger": 0,
+            "missing": 1,
+            "intermediate": 31,
+            "coverage": 0.9976851851851852,
+            "correct_rate_expected": 0.9259259259259259,
+            "danger_rate_expected": 0,
+            "rmse_m": 0.10763024738535432,
+            "xy_rmse_m": 0.10478485451408229,
+            "z_rmse_m": 0.024584637819076733,
+            "position_p50_p95_p99_max_m": [
+              0.1053450302048635,
+              0.15568991175553792,
+              0.1689516010334263,
+              0.18512538764774306
+            ],
+            "angle_p50_p95_p99_max_deg": [
+              0.15440714594397975,
+              0.31387720773599503,
+              0.39655006346685895,
+              0.6563865501089766
+            ],
+            "runs": {
+              "missing": {
+                "max_consecutive_epochs": 1,
+                "max_first_last_span_s": 0
+              },
+              "danger": {
+                "max_consecutive_epochs": 0,
+                "max_first_last_span_s": 0
+              },
+              "not_correct": {
+                "max_consecutive_epochs": 13,
+                "max_first_last_span_s": 2.50050357
+              }
+            }
+          },
+          "initial_capture": {
+            "stable_correct_epochs": 5,
+            "max_reference_gap_s": 0.35,
+            "first_stable_start_s": 0.09986733,
+            "first_stable_confirmation_s": 0.600168871,
+            "captured": true
+          },
+          "native_returncode": 0,
+          "native_complete": true,
+          "native_state_counts": {
+            "INITIALIZING": 4,
+            "TRACKING": 429
+          },
+          "on_all_methods_common": {
+            "expected": 431,
+            "matched": 431,
+            "correct": 400,
+            "danger": 0,
+            "missing": 0,
+            "intermediate": 31,
+            "coverage": 1,
+            "correct_rate_expected": 0.9280742459396751,
+            "danger_rate_expected": 0,
+            "rmse_m": 0.10763024738535432,
+            "xy_rmse_m": 0.10478485451408229,
+            "z_rmse_m": 0.024584637819076733,
+            "position_p50_p95_p99_max_m": [
+              0.1053450302048635,
+              0.15568991175553792,
+              0.1689516010334263,
+              0.18512538764774306
+            ],
+            "angle_p50_p95_p99_max_deg": [
+              0.15440714594397975,
+              0.31387720773599503,
+              0.39655006346685895,
+              0.6563865501089766
+            ],
+            "runs": {
+              "missing": {
+                "max_consecutive_epochs": 0,
+                "max_first_last_span_s": 0
+              },
+              "danger": {
+                "max_consecutive_epochs": 0,
+                "max_first_last_span_s": 0
+              },
+              "not_correct": {
+                "max_consecutive_epochs": 13,
+                "max_first_last_span_s": 2.50050357
+              }
+            }
+          },
+          "receipt_sha256": "dc1066da16c8e26b5e0b4b4b4be9fe5475691dc515a710fb604b94e086322a19"
+        }
+      }
+    },
+    "GRID75": {
+      "map_points": 1587593,
+      "map_sha256": "e347a1c8207943e61026bb1e1ddfa90b96698c44b0e65afbf8a8cbed2903cdf2",
+      "all_methods_matched": 427,
+      "all_methods_correct": 336,
+      "methods": {
+        "S1": {
+          "metrics": {
+            "expected": 432,
+            "matched": 428,
+            "correct": 389,
+            "danger": 0,
+            "missing": 4,
+            "intermediate": 39,
+            "coverage": 0.9907407407407407,
+            "correct_rate_expected": 0.9004629629629629,
+            "danger_rate_expected": 0,
+            "rmse_m": 0.08301908549493116,
+            "xy_rmse_m": 0.06998806427469753,
+            "z_rmse_m": 0.04465242899882934,
+            "position_p50_p95_p99_max_m": [
+              0.07260759242737916,
+              0.13624017389382345,
+              0.18587061803557153,
+              0.24133081978711857
+            ],
+            "angle_p50_p95_p99_max_deg": [
+              0.3590746479847323,
+              2.6376198676525044,
+              3.84230497992303,
+              4.5589359630552995
+            ],
+            "runs": {
+              "missing": {
+                "max_consecutive_epochs": 1,
+                "max_first_last_span_s": 0
+              },
+              "danger": {
+                "max_consecutive_epochs": 0,
+                "max_first_last_span_s": 0
+              },
+              "not_correct": {
+                "max_consecutive_epochs": 3,
+                "max_first_last_span_s": 0.700069504
+              }
+            }
+          },
+          "initial_capture": {
+            "stable_correct_epochs": 5,
+            "max_reference_gap_s": 0.35,
+            "first_stable_start_s": 0.09986733,
+            "first_stable_confirmation_s": 0.600168871,
+            "captured": true
+          },
+          "native_returncode": null,
+          "native_complete": null,
+          "native_state_counts": null,
+          "on_all_methods_common": {
+            "expected": 427,
+            "matched": 427,
+            "correct": 388,
+            "danger": 0,
+            "missing": 0,
+            "intermediate": 39,
+            "coverage": 1,
+            "correct_rate_expected": 0.9086651053864169,
+            "danger_rate_expected": 0,
+            "rmse_m": 0.08303742363539549,
+            "xy_rmse_m": 0.07006553693087066,
+            "z_rmse_m": 0.04456494427902875,
+            "position_p50_p95_p99_max_m": [
+              0.07245423199303905,
+              0.13625816319577283,
+              0.1859006346629748,
+              0.24133081978711857
+            ],
+            "angle_p50_p95_p99_max_deg": [
+              0.3588674929744385,
+              2.637637725737215,
+              3.84387299488211,
+              4.5589359630552995
+            ],
+            "runs": {
+              "missing": {
+                "max_consecutive_epochs": 0,
+                "max_first_last_span_s": 0
+              },
+              "danger": {
+                "max_consecutive_epochs": 0,
+                "max_first_last_span_s": 0
+              },
+              "not_correct": {
+                "max_consecutive_epochs": 2,
+                "max_first_last_span_s": 0.700069504
+              }
+            }
+          },
+          "receipt_sha256": "8d85dcd5e56f2f518e722ebc1426c8784e81d6045728b46537e954be4e9e9b7c"
+        },
+        "S4": {
+          "metrics": {
+            "expected": 432,
+            "matched": 432,
+            "correct": 399,
+            "danger": 0,
+            "missing": 0,
+            "intermediate": 33,
+            "coverage": 1,
+            "correct_rate_expected": 0.9236111111111112,
+            "danger_rate_expected": 0,
+            "rmse_m": 0.10299111360882612,
+            "xy_rmse_m": 0.0931087556414616,
+            "z_rmse_m": 0.04402191619278656,
+            "position_p50_p95_p99_max_m": [
+              0.0964408103557927,
+              0.15575274895868318,
+              0.18162555975770303,
+              0.2188424744947856
+            ],
+            "angle_p50_p95_p99_max_deg": [
+              0.4324997936740141,
+              0.9555629797218584,
+              1.1650487312020645,
+              1.480814207892662
+            ],
+            "runs": {
+              "missing": {
+                "max_consecutive_epochs": 0,
+                "max_first_last_span_s": 0
+              },
+              "danger": {
+                "max_consecutive_epochs": 0,
+                "max_first_last_span_s": 0
+              },
+              "not_correct": {
+                "max_consecutive_epochs": 5,
+                "max_first_last_span_s": 0.800199777
+              }
+            }
+          },
+          "initial_capture": {
+            "stable_correct_epochs": 5,
+            "max_reference_gap_s": 0.35,
+            "first_stable_start_s": 0.09986733,
+            "first_stable_confirmation_s": 0.600168871,
+            "captured": true
+          },
+          "native_returncode": 0,
+          "native_complete": true,
+          "native_state_counts": {},
+          "on_all_methods_common": {
+            "expected": 427,
+            "matched": 427,
+            "correct": 394,
+            "danger": 0,
+            "missing": 0,
+            "intermediate": 33,
+            "coverage": 1,
+            "correct_rate_expected": 0.9227166276346604,
+            "danger_rate_expected": 0,
+            "rmse_m": 0.10285778546086295,
+            "xy_rmse_m": 0.09298485810190503,
+            "z_rmse_m": 0.043972038771036066,
+            "position_p50_p95_p99_max_m": [
+              0.09616039919841689,
+              0.1557925930723867,
+              0.1816911328979614,
+              0.2188424744947856
+            ],
+            "angle_p50_p95_p99_max_deg": [
+              0.43339364409173,
+              0.9373745129504659,
+              1.146899540431427,
+              1.480814207892662
+            ],
+            "runs": {
+              "missing": {
+                "max_consecutive_epochs": 0,
+                "max_first_last_span_s": 0
+              },
+              "danger": {
+                "max_consecutive_epochs": 0,
+                "max_first_last_span_s": 0
+              },
+              "not_correct": {
+                "max_consecutive_epochs": 5,
+                "max_first_last_span_s": 0.800199777
+              }
+            }
+          },
+          "receipt_sha256": "2f23123494f53ab51a7d5363700532cc7c77c106b042b6ae7cd987164b561328"
+        },
+        "S5": {
+          "metrics": {
+            "expected": 432,
+            "matched": 431,
+            "correct": 380,
+            "danger": 0,
+            "missing": 1,
+            "intermediate": 51,
+            "coverage": 0.9976851851851852,
+            "correct_rate_expected": 0.8796296296296297,
+            "danger_rate_expected": 0,
+            "rmse_m": 0.10964430446421687,
+            "xy_rmse_m": 0.10591911165644774,
+            "z_rmse_m": 0.02833752436877369,
+            "position_p50_p95_p99_max_m": [
+              0.10299008532333247,
+              0.1599329859528627,
+              0.18034775433117226,
+              0.1858465586521959
+            ],
+            "angle_p50_p95_p99_max_deg": [
+              0.16120164382844768,
+              0.32611543981408175,
+              0.44625233780057383,
+              0.7173857546869802
+            ],
+            "runs": {
+              "missing": {
+                "max_consecutive_epochs": 1,
+                "max_first_last_span_s": 0
+              },
+              "danger": {
+                "max_consecutive_epochs": 0,
+                "max_first_last_span_s": 0
+              },
+              "not_correct": {
+                "max_consecutive_epochs": 19,
+                "max_first_last_span_s": 3.600336135
+              }
+            }
+          },
+          "initial_capture": {
+            "stable_correct_epochs": 5,
+            "max_reference_gap_s": 0.35,
+            "first_stable_start_s": 0.09986733,
+            "first_stable_confirmation_s": 0.600168871,
+            "captured": true
+          },
+          "native_returncode": 0,
+          "native_complete": true,
+          "native_state_counts": {
+            "INITIALIZING": 4,
+            "TRACKING": 429
+          },
+          "on_all_methods_common": {
+            "expected": 427,
+            "matched": 427,
+            "correct": 378,
+            "danger": 0,
+            "missing": 0,
+            "intermediate": 49,
+            "coverage": 1,
+            "correct_rate_expected": 0.8852459016393442,
+            "danger_rate_expected": 0,
+            "rmse_m": 0.10938361368810097,
+            "xy_rmse_m": 0.10564399555573603,
+            "z_rmse_m": 0.02835702993064213,
+            "position_p50_p95_p99_max_m": [
+              0.10255991464799157,
+              0.15943448146958392,
+              0.1803751434451118,
+              0.1858465586521959
+            ],
+            "angle_p50_p95_p99_max_deg": [
+              0.1610737125600834,
+              0.3250384068305053,
+              0.4416059778780355,
+              0.7173857546869802
+            ],
+            "runs": {
+              "missing": {
+                "max_consecutive_epochs": 0,
+                "max_first_last_span_s": 0
+              },
+              "danger": {
+                "max_consecutive_epochs": 0,
+                "max_first_last_span_s": 0
+              },
+              "not_correct": {
+                "max_consecutive_epochs": 18,
+                "max_first_last_span_s": 3.200207167
+              }
+            }
+          },
+          "receipt_sha256": "955fce29b0f8a74d587957d1c67939af54375e4196df8d045034225f12794933"
+        }
+      }
+    },
+    "GRID50": {
+      "map_points": 1060917,
+      "map_sha256": "5f8a7f44fe9c118b5a9950142eb54e0241bbb507fbad3f2957177c010c1a3191",
+      "all_methods_matched": 338,
+      "all_methods_correct": 256,
+      "methods": {
+        "S1": {
+          "metrics": {
+            "expected": 432,
+            "matched": 338,
+            "correct": 297,
+            "danger": 2,
+            "missing": 94,
+            "intermediate": 39,
+            "coverage": 0.7824074074074074,
+            "correct_rate_expected": 0.6875,
+            "danger_rate_expected": 0.004629629629629629,
+            "rmse_m": 0.0991128317072288,
+            "xy_rmse_m": 0.09105601231438443,
+            "z_rmse_m": 0.03914276472642329,
+            "position_p50_p95_p99_max_m": [
+              0.08014460431687623,
+              0.17026311113979242,
+              0.2252558693865612,
+              0.3110498302292803
+            ],
+            "angle_p50_p95_p99_max_deg": [
+              0.3806624599710464,
+              2.5434231297937413,
+              3.212521053505655,
+              4.479432072332965
+            ],
+            "runs": {
+              "missing": {
+                "max_consecutive_epochs": 72,
+                "max_first_last_span_s": 9.100392709
+              },
+              "danger": {
+                "max_consecutive_epochs": 1,
+                "max_first_last_span_s": 0
+              },
+              "not_correct": {
+                "max_consecutive_epochs": 72,
+                "max_first_last_span_s": 9.100392709
+              }
+            }
+          },
+          "initial_capture": {
+            "stable_correct_epochs": 5,
+            "max_reference_gap_s": 0.35,
+            "first_stable_start_s": 0.09986733,
+            "first_stable_confirmation_s": 0.600168871,
+            "captured": true
+          },
+          "native_returncode": null,
+          "native_complete": null,
+          "native_state_counts": null,
+          "on_all_methods_common": {
+            "expected": 338,
+            "matched": 338,
+            "correct": 297,
+            "danger": 2,
+            "missing": 0,
+            "intermediate": 39,
+            "coverage": 1,
+            "correct_rate_expected": 0.878698224852071,
+            "danger_rate_expected": 0.005917159763313609,
+            "rmse_m": 0.0991128317072288,
+            "xy_rmse_m": 0.09105601231438443,
+            "z_rmse_m": 0.03914276472642329,
+            "position_p50_p95_p99_max_m": [
+              0.08014460431687623,
+              0.17026311113979242,
+              0.2252558693865612,
+              0.3110498302292803
+            ],
+            "angle_p50_p95_p99_max_deg": [
+              0.3806624599710464,
+              2.5434231297937413,
+              3.212521053505655,
+              4.479432072332965
+            ],
+            "runs": {
+              "missing": {
+                "max_consecutive_epochs": 0,
+                "max_first_last_span_s": 0
+              },
+              "danger": {
+                "max_consecutive_epochs": 1,
+                "max_first_last_span_s": 0
+              },
+              "not_correct": {
+                "max_consecutive_epochs": 13,
+                "max_first_last_span_s": 2.499767019
+              }
+            }
+          },
+          "receipt_sha256": "e1e31507a81be4b6041d8fc1744abf8fc33fab44228bb3c7189cfee192eb5c20"
+        },
+        "S4": {
+          "metrics": {
+            "expected": 432,
+            "matched": 432,
+            "correct": 385,
+            "danger": 0,
+            "missing": 0,
+            "intermediate": 47,
+            "coverage": 1,
+            "correct_rate_expected": 0.8912037037037037,
+            "danger_rate_expected": 0,
+            "rmse_m": 0.10810054425556366,
+            "xy_rmse_m": 0.09681390970319326,
+            "z_rmse_m": 0.04809152270755229,
+            "position_p50_p95_p99_max_m": [
+              0.10212913949967445,
+              0.1698750142493307,
+              0.19671445528467119,
+              0.22814850485155733
+            ],
+            "angle_p50_p95_p99_max_deg": [
+              0.4440935879314042,
+              0.9986117215870471,
+              1.2753883015459135,
+              1.6849176151491412
+            ],
+            "runs": {
+              "missing": {
+                "max_consecutive_epochs": 0,
+                "max_first_last_span_s": 0
+              },
+              "danger": {
+                "max_consecutive_epochs": 0,
+                "max_first_last_span_s": 0
+              },
+              "not_correct": {
+                "max_consecutive_epochs": 11,
+                "max_first_last_span_s": 1.700500001
+              }
+            }
+          },
+          "initial_capture": {
+            "stable_correct_epochs": 5,
+            "max_reference_gap_s": 0.35,
+            "first_stable_start_s": 0.09986733,
+            "first_stable_confirmation_s": 0.600168871,
+            "captured": true
+          },
+          "native_returncode": 0,
+          "native_complete": true,
+          "native_state_counts": {},
+          "on_all_methods_common": {
+            "expected": 338,
+            "matched": 338,
+            "correct": 309,
+            "danger": 0,
+            "missing": 0,
+            "intermediate": 29,
+            "coverage": 1,
+            "correct_rate_expected": 0.9142011834319527,
+            "danger_rate_expected": 0,
+            "rmse_m": 0.10315201546333194,
+            "xy_rmse_m": 0.09273957626692167,
+            "z_rmse_m": 0.045163140811720466,
+            "position_p50_p95_p99_max_m": [
+              0.09563883534746856,
+              0.16107719611499377,
+              0.1915678465008431,
+              0.22134375728716377
+            ],
+            "angle_p50_p95_p99_max_deg": [
+              0.43633493951146507,
+              0.8892261729324029,
+              1.082596738948286,
+              1.2607819537255418
+            ],
+            "runs": {
+              "missing": {
+                "max_consecutive_epochs": 0,
+                "max_first_last_span_s": 0
+              },
+              "danger": {
+                "max_consecutive_epochs": 0,
+                "max_first_last_span_s": 0
+              },
+              "not_correct": {
+                "max_consecutive_epochs": 10,
+                "max_first_last_span_s": 1.700500001
+              }
+            }
+          },
+          "receipt_sha256": "9608710192a401fcddb0bd481fb34ca3af44d35857f98e5f551318618e40148d"
+        },
+        "S5": {
+          "metrics": {
+            "expected": 432,
+            "matched": 431,
+            "correct": 369,
+            "danger": 0,
+            "missing": 1,
+            "intermediate": 62,
+            "coverage": 0.9976851851851852,
+            "correct_rate_expected": 0.8541666666666666,
+            "danger_rate_expected": 0,
+            "rmse_m": 0.11845510929001958,
+            "xy_rmse_m": 0.10993737840138007,
+            "z_rmse_m": 0.04410652726232541,
+            "position_p50_p95_p99_max_m": [
+              0.11031964274703214,
+              0.18974380104131033,
+              0.2142519476099583,
+              0.24216471426949757
+            ],
+            "angle_p50_p95_p99_max_deg": [
+              0.20281591927383516,
+              0.40034964311656784,
+              0.47481693654021895,
+              0.6760033112994631
+            ],
+            "runs": {
+              "missing": {
+                "max_consecutive_epochs": 1,
+                "max_first_last_span_s": 0
+              },
+              "danger": {
+                "max_consecutive_epochs": 0,
+                "max_first_last_span_s": 0
+              },
+              "not_correct": {
+                "max_consecutive_epochs": 21,
+                "max_first_last_span_s": 4.000029496
+              }
+            }
+          },
+          "initial_capture": {
+            "stable_correct_epochs": 5,
+            "max_reference_gap_s": 0.35,
+            "first_stable_start_s": 0.09986733,
+            "first_stable_confirmation_s": 0.600168871,
+            "captured": true
+          },
+          "native_returncode": 0,
+          "native_complete": true,
+          "native_state_counts": {
+            "INITIALIZING": 4,
+            "TRACKING": 429
+          },
+          "on_all_methods_common": {
+            "expected": 338,
+            "matched": 338,
+            "correct": 284,
+            "danger": 0,
+            "missing": 0,
+            "intermediate": 54,
+            "coverage": 1,
+            "correct_rate_expected": 0.8402366863905325,
+            "danger_rate_expected": 0,
+            "rmse_m": 0.12237425388213054,
+            "xy_rmse_m": 0.11390898247874559,
+            "z_rmse_m": 0.044723614834502996,
+            "position_p50_p95_p99_max_m": [
+              0.114332413283291,
+              0.19314980048213254,
+              0.21420735419306935,
+              0.24216471426949757
+            ],
+            "angle_p50_p95_p99_max_deg": [
+              0.20530402243359067,
+              0.4125230941889614,
+              0.47949788835959956,
+              0.6760033112994631
+            ],
+            "runs": {
+              "missing": {
+                "max_consecutive_epochs": 0,
+                "max_first_last_span_s": 0
+              },
+              "danger": {
+                "max_consecutive_epochs": 0,
+                "max_first_last_span_s": 0
+              },
+              "not_correct": {
+                "max_consecutive_epochs": 18,
+                "max_first_last_span_s": 3.299572716
+              }
+            }
+          },
+          "receipt_sha256": "b4be83e040b750eeaae800414c1f5e478379e6da333bc8c4a1b25cb3c06c9b58"
+        }
+      }
+    },
+    "GRID25": {
+      "map_points": 598817,
+      "map_sha256": "a73ea2ba2efeb3f686bab9527b012c89171f5aa9e92434466edfc94db8e1df56",
+      "all_methods_matched": 218,
+      "all_methods_correct": 79,
+      "methods": {
+        "S1": {
+          "metrics": {
+            "expected": 432,
+            "matched": 218,
+            "correct": 187,
+            "danger": 1,
+            "missing": 214,
+            "intermediate": 30,
+            "coverage": 0.5046296296296297,
+            "correct_rate_expected": 0.43287037037037035,
+            "danger_rate_expected": 0.0023148148148148147,
+            "rmse_m": 0.11438480245079714,
+            "xy_rmse_m": 0.09769066202509584,
+            "z_rmse_m": 0.05950140825901844,
+            "position_p50_p95_p99_max_m": [
+              0.09017696898885341,
+              0.20603561876628246,
+              0.2944514211888701,
+              0.30434938319245214
+            ],
+            "angle_p50_p95_p99_max_deg": [
+              0.4906432186631965,
+              2.0670646812002453,
+              3.297140751626101,
+              3.8189681020558592
+            ],
+            "runs": {
+              "missing": {
+                "max_consecutive_epochs": 200,
+                "max_first_last_span_s": 27.300920755
+              },
+              "danger": {
+                "max_consecutive_epochs": 1,
+                "max_first_last_span_s": 0
+              },
+              "not_correct": {
+                "max_consecutive_epochs": 200,
+                "max_first_last_span_s": 27.300920755
+              }
+            }
+          },
+          "initial_capture": {
+            "stable_correct_epochs": 5,
+            "max_reference_gap_s": 0.35,
+            "first_stable_start_s": 0.09986733,
+            "first_stable_confirmation_s": 0.600168871,
+            "captured": true
+          },
+          "native_returncode": null,
+          "native_complete": null,
+          "native_state_counts": null,
+          "on_all_methods_common": {
+            "expected": 218,
+            "matched": 218,
+            "correct": 187,
+            "danger": 1,
+            "missing": 0,
+            "intermediate": 30,
+            "coverage": 1,
+            "correct_rate_expected": 0.8577981651376146,
+            "danger_rate_expected": 0.0045871559633027525,
+            "rmse_m": 0.11438480245079714,
+            "xy_rmse_m": 0.09769066202509584,
+            "z_rmse_m": 0.05950140825901844,
+            "position_p50_p95_p99_max_m": [
+              0.09017696898885341,
+              0.20603561876628246,
+              0.2944514211888701,
+              0.30434938319245214
+            ],
+            "angle_p50_p95_p99_max_deg": [
+              0.4906432186631965,
+              2.0670646812002453,
+              3.297140751626101,
+              3.8189681020558592
+            ],
+            "runs": {
+              "missing": {
+                "max_consecutive_epochs": 0,
+                "max_first_last_span_s": 0
+              },
+              "danger": {
+                "max_consecutive_epochs": 1,
+                "max_first_last_span_s": 0
+              },
+              "not_correct": {
+                "max_consecutive_epochs": 20,
+                "max_first_last_span_s": 2.699627986
+              }
+            }
+          },
+          "receipt_sha256": "1627024769a930a2191eab5c89aa8a68349d63868d7aa2274fec5a4c651d8bef"
+        },
+        "S4": {
+          "metrics": {
+            "expected": 432,
+            "matched": 432,
+            "correct": 304,
+            "danger": 18,
+            "missing": 0,
+            "intermediate": 110,
+            "coverage": 1,
+            "correct_rate_expected": 0.7037037037037037,
+            "danger_rate_expected": 0.041666666666666664,
+            "rmse_m": 0.160939176369549,
+            "xy_rmse_m": 0.1449794676519428,
+            "z_rmse_m": 0.06987397548349503,
+            "position_p50_p95_p99_max_m": [
+              0.12100788586653655,
+              0.2815042319842536,
+              0.4351488850030959,
+              0.9211129473511847
+            ],
+            "angle_p50_p95_p99_max_deg": [
+              0.4977497062890882,
+              1.0568518686836352,
+              1.5387248753760219,
+              1.981193155456467
+            ],
+            "runs": {
+              "missing": {
+                "max_consecutive_epochs": 0,
+                "max_first_last_span_s": 0
+              },
+              "danger": {
+                "max_consecutive_epochs": 6,
+                "max_first_last_span_s": 1.100176981
+              },
+              "not_correct": {
+                "max_consecutive_epochs": 16,
+                "max_first_last_span_s": 3.500835123
+              }
+            }
+          },
+          "initial_capture": {
+            "stable_correct_epochs": 5,
+            "max_reference_gap_s": 0.35,
+            "first_stable_start_s": 0.09986733,
+            "first_stable_confirmation_s": 0.600168871,
+            "captured": true
+          },
+          "native_returncode": 0,
+          "native_complete": true,
+          "native_state_counts": {},
+          "on_all_methods_common": {
+            "expected": 218,
+            "matched": 218,
+            "correct": 198,
+            "danger": 0,
+            "missing": 0,
+            "intermediate": 20,
+            "coverage": 1,
+            "correct_rate_expected": 0.908256880733945,
+            "danger_rate_expected": 0,
+            "rmse_m": 0.10944840535822506,
+            "xy_rmse_m": 0.09441110445543494,
+            "z_rmse_m": 0.05536692867554873,
+            "position_p50_p95_p99_max_m": [
+              0.10225105194227524,
+              0.16499985599136843,
+              0.2104341374733201,
+              0.236104444596026
+            ],
+            "angle_p50_p95_p99_max_deg": [
+              0.466312703383852,
+              1.0453407222909357,
+              1.1766154537110514,
+              1.210105536946507
+            ],
+            "runs": {
+              "missing": {
+                "max_consecutive_epochs": 0,
+                "max_first_last_span_s": 0
+              },
+              "danger": {
+                "max_consecutive_epochs": 0,
+                "max_first_last_span_s": 0
+              },
+              "not_correct": {
+                "max_consecutive_epochs": 6,
+                "max_first_last_span_s": 1.10002688
+              }
+            }
+          },
+          "receipt_sha256": "b874870e26e724ce75185bf504221e9ba734e1ab63768be69c0809798a5331b8"
+        },
+        "S5": {
+          "metrics": {
+            "expected": 432,
+            "matched": 332,
+            "correct": 126,
+            "danger": 19,
+            "missing": 100,
+            "intermediate": 187,
+            "coverage": 0.7685185185185185,
+            "correct_rate_expected": 0.2916666666666667,
+            "danger_rate_expected": 0.04398148148148148,
+            "rmse_m": 0.18234082826758966,
+            "xy_rmse_m": 0.1717538404435474,
+            "z_rmse_m": 0.06122741172222693,
+            "position_p50_p95_p99_max_m": [
+              0.1655893400830673,
+              0.3029653333578609,
+              0.31627806330294017,
+              0.3206413945378502
+            ],
+            "angle_p50_p95_p99_max_deg": [
+              0.2767027917806571,
+              0.608752730200984,
+              0.7387547431058546,
+              0.8607560178566234
+            ],
+            "runs": {
+              "missing": {
+                "max_consecutive_epochs": 100,
+                "max_first_last_span_s": 14.500491412
+              },
+              "danger": {
+                "max_consecutive_epochs": 13,
+                "max_first_last_span_s": 1.39977817
+              },
+              "not_correct": {
+                "max_consecutive_epochs": 101,
+                "max_first_last_span_s": 14.90062038
+              }
+            }
+          },
+          "initial_capture": {
+            "stable_correct_epochs": 5,
+            "max_reference_gap_s": 0.35,
+            "first_stable_start_s": 0.09986733,
+            "first_stable_confirmation_s": 0.600168871,
+            "captured": true
+          },
+          "native_returncode": 1,
+          "native_complete": false,
+          "native_state_counts": {
+            "INITIALIZING": 4,
+            "TRACKING": 283,
+            "DEGRADED": 45,
+            "LOST": 1
+          },
+          "on_all_methods_common": {
+            "expected": 218,
+            "matched": 218,
+            "correct": 94,
+            "danger": 3,
+            "missing": 0,
+            "intermediate": 121,
+            "coverage": 1,
+            "correct_rate_expected": 0.43119266055045874,
+            "danger_rate_expected": 0.013761467889908258,
+            "rmse_m": 0.16161669266488324,
+            "xy_rmse_m": 0.1484978028793105,
+            "z_rmse_m": 0.06378368042025143,
+            "position_p50_p95_p99_max_m": [
+              0.15867917866459672,
+              0.22762130111552584,
+              0.29752623037696535,
+              0.3179779056777381
+            ],
+            "angle_p50_p95_p99_max_deg": [
+              0.2948450832161057,
+              0.6669059507123605,
+              0.7472091001228552,
+              0.8607560178566234
+            ],
+            "runs": {
+              "missing": {
+                "max_consecutive_epochs": 0,
+                "max_first_last_span_s": 0
+              },
+              "danger": {
+                "max_consecutive_epochs": 3,
+                "max_first_last_span_s": 0.299723027
+              },
+              "not_correct": {
+                "max_consecutive_epochs": 43,
+                "max_first_last_span_s": 4.800151147
+              }
+            }
+          },
+          "receipt_sha256": "58f93af41ec41159e9e0bda3240a3ea49540a64f83bb358bc60370194b40cecd"
+        }
+      }
+    },
+    "CORE_ONLY": {
+      "map_points": 22223,
+      "map_sha256": "fb934b9bd52da32218de6f6cc4c990105a33306930cb1413f5528e38923c199d",
+      "all_methods_matched": 58,
+      "all_methods_correct": 4,
+      "methods": {
+        "S1": {
+          "metrics": {
+            "expected": 432,
+            "matched": 63,
+            "correct": 63,
+            "danger": 0,
+            "missing": 369,
+            "intermediate": 0,
+            "coverage": 0.14583333333333334,
+            "correct_rate_expected": 0.14583333333333334,
+            "danger_rate_expected": 0,
+            "rmse_m": 0.07560642396504719,
+            "xy_rmse_m": 0.06029093636162376,
+            "z_rmse_m": 0.04562164330031412,
+            "position_p50_p95_p99_max_m": [
+              0.0698108901294318,
+              0.10924344826108569,
+              0.12162552473023522,
+              0.13049331253409768
+            ],
+            "angle_p50_p95_p99_max_deg": [
+              0.365834600370314,
+              0.6100700351920983,
+              0.9323496887689968,
+              1.1834606551059839
+            ],
+            "runs": {
+              "missing": {
+                "max_consecutive_epochs": 364,
+                "max_first_last_span_s": 47.600772482
+              },
+              "danger": {
+                "max_consecutive_epochs": 0,
+                "max_first_last_span_s": 0
+              },
+              "not_correct": {
+                "max_consecutive_epochs": 364,
+                "max_first_last_span_s": 47.600772482
+              }
+            }
+          },
+          "initial_capture": {
+            "stable_correct_epochs": 5,
+            "max_reference_gap_s": 0.35,
+            "first_stable_start_s": 0.09986733,
+            "first_stable_confirmation_s": 0.600168871,
+            "captured": true
+          },
+          "native_returncode": null,
+          "native_complete": null,
+          "native_state_counts": null,
+          "on_all_methods_common": {
+            "expected": 58,
+            "matched": 58,
+            "correct": 58,
+            "danger": 0,
+            "missing": 0,
+            "intermediate": 0,
+            "coverage": 1,
+            "correct_rate_expected": 1,
+            "danger_rate_expected": 0,
+            "rmse_m": 0.07753329395057161,
+            "xy_rmse_m": 0.06263373212141173,
+            "z_rmse_m": 0.04569931368597324,
+            "position_p50_p95_p99_max_m": [
+              0.07333227294807676,
+              0.11080070566253472,
+              0.12234066890796602,
+              0.13049331253409768
+            ],
+            "angle_p50_p95_p99_max_deg": [
+              0.3628653980213171,
+              0.6072498766172434,
+              0.9526005731510109,
+              1.1834606551059839
+            ],
+            "runs": {
+              "missing": {
+                "max_consecutive_epochs": 0,
+                "max_first_last_span_s": 0
+              },
+              "danger": {
+                "max_consecutive_epochs": 0,
+                "max_first_last_span_s": 0
+              },
+              "not_correct": {
+                "max_consecutive_epochs": 0,
+                "max_first_last_span_s": 0
+              }
+            }
+          },
+          "receipt_sha256": "6df0035c7eb90b7d552b94780a0895c59ea97ad6680186546b2300a83c318f0c"
+        },
+        "S4": {
+          "metrics": {
+            "expected": 432,
+            "matched": 250,
+            "correct": 5,
+            "danger": 182,
+            "missing": 182,
+            "intermediate": 63,
+            "coverage": 0.5787037037037037,
+            "correct_rate_expected": 0.011574074074074073,
+            "danger_rate_expected": 0.4212962962962963,
+            "rmse_m": 14.969068598400177,
+            "xy_rmse_m": 14.9676727051915,
+            "z_rmse_m": 0.20442234191890082,
+            "position_p50_p95_p99_max_m": [
+              0.43757093398441693,
+              27.996892545708484,
+              28.11192708249368,
+              28.140423250960385
+            ],
+            "angle_p50_p95_p99_max_deg": [
+              1.4945208715228215,
+              25.143733892919233,
+              25.457658737525225,
+              47.08838423949977
+            ],
+            "runs": {
+              "missing": {
+                "max_consecutive_epochs": 158,
+                "max_first_last_span_s": 22.700838254
+              },
+              "danger": {
+                "max_consecutive_epochs": 66,
+                "max_first_last_span_s": 7.600073966
+              },
+              "not_correct": {
+                "max_consecutive_epochs": 358,
+                "max_first_last_span_s": 46.401269616
+              }
+            }
+          },
+          "initial_capture": {
+            "stable_correct_epochs": 5,
+            "max_reference_gap_s": 0.35,
+            "first_stable_start_s": null,
+            "first_stable_confirmation_s": null,
+            "captured": false
+          },
+          "native_returncode": 0,
+          "native_complete": true,
+          "native_state_counts": {},
+          "on_all_methods_common": {
+            "expected": 58,
+            "matched": 58,
+            "correct": 4,
+            "danger": 37,
+            "missing": 0,
+            "intermediate": 17,
+            "coverage": 1,
+            "correct_rate_expected": 0.06896551724137931,
+            "danger_rate_expected": 0.6379310344827587,
+            "rmse_m": 0.4544656029506613,
+            "xy_rmse_m": 0.45156707367205057,
+            "z_rmse_m": 0.05124609488116096,
+            "position_p50_p95_p99_max_m": [
+              0.34332976885778677,
+              0.7827470662972735,
+              0.8374014589287294,
+              0.8523560661630802
+            ],
+            "angle_p50_p95_p99_max_deg": [
+              1.0996510864483973,
+              3.285369578325808,
+              3.8723977285792373,
+              3.9868658526865177
+            ],
+            "runs": {
+              "missing": {
+                "max_consecutive_epochs": 0,
+                "max_first_last_span_s": 0
+              },
+              "danger": {
+                "max_consecutive_epochs": 29,
+                "max_first_last_span_s": 3.699686747
+              },
+              "not_correct": {
+                "max_consecutive_epochs": 51,
+                "max_first_last_span_s": 6.699940825
+              }
+            }
+          },
+          "receipt_sha256": "bd1e41fee09885488258da2496b6c670b745705ac3e128e743d60b96d31cb365"
+        },
+        "S5": {
+          "metrics": {
+            "expected": 432,
+            "matched": 135,
+            "correct": 38,
+            "danger": 0,
+            "missing": 297,
+            "intermediate": 97,
+            "coverage": 0.3125,
+            "correct_rate_expected": 0.08796296296296297,
+            "danger_rate_expected": 0,
+            "rmse_m": 0.16805589090786754,
+            "xy_rmse_m": 0.15819627705544154,
+            "z_rmse_m": 0.056716138749346,
+            "position_p50_p95_p99_max_m": [
+              0.16978663670009744,
+              0.2331096965535012,
+              0.25119303063612813,
+              0.2593023303910048
+            ],
+            "angle_p50_p95_p99_max_deg": [
+              0.30697972954821745,
+              0.9148765454068912,
+              1.046273342745452,
+              1.2470131985333033
+            ],
+            "runs": {
+              "missing": {
+                "max_consecutive_epochs": 297,
+                "max_first_last_span_s": 39.101038813
+              },
+              "danger": {
+                "max_consecutive_epochs": 0,
+                "max_first_last_span_s": 0
+              },
+              "not_correct": {
+                "max_consecutive_epochs": 317,
+                "max_first_last_span_s": 42.001056769
+              }
+            }
+          },
+          "initial_capture": {
+            "stable_correct_epochs": 5,
+            "max_reference_gap_s": 0.35,
+            "first_stable_start_s": 0.09986733,
+            "first_stable_confirmation_s": 0.600168871,
+            "captured": true
+          },
+          "native_returncode": 1,
+          "native_complete": false,
+          "native_state_counts": {
+            "INITIALIZING": 4,
+            "TRACKING": 86,
+            "DEGRADED": 45,
+            "LOST": 1
+          },
+          "on_all_methods_common": {
+            "expected": 58,
+            "matched": 58,
+            "correct": 27,
+            "danger": 0,
+            "missing": 0,
+            "intermediate": 31,
+            "coverage": 1,
+            "correct_rate_expected": 0.46551724137931033,
+            "danger_rate_expected": 0,
+            "rmse_m": 0.15182114067003974,
+            "xy_rmse_m": 0.1430177276554144,
+            "z_rmse_m": 0.050946916792223094,
+            "position_p50_p95_p99_max_m": [
+              0.16091231838788064,
+              0.20167883041450035,
+              0.21348600927993644,
+              0.22074190560363308
+            ],
+            "angle_p50_p95_p99_max_deg": [
+              0.2339326725601906,
+              0.3789631338508471,
+              0.43085600007189806,
+              0.46531562000531074
+            ],
+            "runs": {
+              "missing": {
+                "max_consecutive_epochs": 0,
+                "max_first_last_span_s": 0
+              },
+              "danger": {
+                "max_consecutive_epochs": 0,
+                "max_first_last_span_s": 0
+              },
+              "not_correct": {
+                "max_consecutive_epochs": 31,
+                "max_first_last_span_s": 4.6995333
+              }
+            }
+          },
+          "receipt_sha256": "00218b344452727427954df461e93626f65274be68b280cfba2533fc2bf43334"
+        }
+      }
+    }
+  }
+}

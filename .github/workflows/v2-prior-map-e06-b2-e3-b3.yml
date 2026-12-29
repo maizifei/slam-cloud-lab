@@ -240,6 +240,7 @@ jobs:
           retention-days: 21
   compare:
     needs: [S4_score, S5_score]
+    if: ${{ !cancelled() && needs.S4_score.result == 'success' && needs.S5_score.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
