@@ -1,0 +1,280 @@
+name: V2 Unified Map-2-C2 · actual parallel map-only candidate replays and robustness
+'on':
+  push:
+    branches:
+    - feature/v2-unified-fusion-baseline
+    paths:
+    - .github/workflows/v2-unified-map-2-d.yml
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  actions: read
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+  CMAKE_BUILD_PARALLEL_LEVEL: '2'
+  MAKEFLAGS: -j2
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb
+    defaults:
+      run:
+        shell: bash
+    env:
+      ROS_DOMAIN_ID: '63'
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+    name: Map-2-C2-A · actual HF · ${{ matrix.arm }}
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        path: benchmark-control
+        persist-credentials: false
+    - name: Install same signed Jazzy runtime and numerical dependencies
+      run: |
+        set -eo pipefail
+        mkdir -p evidence
+        apt-get update
+        apt-get install -y --no-install-recommends build-essential pkg-config binutils cmake git libeigen3-dev libboost-all-dev libtbb-dev libpcl-dev libgoogle-glog-dev libgflags-dev libyaml-cpp-dev python3-colcon-common-extensions python3-numpy python3-scipy python3-yaml curl zstd ros-jazzy-pcl-conversions ros-jazzy-tf2-eigen ros-jazzy-urdf ros-jazzy-kdl-parser ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-rosidl-default-generators ros-jazzy-visualization-msgs ros-jazzy-rosbag2-transport ros-jazzy-ros2bag ros-jazzy-rclpy ros-jazzy-rosbag2-py
+    - name: Coherent Jazzy ABI and native timer smoke
+      run: |
+        set -eo pipefail
+        here="$(pwd)"
+        (cd benchmark-control && bash v2/map/p09b2r/ros_coherent.sh "$here/evidence/ros-abi")
+    - name: Verify exact runtime and shared input metadata
+      run: python3 benchmark-control/v2/unified_fusion/p3ar1/receipt.py metadata benchmark-control/v2/unified_fusion/map2d/ARTIFACT_LOCK.json
+        evidence/runtime-input-metadata.json
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map1c3-B1-candidate-runtime
+        path: candidate
+        run-id: 52458822209
+        github-token: ${{ github.token }}
+    - name: Restore previously accepted candidate without rebuilding
+      run: |
+        set -eo pipefail
+        u=benchmark-control/v2/unified_fusion
+        python3 "$u/p3ar1/receipt.py" tree "$u/map2b/ARTIFACT_LOCK.json" runtime candidate
+        (cd candidate && sha256sum -c SHA256SUMS)
+        cmp candidate/map1c3b-source-delta.json "$u/map1c3b/LOCAL_DELTA.json"
+        tar -C / -I zstd -xf candidate/native.tar.zst
+        ldconfig
+        tar -I zstd -xf candidate/runtime.tar.zst
+        source /opt/ros/jazzy/setup.bash
+        source ws/install/setup.bash
+        source v2_unified_overlay/install/local_setup.bash
+        python3 "$u/p2b/binary_receipt.py" evidence/runtime-before
+        python3 "$u/p2b/verify_runtime_identity.py" evidence/runtime-before/runtime-binaries.json candidate/runtime-binaries.json
+        ros2 run rtk_hf_adapter rtk_hf_estimator --self-test | tee evidence/adapter-self-test.txt
+    - uses: actions/download-artifact@v4
+      with:
+        name: map2-B1-input-live
+        path: evidence/arm
+        run-id: 52500694524
+        github-token: ${{ github.token }}
+    - name: Restore immutable live bag, actual candidate ROS2 replay and graph audit
+      run: |-
+        set -euo pipefail
+        source /opt/ros/jazzy/setup.bash
+        source ws/install/setup.bash
+        source v2_unified_overlay/install/local_setup.bash
+        u=benchmark-control/v2/unified_fusion
+        python3 "$u/p3ar1/receipt.py" tree "$u/map2d/ARTIFACT_LOCK.json" input evidence/arm
+        python3 "$u/map2d/live.py" replay evidence/arm "${{ matrix.arm }}"
+        python3 "$u/p2b/binary_receipt.py" evidence/runtime-after
+        python3 "$u/p2b/verify_runtime_identity.py" evidence/runtime-after/runtime-binaries.json candidate/runtime-binaries.json
+        python3 "$u/map2d/live.py" audit evidence/arm "${{ matrix.arm }}"
+    - uses: actions/upload-artifact@v4
+      with:
+        name: map2-C2-A-${{ matrix.arm }}-evidence
+        path: |-
+          evidence/
+          !evidence/arm/bag/**
+          !evidence/arm/map.pcd
+        if-no-files-found: error
+        retention-days: 90
+        compression-level: 3
+      if: always()
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        arm:
+        - K6
+        - K12-K6-guard
+        - MS12-6
+    timeout-minutes: 45
+  stress:
+    name: Map-2-C2-B · perturbation / negative control shard ${{ matrix.shard }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        shard:
+        - 0
+        - 1
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Install numerical evaluator only
+      run: sudo apt-get update && sudo apt-get install -y python3-numpy python3-scipy python3-yaml curl
+    - name: Verify locked source and causal seed evidence metadata
+      run: |-
+        mkdir -p evidence
+        /usr/bin/python3 v2/unified_fusion/p3ar1/receipt.py metadata v2/unified_fusion/map2d/ARTIFACT_LOCK.json evidence/artifact-metadata.json
+        /usr/bin/python3 v2/unified_fusion/map1c2b/source.py metadata full,query,fixed evidence/source-metadata.json
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: v2-p09b2r-map-full
+        path: assets/full
+        run-id: 51068330665
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: v2-p09b2r-live-query
+        path: assets/query
+        run-id: 51068330665
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: v2-c0c1-qualified-fixture
+        path: assets/fixed
+        run-id: 51025274549
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map2-B1-M-live-1-evidence
+        path: runtime
+        run-id: 52500694524
+        github-token: ${{ github.token }}
+    - name: Independent nominal and perturbed causal seeds; no HF or survey controls
+      run: |-
+        set -euo pipefail
+        /usr/bin/python3 v2/unified_fusion/p3ar1/receipt.py tree v2/unified_fusion/map2d/ARTIFACT_LOCK.json M-live-1 runtime
+        /usr/bin/python3 v2/unified_fusion/map2d/stress.py run assets runtime/arm evidence "${{ matrix.shard }}"
+        sha256sum evidence/report.json evidence/rows.json > evidence/SHA256SUMS
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map2-C2-B-stress-${{ matrix.shard }}
+        path: evidence/
+        if-no-files-found: error
+        retention-days: 90
+        compression-level: 3
+  stress_merge:
+    name: Map-2-C2-B · aggregate full 562-source robustness evidence
+    needs: stress
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Install numerical evaluator only
+      run: sudo apt-get update && sudo apt-get install -y python3-numpy python3-scipy python3-yaml curl
+    - uses: actions/download-artifact@v4
+      with:
+        name: map2-C2-B-stress-0
+        path: parts/0
+    - uses: actions/download-artifact@v4
+      with:
+        name: map2-C2-B-stress-1
+        path: parts/1
+    - name: Verify and merge both independent shards
+      run: |-
+        set -euo pipefail
+        for i in 0 1; do (cd "parts/$i" && sed 's@ evidence/@ @g' SHA256SUMS | sha256sum -c); done
+        /usr/bin/python3 v2/unified_fusion/map2d/stress.py merge parts evidence
+        sha256sum evidence/report.json evidence/rows.json > evidence/SHA256SUMS
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map2-C2-B-stress-full
+        path: evidence/
+        if-no-files-found: error
+        retention-days: 90
+        compression-level: 3
+  score:
+    name: Map-2-C2-C · actual graph coverage and independent control comparison
+    needs: replay
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Install numerical evaluator only
+      run: sudo apt-get update && sudo apt-get install -y python3-numpy python3-scipy python3-yaml curl
+    - name: Verify exact old source checkpoints and prior evidence metadata
+      run: |-
+        mkdir -p evidence official
+        /usr/bin/python3 v2/unified_fusion/p3ar1/receipt.py metadata v2/unified_fusion/map2d/ARTIFACT_LOCK.json evidence/artifact-metadata.json
+        /usr/bin/python3 v2/unified_fusion/map1c2b/source.py metadata fixed evidence/source-metadata.json
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map2-B1-H-evidence
+        path: restore/H
+        run-id: 52500694524
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map2-B1-M-live-1-evidence
+        path: restore/M-live-1
+        run-id: 52500694524
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map2-C1-C-normal-scale
+        path: restore/c1-normal
+        run-id: 52507907678
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map2-B1-B2-R1-evidence
+        path: official
+        run-id: 52507907678
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: v2-c0c1-qualified-fixture
+        path: restore/fixed
+        run-id: 51025274549
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map2-C2-A-K6-evidence
+        path: restore/K6
+    - uses: actions/download-artifact@v4
+      with:
+        name: map2-C2-A-K12-K6-guard-evidence
+        path: restore/K12-K6-guard
+    - uses: actions/download-artifact@v4
+      with:
+        name: map2-C2-A-MS12-6-evidence
+        path: restore/MS12-6
+    - name: Reproduce immutable references and score candidate trajectories without alignment
+      run: |-
+        set -euo pipefail
+        for k in H M-live-1 c1-normal; do /usr/bin/python3 v2/unified_fusion/p3ar1/receipt.py tree v2/unified_fusion/map2d/ARTIFACT_LOCK.json "$k" "restore/$k"; done
+        /usr/bin/python3 v2/unified_fusion/p3ar1/receipt.py tree v2/unified_fusion/map2d/ARTIFACT_LOCK.json official official
+        /usr/bin/python3 v2/unified_fusion/map2d/score.py restore official evidence/C2-report.json
+        cp official/construction_seq1.csv evidence/
+        cp official/construction_seq2.csv evidence/
+        sha256sum evidence/C2-report.json evidence/construction_seq1.csv evidence/construction_seq2.csv > evidence/SHA256SUMS
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map2-C2-C-score
+        path: evidence/
+        if-no-files-found: error
+        retention-days: 90
+        compression-level: 3
