@@ -1,0 +1,103 @@
+{
+  "stage": "E06-B2-E5-A",
+  "dataset": "D03",
+  "qualified_full_catalog": true,
+  "query_source": [
+    {
+      "db3_sha256": "deb48b0689ec3be8c236b45fe7108eeb61a9c27d52d57a02abacbc6c9414fd91",
+      "bytes": 504008704,
+      "topics": {
+        "/lowstate_stamped": {
+          "type": "unitree_msgs/msg/LowStateStamped",
+          "serialization": "cdr",
+          "count": 53563
+        },
+        "/livox/imu": {
+          "type": "sensor_msgs/msg/Imu",
+          "serialization": "cdr",
+          "count": 21111
+        },
+        "/livox/lidar": {
+          "type": "livox_ros_driver2/msg/CustomMsg",
+          "serialization": "cdr",
+          "count": 2111
+        }
+      }
+    }
+  ],
+  "raw_source_locks": {
+    "bag": {
+      "name": "EIL_Box.db3",
+      "size": 504008704,
+      "sha256": "deb48b0689ec3be8c236b45fe7108eeb61a9c27d52d57a02abacbc6c9414fd91"
+    },
+    "reference": {
+      "name": "EIL_Box.txt",
+      "size": 1113468,
+      "sha256": "b2cb8912628ac66ddae72acd7a969b20ac74d5542796000ab94a8597a2a96674"
+    }
+  },
+  "map_sha256": "0934237c00731289ec0102b62ebd200fcd6fa18e7d9fd2811f40ddc107751c1d",
+  "consumer_run": 52186048676,
+  "consumer_index_sha256": "fa1aa25922a0ad3ad36c382c5cef6de942da5e3465721507e3758229353f5654",
+  "clip_manifest_sha256": "f5592c5fd01eb7326ddeab134ed389e867ed5d14ae046b06836a913da668cfd3",
+  "sensor_index_sha256": "db23b0b9f8ab161a6e16c9f20218d4a51c379592db4d17284e77185338e3fd6f",
+  "seed_sha256": "5da9d0d09ecdfc380212fcf0b37c334649220a9a1fa9e47e0bc85131d3a96afd",
+  "stream_summary": {
+    "/livox/imu": {
+      "count": 21111,
+      "first_ns": 1787732217468262771,
+      "last_ns": 1787732323002843219,
+      "duration_s": 105.534580448,
+      "header_gap_ms": [
+        3.471176,
+        4.9348295,
+        5.884471,
+        5.94778451,
+        6.545075
+      ],
+      "source_part_counts": {
+        "0": 21111
+      }
+    },
+    "/livox/lidar": {
+      "count": 2111,
+      "first_ns": 1787732217447585123,
+      "last_ns": 1787732322946548538,
+      "duration_s": 105.498963415,
+      "header_gap_ms": [
+        48.111187,
+        49.982709,
+        50.89330459999999,
+        51.142403079999994,
+        51.973047
+      ],
+      "source_part_counts": {
+        "0": 2111
+      }
+    }
+  },
+  "topics": {
+    "/livox/imu": "sensor_msgs/msg/Imu",
+    "/livox/lidar": "livox_ros_driver2/msg/CustomMsg"
+  },
+  "s1_cloud_topic": "/livox/lidar",
+  "scan_count": 2111,
+  "reference_count": 2072,
+  "postseed_scans": 2029,
+  "postseed_reference_epochs": 2009,
+  "reference_sha256": "e82e071b3ed89a0c8d58a8c83468f6a6daa7350ed292b955ffd79bec16733f94",
+  "clouds_sha256": "97b8bff3590c832119bf4cd125e470af18adae4dd5d091898894698f04176868",
+  "first_scan_ns": 1787732217447585123,
+  "last_scan_ns": 1787732322946548538,
+  "lidar_imu_bracket_inside": 2110,
+  "lidar_imu_bracket_20ms": 2110,
+  "source_order": "bag_ns, source_part, original rowid; exact header and bag clocks preserved; at replay verify each source SHA and index row; no large raw upload",
+  "clip_prefix_byte_identical": true,
+  "one_seed_byte_identical": true,
+  "reference_runtime_access": false,
+  "reference_pose_frame_hypothesis": "T_map_lidar, no alignment; same diagnostic assumption as B1",
+  "formal_accuracy": false,
+  "promotion": false,
+  "rank_allowed": false
+}
