@@ -1,0 +1,59 @@
+name: DS-6-D FPV2 GNSS R1 exact receipt recovery
+run-name: DS-6-D-FPV2-R1 historical artifact reconciliation and fresh candidate decode
+on:
+  push:
+    branches: [feature/dataset-infrastructure]
+    paths: ['.github/workflows/dataset-ds6-fpv2-gnss-r1.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  fpv2-gnss-r1:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: e2d34052d1635bdd85e3ab56ee057765920c01b7
+          path: pinned
+          persist-credentials: false
+      - name: Frozen decoder dependencies
+        run: sudo apt-get update -qq && sudo apt-get install -y rclone p7zip-full python3-lz4 python3-numpy
+      - uses: actions/download-artifact@v4
+        with:
+          name: v2-c6-f1br1-ugv_transition00
+          run-id: 51589994412
+          github-token: ${{ github.token }}
+          path: historical/quality
+      - uses: actions/download-artifact@v4
+        with:
+          name: v2-c6-f2a1-input
+          run-id: 51599726428
+          github-token: ${{ github.token }}
+          path: historical/transport
+      - name: Exact historical member hashes, endpoint reconciliation and old rows replay
+        run: |
+          /usr/bin/python3 -m datasets.gnss_candidate audit-fpv2-history --dataset fpv2 --sequence ugv_transition00 --pinned pinned --historical-quality historical/quality --historical-transport historical/transport --out ds6-r1-evidence/history-reconciliation.json
+          rm -rf historical
+      - name: Candidate plan and exact registry route
+        run: python3 -m datasets.gnss_candidate plan --dataset fpv2 --sequence ugv_transition00 --pinned pinned --out ds6-r1-evidence/receipt.json
+      - name: Fresh locked archive and native GNSS decode
+        working-directory: pinned
+        env:
+          DRIVE_CONFIG: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+        run: /usr/bin/python3 v2/data/fpv2/c6_gnss_candidate.py ugv_transition00
+      - name: Fresh exact endpoints, SPD transport and historical payload SHA gate
+        run: /usr/bin/python3 -m datasets.gnss_candidate verify-fpv2 --dataset fpv2 --sequence ugv_transition00 --pinned pinned --out ds6-r1-evidence/receipt.json
+      - name: Remove raw positions and private decode artifacts
+        if: always()
+        run: rm -rf historical pinned/c6-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ds6-fpv2-ugv_transition00-gnss-r1
+          path: ds6-r1-evidence/
+          retention-days: 90

@@ -75,3 +75,16 @@ python -m datasets.preparation resolve --dataset rtk-slam --sequence stadtgarten
 
 `verify` retains its historical DS4 result for existing callers; `verify-all` includes the DS5 closeout and four frozen asset handoff summaries. No entry is granted generic algorithm execution. Raw sensor/cache payloads are runner-local, not committed to Git.
 
+
+
+## DS6 actual outcomes and DS7 reviewed Benchmark planning
+
+```bash
+python -m datasets.preparation_ds6 verify
+python -m datasets.preparation_ds6 native
+python -m datasets.benchmark list
+python -m datasets.benchmark plan --request datasets/requests/DS-7-benchmark-reviewed-plan.json --out /tmp/ds7-plan.json
+```
+
+[DS7.md](DS7.md) explains numerical results, evidence boundaries and the next tranche. [preparation/DS6/lock.json](preparation/DS6/lock.json) archives compact outcomes from the actual DS6 workflows, including the failed FPV2 qualification. The planner resolves canonical IDs and identifies only explicit reviewed recipes; it does not dispatch jobs or change generic execution/admission policy. Existing fixed-scope workflows have no per-case dispatch inputs.
+

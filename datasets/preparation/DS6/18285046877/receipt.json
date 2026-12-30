@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "experiment": "DS6-D",
+  "dataset": "mag4d",
+  "sequence": "campus_day_fwd_01",
+  "snapshot": "952f537ce5113e52831050d87b30f15d50e5c0fe",
+  "source_verified": true,
+  "data_preparation_pass": true,
+  "generic_execution": false,
+  "promotion": false,
+  "runtime_admission": false,
+  "algorithm_build": false,
+  "formal_accuracy": false,
+  "gnss_lever_arm_verified": false,
+  "reference_frame_verified": false,
+  "source_files": [
+    {
+      "path": "bags/campus_day_fwd_01/metadata.yaml",
+      "bytes": 2984,
+      "md5": "aef6334035d17adfc97bfc9dd4c4ff18",
+      "sha256": "47c4ccfc08925477333b823e6d1cb3c3a078f81f9f0b9484ef8a6c6a60bbb0cb"
+    },
+    {
+      "path": "bags/campus_day_fwd_01/campus_day_fwd_01_0.db3",
+      "bytes": 14347698176,
+      "md5": "3116aa2decd946b716fe40f93553f636",
+      "sha256": "401000cdacab24069a8b9443f826c9cbf18fb74bc39be6a0cc32c1c1bef77d54"
+    },
+    {
+      "path": "poses/campus_day_fwd_01.csv",
+      "bytes": 1814259,
+      "md5": "49171e01601a391cb6e8fb543cb4d132",
+      "sha256": "b2c57ada9924ad3a58643b8cce9fd22608ec2c336fdf6a7579ac61b648ccbcf2"
+    }
+  ],
+  "source_structure_pass": true,
+  "bundle": {
+    "common_verifier_pass": true,
+    "cold_publish": true,
+    "warm_restore": true,
+    "consumer_view_pass": true,
+    "reference_excluded": true,
+    "runner_isolation_verified": true,
+    "calibration_verified": false,
+    "promotion": false,
+    "contract_key": "051ca73f75ea04c43143678ab2d2503ff5a90ad98f4cfd0b809bf9a71b3bf1d0",
+    "topic_inventory": {
+      "/livox/imu": {
+        "count": 240805,
+        "first_record_ns": 1772092979122141904,
+        "last_record_ns": 1772094183150798774,
+        "type": "sensor_msgs/msg/Imu"
+      },
+      "/livox/lidar": {
+        "count": 12039,
+        "first_record_ns": 1772092979254792315,
+        "last_record_ns": 1772094183059109311,
+        "type": "sensor_msgs/msg/PointCloud2"
+      },
+      "/ublox_gps_node/fix": {
+        "count": 1204,
+        "first_record_ns": 1772092979967937156,
+        "last_record_ns": 1772094182981666193,
+        "type": "sensor_msgs/msg/NavSatFix"
+      }
+    },
+    "consumer_files": {
+      "calibration.json": "50772605604e569343ba0c45ca6562c56d8490fb79682643fae2049c3d4a44ee",
+      "sensors/metadata.yaml": "5d04ffb5ee23c605eb5a07d75e7c8c0b78dd482d2521b6a67ca27b21e175af75",
+      "sensors/sensors.db3": "4753a12414ea54a696064fe2276f24116d71eeefab4ec311efdf1761aef596d3"
+    }
+  },
+  "consumer_manifest": {
+    "contract_key": "051ca73f75ea04c43143678ab2d2503ff5a90ad98f4cfd0b809bf9a71b3bf1d0",
+    "dataset": "mag4d",
+    "files": {
+      "calibration.json": "50772605604e569343ba0c45ca6562c56d8490fb79682643fae2049c3d4a44ee",
+      "sensors/metadata.yaml": "5d04ffb5ee23c605eb5a07d75e7c8c0b78dd482d2521b6a67ca27b21e175af75",
+      "sensors/sensors.db3": "4753a12414ea54a696064fe2276f24116d71eeefab4ec311efdf1761aef596d3"
+    },
+    "observation": {
+      "gnss": "sensor_msgs/msg/NavSatFix",
+      "gnss_available": true,
+      "gnss_rtk": false,
+      "imu_acceleration_unit": "m/s^2",
+      "lidar": "sensor_msgs/msg/PointCloud2",
+      "lidar_header": "scan_start",
+      "point_time": "absolute_epoch_ns_float64",
+      "reference_stamp": "scan_end"
+    },
+    "roles": {
+      "gnss": "/ublox_gps_node/fix",
+      "imu": "/livox/imu",
+      "lidar": "/livox/lidar"
+    },
+    "sequence": "campus_day_fwd_01",
+    "topic_inventory": {
+      "/livox/imu": {
+        "count": 240805,
+        "first_record_ns": 1772092979122141904,
+        "last_record_ns": 1772094183150798774,
+        "type": "sensor_msgs/msg/Imu"
+      },
+      "/livox/lidar": {
+        "count": 12039,
+        "first_record_ns": 1772092979254792315,
+        "last_record_ns": 1772094183059109311,
+        "type": "sensor_msgs/msg/PointCloud2"
+      },
+      "/ublox_gps_node/fix": {
+        "count": 1204,
+        "first_record_ns": 1772092979967937156,
+        "last_record_ns": 1772094182981666193,
+        "type": "sensor_msgs/msg/NavSatFix"
+      }
+    }
+  },
+  "topic_counts": {
+    "/livox/imu": 240805,
+    "/livox/lidar": 12039,
+    "/ublox_gps_node/fix": 1204
+  },
+  "valid_gnss": 1203,
+  "raw_gnss_rtk": false,
+  "scope": "candidate LiDAR/IMU/raw GNSS bundle",
+  "reference_evaluation_only": true,
+  "imu_scale_candidate": 9.80665,
+  "raw_positions_exported": false
+}

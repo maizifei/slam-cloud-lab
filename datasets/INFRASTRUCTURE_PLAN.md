@@ -53,3 +53,10 @@ No main merge in DS-0/DS-1. This phase consumes no raw cloud datasets or OAuth s
 - Persist nine verified artifact ZIP identities and 27 JSON members in `datasets/preparation/DS5`. Unified `preparation verify-all/list/resolve` handles eight representative prepared sequences; `verify` retains its DS4 historical behavior.
 - DS6-A: explicit frozen native full fusion replay of RTK construction_seq2 and MSN campus07 (reviewed native timing/profile only); source and runtime gates must pass before reporting metrics. DS6-B: independent evidence verification and frozen fence. DS6-C: four parallel geometry-consuming jobs. DS6-D: independent FPV2 GNSS candidate quality and two MAG4D candidate GNSS bundles. No automatic promotion, generic executor or main merge. See [DS6.md](DS6.md).
 
+
+
+## DS-6 outcome / DS-7 independent tasks
+- DS6: 11/12 Actions jobs passed. RTK construction_seq2 and MSN campus07 native replay and strict callbacks/association passed; RTK is sparse checkpoints and MSN is conditional ENU antenna reference (not independent ground truth). RTK regenerated DB differs bytewise, but frozen metadata/header and semantic checks passed. MAG4D two candidate GNSS bundles verified, four geometry-only consumers verified; FPV2 source/quality complete but timestamp coverage gate failed, no promotion.
+- Archive eleven compact Artifact ZIP identities (37 members) and verify them offline with `python -m datasets.preparation_ds6 verify`. No raw sensor or truth payload committed.
+- DS7: explicit new native compatibility cases (not frozen historical parity), isolated FPV2 coverage repair/retry, unified reviewed benchmark plan, independent archive and baseline regression. i2Nav historical recovery blocked by conversion receipt mismatch and unavailable expired artifact; retain strict B2 gate rather than permit an unreviewed route. Do not merge main or change original baseline.
+

@@ -1,0 +1,27 @@
+name: DS-7 reviewed benchmark routing plans
+run-name: DS7 · offline route and fail-closed regression
+on:
+  push:
+    branches: [feature/dataset-infrastructure]
+    paths: ['.github/workflows/dataset-ds7-benchmark-plans.yml', 'datasets/benchmark.py', 'datasets/test_benchmark.py', 'datasets/requests/DS-7-benchmark-reviewed-plan.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benchmark-planning:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate catalog and plan against archived DS6 receipts
+        run: |
+          python3 -m datasets.cli validate --check-doc
+          python3 -m unittest datasets.test_benchmark -v
+          python3 -m datasets.benchmark plan --request datasets/requests/DS-7-benchmark-reviewed-plan.json --out ds7-evidence/reviewed-benchmark-plan.json
+          python3 -m datasets.benchmark list
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ds7-reviewed-benchmark-plan
+          path: ds7-evidence/

@@ -24,6 +24,7 @@ MAG_COUNTS = {
     "circle_day_fwd_rev_06": (7631, 152603, 1288, 224),
 }
 MAG_TOPICS = ("/livox/lidar", "/livox/imu", "/ublox_gps_node/fix")
+FPV2_RECONCILIATION = ROOT / "datasets/fpv2-transport-r1.json"
 # Exact campus pose lock reviewed in the pinned V2-MAG4D-M8-A workflow.
 MAG_CAMPUS_POSE = dict(path="poses/campus_day_fwd_01.csv", bytes=1814259,
                        md5="49171e01601a391cb6e8fb543cb4d132",
@@ -54,12 +55,78 @@ def save(path, result):
     path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
 
 
-def fpv2(pinned, seq, out):
+def fpv2_reconciliation(pinned, seq, transport):
+    """Reconcile only the proven historical receipt decimal projection; never retime data."""
+    lock = read(FPV2_RECONCILIATION)
+    require(lock["schema_version"] == 1 and lock["dataset"] == "fpv2" and
+            lock["sequence"] == seq and lock["snapshot"] == PINS["fpv2"] and
+            lock["promotion"] is False, "FPV2 historical reconciliation scope mismatch")
+    file = lock["frozen_receipt"]
+    require(file["path"] == "v2/data/fpv2/c6-f2a1-receipt.json", "unexpected FPV2 frozen receipt")
+    raw = (pinned / file["path"]).read_bytes()
+    require(hashlib.sha256(raw).hexdigest() == file["sha256"] and
+            hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest() ==
+            file["blob_sha"], "FPV2 frozen receipt changed")
+    a = lock["historical_artifacts"]["transport"]
+    require(transport["source_run"] == a["run_id"] and
+            {"id": a["artifact_id"], "name": a["name"], "digest": "sha256:" + a["zip_sha256"]}
+            in transport["artifacts"], "FPV2 history artifact identity changed")
+    for side in ("left", "right"):
+        l = lock["sides"][side]
+        h = transport["sequences"][seq][side]
+        require(h["accepted"] == h["input"] == l["accepted"] and
+                h["sha256"] == l["payload_sha256"] ==
+                a["members"][seq + "-" + side + ".json"], "FPV2 history payload lock drift")
+        for pos in ("first", "last"):
+            exact, frozen = l["exact_" + pos + "_stamp_ns"], l["frozen_" + pos + "_stamp_ns"]
+            require(type(exact) is str and exact.isdecimal() and
+                    type(frozen) is str and frozen.isdecimal(), "FPV2 nanoseconds not exact strings")
+            require(int(frozen) == h[pos + "_stamp_ns"] and
+                    int(exact) - int(frozen) == l["exact_minus_frozen_" + pos + "_ns"] and
+                    float(int(exact)) == float(int(frozen)), "FPV2 historical decimal projection mismatch")
+    return lock
+
+
+def audit_fpv2_history(pinned, seq, out, quality_dir, transport_dir):
+    """Verify exact retained artifact member bytes, then replay the historical rows locally."""
+    history = read(pinned / "v2/data/fpv2/c6-f2a1-receipt.json")
+    lock = fpv2_reconciliation(pinned, seq, history)
+    for name, root in (("quality", quality_dir), ("transport", transport_dir)):
+        members = lock["historical_artifacts"][name]["members"]
+        for member, digest in members.items():
+            path = root / member
+            require(path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == digest,
+                    "FPV2 historical artifact member mismatch: " + member)
+    qualification = read(transport_dir / "qualification.json")
+    require(qualification["formal_admission"] is False, "historical artifact admission changed")
+    for side in ("left", "right"):
+        l = lock["sides"][side]
+        h = qualification["sequences"][seq][side]
+        rows = read(transport_dir / (seq + "-" + side + ".json"))
+        raw = read(quality_dir / (side + "-fixed-candidate.json"))
+        require(len(raw) == len(rows) == h["accepted"] == l["accepted"] and
+                h["sha256"] == l["payload_sha256"], "FPV2 authoritative artifact count mismatch")
+        for pos, index in (("first", 0), ("last", -1)):
+            require(str(raw[index]["stamp_ns"]) == str(rows[index]["stamp_ns"]) ==
+                    str(h[pos + "_stamp_ns"]) == l["exact_" + pos + "_stamp_ns"],
+                    "FPV2 original artifact endpoint mismatch")
+    fpv2(pinned, seq, out, evidence=quality_dir)
+    result = read(out)
+    require(result["historical_fixture_pass"] is True and result["data_preparation_pass"] is False,
+            "FPV2 historical evidence mislabeled as fresh")
+    result["historical_artifact_members_verified"] = True
+    save(out, result)
+
+
+def fpv2(pinned, seq, out, evidence=None):
     import numpy as np
 
     result = base("fpv2", seq, pinned)
     data = pinned / "v2/data/fpv2"
-    evidence = pinned / "c6-evidence"
+    historical_fixture = evidence is not None
+    evidence = pinned / "c6-evidence" if evidence is None else evidence
+    result["experiment"] = "DS6-D-FPV2-R1"
+    result["source_evidence"] = "historical_artifact" if historical_fixture else "fresh_cold_decode"
     q = read(evidence / "qualification.json")
     require(q["sequence"] == seq and q["discovery_pass"] is True and
             q["payload_verified"] is True and q["executable"] is False and
@@ -89,6 +156,8 @@ def fpv2(pinned, seq, out):
             history["sequences"][seq], "FPV2 historical GNSS quality ledger drift")
     transport = read(data / "c6-f2a1-receipt.json")
     require(transport["formal_admission"] is False, "FPV2 historical scope drift")
+    reconciliation = fpv2_reconciliation(pinned, seq, transport)
+    result["reconciliation_lock_sha256"] = hashlib.sha256(FPV2_RECONCILIATION.read_bytes()).hexdigest()
     result.update(source_verified=True, native_bag={k: native[k] for k in
                   ("path", "bytes", "sha256")}, source_lock={k: lock[k] for k in
                   ("path", "bytes", "sha256", "md5")}, decoded_counts=topics,
@@ -121,13 +190,21 @@ def fpv2(pinned, seq, out):
         digest = hashlib.sha256(payload).hexdigest()
         require(len(accepted) == h["accepted"] == h["input"] and h["rejected_covariance"] == 0,
                 "FPV2 transport count mismatch")
-        require(accepted[0]["stamp_ns"] == h["first_stamp_ns"] and
-                accepted[-1]["stamp_ns"] == h["last_stamp_ns"], "FPV2 transport coverage mismatch")
+        l = reconciliation["sides"][side]
+        first, last = str(accepted[0]["stamp_ns"]), str(accepted[-1]["stamp_ns"])
         summaries[side] = dict(accepted=len(accepted), covariance_spd=True,
                                transport_sha256=digest, historical_sha256=h["sha256"],
                                historical_byte_parity=digest == h["sha256"],
-                               first_stamp_ns=h["first_stamp_ns"], last_stamp_ns=h["last_stamp_ns"])
-    result.update(data_preparation_pass=True, gnss_transport=summaries,
+                               first_stamp_ns=first, last_stamp_ns=last,
+                               exact_original_endpoint_parity=(first == l["exact_first_stamp_ns"] and
+                                                              last == l["exact_last_stamp_ns"]))
+        # Save compact observed diagnostics even if the strict retry fails.
+        result["gnss_transport"] = summaries
+        save(out, result)
+        require(summaries[side]["exact_original_endpoint_parity"], "FPV2 exact original endpoint mismatch")
+        require(summaries[side]["historical_byte_parity"], "FPV2 original transport payload SHA mismatch")
+    result.update(data_preparation_pass=not historical_fixture,
+                  historical_fixture_pass=historical_fixture, gnss_transport=summaries,
                   scope="GNSS-only candidate preflight; no actual LiDAR/IMU conversion in this case",
                   quality_time_semantics_verified=False, hardware_sync_verified=False,
                   selected_side_candidate="right", raw_positions_exported=False)
@@ -214,11 +291,13 @@ def mag4d(pinned, seq, out):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("plan", "verify-fpv2", "build-mag4d"))
+    parser.add_argument("action", choices=("plan", "verify-fpv2", "audit-fpv2-history", "build-mag4d"))
     parser.add_argument("--dataset", required=True, choices=tuple(CASES))
     parser.add_argument("--sequence", required=True)
     parser.add_argument("--pinned", type=pathlib.Path, required=True)
     parser.add_argument("--out", type=pathlib.Path, required=True)
+    parser.add_argument("--historical-quality", type=pathlib.Path)
+    parser.add_argument("--historical-transport", type=pathlib.Path)
     a = parser.parse_args()
     pin, out = a.pinned.resolve(), a.out.resolve()
     if a.action == "plan":
@@ -226,6 +305,10 @@ def main():
     elif a.action == "verify-fpv2":
         require(a.dataset == "fpv2", "wrong candidate executor")
         fpv2(pin, a.sequence, out)
+    elif a.action == "audit-fpv2-history":
+        require(a.dataset == "fpv2" and a.historical_quality is not None and
+                a.historical_transport is not None, "missing FPV2 historical artifacts")
+        audit_fpv2_history(pin, a.sequence, out, a.historical_quality, a.historical_transport)
     else:
         require(a.dataset == "mag4d", "wrong candidate executor")
         mag4d(pin, a.sequence, out)

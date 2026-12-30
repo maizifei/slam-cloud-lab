@@ -1,0 +1,35 @@
+name: DS7-B archived outcome and frozen fence
+on:
+  push:
+    branches: [feature/dataset-infrastructure]
+    paths:
+      - .github/workflows/dataset-ds7-closeout.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  closeout:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m unittest datasets.test_preparation_ds6 datasets.test_preparation_ds5 -v
+          mkdir -p ds7-evidence
+          python3 -m datasets.preparation_ds6 verify > ds7-evidence/ds6-outcomes.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ds7-ds6-archive-verified
+          path: ds7-evidence/
+          if-no-files-found: error
+  frozen-fence:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - run: |
+          git diff --exit-code 2d4100b3383decf802b994a4c5e7d66e152797d5 HEAD -- v2 experiments datasets/evidence datasets/baselines datasets/registry.json
+          python3 -m datasets.cli validate --check-doc

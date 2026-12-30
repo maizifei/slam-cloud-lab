@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "dataset": "fpv2",
+  "sequence": "ugv_transition00",
+  "snapshot": "e2d34052d1635bdd85e3ab56ee057765920c01b7",
+  "frozen_receipt": {
+    "path": "v2/data/fpv2/c6-f2a1-receipt.json",
+    "blob_sha": "ecf17378a274faf0853c9ba17b748f78a2a232bc",
+    "sha256": "6d3528689c749fa46d09178878c782a1fcc2956c00c18d0bec6d726c60c26e11"
+  },
+  "historical_artifacts": {
+    "quality": {
+      "run_id": 51589994412,
+      "artifact_id": 17770496021,
+      "name": "v2-c6-f1br1-ugv_transition00",
+      "zip_sha256": "7ac4fa6d0befce82e55abc850b81e13719ca33c5e995b664fc5e6816e6508356",
+      "members": {
+        "left-fixed-candidate.json": "824c0d7a1daedb9063442b79cb3ee7e401bba56d27b958dfb4544005a4606aca",
+        "qualification.json": "6c96da35ad54a45f33aa6f4a2486ceddc73323a615773d33a7a1fd585718b57b",
+        "right-fixed-candidate.json": "05b7fc3fccc922383c41117ce684003b1f3a9883c2fc9dbad4d0db414726cec4"
+      }
+    },
+    "transport": {
+      "run_id": 51599726428,
+      "artifact_id": 17773284328,
+      "name": "v2-c6-f2a1-input",
+      "zip_sha256": "527c24ed20b5524cb17c5cfb9ed7842cdab32fddb8bfcb4f2dbd1f45a9bcbf2d",
+      "members": {
+        "qualification.json": "23eaeafb41b115c63b830135c7699a924593dc83cf46c7bd0bd619af0e77b10c",
+        "ugv_transition00-left.json": "6ddfb97b3852de1fe3a4eb43980bbe10a9f06036ada9697323346031660583d2",
+        "ugv_transition00-right.json": "8db5b168e9d0824744945980657460e06e70faa1d863bf9f0976a56b070b06d6"
+      }
+    }
+  },
+  "failure": {
+    "run_id": 52858001881,
+    "job_id": 163632083792,
+    "artifact_id": 18285877635,
+    "zip_sha256": "3e88a00ba4f642e99cd8208431615fc660e6673896efcb77cdc52a15ff0849cd",
+    "reason": "FPV2 transport coverage mismatch after source/decode/quality checks passed"
+  },
+  "sides": {
+    "left": {
+      "accepted": 159,
+      "payload_sha256": "6ddfb97b3852de1fe3a4eb43980bbe10a9f06036ada9697323346031660583d2",
+      "exact_first_stamp_ns": "1686615003595341835",
+      "exact_last_stamp_ns": "1686615093101006291",
+      "frozen_first_stamp_ns": "1686615003595341800",
+      "frozen_last_stamp_ns": "1686615093101006300",
+      "exact_minus_frozen_first_ns": 35,
+      "exact_minus_frozen_last_ns": -9
+    },
+    "right": {
+      "accepted": 209,
+      "payload_sha256": "8db5b168e9d0824744945980657460e06e70faa1d863bf9f0976a56b070b06d6",
+      "exact_first_stamp_ns": "1686614989172754539",
+      "exact_last_stamp_ns": "1686615095188746880",
+      "frozen_first_stamp_ns": "1686614989172754400",
+      "frozen_last_stamp_ns": "1686615095188746800",
+      "exact_minus_frozen_first_ns": 139,
+      "exact_minus_frozen_last_ns": 80
+    }
+  },
+  "scope": "Authoritative original historical artifact endpoints; immutable receipt decimal-integer precision reconciliation only. No timestamp tolerance in fresh replay.",
+  "promotion": false
+}
