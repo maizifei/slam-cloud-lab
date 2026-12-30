@@ -1,0 +1,321 @@
+{
+  "stage": "Map-4-A2-R1 / A3-R1 / H0",
+  "prior_run": 52663212015,
+  "native_jobs_complete_but_audit_failed": true,
+  "matrix_match_jobs_skipped": true,
+  "source_commit": "c13c5de2b7c714f1a7242fb9867d41a9ead53c74",
+  "source_files": [
+    {
+      "path": "src/super_lio/src/ros/ROSWrapper.cpp",
+      "blob": "d246f35164f3def62dcc62bffa3b8e2bdb76606b"
+    },
+    {
+      "path": "src/super_lio/src/lio/ESKF.cpp",
+      "blob": "f7a64d29993734c2a609542517c4ae215f984a09"
+    },
+    {
+      "path": "src/super_lio/include/lio/ESKF.h",
+      "blob": "1e07c22666bacbd87c7dabe42fff08b4935f1692"
+    },
+    {
+      "path": "src/super_lio/src/lio/super_lio.cpp",
+      "blob": "9e0d95db0c45b5f9c176e7c72a74282db3644b61"
+    }
+  ],
+  "root_cause": {
+    "D03": "native cloud and low-rate odom output state.current_time_, last consumed IMU <= filtered end (not raw scan-end); prior gate checked wrong semantic",
+    "D04": "low-rate quaternion produced from native matrix without explicit normalize; prior 1e-4 gate failed; original norm preserved and diagnostic coordinate re-expression uses normalized quaternion under 2e-3 previously used input bound"
+  },
+  "local_actual_archive_audit": {
+    "D03": {
+      "stage": "Map-4-A2-R1",
+      "dataset": "D03",
+      "original_run": 52663212015,
+      "original_failure_preserved": true,
+      "archive_tree_exact": true,
+      "native_replay_repeated": false,
+      "native_clouds": 2021,
+      "native_low_poses": 2021,
+      "native_high_poses": 21012,
+      "all_dispositions": {
+        "qualified": 1993,
+        "ambiguous_native_stamp": 28
+      },
+      "selected_dispositions": {
+        "qualified": 104,
+        "ambiguous_native_stamp": 1
+      },
+      "total_source_second_bins": 105,
+      "native_selected_bins": 105,
+      "state_to_filtered_end_ms_quantiles": [
+        0.003815,
+        2.589225,
+        5.5910114,
+        5.913019
+      ],
+      "low_quaternion_norm_error_max": 3.396817852452383e-05,
+      "old_norm_limit": 0.0001,
+      "old_norm_limit_violation_count": 0,
+      "diagnostic_norm_limit": 0.002,
+      "raw_pose_unchanged": true,
+      "only_normalized_pose_used_for_centered_geometry": true,
+      "all_states_unchanged": true,
+      "raw_imu_CDR_stream_verified": true,
+      "exact_source_stamp_and_point_count": true,
+      "source_receive_causal": true,
+      "frame": "pose_centered_native_world_geometry_not_certified_imu_cloud",
+      "native_source_qualified_for_diagnostic_match": true,
+      "independent_dense_body_and_rotation_matrix_not_available": true,
+      "hf_factor_admission": false,
+      "promotion": false
+    },
+    "D04": {
+      "stage": "Map-4-A2-R1",
+      "dataset": "D04",
+      "original_run": 52663212015,
+      "original_failure_preserved": true,
+      "archive_tree_exact": true,
+      "native_replay_repeated": false,
+      "native_clouds": 5189,
+      "native_low_poses": 5189,
+      "native_high_poses": 136147,
+      "all_dispositions": {
+        "qualified": 5183,
+        "ambiguous_native_stamp": 6
+      },
+      "selected_dispositions": {
+        "qualified": 680,
+        "ambiguous_native_stamp": 1,
+        "no_raw_scan_in_time_bin": 2
+      },
+      "total_source_second_bins": 683,
+      "native_selected_bins": 681,
+      "state_to_filtered_end_ms_quantiles": [
+        0.0,
+        2.387285,
+        5.4600235999999995,
+        6.349802
+      ],
+      "low_quaternion_norm_error_max": 0.00032824345769488783,
+      "old_norm_limit": 0.0001,
+      "old_norm_limit_violation_count": 2935,
+      "diagnostic_norm_limit": 0.002,
+      "raw_pose_unchanged": true,
+      "only_normalized_pose_used_for_centered_geometry": true,
+      "all_states_unchanged": true,
+      "raw_imu_CDR_stream_verified": true,
+      "exact_source_stamp_and_point_count": true,
+      "source_receive_causal": true,
+      "frame": "pose_centered_native_world_geometry_not_certified_imu_cloud",
+      "native_source_qualified_for_diagnostic_match": true,
+      "independent_dense_body_and_rotation_matrix_not_available": true,
+      "hf_factor_admission": false,
+      "promotion": false
+    }
+  },
+  "local_hf_input_plan_only": {
+    "D03": {
+      "dataset": "D03",
+      "source_native_artifact_exact": true,
+      "raw_imu_count": 21111,
+      "raw_imu_first_ns": 1787732217468262771,
+      "raw_imu_last_ns": 1787732323002843219,
+      "raw_gap_max_ns": 6545075,
+      "raw_gaps_over_100ms": [],
+      "native_pose_dispositions": {
+        "selected": 1991,
+        "ambiguous_native_stamp": 28,
+        "insufficient_real_terminal_IMU": 2
+      },
+      "native_pose_count": 2021,
+      "selected_lio_count": 1991,
+      "delivery_policy": "native recorded receive mapped to original bag schedule; original state epoch unchanged; no synthetic tail",
+      "raw_imu_units_hypothesis": "acceleration g, exact constant 9.806 from frozen HF gravityMagnitude; not calibrated",
+      "imu_axes_hypothesis": "native S3 uses raw IMU vector without rotation; rename only to imu; nominal physical frame not certified",
+      "raw_pose_normalization_bound": 0.002,
+      "gnss": false,
+      "map": false,
+      "seed": false,
+      "reference": false,
+      "promotion": false
+    },
+    "D04": {
+      "dataset": "D04",
+      "source_native_artifact_exact": true,
+      "raw_imu_count": 136422,
+      "raw_imu_first_ns": 1694532825003727366,
+      "raw_imu_last_ns": 1694533508662356513,
+      "raw_gap_max_ns": 889895729,
+      "raw_gaps_over_100ms": [
+        [
+          1694532933607318290,
+          1694532934257442191
+        ],
+        [
+          1694533205392290597,
+          1694533206282186326
+        ]
+      ],
+      "native_pose_dispositions": {
+        "selected": 5182,
+        "ambiguous_native_stamp": 6,
+        "insufficient_real_terminal_IMU": 1
+      },
+      "native_pose_count": 5189,
+      "selected_lio_count": 5182,
+      "delivery_policy": "native recorded receive mapped to original bag schedule; original state epoch unchanged; no synthetic tail",
+      "raw_imu_units_hypothesis": "acceleration g, exact constant 9.806 from frozen HF gravityMagnitude; not calibrated",
+      "imu_axes_hypothesis": "native S3 uses raw IMU vector without rotation; rename only to imu; nominal physical frame not certified",
+      "raw_pose_normalization_bound": 0.002,
+      "gnss": false,
+      "map": false,
+      "seed": false,
+      "reference": false,
+      "promotion": false
+    }
+  },
+  "local_D03_full_match_diagnostic": {
+    "stage": "Map-4-A3-R1",
+    "dataset": "D03",
+    "map_case": "full",
+    "map_sha256": "0934237c00731289ec0102b62ebd200fcd6fa18e7d9fd2811f40ddc107751c1d",
+    "model": {
+      "policy": "K12-MS-guard",
+      "base_valid": 33154,
+      "fine_valid": 59763,
+      "selected_map_model": {
+        "k12_valid": 33154,
+        "k6_valid": 59763,
+        "k6_only": 44003,
+        "valid": 77157,
+        "points": 336870
+      }
+    },
+    "model_build_s": 3.465180959999998,
+    "roster_sha256": "aaca45dfcb308e5b0298c9fb5b9a14f7660d587abee5074ff5847a1e5ca147e7",
+    "anchor": {
+      "seed_ns": 1787732221497510685,
+      "seed_bag_ns": 1787732221550069456,
+      "seed_pose_source_ns": 1787732221491894564,
+      "seed_pose_receive_ns": 141687732330,
+      "seed_available_mono_ns": 141744903892,
+      "seed_age_ns": 5616121,
+      "T_map_lio": [
+        [
+          0.9984848006187068,
+          -0.025516279604557816,
+          -0.04875471678272553,
+          -2.7374085221093454
+        ],
+        [
+          0.02485879490397725,
+          0.9995923094996584,
+          -0.014044753648995633,
+          0.2147244962547351
+        ],
+        [
+          0.04909320980893139,
+          0.012811489541853006,
+          0.998712031812161,
+          0.40763020354890844
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_imu_lidar_nominal": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -0.011
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -0.02329
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.04412
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "seed_reference_derived": true,
+      "fixed_after_one_seed": true,
+      "no_query_trajectory_fit": true,
+      "physical_frame_not_certified": true
+    },
+    "scheduled_postseed_bins": 101,
+    "attempted": 100,
+    "accepted": 0,
+    "accepted_fraction_of_attempts": 0.0,
+    "disposition": {
+      "before_seed": 4,
+      "rank": 78,
+      "support": 22,
+      "unqualified_source": 1
+    },
+    "seed_geometry_diagnostic": {
+      "K12": {
+        "near_fraction_p05_p50_p95": [
+          0.03669238650188897,
+          0.8697643920673013,
+          0.9914177489177489
+        ],
+        "planar_fraction_p05_p50_p95": [
+          0.0,
+          0.06518841802621395,
+          0.17593961672464314
+        ],
+        "full_rank_count": 29
+      },
+      "MS12-6": {
+        "near_fraction_p05_p50_p95": [
+          0.03669238650188897,
+          0.8697643920673013,
+          0.9914177489177489
+        ],
+        "planar_fraction_p05_p50_p95": [
+          0.0,
+          0.13757209805335258,
+          0.27112284561133665
+        ],
+        "full_rank_count": 54
+      }
+    },
+    "accepted_first_ns": null,
+    "accepted_last_ns": null,
+    "longest_between_accepted_s": null,
+    "accepted_fraction_of_postseed_bins": 0.0,
+    "postseed_outage_edge_inclusive_max_s": 100.49550675,
+    "processing_ms_p50_p95_max": [
+      7.8842085,
+      109.71717144999995,
+      161.536461
+    ],
+    "offline_diagnostic": true,
+    "compute_not_online_latency": true,
+    "seed_is_reference_derived": true,
+    "source_geometry": "pose-centered native world cloud, not certified IMU-frame",
+    "hf_factor_admission": false,
+    "no_per_frame_reference_read": true,
+    "query_accuracy_not_measured": true,
+    "gnss": false,
+    "hf_replay": false,
+    "promotion": false
+  },
+  "formal_accuracy": false,
+  "promotion": false
+}
