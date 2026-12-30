@@ -36,3 +36,8 @@ No main merge in DS-0/DS-1. This phase consumes no raw cloud datasets or OAuth s
 - DS-3-A: explicit reviewed request for one sequence per legacy provider, two cold and one recover; gate requires exact canonical request translation. Calls existing data-only reusable workflow unchanged. Final audit requires manifest, comparison, exact locked topic counts, reference isolation and matching contract key. No algorithm build or promotion.
 - DS-2C supplemental provenance: D03/D04 G5 evaluator-only diagnostic; D07 R4 full download but registration not ready; GLoc JEPLO M0 nominal mount is not G1/U0. No promotion, routes unchanged.
 - DS-4-A is the actual data-only matrix. Do not infer execution success until all jobs and aggregate receipt pass. FPV2/MAG4D standalone data recipes and separate map/query/reference bundle contracts remain future work.
+
+## DS-4 next tranche
+- DS-4-A: RTK and MSN verified, i2Nav conversion passed counts but failed contract hash; final aggregate skipped. DS-1 regression 7/7 passed. See [DS4.md](DS4.md).
+- DS-4-A-R1: independent one-ULP contract reconciliation with strict frozen bag and truth checks, preserve logs; reuse prior successful receipts without heavy reruns.
+- DS-4-B1/B2: parallel pinned FPV2/MAG4D candidate full data preparation. DS-4-C: isolated map/query/reference manifest, fixture validation and D07 map/reference subset check. DS-5-A: consumer projection only, no benchmark migration or promotion.

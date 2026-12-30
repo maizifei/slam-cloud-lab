@@ -1,0 +1,233 @@
+name: DS-4 parallel data qualification
+run-name: DS-4-A-R1 / B1 / B2 / C independent gates
+on:
+  push:
+    branches: [feature/dataset-infrastructure]
+    paths: ['.github/workflows/dataset-ds4-parallel.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  previous-receipts:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: ds3-review
+          run-id: 52750319649
+          github-token: ${{ github.token }}
+          path: previous/review
+      - uses: actions/download-artifact@v4
+        with:
+          name: v2-p1-06-rtk-slam--construction_seq2-compact
+          run-id: 52750319649
+          github-token: ${{ github.token }}
+          path: previous/cases/v2-p1-06-rtk-slam--construction_seq2-compact
+      - uses: actions/download-artifact@v4
+        with:
+          name: v2-p1-06-msn-de--07_1128_outdoor_campus-compact
+          run-id: 52750319649
+          github-token: ${{ github.token }}
+          path: previous/cases/v2-p1-06-msn-de--07_1128_outdoor_campus-compact
+      - run: python3 -m datasets.audit_ds4 previous/review/review.json previous/cases ds4-evidence/summary.json --only rtk-slam msn-de
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ds4-previous-receipt-audit
+          path: ds4-evidence/
+  i2nav-r1:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base
+    timeout-minutes: 180
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git curl ca-certificates python3-venv python3-numpy rclone
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: b2e3378c238f8ba184e7be587a6ad7fe7a1e216f
+          path: legacy
+          persist-credentials: false
+      - run: |
+          python3 -m unittest datasets.test_ds4 -v
+          python3 -m datasets.execute gate --out ds4-evidence/review.json
+          python3 -m venv legacy/.data-venv --system-site-packages
+          legacy/.data-venv/bin/pip install 'rosbags==0.11.11' 'numpy==2.5.5' 'PyYAML==6.0.2'
+          rm -rf legacy/config legacy/adapter
+      - name: Source acquire with exact remote manifest
+        working-directory: legacy
+        env:
+          RCLONE_CONFIG_TEXT: ${{ secrets.ONEDRIVE_RCLONE_CONFIG }}
+        run: .data-venv/bin/python ../v2/data/cli.py acquire --dataset i2nav-robot --sequence building00
+      - name: Frozen conversion before canonicalization
+        working-directory: legacy
+        run: |
+          .data-venv/bin/python -c "import sys;sys.path.insert(0,'../v2/data');from common import case;from normalizers import reduce_i2nav,valid_reduced;s=case('i2nav-robot','building00');reduce_i2nav(s);valid_reduced(s)"
+          .data-venv/bin/python i2nav/prepare_ros2.py
+      - name: Exact payload checks and one-ULP canonical contract
+        run: python3 -m datasets.i2nav_recovery legacy/i2nav_ready ds4-evidence/reconciliation.json
+      - name: Existing bundle normalizer and verifier (unchanged)
+        working-directory: legacy
+        run: |
+          .data-venv/bin/python ../v2/data/cli.py normalize --dataset i2nav-robot --sequence building00
+          python3 ../v2/data/cli.py verify --dataset i2nav-robot --sequence building00
+      - name: Audit retry against original plan contract
+        run: |
+          mkdir -p ds4-cases
+          cp -r legacy/data-evidence ds4-cases/v2-p1-06-i2nav-robot--building00-compact
+          python3 -m datasets.audit_ds4 ds4-evidence/review.json ds4-cases ds4-evidence/summary.json --only i2nav-robot
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ds4-i2nav-r1-evidence
+          path: |
+            ds4-evidence/
+            legacy/data-evidence/
+          retention-days: 90
+  fpv2:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: e2d34052d1635bdd85e3ab56ee057765920c01b7
+          path: pinned
+          persist-credentials: false
+      - run: sudo apt-get update -qq && sudo apt-get install -y rclone p7zip-full python3-lz4
+      - uses: ros-tooling/setup-ros@v0.7
+        with:
+          required-ros-distributions: jazzy
+      - run: sudo apt-get install -y ros-jazzy-rosbag2 ros-jazzy-rosbag2-storage-sqlite3 ros-jazzy-sensor-msgs
+      - name: Frozen source and full sensor conversion
+        working-directory: pinned
+        env:
+          DRIVE_CONFIG: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          python3 v2/data/fpv2/c6_lio_convert.py legged_transition00
+      - run: python3 -m datasets.candidate_receipt fpv2 pinned/c6-evidence/qualification.json --historical pinned/v2/data/fpv2/c6-d2br2-receipts.json --out ds4-evidence/summary.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ds4-fpv2-candidate
+          path: |
+            pinned/c6-evidence/
+            ds4-evidence/
+  mag4d:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 952f537ce5113e52831050d87b30f15d50e5c0fe
+          path: pinned
+          persist-credentials: false
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y rclone python3-venv
+          sudo useradd --system --no-create-home mag4d-check
+          python3 -m venv /tmp/ds4-mag
+          /tmp/ds4-mag/bin/pip install 'rosbags==0.10.11' pyyaml
+      - name: Locked candidate bundle and isolation
+        working-directory: pinned
+        env:
+          RCLONE_SECRET: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+        run: |
+          mkdir -p ds4-evidence
+          sudo --preserve-env=RCLONE_SECRET /tmp/ds4-mag/bin/python - <<'PY'
+          import sys,os,json,tempfile
+          from pathlib import Path
+          sys.path[:0]=['v2/data/plugins','v2/data/mag4d']
+          import gdrive,contract_bundle
+          r=json.loads(Path('v2/data/mag4d/m2b-request.json').read_text())
+          ref=json.loads(Path('v2/data/mag4d/reference-map-lock.json').read_text())
+          pose='poses/library_day_fwd_03.csv'
+          r['files'] += [x for x in ref['files'] if x['path']==pose]
+          result=dict(source_pass=False,conversion_pass=False,promotion=False)
+          out=Path('ds4-evidence/qualification.json').resolve()
+          def save():out.write_text(json.dumps(result,indent=2))
+          def report(rows):result['files']=list(rows);save()
+          save()
+          with tempfile.TemporaryDirectory(prefix='mag4d-private-') as td:
+              root=Path(td)
+              paths=gdrive.acquire(r['source'],r['files'],root/'download',os.environ.pop('RCLONE_SECRET'),report)
+              assert set(paths)=={x['path'] for x in r['files']}
+              result['source_pass']=True;save()
+              result['conversion']=contract_bundle.build(paths['bags/library_day_fwd_03/library_day_fwd_03_0.db3'],paths[pose],root/'bundle',result['files'])
+              result['conversion_pass']=True;save()
+          PY
+      - run: python3 -m datasets.candidate_receipt mag4d pinned/ds4-evidence/qualification.json --out ds4-evidence/summary.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ds4-mag4d-candidate
+          path: |
+            pinned/ds4-evidence/
+            ds4-evidence/
+  map-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 952f537ce5113e52831050d87b30f15d50e5c0fe
+          path: pinned
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 936ce89f61aa988365dff702baa3c3addc01101d
+          path: map-evidence
+          persist-credentials: false
+      - run: python3 -m unittest datasets.test_ds4 -v && sudo apt-get update -qq && sudo apt-get install -y rclone
+      - name: D07 asset manifest and actual map/reference subset verification
+        env:
+          RCLONE_SECRET: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+        run: |
+          mkdir -p ds4-evidence
+          python3 - <<'PY'
+          import sys,os,json,tempfile,shutil
+          from pathlib import Path
+          from datasets.asset_contract import validate,verify_payload
+          sys.path.insert(0,'pinned/v2/data/plugins')
+          import gdrive
+          q=json.loads(Path('map-evidence/v2/prior_map_benchmark/evidence/e05/D07/qualification-r4.json').read_text())
+          assert q['registration_ready'] is False and q['full_query_bag_downloaded'] is True
+          locks=[x for x in q['files'] if x['path'] in ('maps/circle_day_fwd_rev_06.ply','poses/circle_day_fwd_rev_02.csv','bags/circle_day_fwd_rev_02/circle_day_fwd_rev_02_0.db3')]
+          assets=[]
+          for x in locks:
+              role='map' if x['path'].startswith('maps/') else 'reference' if x['path'].startswith('poses/') else 'query'
+              assets.append(dict(role=role,path=role+'/'+Path(x['path']).name,sha256=x['sha256'],bytes=x['bytes'],access='evaluator' if role=='reference' else 'consumer'))
+          m=dict(schema_version=1,dataset='mag4d',query_session='circle_day_fwd_rev_02',map_session='circle_day_fwd_rev_06',frame_status='unverified',independence='unverified',assets=assets,promotion=False)
+          view=validate(m)
+          source=json.loads(Path('pinned/v2/data/mag4d/reference-map-lock.json').read_text())['source']
+          with tempfile.TemporaryDirectory() as d:
+              root=Path(d); selected=[x for x in locks if not x['path'].startswith('bags/')]
+              paths=gdrive.acquire(source,selected,root/'download',os.environ.pop('RCLONE_SECRET'),lambda _:None)
+              subset=[a for a in assets if a['role']!='query']
+              for a in subset:
+                  x=next(x for x in selected if Path(x['path']).name==Path(a['path']).name)
+                  p=root/a['path'];p.parent.mkdir(exist_ok=True);shutil.copyfile(paths[x['path']],p)
+              verify_payload(root,subset)
+          result=dict(manifest=m,view=view,verified_roles=['map','reference'],query_previous_receipt_only=True,registration_ready=False,promotion=False)
+          Path('ds4-evidence/asset-receipt.json').write_text(json.dumps(result,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ds4-map-contract
+          path: ds4-evidence/

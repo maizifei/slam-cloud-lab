@@ -47,3 +47,6 @@ python -m datasets.route --request datasets/requests/DS-2-B-legacy-plan.json --o
 
 ## Explicit data preparation (DS-3-A)
 The reviewed request pair under `datasets/requests/` is checked by `python -m datasets.execute gate` before the legacy data-only reusable workflow runs. Three independent provider jobs normalize and verify full sensor bundles; `python -m datasets.execute audit` checks compact receipts downstream. No estimator build, no generic execution admission, no reference in estimator input. The original `route` command remains planning-only. See INFRASTRUCTURE_PLAN.md for status and qualification boundaries.
+
+## DS-4 candidate preparation and map assets
+See [DS4.md](DS4.md) for the reviewed retry, candidate receipt interface and map/query/reference separation. Existing execution routes and historical baselines are frozen. Candidate preparation does not authorize algorithm runs.
