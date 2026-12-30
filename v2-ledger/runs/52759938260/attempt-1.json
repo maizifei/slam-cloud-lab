@@ -1,0 +1,546 @@
+{
+  "accuracy_status": "see archived per-case gates; workflow success alone is not accuracy",
+  "attempt": 1,
+  "conclusion": "success",
+  "created_at": "2026-12-30T13:28:53Z",
+  "event": "push",
+  "execution_status": "success",
+  "head_branch": "feature/dataset-infrastructure",
+  "head_sha": "bc4c8a90899ae4e3948236d318c45841e50a1b2f",
+  "html_url": "https://github.com/maizifei/slam-cloud-lab/actions/runs/52759938260",
+  "id": 52759938260,
+  "jobs": [
+    {
+      "completed_at": "2026-12-30T13:29:06Z",
+      "conclusion": "success",
+      "html_url": "https://github.com/maizifei/slam-cloud-lab/actions/runs/52759938260/job/163297847172",
+      "id": 163297847172,
+      "name": "previous-receipts",
+      "run_attempt": 1,
+      "started_at": "2026-12-30T13:28:57Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completed_at": "2026-12-30T13:28:58Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "started_at": "2026-12-30T13:28:57Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T13:28:59Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "number": 2,
+          "started_at": "2026-12-30T13:28:58Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T13:29:00Z",
+          "conclusion": "success",
+          "name": "Run actions/download-artifact@v4",
+          "number": 3,
+          "started_at": "2026-12-30T13:28:59Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T13:29:01Z",
+          "conclusion": "success",
+          "name": "Run actions/download-artifact@v4",
+          "number": 4,
+          "started_at": "2026-12-30T13:29:00Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T13:29:03Z",
+          "conclusion": "success",
+          "name": "Run actions/download-artifact@v4",
+          "number": 5,
+          "started_at": "2026-12-30T13:29:01Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T13:29:03Z",
+          "conclusion": "success",
+          "name": "Run python3 -m datasets.audit_ds4 previous/review/review.json previous/cases ds4-evidence/summary.json --only rtk-slam msn-de",
+          "number": 6,
+          "started_at": "2026-12-30T13:29:03Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T13:29:03Z",
+          "conclusion": "success",
+          "name": "Run actions/upload-artifact@v4",
+          "number": 7,
+          "started_at": "2026-12-30T13:29:03Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T13:29:04Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "number": 14,
+          "started_at": "2026-12-30T13:29:03Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T13:29:04Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 15,
+          "started_at": "2026-12-30T13:29:04Z",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "completed_at": "2026-12-30T13:29:45Z",
+      "conclusion": "success",
+      "html_url": "https://github.com/maizifei/slam-cloud-lab/actions/runs/52759938260/job/163297847665",
+      "id": 163297847665,
+      "name": "map-contract",
+      "run_attempt": 1,
+      "started_at": "2026-12-30T13:28:57Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completed_at": "2026-12-30T13:29:00Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "started_at": "2026-12-30T13:28:58Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T13:29:02Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "number": 2,
+          "started_at": "2026-12-30T13:29:00Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T13:29:03Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "number": 3,
+          "started_at": "2026-12-30T13:29:02Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T13:29:05Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "number": 4,
+          "started_at": "2026-12-30T13:29:03Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T13:29:29Z",
+          "conclusion": "success",
+          "name": "Run python3 -m unittest datasets.test_ds4 -v && sudo apt-get update -qq && sudo apt-get install -y rclone",
+          "number": 5,
+          "started_at": "2026-12-30T13:29:05Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T13:29:40Z",
+          "conclusion": "success",
+          "name": "D07 asset manifest and actual map/reference subset verification",
+          "number": 6,
+          "started_at": "2026-12-30T13:29:29Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T13:29:41Z",
+          "conclusion": "success",
+          "name": "Run actions/upload-artifact@v4",
+          "number": 7,
+          "started_at": "2026-12-30T13:29:40Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T13:29:41Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "number": 12,
+          "started_at": "2026-12-30T13:29:41Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T13:29:41Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "number": 13,
+          "started_at": "2026-12-30T13:29:41Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T13:29:42Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "number": 14,
+          "started_at": "2026-12-30T13:29:41Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T13:29:42Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 15,
+          "started_at": "2026-12-30T13:29:42Z",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "completed_at": "2026-12-30T13:43:51Z",
+      "conclusion": "success",
+      "html_url": "https://github.com/maizifei/slam-cloud-lab/actions/runs/52759938260/job/163297847682",
+      "id": 163297847682,
+      "name": "fpv2",
+      "run_attempt": 1,
+      "started_at": "2026-12-30T13:28:57Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completed_at": "2026-12-30T13:29:00Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "started_at": "2026-12-30T13:28:58Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T13:29:02Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "number": 2,
+          "started_at": "2026-12-30T13:29:00Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T13:29:03Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "number": 3,
+          "started_at": "2026-12-30T13:29:02Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T13:29:23Z",
+          "conclusion": "success",
+          "name": "Run sudo apt-get update -qq && sudo apt-get install -y rclone p7zip-full python3-lz4",
+          "number": 4,
+          "started_at": "2026-12-30T13:29:03Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T13:31:29Z",
+          "conclusion": "success",
+          "name": "Run ros-tooling/setup-ros@v0.7",
+          "number": 5,
+          "started_at": "2026-12-30T13:29:23Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T13:31:30Z",
+          "conclusion": "success",
+          "name": "Run sudo apt-get install -y ros-jazzy-rosbag2 ros-jazzy-rosbag2-storage-sqlite3 ros-jazzy-sensor-msgs",
+          "number": 6,
+          "started_at": "2026-12-30T13:31:29Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T13:43:46Z",
+          "conclusion": "success",
+          "name": "Frozen source and full sensor conversion",
+          "number": 7,
+          "started_at": "2026-12-30T13:31:30Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T13:43:46Z",
+          "conclusion": "success",
+          "name": "Run python3 -m datasets.candidate_receipt fpv2 pinned/c6-evidence/qualification.json --historical pinned/v2/data/fpv2/c6-d2br2-receipts.json --out ds4-evidence/summary.json",
+          "number": 8,
+          "started_at": "2026-12-30T13:43:46Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T13:43:47Z",
+          "conclusion": "success",
+          "name": "Run actions/upload-artifact@v4",
+          "number": 9,
+          "started_at": "2026-12-30T13:43:46Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T13:43:48Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "number": 17,
+          "started_at": "2026-12-30T13:43:47Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T13:43:48Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "number": 18,
+          "started_at": "2026-12-30T13:43:48Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T13:43:48Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 19,
+          "started_at": "2026-12-30T13:43:48Z",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "completed_at": "2026-12-30T14:10:33Z",
+      "conclusion": "success",
+      "html_url": "https://github.com/maizifei/slam-cloud-lab/actions/runs/52759938260/job/163297847730",
+      "id": 163297847730,
+      "name": "i2nav-r1",
+      "run_attempt": 1,
+      "started_at": "2026-12-30T13:28:57Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completed_at": "2026-12-30T13:28:58Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "started_at": "2026-12-30T13:28:58Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T13:29:15Z",
+          "conclusion": "success",
+          "name": "Initialize containers",
+          "number": 2,
+          "started_at": "2026-12-30T13:28:58Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T13:29:23Z",
+          "conclusion": "success",
+          "name": "Run apt-get update && apt-get install -y --no-install-recommends git curl ca-certificates python3-venv python3-numpy rclone",
+          "number": 3,
+          "started_at": "2026-12-30T13:29:15Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T13:29:24Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "number": 4,
+          "started_at": "2026-12-30T13:29:23Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T13:29:24Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "number": 5,
+          "started_at": "2026-12-30T13:29:24Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T13:29:29Z",
+          "conclusion": "success",
+          "name": "Run python3 -m unittest datasets.test_ds4 -v",
+          "number": 6,
+          "started_at": "2026-12-30T13:29:24Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T14:02:58Z",
+          "conclusion": "success",
+          "name": "Source acquire with exact remote manifest",
+          "number": 7,
+          "started_at": "2026-12-30T13:29:29Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T14:10:10Z",
+          "conclusion": "success",
+          "name": "Frozen conversion before canonicalization",
+          "number": 8,
+          "started_at": "2026-12-30T14:02:58Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T14:10:15Z",
+          "conclusion": "success",
+          "name": "Exact payload checks and one-ULP canonical contract",
+          "number": 9,
+          "started_at": "2026-12-30T14:10:10Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T14:10:30Z",
+          "conclusion": "success",
+          "name": "Existing bundle normalizer and verifier (unchanged)",
+          "number": 10,
+          "started_at": "2026-12-30T14:10:15Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T14:10:30Z",
+          "conclusion": "success",
+          "name": "Audit retry against original plan contract",
+          "number": 11,
+          "started_at": "2026-12-30T14:10:30Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T14:10:31Z",
+          "conclusion": "success",
+          "name": "Run actions/upload-artifact@v4",
+          "number": 12,
+          "started_at": "2026-12-30T14:10:30Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T14:10:31Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "number": 22,
+          "started_at": "2026-12-30T14:10:31Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T14:10:31Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "number": 23,
+          "started_at": "2026-12-30T14:10:31Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T14:10:32Z",
+          "conclusion": "success",
+          "name": "Stop containers",
+          "number": 24,
+          "started_at": "2026-12-30T14:10:31Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T14:10:32Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 25,
+          "started_at": "2026-12-30T14:10:32Z",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "completed_at": "2026-12-30T13:30:09Z",
+      "conclusion": "success",
+      "html_url": "https://github.com/maizifei/slam-cloud-lab/actions/runs/52759938260/job/163297847812",
+      "id": 163297847812,
+      "name": "mag4d",
+      "run_attempt": 1,
+      "started_at": "2026-12-30T13:28:57Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completed_at": "2026-12-30T13:28:59Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "started_at": "2026-12-30T13:28:58Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T13:29:01Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "number": 2,
+          "started_at": "2026-12-30T13:28:59Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T13:29:02Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "number": 3,
+          "started_at": "2026-12-30T13:29:01Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T13:29:25Z",
+          "conclusion": "success",
+          "name": "Run sudo apt-get update -qq && sudo apt-get install -y rclone python3-venv",
+          "number": 4,
+          "started_at": "2026-12-30T13:29:02Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T13:30:05Z",
+          "conclusion": "success",
+          "name": "Locked candidate bundle and isolation",
+          "number": 5,
+          "started_at": "2026-12-30T13:29:25Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T13:30:05Z",
+          "conclusion": "success",
+          "name": "Run python3 -m datasets.candidate_receipt mag4d pinned/ds4-evidence/qualification.json --out ds4-evidence/summary.json",
+          "number": 6,
+          "started_at": "2026-12-30T13:30:05Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T13:30:06Z",
+          "conclusion": "success",
+          "name": "Run actions/upload-artifact@v4",
+          "number": 7,
+          "started_at": "2026-12-30T13:30:05Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T13:30:07Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "number": 13,
+          "started_at": "2026-12-30T13:30:06Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T13:30:07Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "number": 14,
+          "started_at": "2026-12-30T13:30:07Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-30T13:30:07Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 15,
+          "started_at": "2026-12-30T13:30:07Z",
+          "status": "completed"
+        }
+      ]
+    }
+  ],
+  "jobs_status": "complete",
+  "name": "DS-4-A-R1 / B1 / B2 / C independent gates",
+  "path": ".github/workflows/dataset-ds4-parallel.yml",
+  "referenced_workflows": [],
+  "run_number": 1,
+  "run_started_at": "2026-12-30T13:28:53Z",
+  "status": "completed",
+  "updated_at": "2026-12-30T14:10:34Z"
+}
