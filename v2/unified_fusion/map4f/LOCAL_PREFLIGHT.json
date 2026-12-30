@@ -1,0 +1,367 @@
+{
+  "source_artifact": 18223415014,
+  "scope": "local offline native geometry and source plan only; no ROS runtime/candidate compile",
+  "cases": {
+    "n26": {
+      "report": {
+        "stage": "Map-4-B2",
+        "dataset": "D03",
+        "map_case": "normal-priority-26",
+        "map_sha256": "e51772eb9906bd75074d4cd1a96dc45e45107f877baa1009c04bd517851e4ac5",
+        "model": {
+          "policy": "K12-MS-guard",
+          "base_valid": 24149,
+          "fine_valid": 34562,
+          "selected_map_model": {
+            "k12_valid": 24149,
+            "k6_valid": 34562,
+            "k6_only": 19122,
+            "valid": 43271,
+            "points": 87371
+          }
+        },
+        "anchor": {
+          "seed_ns": 1787732221497510685,
+          "seed_bag_ns": 1787732221550069456,
+          "seed_pose_source_ns": 1787732221491894564,
+          "seed_pose_receive_ns": 1576152815730,
+          "seed_available_mono_ns": 1576209898113,
+          "seed_age_ns": 5616121,
+          "T_map_lio": [
+            [
+              0.9984848006187068,
+              -0.025516279604557816,
+              -0.04875471678272553,
+              -2.7374085221093454
+            ],
+            [
+              0.02485879490397725,
+              0.9995923094996584,
+              -0.014044753648995633,
+              0.2147244962547351
+            ],
+            [
+              0.04909320980893139,
+              0.012811489541853006,
+              0.998712031812161,
+              0.40763020354890844
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "T_imu_lidar_nominal": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              -0.011
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -0.02329
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.04412
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "seed_reference_derived": true,
+          "fixed_after_one_seed": true,
+          "no_query_trajectory_fit": true,
+          "physical_frame_not_certified": true
+        },
+        "candidate_source": "direct native IMU body, exact original source + causal ROS pair + byte-identical world XYZ",
+        "source_roster_sha256": "84b717738750f4b823e23bb1a36e804dad41a2af70aec176be4317161f36a873",
+        "native_body_count": 105,
+        "dispositions": {
+          "before_seed": 4,
+          "attempted": 100,
+          "unqualified_native_source": 1
+        },
+        "groups": {
+          "fixed": {
+            "accepted": 29,
+            "attempted": 100,
+            "dispositions": {
+              "accepted": 29,
+              "rank": 47,
+              "split_reject": 6,
+              "support": 11,
+              "seed_disagreement": 7
+            },
+            "accepted_low_tail_le_20pct": 28,
+            "attempted_low_tail_le_20pct": 75,
+            "accepted_tail_fraction": {
+              "n": 29,
+              "median": 0.049151027703306524,
+              "p95": 0.16812697220933473,
+              "max": 0.20440729483282674,
+              "rms": 0.07822888323235568
+            },
+            "edge_inclusive_outage_s": 53.948302508,
+            "compute_ms": {
+              "n": 100,
+              "median": 55.6625985,
+              "p95": 251.81661665,
+              "max": 487.431868,
+              "rms": 113.33091646278275
+            }
+          },
+          "causal": {
+            "accepted": 35,
+            "attempted": 100,
+            "dispositions": {
+              "accepted": 35,
+              "rank": 43,
+              "split_reject": 2,
+              "support": 14,
+              "seed_disagreement": 6
+            },
+            "accepted_low_tail_le_20pct": 32,
+            "attempted_low_tail_le_20pct": 75,
+            "accepted_tail_fraction": {
+              "n": 35,
+              "median": 0.060117302052785926,
+              "p95": 0.21508510638297862,
+              "max": 0.3416058394160584,
+              "rms": 0.11196842039609357
+            },
+            "edge_inclusive_outage_s": 53.948302508,
+            "compute_ms": {
+              "n": 100,
+              "median": 58.074142,
+              "p95": 243.01537049999985,
+              "max": 496.974632,
+              "rms": 121.61219208698908
+            }
+          }
+        },
+        "common_accepted": 28,
+        "common_delta": {
+          "n": 28,
+          "median": 0.015217488848839673,
+          "p95": 0.057863603872431425,
+          "max": 0.07550708265476343,
+          "rms": 0.027846524383724196
+        },
+        "shadow_delay_ms": 250,
+        "tail_20pct_sensitivity_only": true,
+        "physical_frame_not_certified": true,
+        "no_reference_trajectory_access": true,
+        "covariance_certified": false,
+        "hf_factor_admission": false,
+        "formal_accuracy": false,
+        "promotion": false
+      },
+      "rows_sha256": "53117a211889956895b23e9a7c89833dca8c47277870e3ae6eef4dcd25a4d40b",
+      "fixed_binding_sha256": "4624eff45ffe0d7986b0f5070ebac40a9a8c1bd262e5bb27e3e4316181b97bd3"
+    },
+    "full": {
+      "report": {
+        "stage": "Map-4-B2",
+        "dataset": "D03",
+        "map_case": "full",
+        "map_sha256": "0934237c00731289ec0102b62ebd200fcd6fa18e7d9fd2811f40ddc107751c1d",
+        "model": {
+          "policy": "K12-MS-guard",
+          "base_valid": 33154,
+          "fine_valid": 59763,
+          "selected_map_model": {
+            "k12_valid": 33154,
+            "k6_valid": 59763,
+            "k6_only": 44003,
+            "valid": 77157,
+            "points": 336870
+          }
+        },
+        "anchor": {
+          "seed_ns": 1787732221497510685,
+          "seed_bag_ns": 1787732221550069456,
+          "seed_pose_source_ns": 1787732221491894564,
+          "seed_pose_receive_ns": 1576152815730,
+          "seed_available_mono_ns": 1576209898113,
+          "seed_age_ns": 5616121,
+          "T_map_lio": [
+            [
+              0.9984848006187068,
+              -0.025516279604557816,
+              -0.04875471678272553,
+              -2.7374085221093454
+            ],
+            [
+              0.02485879490397725,
+              0.9995923094996584,
+              -0.014044753648995633,
+              0.2147244962547351
+            ],
+            [
+              0.04909320980893139,
+              0.012811489541853006,
+              0.998712031812161,
+              0.40763020354890844
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "T_imu_lidar_nominal": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              -0.011
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -0.02329
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.04412
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "seed_reference_derived": true,
+          "fixed_after_one_seed": true,
+          "no_query_trajectory_fit": true,
+          "physical_frame_not_certified": true
+        },
+        "candidate_source": "direct native IMU body, exact original source + causal ROS pair + byte-identical world XYZ",
+        "source_roster_sha256": "84b717738750f4b823e23bb1a36e804dad41a2af70aec176be4317161f36a873",
+        "native_body_count": 105,
+        "dispositions": {
+          "before_seed": 4,
+          "attempted": 100,
+          "unqualified_native_source": 1
+        },
+        "groups": {
+          "fixed": {
+            "accepted": 0,
+            "attempted": 100,
+            "dispositions": {
+              "rank": 79,
+              "support": 21
+            },
+            "accepted_low_tail_le_20pct": 0,
+            "attempted_low_tail_le_20pct": 75,
+            "accepted_tail_fraction": null,
+            "edge_inclusive_outage_s": 100.49550675,
+            "compute_ms": {
+              "n": 100,
+              "median": 4.491464000000001,
+              "p95": 87.9706904,
+              "max": 107.569457,
+              "rms": 35.35141236040044
+            }
+          },
+          "causal": {
+            "accepted": 0,
+            "attempted": 100,
+            "dispositions": {
+              "rank": 79,
+              "support": 21
+            },
+            "accepted_low_tail_le_20pct": 0,
+            "attempted_low_tail_le_20pct": 75,
+            "accepted_tail_fraction": null,
+            "edge_inclusive_outage_s": 100.49550675,
+            "compute_ms": {
+              "n": 100,
+              "median": 3.9519265,
+              "p95": 78.61358359999996,
+              "max": 167.650286,
+              "rms": 36.4362722789794
+            }
+          }
+        },
+        "common_accepted": 0,
+        "common_delta": null,
+        "shadow_delay_ms": 250,
+        "tail_20pct_sensitivity_only": true,
+        "physical_frame_not_certified": true,
+        "no_reference_trajectory_access": true,
+        "covariance_certified": false,
+        "hf_factor_admission": false,
+        "formal_accuracy": false,
+        "promotion": false
+      },
+      "rows_sha256": "d0313838ac3861b90d888ea8c67accdbefc1a4ed429a2a3762e037ba9e0ab5e5",
+      "fixed_binding_sha256": "4624eff45ffe0d7986b0f5070ebac40a9a8c1bd262e5bb27e3e4316181b97bd3"
+    }
+  },
+  "H3_lio_selected": 1991,
+  "H3_imu_count": 21111,
+  "M0_source_plan": {
+    "bootstrap_ns": 1787732221497510685,
+    "approval_ns": 1787732221797609051,
+    "approval_delivery_ns": 1787732221797805241,
+    "clean_map_count": 32,
+    "dispositions": {
+      "tail_gt_20pct": 3,
+      "selected": 32
+    },
+    "source_bootstrap": {
+      "T_map_imu_at_bootstrap": [
+        [
+          0.9497161749623578,
+          -0.00032930323982960016,
+          0.3131119265921449,
+          -0.9330951631394786
+        ],
+        [
+          -0.049656702344174145,
+          -0.9875022535378436,
+          0.14957777632383334,
+          0.07681961287463356
+        ],
+        [
+          0.30914947667296894,
+          -0.15760453932884316,
+          -0.9378632151096303,
+          0.9277568872977265
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "anchor_b1_report_sha256": "181ba14edb38a129799298d8892899e74367486fae62a76f9b160b4e83a31ac7"
+    },
+    "map_sha256": "e51772eb9906bd75074d4cd1a96dc45e45107f877baa1009c04bd517851e4ac5",
+    "seed_id": "seed:1787732221497510685",
+    "diagnostic_only": true,
+    "formal_accuracy": false,
+    "promotion": false
+  },
+  "M0_source_plan_sha256": "9367443520d04db13cf7c2bd7cc66f5e9e71c5a0e2c19f8003df3a32dd38d0a7",
+  "resume_mock_test_passed": true,
+  "workflow_shell_syntax_passed": true
+}
