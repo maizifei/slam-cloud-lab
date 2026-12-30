@@ -1,0 +1,433 @@
+{
+  "run_id": 52761155696,
+  "commit": "143b45eeef1c10903ec09c7f960022216078cd58",
+  "jobs": [
+    {
+      "id": 163301943376,
+      "name": "Map-4H · D04 · M52 native live graph",
+      "conclusion": "success"
+    },
+    {
+      "id": 163301943472,
+      "name": "Map-4H · D04 · Mfull native live graph",
+      "conclusion": "success"
+    },
+    {
+      "id": 163301943551,
+      "name": "Map-4H · D03 · M26 native live graph",
+      "conclusion": "success"
+    },
+    {
+      "id": 163301943735,
+      "name": "Map-4H · independent cross-dataset admission join",
+      "conclusion": "success"
+    },
+    {
+      "id": 163304365450,
+      "name": "Map-4H · D03 · M26 isolated pair and nominal evaluator",
+      "conclusion": "success"
+    },
+    {
+      "id": 163310429809,
+      "name": "Map-4H · D04 · M52 isolated pair and nominal evaluator",
+      "conclusion": "success"
+    },
+    {
+      "id": 163310769176,
+      "name": "Map-4H · D04 · Mfull isolated pair and nominal evaluator",
+      "conclusion": "success"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 18246905965,
+      "name": "map4H-D04-M52-live-evidence",
+      "digest": "sha256:3fd3016e93b59b95daf554a9dc8ade3b3d58758c77c5cd9271143aa4bd7fdee7",
+      "size": 17346825
+    },
+    {
+      "id": 18246640805,
+      "name": "map4H-D04-Mfull-paired-score",
+      "digest": "sha256:ceb19a29babdda8c83b32afe68a96083e2add4af412a1a10bfa425dd75c672e8",
+      "size": 45759
+    },
+    {
+      "id": 18246075312,
+      "name": "map4H-D03-M26-live-evidence",
+      "digest": "sha256:a96e9fceb134a1be2413d8c9cc35641e77180cb4e8d7cd607cf84fae6aa272ff",
+      "size": 3360214
+    },
+    {
+      "id": 18246050348,
+      "name": "map4H-admission",
+      "digest": "sha256:180c4409f51be594fbab8258a5113d8d6ac159662c046fde27132f7299efae18",
+      "size": 5832
+    },
+    {
+      "id": 18245612957,
+      "name": "map4H-D04-Mfull-live-evidence",
+      "digest": "sha256:6b7628039e854002cceaba2e9c259f177583ca85f3268a087616bbfb5c0c2316",
+      "size": 17353939
+    },
+    {
+      "id": 18245234042,
+      "name": "map4H-D04-M52-paired-score",
+      "digest": "sha256:22fbda78452428234aaa829eb4336dc546e9ff4bbc5fe69b1bf1a725789cefb5",
+      "size": 45786
+    },
+    {
+      "id": 18244004816,
+      "name": "map4H-D03-M26-paired-score",
+      "digest": "sha256:9c337c253be859bd0bc30c98f30f4b1567b3a388eefb312320bc7e6936e415ab",
+      "size": 14840
+    }
+  ],
+  "live_reports": [
+    {
+      "stage": "Map-4H-live",
+      "integrity_pass": true,
+      "dataset": "D04",
+      "arm": "M52",
+      "case": "normal-priority-52",
+      "expected_scans": 676,
+      "producer_published": 103,
+      "producer_decisions": {
+        "published": 103,
+        "geometry_reject": 563,
+        "deadline": 10
+      },
+      "geometry_dispositions": {
+        "accepted": 103,
+        "support": 90,
+        "rank": 483
+      },
+      "map_factors": 103,
+      "lio_factors": 5118,
+      "gnss_factors": 0,
+      "map_events": {
+        "submit": 103
+      },
+      "map_stats": {
+        "anchor_bound_state_s": 1694532829.403879,
+        "position_m": {
+          "n": 103,
+          "median": 0.10423185444106994,
+          "p95": 0.21047262240211437,
+          "max": 0.22490322370311833,
+          "rms": 0.12190133055706233
+        },
+        "rotation_rad": {
+          "n": 103,
+          "median": 0.010042100506975191,
+          "p95": 0.014958502080849971,
+          "max": 0.02035850505519073,
+          "rms": 0.010201103528782418
+        }
+      },
+      "graph_association_max_s": {
+        "LioAbsolute": 0.012191296,
+        "MapAbsolute": 0.010284662
+      },
+      "compute_ms": {
+        "n": 676,
+        "p50": 16.179422000000002,
+        "p95": 249.264289,
+        "max": 817.248616
+      },
+      "callback_to_decision_ms": {
+        "n": 676,
+        "p50": 20.140015,
+        "p95": 249.93383475000002,
+        "max": 819.000118
+      },
+      "source_age_ms": {
+        "n": 676,
+        "p50": 31.5198425,
+        "p95": 267.037697,
+        "max": 850.168032
+      },
+      "anchor_T_map_hf_world": [
+        [
+          0.1390548356752801,
+          0.9902774527950222,
+          -0.0037840667440898076,
+          -86.00398331314784
+        ],
+        [
+          -0.990271198202826,
+          0.13907186808792416,
+          0.0046871650786439595,
+          -8.860363127704058
+        ],
+        [
+          0.005167851125979277,
+          0.0030954793389555333,
+          0.9999818554965896,
+          -11.117486250106863
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "hf_samples": 13546,
+      "hf_span_s": 682.3067681789398,
+      "hf_max_output_gap_s": 0.9358105659484863,
+      "hf_max_position_step_m": 2.196065902904351,
+      "last_graph_factor_ns": 1694532932397652500,
+      "edge_inclusive_factor_outage_s": 576.264704033,
+      "source_age_limit_ms": 400,
+      "coverage_screen_pass": false,
+      "exact_callback_accounting": true,
+      "live_map_matcher": true,
+      "nominal_native_body_and_recorded_LIO": true,
+      "prequalified_bootstrap_anchor": true,
+      "causal_previous_producer_publication_only": true,
+      "hf_feedback": false,
+      "query_truth_read": false,
+      "covariance_qualified": false,
+      "formal_accuracy": false,
+      "promotion": false
+    },
+    {
+      "stage": "Map-4H-live",
+      "integrity_pass": true,
+      "dataset": "D04",
+      "arm": "Mfull",
+      "case": "full",
+      "expected_scans": 676,
+      "producer_published": 103,
+      "producer_decisions": {
+        "published": 103,
+        "geometry_reject": 462,
+        "deadline": 104,
+        "pending_deadline": 7
+      },
+      "geometry_dispositions": {
+        "accepted": 103,
+        "support": 310,
+        "rank": 256
+      },
+      "map_factors": 103,
+      "lio_factors": 5118,
+      "gnss_factors": 0,
+      "map_events": {
+        "submit": 103
+      },
+      "map_stats": {
+        "anchor_bound_state_s": 1694532829.403879,
+        "position_m": {
+          "n": 103,
+          "median": 0.10799787249186506,
+          "p95": 0.21460734676398793,
+          "max": 0.22381689283930592,
+          "rms": 0.1231657513345308
+        },
+        "rotation_rad": {
+          "n": 103,
+          "median": 0.01042932487163541,
+          "p95": 0.015319162403846101,
+          "max": 0.02120795448279412,
+          "rms": 0.010465400484066037
+        }
+      },
+      "graph_association_max_s": {
+        "LioAbsolute": 0.012191296,
+        "MapAbsolute": 0.010284662
+      },
+      "compute_ms": {
+        "n": 669,
+        "p50": 82.478595,
+        "p95": 662.1375426000001,
+        "max": 1749.662918
+      },
+      "callback_to_decision_ms": {
+        "n": 669,
+        "p50": 87.360647,
+        "p95": 671.0080988000002,
+        "max": 1751.802106
+      },
+      "source_age_ms": {
+        "n": 669,
+        "p50": 100.180444,
+        "p95": 691.8735902000002,
+        "max": 1776.424348
+      },
+      "anchor_T_map_hf_world": [
+        [
+          0.13905483567528304,
+          0.9902774527950219,
+          -0.0037840667440912027,
+          -86.00398331314784
+        ],
+        [
+          -0.9902711982028257,
+          0.1390718680879271,
+          0.00468716507864583,
+          -8.860363127704053
+        ],
+        [
+          0.005167851125981334,
+          0.003095479338956639,
+          0.9999818554965896,
+          -11.11748625010686
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "hf_samples": 13546,
+      "hf_span_s": 682.3067681789398,
+      "hf_max_output_gap_s": 0.9358105659484863,
+      "hf_max_position_step_m": 2.196072301815943,
+      "last_graph_factor_ns": 1694532932397652500,
+      "edge_inclusive_factor_outage_s": 576.264704033,
+      "source_age_limit_ms": 400,
+      "coverage_screen_pass": false,
+      "exact_callback_accounting": true,
+      "live_map_matcher": true,
+      "nominal_native_body_and_recorded_LIO": true,
+      "prequalified_bootstrap_anchor": true,
+      "causal_previous_producer_publication_only": true,
+      "hf_feedback": false,
+      "query_truth_read": false,
+      "covariance_qualified": false,
+      "formal_accuracy": false,
+      "promotion": false
+    },
+    {
+      "stage": "Map-4H-live",
+      "integrity_pass": true,
+      "dataset": "D03",
+      "arm": "M26",
+      "case": "normal-priority-26",
+      "expected_scans": 75,
+      "producer_published": 32,
+      "producer_decisions": {
+        "published": 32,
+        "geometry_reject": 43
+      },
+      "geometry_dispositions": {
+        "accepted": 32,
+        "rank": 23,
+        "split_reject": 1,
+        "support": 14,
+        "seed_disagreement": 5
+      },
+      "map_factors": 25,
+      "lio_factors": 1987,
+      "gnss_factors": 0,
+      "map_events": {
+        "submit": 25,
+        "innovation": 7
+      },
+      "map_stats": {
+        "anchor_bound_state_s": 1787732221.797609,
+        "position_m": {
+          "n": 32,
+          "median": 0.4833994414691949,
+          "p95": 0.9092910058160113,
+          "max": 1.1554785426540055,
+          "rms": 0.5801861142090328
+        },
+        "rotation_rad": {
+          "n": 32,
+          "median": 0.03909825991716043,
+          "p95": 0.05269005140861143,
+          "max": 0.053992026511552535,
+          "rms": 0.039952312497081255
+        }
+      },
+      "graph_association_max_s": {
+        "LioAbsolute": 0.010635138,
+        "MapAbsolute": 0.010184288
+      },
+      "compute_ms": {
+        "n": 75,
+        "p50": 33.318916,
+        "p95": 46.9645018,
+        "max": 59.960365
+      },
+      "callback_to_decision_ms": {
+        "n": 75,
+        "p50": 36.060882,
+        "p95": 49.2016566,
+        "max": 62.741428
+      },
+      "source_age_ms": {
+        "n": 75,
+        "p50": 45.679161,
+        "p95": 60.266782799999994,
+        "max": 70.256672
+      },
+      "anchor_T_map_hf_world": [
+        [
+          0.9999294666381497,
+          0.006658473116428188,
+          -0.009834962353965058,
+          -2.616859715783555
+        ],
+        [
+          -0.007128224036876785,
+          0.9987964308252195,
+          -0.04852708720790159,
+          0.19739470612810378
+        ],
+        [
+          0.009500008990848317,
+          0.0485937702443533,
+          0.9987734454432664,
+          0.5033296268094707
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "hf_samples": 2091,
+      "hf_span_s": 104.48490643501282,
+      "hf_max_output_gap_s": 0.05043292045593262,
+      "hf_max_position_step_m": 0.5633813931553328,
+      "last_graph_factor_ns": 1787732259996195800,
+      "edge_inclusive_factor_outage_s": 63.006647379,
+      "source_age_limit_ms": 400,
+      "coverage_screen_pass": false,
+      "exact_callback_accounting": true,
+      "live_map_matcher": true,
+      "nominal_native_body_and_recorded_LIO": true,
+      "prequalified_bootstrap_anchor": true,
+      "causal_previous_producer_publication_only": true,
+      "hf_feedback": false,
+      "query_truth_read": false,
+      "covariance_qualified": false,
+      "formal_accuracy": false,
+      "promotion": false
+    }
+  ],
+  "nominal_position_rmse_m": {
+    "D03_M26": [
+      1.747601653361942,
+      1.8470296064462655,
+      1.8221027271810366
+    ],
+    "D04_M52": [
+      22.030847965923403,
+      20.61023784389291,
+      13.243121390361361
+    ],
+    "D04_Mfull": [
+      22.030847965923403,
+      20.61023784389336,
+      14.121107855357101
+    ]
+  },
+  "formal_accuracy": false,
+  "promotion": false
+}
