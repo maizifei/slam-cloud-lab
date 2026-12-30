@@ -30,3 +30,9 @@ No main merge in DS-0/DS-1. This phase consumes no raw cloud datasets or OAuth s
 - DS-2B: route plan for all six legacy bundle routes via unchanged v2/data/cli.py; alias dedup, unsupported recover and candidate admission rejected; frozen bundle corruption fixtures remain existing tests.
 - DS-2C partial: add MAG4D inventory and three immutable source/reference lock references; other latest map/GLoc receipts still pending. No generic execution authorized.
 - DS-2 gate: parallel source jobs and route/bundle gate. Actual cold/recover data-plane validation remains DS-4; do not misinterpret metadata checks as payload qualification.
+
+## DS-2 closeout and DS-3-A / DS-4-A launch
+- DS-2 source/route run 52715777493: 6/6 jobs; DS-1 regression run 52715777531: 7/7 jobs. Five metadata gates passed; no raw payload or accuracy qualification. Six legacy plans resolved; planning alone still denies execution.
+- DS-3-A: explicit reviewed request for one sequence per legacy provider, two cold and one recover; gate requires exact canonical request translation. Calls existing data-only reusable workflow unchanged. Final audit requires manifest, comparison, exact locked topic counts, reference isolation and matching contract key. No algorithm build or promotion.
+- DS-2C supplemental provenance: D03/D04 G5 evaluator-only diagnostic; D07 R4 full download but registration not ready; GLoc JEPLO M0 nominal mount is not G1/U0. No promotion, routes unchanged.
+- DS-4-A is the actual data-only matrix. Do not infer execution success until all jobs and aggregate receipt pass. FPV2/MAG4D standalone data recipes and separate map/query/reference bundle contracts remain future work.

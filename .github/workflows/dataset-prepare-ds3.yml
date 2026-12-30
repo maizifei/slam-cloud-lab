@@ -1,0 +1,49 @@
+name: Dataset infrastructure DS-3 / DS-4
+run-name: DS-3-A reviewed data-only execution and DS-4-A provider matrix
+on:
+  push:
+    branches: [feature/dataset-infrastructure]
+    paths: ['datasets/requests/DS-3-A.json', 'datasets/requests/DS-3-A-legacy.json', '.github/workflows/dataset-prepare-ds3.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest datasets.test_execute -v
+      - run: python3 -m datasets.execute gate --out ds3-review/review.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ds3-review
+          path: ds3-review/
+  prepare:
+    needs: gate
+    uses: ./.github/workflows/v2-p1-06.yml
+    with:
+      request: datasets/requests/DS-3-A-legacy.json
+    secrets: inherit
+  audit:
+    needs: [gate, prepare]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: ds3-review
+          path: ds3-review
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: v2-p1-06-*-compact
+          path: ds3-artifacts
+      - run: python3 -m datasets.execute audit --review ds3-review/review.json --artifacts ds3-artifacts --out ds3-final/summary.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ds3-final-audit
+          path: ds3-final/

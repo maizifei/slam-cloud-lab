@@ -44,3 +44,6 @@ python -m datasets.route --request datasets/requests/DS-2-B-legacy-plan.json --o
 - 统一 Provider/Adapter 的渐进迁移由 DS-2 推进。现有执行入口及历史文件仍为各自 recipe 的权威输入。
 
 不提交原始数据、原始真值、私有代码、凭据或 OAuth 配置。
+
+## Explicit data preparation (DS-3-A)
+The reviewed request pair under `datasets/requests/` is checked by `python -m datasets.execute gate` before the legacy data-only reusable workflow runs. Three independent provider jobs normalize and verify full sensor bundles; `python -m datasets.execute audit` checks compact receipts downstream. No estimator build, no generic execution admission, no reference in estimator input. The original `route` command remains planning-only. See INFRASTRUCTURE_PLAN.md for status and qualification boundaries.

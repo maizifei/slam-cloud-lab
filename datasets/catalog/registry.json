@@ -1389,7 +1389,8 @@
         "mag_inventory",
         "mag_library_lock",
         "mag_expansion_lock",
-        "mag_map_lock"
+        "mag_map_lock",
+        "map_d07_r4"
       ],
       "sequences": [
         {
@@ -1514,11 +1515,12 @@
           "aliases": [],
           "stage": "inventoried",
           "evidence": [
-            "mag_catalog"
+            "mag_catalog",
+            "map_d07_r4"
           ],
           "tracks": {},
           "bundle_route": null,
-          "notes": "inventory_only",
+          "notes": "inventory_only; D07 R4 full query download, 8221/8222 scan-start associations; candidate fixture only, pose frame unverified, registration not ready (map from circle_day_fwd_rev_06).",
           "duration_s": 822.1
         },
         {
@@ -1528,7 +1530,8 @@
           "evidence": [
             "mag_catalog",
             "mag_qual",
-            "mag_tracks"
+            "mag_tracks",
+            "map_d07_r4"
           ],
           "tracks": {
             "lio": {
@@ -1631,7 +1634,9 @@
         "map_protocol",
         "map_summary",
         "gloc_lock",
-        "gloc_plan"
+        "gloc_plan",
+        "map_g5",
+        "gloc_mount"
       ],
       "sequences": [
         {
@@ -1640,7 +1645,8 @@
           "stage": "diagnostic_replayed",
           "evidence": [
             "jeplo_lock",
-            "map_summary"
+            "map_summary",
+            "map_g5"
           ],
           "tracks": {
             "online_map": {
@@ -1648,9 +1654,10 @@
               "reference": "reference_frame_unverified",
               "evidence": [
                 "map_protocol",
-                "map_summary"
+                "map_summary",
+                "map_g5"
               ],
-              "notes": "D03 query, EIL_Mix independent mapping session; cross-session frame not closed."
+              "notes": "D03 query, EIL_Mix independent mapping session; cross-session frame not closed. G5 stratifies all expected epochs by evaluator-only map support; no accuracy, rank or runtime eligibility."
             }
           },
           "bundle_route": null,
@@ -1673,7 +1680,8 @@
           "stage": "diagnostic_replayed",
           "evidence": [
             "jeplo_lock",
-            "gloc_lock"
+            "gloc_lock",
+            "gloc_mount"
           ],
           "tracks": {
             "global_relocalization": {
@@ -1681,9 +1689,10 @@
               "reference": "reference_frame_unverified",
               "evidence": [
                 "gloc_lock",
-                "gloc_plan"
+                "gloc_plan",
+                "gloc_mount"
               ],
-              "notes": "GLoc query; Mask1 map; 17/24 labels; not formal accuracy."
+              "notes": "GLoc query; Mask1 map; 17/24 labels; not formal accuracy. G1 gravity 2/24 valid; M0 nominal mount ablation is not strict U0 or measured gravity."
             }
           },
           "bundle_route": null,
@@ -1728,7 +1737,8 @@
         "map_protocol",
         "map_summary",
         "gloc_lock",
-        "gloc_plan"
+        "gloc_plan",
+        "map_g5"
       ],
       "sequences": [
         {
@@ -1737,7 +1747,8 @@
           "stage": "diagnostic_replayed",
           "evidence": [
             "map_summary",
-            "koide_lock"
+            "koide_lock",
+            "map_g5"
           ],
           "tracks": {
             "online_map": {
@@ -1745,9 +1756,10 @@
               "reference": "registration_derived",
               "evidence": [
                 "map_summary",
-                "map_protocol"
+                "map_protocol",
+                "map_g5"
               ],
-              "notes": "D04 continuous 01a/01b; reference/map correlation and IMU calibration not closed."
+              "notes": "D04 continuous 01a/01b; reference/map correlation and IMU calibration not closed. G5 stratifies all expected epochs by evaluator-only map support; no accuracy, rank or runtime eligibility."
             }
           },
           "bundle_route": null,
@@ -2136,6 +2148,27 @@
       "commit": "952f537ce5113e52831050d87b30f15d50e5c0fe",
       "path": "v2/data/mag4d/reference-map-lock.json",
       "blob_sha": "8de361c021546f798938ec0de265efeba3c8c487",
+      "review": "contents_reviewed"
+    },
+    "map_g5": {
+      "branch": "experiment/v2-prior-map-benchmark",
+      "commit": "936ce89f61aa988365dff702baa3c3addc01101d",
+      "path": "v2/prior_map_benchmark/evidence/e06/B2-E5-G5/summary.json",
+      "blob_sha": "37463494fed25eb8fc53060e9c116ac7168a9fe6",
+      "review": "contents_reviewed"
+    },
+    "map_d07_r4": {
+      "branch": "experiment/v2-prior-map-benchmark",
+      "commit": "936ce89f61aa988365dff702baa3c3addc01101d",
+      "path": "v2/prior_map_benchmark/evidence/e05/D07/qualification-r4.json",
+      "blob_sha": "c7c8dcb79df76b0e3e9442083838bc026d7da886",
+      "review": "contents_reviewed"
+    },
+    "gloc_mount": {
+      "branch": "experiment/v2-gloc",
+      "commit": "e0506061cd16c022e5329989b6aeffadacecb4b9",
+      "path": "v2/gloc3_mount/PLAN.md",
+      "blob_sha": "ddbc91715d79ad3a48d99d1c453a72b9ff7940df",
       "review": "contents_reviewed"
     }
   }
