@@ -1,0 +1,2415 @@
+{
+  "stage": "B2-E5-G1",
+  "run_id": 52668877114,
+  "jobs": [
+    {
+      "id": 162994991693,
+      "name": "evaluator (D04)",
+      "conclusion": "success"
+    },
+    {
+      "id": 162994992016,
+      "name": "evaluator (D03)",
+      "conclusion": "success"
+    }
+  ],
+  "artifacts": [
+    {
+      "artifact_id": 18207451217,
+      "name": "pm-e06-b2-e5-g1-diagnostic-D04",
+      "archive_sha256": "e6c9131222877600d5590d31bfa88dfa4a14a6545ecf867f6ee4f3de533727d8",
+      "file_sha256": {
+        "result.json": "98ba73153d39a41824094ab985bdab07f235e06671eec565be5681ec27660d33",
+        "trace.jsonl": "2871aee8bf61d8b7258eab75649d9e13d09553f9cd89c85597cf5746ef78ac91"
+      },
+      "result": {
+        "stage": "E06-B2-E5-G1",
+        "dataset": "D04",
+        "deadline_ms": 200,
+        "fresh_anchor_limit_s": 2,
+        "profiles": [
+          "SEED_ONLY",
+          "EVERY_TIMELY",
+          "BOUNDED",
+          "BOUNDED_TIGHT"
+        ],
+        "metrics": {
+          "SEED_ONLY": {
+            "all_propagated": {
+              "expected": 5119,
+              "matched": 5112,
+              "correct": 104,
+              "danger": 4834,
+              "missing": 7,
+              "intermediate": 174,
+              "coverage": 0.9986325454190271,
+              "correct_rate_expected": 0.020316468060168003,
+              "danger_rate_expected": 0.9443250634889627,
+              "rmse_m": 21.697705133059667,
+              "xy_rmse_m": 21.026359326443366,
+              "z_rmse_m": 5.355615885824151,
+              "position_p50_p95_p99_max_m": [
+                23.274492329851064,
+                30.65541708192593,
+                31.909764864752713,
+                32.32804407407249
+              ],
+              "angle_p50_p95_p99_max_deg": [
+                8.245252305793606,
+                10.703711024861748,
+                11.255013475379528,
+                13.663445101888396
+              ],
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 5,
+                  "max_first_last_span_s": 0.399934784
+                },
+                "danger": {
+                  "max_consecutive_epochs": 2258,
+                  "max_first_last_span_s": 302.099850394
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 5009,
+                  "max_first_last_span_s": 666.099886923
+                }
+              }
+            },
+            "fresh_only": {
+              "expected": 5119,
+              "matched": 19,
+              "correct": 19,
+              "danger": 0,
+              "missing": 5100,
+              "intermediate": 0,
+              "coverage": 0.003711662434069154,
+              "correct_rate_expected": 0.003711662434069154,
+              "danger_rate_expected": 0.0,
+              "rmse_m": 0.03268243153320999,
+              "xy_rmse_m": 0.03239240906057812,
+              "z_rmse_m": 0.004344325744593171,
+              "position_p50_p95_p99_max_m": [
+                0.018961510736535195,
+                0.06416817055479221,
+                0.06822550007126685,
+                0.06923983245038551
+              ],
+              "angle_p50_p95_p99_max_deg": [
+                0.07625045337249481,
+                0.17574625283560186,
+                0.17980627915295844,
+                0.18082128573229758
+              ],
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 5100,
+                  "max_first_last_span_s": 677.298878514
+                },
+                "danger": {
+                  "max_consecutive_epochs": 0,
+                  "max_first_last_span_s": 0.0
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 5100,
+                  "max_first_last_span_s": 677.298878514
+                }
+              }
+            },
+            "accepted_updates": {
+              "expected": 5119,
+              "matched": 0,
+              "correct": 0,
+              "danger": 0,
+              "missing": 5119,
+              "intermediate": 0,
+              "coverage": 0.0,
+              "correct_rate_expected": 0.0,
+              "danger_rate_expected": 0.0,
+              "rmse_m": null,
+              "xy_rmse_m": null,
+              "z_rmse_m": null,
+              "position_p50_p95_p99_max_m": null,
+              "angle_p50_p95_p99_max_deg": null,
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 5119,
+                  "max_first_last_span_s": 679.300029294
+                },
+                "danger": {
+                  "max_consecutive_epochs": 0,
+                  "max_first_last_span_s": 0.0
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 5119,
+                  "max_first_last_span_s": 679.300029294
+                }
+              }
+            },
+            "decision_counts": {
+              "PROPAGATE": 5112,
+              "NO_CAUSAL_LIO": 7
+            },
+            "longest_anchor_age_s": 679.399896624,
+            "windows": [
+              {
+                "begin_ns": 1694532825000704946,
+                "end_exclusive_ns": 1694532945000704946,
+                "clouds": 897,
+                "reference_epochs": 897,
+                "postseed_reference_epochs": 869,
+                "metrics": {
+                  "expected": 869,
+                  "matched": 864,
+                  "correct": 104,
+                  "danger": 586,
+                  "missing": 5,
+                  "intermediate": 174,
+                  "coverage": 0.9942462600690449,
+                  "correct_rate_expected": 0.11967779056386652,
+                  "danger_rate_expected": 0.6743383199079401,
+                  "rmse_m": 0.6510211409935664,
+                  "xy_rmse_m": 0.383375685546732,
+                  "z_rmse_m": 0.5261669029425345,
+                  "position_p50_p95_p99_max_m": [
+                    0.5388960788295903,
+                    1.2793408323387898,
+                    2.23140990520588,
+                    2.5355416920518388
+                  ],
+                  "angle_p50_p95_p99_max_deg": [
+                    0.7001211252667833,
+                    10.546133887423865,
+                    10.782030391447769,
+                    12.701293483047188
+                  ],
+                  "runs": {
+                    "missing": {
+                      "max_consecutive_epochs": 5,
+                      "max_first_last_span_s": 0.399934784
+                    },
+                    "danger": {
+                      "max_consecutive_epochs": 522,
+                      "max_first_last_span_s": 71.000045505
+                    },
+                    "not_correct": {
+                      "max_consecutive_epochs": 759,
+                      "max_first_last_span_s": 102.600741127
+                    }
+                  }
+                }
+              },
+              {
+                "begin_ns": 1694532945000704946,
+                "end_exclusive_ns": 1694533065000704946,
+                "clouds": 946,
+                "reference_epochs": 946,
+                "postseed_reference_epochs": 946,
+                "metrics": {
+                  "expected": 946,
+                  "matched": 946,
+                  "correct": 0,
+                  "danger": 946,
+                  "missing": 0,
+                  "intermediate": 0,
+                  "coverage": 1.0,
+                  "correct_rate_expected": 0.0,
+                  "danger_rate_expected": 1.0,
+                  "rmse_m": 13.751233553186845,
+                  "xy_rmse_m": 13.497477034263643,
+                  "z_rmse_m": 2.629550901545199,
+                  "position_p50_p95_p99_max_m": [
+                    13.227489767510075,
+                    22.308462883493284,
+                    23.49923834737154,
+                    23.865195079585593
+                  ],
+                  "angle_p50_p95_p99_max_deg": [
+                    10.554086227818928,
+                    11.277496308563721,
+                    13.403921792434092,
+                    13.663445101888396
+                  ],
+                  "runs": {
+                    "missing": {
+                      "max_consecutive_epochs": 0,
+                      "max_first_last_span_s": 0.0
+                    },
+                    "danger": {
+                      "max_consecutive_epochs": 946,
+                      "max_first_last_span_s": 119.400165235
+                    },
+                    "not_correct": {
+                      "max_consecutive_epochs": 946,
+                      "max_first_last_span_s": 119.400165235
+                    }
+                  }
+                }
+              },
+              {
+                "begin_ns": 1694533065000704946,
+                "end_exclusive_ns": 1694533185000704946,
+                "clouds": 915,
+                "reference_epochs": 915,
+                "postseed_reference_epochs": 915,
+                "metrics": {
+                  "expected": 915,
+                  "matched": 915,
+                  "correct": 0,
+                  "danger": 915,
+                  "missing": 0,
+                  "intermediate": 0,
+                  "coverage": 1.0,
+                  "correct_rate_expected": 0.0,
+                  "danger_rate_expected": 1.0,
+                  "rmse_m": 27.54522408366513,
+                  "xy_rmse_m": 27.254187809182437,
+                  "z_rmse_m": 3.99357192011575,
+                  "position_p50_p95_p99_max_m": [
+                    26.899635746437152,
+                    30.611989614968234,
+                    30.779284589424716,
+                    30.800920939170823
+                  ],
+                  "angle_p50_p95_p99_max_deg": [
+                    9.215879718628022,
+                    9.690591481921471,
+                    9.73683134171077,
+                    9.822241357981614
+                  ],
+                  "runs": {
+                    "missing": {
+                      "max_consecutive_epochs": 0,
+                      "max_first_last_span_s": 0.0
+                    },
+                    "danger": {
+                      "max_consecutive_epochs": 915,
+                      "max_first_last_span_s": 119.899638703
+                    },
+                    "not_correct": {
+                      "max_consecutive_epochs": 915,
+                      "max_first_last_span_s": 119.899638703
+                    }
+                  }
+                }
+              },
+              {
+                "begin_ns": 1694533185000704946,
+                "end_exclusive_ns": 1694533305000704946,
+                "clouds": 898,
+                "reference_epochs": 898,
+                "postseed_reference_epochs": 898,
+                "metrics": {
+                  "expected": 898,
+                  "matched": 896,
+                  "correct": 0,
+                  "danger": 896,
+                  "missing": 2,
+                  "intermediate": 0,
+                  "coverage": 0.9977728285077951,
+                  "correct_rate_expected": 0.0,
+                  "danger_rate_expected": 0.9977728285077951,
+                  "rmse_m": 29.262276057265165,
+                  "xy_rmse_m": 28.764826509813105,
+                  "z_rmse_m": 5.372667485704596,
+                  "position_p50_p95_p99_max_m": [
+                    28.989875193747046,
+                    31.99201784412158,
+                    32.28525712515492,
+                    32.32804407407249
+                  ],
+                  "angle_p50_p95_p99_max_deg": [
+                    8.343870439333065,
+                    8.733089849211332,
+                    8.905679256835995,
+                    9.4520102263266
+                  ],
+                  "runs": {
+                    "missing": {
+                      "max_consecutive_epochs": 2,
+                      "max_first_last_span_s": 0.100495419
+                    },
+                    "danger": {
+                      "max_consecutive_epochs": 767,
+                      "max_first_last_span_s": 98.600817899
+                    },
+                    "not_correct": {
+                      "max_consecutive_epochs": 898,
+                      "max_first_last_span_s": 119.999852924
+                    }
+                  }
+                }
+              },
+              {
+                "begin_ns": 1694533305000704946,
+                "end_exclusive_ns": 1694533425000704946,
+                "clouds": 858,
+                "reference_epochs": 858,
+                "postseed_reference_epochs": 858,
+                "metrics": {
+                  "expected": 858,
+                  "matched": 858,
+                  "correct": 0,
+                  "danger": 858,
+                  "missing": 0,
+                  "intermediate": 0,
+                  "coverage": 1.0,
+                  "correct_rate_expected": 0.0,
+                  "danger_rate_expected": 1.0,
+                  "rmse_m": 23.748972033008194,
+                  "xy_rmse_m": 22.63456541081199,
+                  "z_rmse_m": 7.18958422221194,
+                  "position_p50_p95_p99_max_m": [
+                    23.5614645779695,
+                    25.573198256296834,
+                    26.096910884073303,
+                    26.266860953852863
+                  ],
+                  "angle_p50_p95_p99_max_deg": [
+                    7.400704496264728,
+                    8.162506835518725,
+                    8.670141095155447,
+                    10.098360528279725
+                  ],
+                  "runs": {
+                    "missing": {
+                      "max_consecutive_epochs": 0,
+                      "max_first_last_span_s": 0.0
+                    },
+                    "danger": {
+                      "max_consecutive_epochs": 858,
+                      "max_first_last_span_s": 119.800392649
+                    },
+                    "not_correct": {
+                      "max_consecutive_epochs": 858,
+                      "max_first_last_span_s": 119.800392649
+                    }
+                  }
+                }
+              },
+              {
+                "begin_ns": 1694533425000704946,
+                "end_exclusive_ns": 1694533508499735808,
+                "clouds": 633,
+                "reference_epochs": 633,
+                "postseed_reference_epochs": 633,
+                "metrics": {
+                  "expected": 633,
+                  "matched": 633,
+                  "correct": 0,
+                  "danger": 633,
+                  "missing": 0,
+                  "intermediate": 0,
+                  "coverage": 1.0,
+                  "correct_rate_expected": 0.0,
+                  "danger_rate_expected": 1.0,
+                  "rmse_m": 21.107986456456608,
+                  "xy_rmse_m": 18.93669287346141,
+                  "z_rmse_m": 9.324631642169642,
+                  "position_p50_p95_p99_max_m": [
+                    21.51015703313447,
+                    25.68531521116368,
+                    25.74341251957491,
+                    25.755556287121745
+                  ],
+                  "angle_p50_p95_p99_max_deg": [
+                    7.170784620732562,
+                    7.351520599963323,
+                    7.559042437804497,
+                    8.08748880908725
+                  ],
+                  "runs": {
+                    "missing": {
+                      "max_consecutive_epochs": 0,
+                      "max_first_last_span_s": 0.0
+                    },
+                    "danger": {
+                      "max_consecutive_epochs": 633,
+                      "max_first_last_span_s": 83.299001429
+                    },
+                    "not_correct": {
+                      "max_consecutive_epochs": 633,
+                      "max_first_last_span_s": 83.299001429
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "EVERY_TIMELY": {
+            "all_propagated": {
+              "expected": 5119,
+              "matched": 5112,
+              "correct": 3076,
+              "danger": 1146,
+              "missing": 7,
+              "intermediate": 890,
+              "coverage": 0.9986325454190271,
+              "correct_rate_expected": 0.6008986130103536,
+              "danger_rate_expected": 0.2238718499706974,
+              "rmse_m": 1.0483177973353819,
+              "xy_rmse_m": 1.0321131343707817,
+              "z_rmse_m": 0.18361013607485618,
+              "position_p50_p95_p99_max_m": [
+                0.10956385284694412,
+                1.0628112636018112,
+                6.946341975602523,
+                8.463430977114632
+              ],
+              "angle_p50_p95_p99_max_deg": [
+                0.4394250516432616,
+                2.432941932501726,
+                8.603151745296328,
+                11.04223718810867
+              ],
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 5,
+                  "max_first_last_span_s": 0.399934784
+                },
+                "danger": {
+                  "max_consecutive_epochs": 634,
+                  "max_first_last_span_s": 79.399334531
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 654,
+                  "max_first_last_span_s": 83.099421168
+                }
+              }
+            },
+            "fresh_only": {
+              "expected": 5119,
+              "matched": 3720,
+              "correct": 2981,
+              "danger": 194,
+              "missing": 1399,
+              "intermediate": 545,
+              "coverage": 0.7267044344598554,
+              "correct_rate_expected": 0.5823403008400078,
+              "danger_rate_expected": 0.03789802695839031,
+              "rmse_m": 1.155948653446234,
+              "xy_rmse_m": 1.1464107980399394,
+              "z_rmse_m": 0.1481876227678632,
+              "position_p50_p95_p99_max_m": [
+                0.08262972149824,
+                0.30510609027825697,
+                7.06803101087278,
+                8.463430977114632
+              ],
+              "angle_p50_p95_p99_max_deg": [
+                0.34041721846662854,
+                2.3496689246644418,
+                9.460188852506478,
+                11.04223718810867
+              ],
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 883,
+                  "max_first_last_span_s": 121.499318347
+                },
+                "danger": {
+                  "max_consecutive_epochs": 100,
+                  "max_first_last_span_s": 11.300352673
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 983,
+                  "max_first_last_span_s": 132.899614533
+                }
+              }
+            },
+            "accepted_updates": {
+              "expected": 5119,
+              "matched": 3243,
+              "correct": 2679,
+              "danger": 146,
+              "missing": 1876,
+              "intermediate": 418,
+              "coverage": 0.6335221722992772,
+              "correct_rate_expected": 0.5233444032037508,
+              "danger_rate_expected": 0.02852119554600508,
+              "rmse_m": 1.1215759051611331,
+              "xy_rmse_m": 1.1127472409665498,
+              "z_rmse_m": 0.1404495950843083,
+              "position_p50_p95_p99_max_m": [
+                0.07940870784252274,
+                0.2898732687538327,
+                7.191248496058785,
+                8.463430977114632
+              ],
+              "angle_p50_p95_p99_max_deg": [
+                0.32083934298524314,
+                1.4083106489312034,
+                9.53934144985369,
+                11.04223718810867
+              ],
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 902,
+                  "max_first_last_span_s": 123.399651113
+                },
+                "danger": {
+                  "max_consecutive_epochs": 39,
+                  "max_first_last_span_s": 4.399836722
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 1002,
+                  "max_first_last_span_s": 134.799947299
+                }
+              }
+            },
+            "decision_counts": {
+              "MAP_UPDATE": 3243,
+              "PROPAGATE": 1869,
+              "NO_CAUSAL_LIO": 7
+            },
+            "longest_anchor_age_s": 123.59978372,
+            "windows": [
+              {
+                "begin_ns": 1694532825000704946,
+                "end_exclusive_ns": 1694532945000704946,
+                "clouds": 897,
+                "reference_epochs": 897,
+                "postseed_reference_epochs": 869,
+                "metrics": {
+                  "expected": 869,
+                  "matched": 864,
+                  "correct": 809,
+                  "danger": 6,
+                  "missing": 5,
+                  "intermediate": 49,
+                  "coverage": 0.9942462600690449,
+                  "correct_rate_expected": 0.9309551208285386,
+                  "danger_rate_expected": 0.006904487917146145,
+                  "rmse_m": 0.08097235765483174,
+                  "xy_rmse_m": 0.06999934188654919,
+                  "z_rmse_m": 0.04070153362751815,
+                  "position_p50_p95_p99_max_m": [
+                    0.05948552390772352,
+                    0.12376161535708488,
+                    0.22133861982296477,
+                    0.5933769093295428
+                  ],
+                  "angle_p50_p95_p99_max_deg": [
+                    0.3352410153983547,
+                    2.0000556075932465,
+                    2.8455362906337833,
+                    3.638355497506148
+                  ],
+                  "runs": {
+                    "missing": {
+                      "max_consecutive_epochs": 5,
+                      "max_first_last_span_s": 0.399934784
+                    },
+                    "danger": {
+                      "max_consecutive_epochs": 4,
+                      "max_first_last_span_s": 0.299872478
+                    },
+                    "not_correct": {
+                      "max_consecutive_epochs": 5,
+                      "max_first_last_span_s": 0.59988008
+                    }
+                  }
+                }
+              },
+              {
+                "begin_ns": 1694532945000704946,
+                "end_exclusive_ns": 1694533065000704946,
+                "clouds": 946,
+                "reference_epochs": 946,
+                "postseed_reference_epochs": 946,
+                "metrics": {
+                  "expected": 946,
+                  "matched": 946,
+                  "correct": 480,
+                  "danger": 152,
+                  "missing": 0,
+                  "intermediate": 314,
+                  "coverage": 1.0,
+                  "correct_rate_expected": 0.507399577167019,
+                  "danger_rate_expected": 0.160676532769556,
+                  "rmse_m": 0.2977083754419068,
+                  "xy_rmse_m": 0.25202458797296023,
+                  "z_rmse_m": 0.15847360621036863,
+                  "position_p50_p95_p99_max_m": [
+                    0.14715921565283435,
+                    0.4989502146887163,
+                    1.157060031185438,
+                    1.3770752869517102
+                  ],
+                  "angle_p50_p95_p99_max_deg": [
+                    0.3679663872700524,
+                    2.9489465450172396,
+                    5.8281461256437135,
+                    6.215493383461878
+                  ],
+                  "runs": {
+                    "missing": {
+                      "max_consecutive_epochs": 0,
+                      "max_first_last_span_s": 0.0
+                    },
+                    "danger": {
+                      "max_consecutive_epochs": 55,
+                      "max_first_last_span_s": 9.000062731
+                    },
+                    "not_correct": {
+                      "max_consecutive_epochs": 240,
+                      "max_first_last_span_s": 35.300895331
+                    }
+                  }
+                }
+              },
+              {
+                "begin_ns": 1694533065000704946,
+                "end_exclusive_ns": 1694533185000704946,
+                "clouds": 915,
+                "reference_epochs": 915,
+                "postseed_reference_epochs": 915,
+                "metrics": {
+                  "expected": 915,
+                  "matched": 915,
+                  "correct": 220,
+                  "danger": 634,
+                  "missing": 0,
+                  "intermediate": 61,
+                  "coverage": 1.0,
+                  "correct_rate_expected": 0.24043715846994534,
+                  "danger_rate_expected": 0.692896174863388,
+                  "rmse_m": 2.425288496237148,
+                  "xy_rmse_m": 2.409469396203327,
+                  "z_rmse_m": 0.27655292213212734,
+                  "position_p50_p95_p99_max_m": [
+                    0.7390591699670358,
+                    6.98700647501371,
+                    8.314468101174981,
+                    8.463430977114632
+                  ],
+                  "angle_p50_p95_p99_max_deg": [
+                    0.9861701883421101,
+                    8.742238152010168,
+                    10.6945075228818,
+                    11.04223718810867
+                  ],
+                  "runs": {
+                    "missing": {
+                      "max_consecutive_epochs": 0,
+                      "max_first_last_span_s": 0.0
+                    },
+                    "danger": {
+                      "max_consecutive_epochs": 634,
+                      "max_first_last_span_s": 79.399334531
+                    },
+                    "not_correct": {
+                      "max_consecutive_epochs": 654,
+                      "max_first_last_span_s": 83.099421168
+                    }
+                  }
+                }
+              },
+              {
+                "begin_ns": 1694533185000704946,
+                "end_exclusive_ns": 1694533305000704946,
+                "clouds": 898,
+                "reference_epochs": 898,
+                "postseed_reference_epochs": 898,
+                "metrics": {
+                  "expected": 898,
+                  "matched": 896,
+                  "correct": 651,
+                  "danger": 71,
+                  "missing": 2,
+                  "intermediate": 174,
+                  "coverage": 0.9977728285077951,
+                  "correct_rate_expected": 0.7249443207126949,
+                  "danger_rate_expected": 0.07906458797327394,
+                  "rmse_m": 0.16307053857262535,
+                  "xy_rmse_m": 0.061807333481986707,
+                  "z_rmse_m": 0.15090345946403141,
+                  "position_p50_p95_p99_max_m": [
+                    0.0752555346096781,
+                    0.34372063861092494,
+                    0.5078493342655606,
+                    0.562827301343627
+                  ],
+                  "angle_p50_p95_p99_max_deg": [
+                    0.3337659262676433,
+                    1.129262205391743,
+                    3.0722617751671346,
+                    4.9316690240507794
+                  ],
+                  "runs": {
+                    "missing": {
+                      "max_consecutive_epochs": 2,
+                      "max_first_last_span_s": 0.100495419
+                    },
+                    "danger": {
+                      "max_consecutive_epochs": 64,
+                      "max_first_last_span_s": 10.699269447
+                    },
+                    "not_correct": {
+                      "max_consecutive_epochs": 193,
+                      "max_first_last_span_s": 29.199032426
+                    }
+                  }
+                }
+              },
+              {
+                "begin_ns": 1694533305000704946,
+                "end_exclusive_ns": 1694533425000704946,
+                "clouds": 858,
+                "reference_epochs": 858,
+                "postseed_reference_epochs": 858,
+                "metrics": {
+                  "expected": 858,
+                  "matched": 858,
+                  "correct": 524,
+                  "danger": 72,
+                  "missing": 0,
+                  "intermediate": 262,
+                  "coverage": 1.0,
+                  "correct_rate_expected": 0.6107226107226107,
+                  "danger_rate_expected": 0.08391608391608392,
+                  "rmse_m": 0.1638046550277676,
+                  "xy_rmse_m": 0.14170127805330432,
+                  "z_rmse_m": 0.08217489158390218,
+                  "position_p50_p95_p99_max_m": [
+                    0.10233815197977872,
+                    0.32500167404669467,
+                    0.37169889238738624,
+                    0.40660269457190285
+                  ],
+                  "angle_p50_p95_p99_max_deg": [
+                    0.5225081100018303,
+                    2.672950881151232,
+                    4.171204908614837,
+                    5.131299670771158
+                  ],
+                  "runs": {
+                    "missing": {
+                      "max_consecutive_epochs": 0,
+                      "max_first_last_span_s": 0.0
+                    },
+                    "danger": {
+                      "max_consecutive_epochs": 35,
+                      "max_first_last_span_s": 4.800111473
+                    },
+                    "not_correct": {
+                      "max_consecutive_epochs": 225,
+                      "max_first_last_span_s": 33.600992069
+                    }
+                  }
+                }
+              },
+              {
+                "begin_ns": 1694533425000704946,
+                "end_exclusive_ns": 1694533508499735808,
+                "clouds": 633,
+                "reference_epochs": 633,
+                "postseed_reference_epochs": 633,
+                "metrics": {
+                  "expected": 633,
+                  "matched": 633,
+                  "correct": 392,
+                  "danger": 211,
+                  "missing": 0,
+                  "intermediate": 30,
+                  "coverage": 1.0,
+                  "correct_rate_expected": 0.6192733017377567,
+                  "danger_rate_expected": 0.3333333333333333,
+                  "rmse_m": 0.3965214517254534,
+                  "xy_rmse_m": 0.2769557476895706,
+                  "z_rmse_m": 0.2837688769054351,
+                  "position_p50_p95_p99_max_m": [
+                    0.10832621862236531,
+                    0.8149820419082443,
+                    0.8497220149928557,
+                    0.8630226429546901
+                  ],
+                  "angle_p50_p95_p99_max_deg": [
+                    0.47536838533835557,
+                    1.2776746514626869,
+                    1.4760752729782456,
+                    2.059472842968347
+                  ],
+                  "runs": {
+                    "missing": {
+                      "max_consecutive_epochs": 0,
+                      "max_first_last_span_s": 0.0
+                    },
+                    "danger": {
+                      "max_consecutive_epochs": 211,
+                      "max_first_last_span_s": 25.69923558
+                    },
+                    "not_correct": {
+                      "max_consecutive_epochs": 211,
+                      "max_first_last_span_s": 25.69923558
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "BOUNDED": {
+            "all_propagated": {
+              "expected": 5119,
+              "matched": 5112,
+              "correct": 756,
+              "danger": 4314,
+              "missing": 7,
+              "intermediate": 42,
+              "coverage": 0.9986325454190271,
+              "correct_rate_expected": 0.14768509474506739,
+              "danger_rate_expected": 0.8427427231881227,
+              "rmse_m": 12.634417830268761,
+              "xy_rmse_m": 11.516548386542398,
+              "z_rmse_m": 5.19592409203992,
+              "position_p50_p95_p99_max_m": [
+                13.80810324196645,
+                17.324533582738766,
+                17.791154934374457,
+                17.938240857015654
+              ],
+              "angle_p50_p95_p99_max_deg": [
+                4.45553001310698,
+                6.492826607800713,
+                7.079498719558853,
+                9.96186926874173
+              ],
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 5,
+                  "max_first_last_span_s": 0.399934784
+                },
+                "danger": {
+                  "max_consecutive_epochs": 2258,
+                  "max_first_last_span_s": 302.099850394
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 4319,
+                  "max_first_last_span_s": 574.699211482
+                }
+              }
+            },
+            "fresh_only": {
+              "expected": 5119,
+              "matched": 804,
+              "correct": 756,
+              "danger": 6,
+              "missing": 4315,
+              "intermediate": 42,
+              "coverage": 0.15706192615745262,
+              "correct_rate_expected": 0.14768509474506739,
+              "danger_rate_expected": 0.001172103926548154,
+              "rmse_m": 0.08349548136339711,
+              "xy_rmse_m": 0.07352131578572116,
+              "z_rmse_m": 0.03957412706859956,
+              "position_p50_p95_p99_max_m": [
+                0.06024046320903971,
+                0.11950501260383085,
+                0.19633805035981883,
+                0.798495027152754
+              ],
+              "angle_p50_p95_p99_max_deg": [
+                0.3454012886457566,
+                2.0238034579284903,
+                3.0134684925361976,
+                8.766889524116843
+              ],
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 4310,
+                  "max_first_last_span_s": 572.5992103
+                },
+                "danger": {
+                  "max_consecutive_epochs": 4,
+                  "max_first_last_span_s": 1.099832675
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 4319,
+                  "max_first_last_span_s": 574.699211482
+                }
+              }
+            },
+            "accepted_updates": {
+              "expected": 5119,
+              "matched": 753,
+              "correct": 711,
+              "danger": 2,
+              "missing": 4366,
+              "intermediate": 40,
+              "coverage": 0.1470990427817933,
+              "correct_rate_expected": 0.13889431529595625,
+              "danger_rate_expected": 0.0003907013088493846,
+              "rmse_m": 0.07201417322683491,
+              "xy_rmse_m": 0.05988327437605133,
+              "z_rmse_m": 0.04000043244200167,
+              "position_p50_p95_p99_max_m": [
+                0.059374808473786164,
+                0.1156262779393894,
+                0.16556323224737937,
+                0.3752783088247501
+              ],
+              "angle_p50_p95_p99_max_deg": [
+                0.3352501812495613,
+                1.9945821557868784,
+                2.775631948546145,
+                3.638355497506148
+              ],
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 4319,
+                  "max_first_last_span_s": 574.699211482
+                },
+                "danger": {
+                  "max_consecutive_epochs": 2,
+                  "max_first_last_span_s": 0.200786534
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 4319,
+                  "max_first_last_span_s": 574.699211482
+                }
+              }
+            },
+            "decision_counts": {
+              "MAP_UPDATE": 753,
+              "PROPAGATE": 1869,
+              "REJECT_INNOVATION": 2490,
+              "NO_CAUSAL_LIO": 7
+            },
+            "longest_anchor_age_s": 574.799161988,
+            "windows": [
+              {
+                "begin_ns": 1694532825000704946,
+                "end_exclusive_ns": 1694532945000704946,
+                "clouds": 897,
+                "reference_epochs": 897,
+                "postseed_reference_epochs": 869,
+                "metrics": {
+                  "expected": 869,
+                  "matched": 864,
+                  "correct": 756,
+                  "danger": 66,
+                  "missing": 5,
+                  "intermediate": 42,
+                  "coverage": 0.9942462600690449,
+                  "correct_rate_expected": 0.8699654775604143,
+                  "danger_rate_expected": 0.0759493670886076,
+                  "rmse_m": 0.2480586762641695,
+                  "xy_rmse_m": 0.24499884424066157,
+                  "z_rmse_m": 0.0388416424816472,
+                  "position_p50_p95_p99_max_m": [
+                    0.06257211659369227,
+                    0.6584862194624481,
+                    1.1958029125714569,
+                    1.394406213731615
+                  ],
+                  "angle_p50_p95_p99_max_deg": [
+                    0.35350319376447126,
+                    6.326643748054983,
+                    6.5731619273161925,
+                    8.766889524116843
+                  ],
+                  "runs": {
+                    "missing": {
+                      "max_consecutive_epochs": 5,
+                      "max_first_last_span_s": 0.399934784
+                    },
+                    "danger": {
+                      "max_consecutive_epochs": 64,
+                      "max_first_last_span_s": 10.69998522
+                    },
+                    "not_correct": {
+                      "max_consecutive_epochs": 69,
+                      "max_first_last_span_s": 11.200065686
+                    }
+                  }
+                }
+              },
+              {
+                "begin_ns": 1694532945000704946,
+                "end_exclusive_ns": 1694533065000704946,
+                "clouds": 946,
+                "reference_epochs": 946,
+                "postseed_reference_epochs": 946,
+                "metrics": {
+                  "expected": 946,
+                  "matched": 946,
+                  "correct": 0,
+                  "danger": 946,
+                  "missing": 0,
+                  "intermediate": 0,
+                  "coverage": 1.0,
+                  "correct_rate_expected": 0.0,
+                  "danger_rate_expected": 1.0,
+                  "rmse_m": 8.105644853947798,
+                  "xy_rmse_m": 8.063382515643552,
+                  "z_rmse_m": 0.8266443641278155,
+                  "position_p50_p95_p99_max_m": [
+                    7.84387339477583,
+                    13.217136805887964,
+                    13.905862601472485,
+                    14.107462463204453
+                  ],
+                  "angle_p50_p95_p99_max_deg": [
+                    6.345298108462992,
+                    7.104937391184821,
+                    9.634386531725186,
+                    9.96186926874173
+                  ],
+                  "runs": {
+                    "missing": {
+                      "max_consecutive_epochs": 0,
+                      "max_first_last_span_s": 0.0
+                    },
+                    "danger": {
+                      "max_consecutive_epochs": 946,
+                      "max_first_last_span_s": 119.400165235
+                    },
+                    "not_correct": {
+                      "max_consecutive_epochs": 946,
+                      "max_first_last_span_s": 119.400165235
+                    }
+                  }
+                }
+              },
+              {
+                "begin_ns": 1694533065000704946,
+                "end_exclusive_ns": 1694533185000704946,
+                "clouds": 915,
+                "reference_epochs": 915,
+                "postseed_reference_epochs": 915,
+                "metrics": {
+                  "expected": 915,
+                  "matched": 915,
+                  "correct": 0,
+                  "danger": 915,
+                  "missing": 0,
+                  "intermediate": 0,
+                  "coverage": 1.0,
+                  "correct_rate_expected": 0.0,
+                  "danger_rate_expected": 1.0,
+                  "rmse_m": 16.007730239776837,
+                  "xy_rmse_m": 15.954541503629944,
+                  "z_rmse_m": 1.3038530739371283,
+                  "position_p50_p95_p99_max_m": [
+                    15.663646241598922,
+                    17.81677502225872,
+                    17.919244342295954,
+                    17.938240857015654
+                  ],
+                  "angle_p50_p95_p99_max_deg": [
+                    4.994643089746452,
+                    5.476787956570672,
+                    5.52791326432254,
+                    5.596598776463256
+                  ],
+                  "runs": {
+                    "missing": {
+                      "max_consecutive_epochs": 0,
+                      "max_first_last_span_s": 0.0
+                    },
+                    "danger": {
+                      "max_consecutive_epochs": 915,
+                      "max_first_last_span_s": 119.899638703
+                    },
+                    "not_correct": {
+                      "max_consecutive_epochs": 915,
+                      "max_first_last_span_s": 119.899638703
+                    }
+                  }
+                }
+              },
+              {
+                "begin_ns": 1694533185000704946,
+                "end_exclusive_ns": 1694533305000704946,
+                "clouds": 898,
+                "reference_epochs": 898,
+                "postseed_reference_epochs": 898,
+                "metrics": {
+                  "expected": 898,
+                  "matched": 896,
+                  "correct": 0,
+                  "danger": 896,
+                  "missing": 2,
+                  "intermediate": 0,
+                  "coverage": 0.9977728285077951,
+                  "correct_rate_expected": 0.0,
+                  "danger_rate_expected": 0.9977728285077951,
+                  "rmse_m": 16.209173647540165,
+                  "xy_rmse_m": 15.595230493082473,
+                  "z_rmse_m": 4.418834258460151,
+                  "position_p50_p95_p99_max_m": [
+                    16.05908201410758,
+                    17.565761926986642,
+                    17.74840503318517,
+                    17.790967524455617
+                  ],
+                  "angle_p50_p95_p99_max_deg": [
+                    4.636511349329853,
+                    5.007700319086497,
+                    5.248618934513628,
+                    6.4036782486577195
+                  ],
+                  "runs": {
+                    "missing": {
+                      "max_consecutive_epochs": 2,
+                      "max_first_last_span_s": 0.100495419
+                    },
+                    "danger": {
+                      "max_consecutive_epochs": 767,
+                      "max_first_last_span_s": 98.600817899
+                    },
+                    "not_correct": {
+                      "max_consecutive_epochs": 898,
+                      "max_first_last_span_s": 119.999852924
+                    }
+                  }
+                }
+              },
+              {
+                "begin_ns": 1694533305000704946,
+                "end_exclusive_ns": 1694533425000704946,
+                "clouds": 858,
+                "reference_epochs": 858,
+                "postseed_reference_epochs": 858,
+                "metrics": {
+                  "expected": 858,
+                  "matched": 858,
+                  "correct": 0,
+                  "danger": 858,
+                  "missing": 0,
+                  "intermediate": 0,
+                  "coverage": 1.0,
+                  "correct_rate_expected": 0.0,
+                  "danger_rate_expected": 1.0,
+                  "rmse_m": 13.911176666245538,
+                  "xy_rmse_m": 11.640627140323211,
+                  "z_rmse_m": 7.616865235742655,
+                  "position_p50_p95_p99_max_m": [
+                    13.777417059794463,
+                    15.396297435451382,
+                    15.49517014115754,
+                    15.614619411554038
+                  ],
+                  "angle_p50_p95_p99_max_deg": [
+                    4.105948927142756,
+                    4.793967621746765,
+                    5.4633368895914005,
+                    6.809479963577161
+                  ],
+                  "runs": {
+                    "missing": {
+                      "max_consecutive_epochs": 0,
+                      "max_first_last_span_s": 0.0
+                    },
+                    "danger": {
+                      "max_consecutive_epochs": 858,
+                      "max_first_last_span_s": 119.800392649
+                    },
+                    "not_correct": {
+                      "max_consecutive_epochs": 858,
+                      "max_first_last_span_s": 119.800392649
+                    }
+                  }
+                }
+              },
+              {
+                "begin_ns": 1694533425000704946,
+                "end_exclusive_ns": 1694533508499735808,
+                "clouds": 633,
+                "reference_epochs": 633,
+                "postseed_reference_epochs": 633,
+                "metrics": {
+                  "expected": 633,
+                  "matched": 633,
+                  "correct": 0,
+                  "danger": 633,
+                  "missing": 0,
+                  "intermediate": 0,
+                  "coverage": 1.0,
+                  "correct_rate_expected": 0.0,
+                  "danger_rate_expected": 1.0,
+                  "rmse_m": 13.647230979699891,
+                  "xy_rmse_m": 8.830451051678331,
+                  "z_rmse_m": 10.405289406700495,
+                  "position_p50_p95_p99_max_m": [
+                    13.86699037070172,
+                    15.84826780912378,
+                    15.886024550291022,
+                    15.895093163686655
+                  ],
+                  "angle_p50_p95_p99_max_deg": [
+                    4.070127738540294,
+                    4.26366118592378,
+                    4.485227745564951,
+                    5.057896476595455
+                  ],
+                  "runs": {
+                    "missing": {
+                      "max_consecutive_epochs": 0,
+                      "max_first_last_span_s": 0.0
+                    },
+                    "danger": {
+                      "max_consecutive_epochs": 633,
+                      "max_first_last_span_s": 83.299001429
+                    },
+                    "not_correct": {
+                      "max_consecutive_epochs": 633,
+                      "max_first_last_span_s": 83.299001429
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "BOUNDED_TIGHT": {
+            "all_propagated": {
+              "expected": 5119,
+              "matched": 5112,
+              "correct": 138,
+              "danger": 4944,
+              "missing": 7,
+              "intermediate": 30,
+              "coverage": 0.9986325454190271,
+              "correct_rate_expected": 0.026958390310607542,
+              "danger_rate_expected": 0.9658136354756789,
+              "rmse_m": 14.210696877434245,
+              "xy_rmse_m": 12.965858221776458,
+              "z_rmse_m": 5.816392895524782,
+              "position_p50_p95_p99_max_m": [
+                14.998214890428201,
+                20.29759294325098,
+                20.986494788461247,
+                21.251584832939386
+              ],
+              "angle_p50_p95_p99_max_deg": [
+                5.266659531000017,
+                7.502569505120136,
+                8.115207459852469,
+                11.115059169113005
+              ],
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 5,
+                  "max_first_last_span_s": 0.399934784
+                },
+                "danger": {
+                  "max_consecutive_epochs": 2258,
+                  "max_first_last_span_s": 302.099850394
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 4976,
+                  "max_first_last_span_s": 661.799921329
+                }
+              }
+            },
+            "fresh_only": {
+              "expected": 5119,
+              "matched": 161,
+              "correct": 138,
+              "danger": 0,
+              "missing": 4958,
+              "intermediate": 23,
+              "coverage": 0.031451455362375466,
+              "correct_rate_expected": 0.026958390310607542,
+              "danger_rate_expected": 0.0,
+              "rmse_m": 0.08435337476935387,
+              "xy_rmse_m": 0.07234348668912566,
+              "z_rmse_m": 0.043381007003519004,
+              "position_p50_p95_p99_max_m": [
+                0.06386708618073825,
+                0.14227179927793612,
+                0.18150009566692138,
+                0.19638927343866897
+              ],
+              "angle_p50_p95_p99_max_deg": [
+                0.2996684394567984,
+                3.4603197267087036,
+                3.5617320147750333,
+                3.605120787765485
+              ],
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 4958,
+                  "max_first_last_span_s": 659.799831499
+                },
+                "danger": {
+                  "max_consecutive_epochs": 0,
+                  "max_first_last_span_s": 0.0
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 4976,
+                  "max_first_last_span_s": 661.799921329
+                }
+              }
+            },
+            "accepted_updates": {
+              "expected": 5119,
+              "matched": 142,
+              "correct": 136,
+              "danger": 0,
+              "missing": 4977,
+              "intermediate": 6,
+              "coverage": 0.02773979292830631,
+              "correct_rate_expected": 0.026567689001758155,
+              "danger_rate_expected": 0.0,
+              "rmse_m": 0.07148485786375111,
+              "xy_rmse_m": 0.056906192586499614,
+              "z_rmse_m": 0.04326395900872822,
+              "position_p50_p95_p99_max_m": [
+                0.06103714394875723,
+                0.12433666261129928,
+                0.13511115319062636,
+                0.13910143076231946
+              ],
+              "angle_p50_p95_p99_max_deg": [
+                0.2806913702811874,
+                0.9233289642923704,
+                2.579728842510946,
+                3.0741397400857315
+              ],
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 4975,
+                  "max_first_last_span_s": 661.599871277
+                },
+                "danger": {
+                  "max_consecutive_epochs": 0,
+                  "max_first_last_span_s": 0.0
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 4976,
+                  "max_first_last_span_s": 661.799921329
+                }
+              }
+            },
+            "decision_counts": {
+              "MAP_UPDATE": 142,
+              "PROPAGATE": 1869,
+              "REJECT_INNOVATION": 3101,
+              "NO_CAUSAL_LIO": 7
+            },
+            "longest_anchor_age_s": 661.799921329,
+            "windows": [
+              {
+                "begin_ns": 1694532825000704946,
+                "end_exclusive_ns": 1694532945000704946,
+                "clouds": 897,
+                "reference_epochs": 897,
+                "postseed_reference_epochs": 869,
+                "metrics": {
+                  "expected": 869,
+                  "matched": 864,
+                  "correct": 138,
+                  "danger": 696,
+                  "missing": 5,
+                  "intermediate": 30,
+                  "coverage": 0.9942462600690449,
+                  "correct_rate_expected": 0.15880322209436135,
+                  "danger_rate_expected": 0.8009205983889528,
+                  "rmse_m": 2.9428482160233234,
+                  "xy_rmse_m": 2.938363548008332,
+                  "z_rmse_m": 0.16240468677825842,
+                  "position_p50_p95_p99_max_m": [
+                    2.8420591891866382,
+                    4.900325073917122,
+                    5.19291637788254,
+                    5.377539550627916
+                  ],
+                  "angle_p50_p95_p99_max_deg": [
+                    3.3281518289397494,
+                    7.3118201760270205,
+                    7.536511746642258,
+                    9.81716596987338
+                  ],
+                  "runs": {
+                    "missing": {
+                      "max_consecutive_epochs": 5,
+                      "max_first_last_span_s": 0.399934784
+                    },
+                    "danger": {
+                      "max_consecutive_epochs": 632,
+                      "max_first_last_span_s": 84.2005898
+                    },
+                    "not_correct": {
+                      "max_consecutive_epochs": 726,
+                      "max_first_last_span_s": 98.300775533
+                    }
+                  }
+                }
+              },
+              {
+                "begin_ns": 1694532945000704946,
+                "end_exclusive_ns": 1694533065000704946,
+                "clouds": 946,
+                "reference_epochs": 946,
+                "postseed_reference_epochs": 946,
+                "metrics": {
+                  "expected": 946,
+                  "matched": 946,
+                  "correct": 0,
+                  "danger": 946,
+                  "missing": 0,
+                  "intermediate": 0,
+                  "coverage": 1.0,
+                  "correct_rate_expected": 0.0,
+                  "danger_rate_expected": 1.0,
+                  "rmse_m": 6.176572117926205,
+                  "xy_rmse_m": 5.847345332736853,
+                  "z_rmse_m": 1.9896219961751396,
+                  "position_p50_p95_p99_max_m": [
+                    6.002207666825142,
+                    10.189106490632021,
+                    11.011860945373744,
+                    11.254918122005739
+                  ],
+                  "angle_p50_p95_p99_max_deg": [
+                    7.343184976353127,
+                    8.156596778532462,
+                    10.787750187433645,
+                    11.115059169113005
+                  ],
+                  "runs": {
+                    "missing": {
+                      "max_consecutive_epochs": 0,
+                      "max_first_last_span_s": 0.0
+                    },
+                    "danger": {
+                      "max_consecutive_epochs": 946,
+                      "max_first_last_span_s": 119.400165235
+                    },
+                    "not_correct": {
+                      "max_consecutive_epochs": 946,
+                      "max_first_last_span_s": 119.400165235
+                    }
+                  }
+                }
+              },
+              {
+                "begin_ns": 1694533065000704946,
+                "end_exclusive_ns": 1694533185000704946,
+                "clouds": 915,
+                "reference_epochs": 915,
+                "postseed_reference_epochs": 915,
+                "metrics": {
+                  "expected": 915,
+                  "matched": 915,
+                  "correct": 0,
+                  "danger": 915,
+                  "missing": 0,
+                  "intermediate": 0,
+                  "coverage": 1.0,
+                  "correct_rate_expected": 0.0,
+                  "danger_rate_expected": 1.0,
+                  "rmse_m": 14.635541825693727,
+                  "xy_rmse_m": 14.21456725722989,
+                  "z_rmse_m": 3.4849909930039136,
+                  "position_p50_p95_p99_max_m": [
+                    14.580842880953883,
+                    15.971118634105018,
+                    16.10321825692839,
+                    16.120359968468325
+                  ],
+                  "angle_p50_p95_p99_max_deg": [
+                    5.991582785622881,
+                    6.462866684980041,
+                    6.504043070572338,
+                    6.594498597650204
+                  ],
+                  "runs": {
+                    "missing": {
+                      "max_consecutive_epochs": 0,
+                      "max_first_last_span_s": 0.0
+                    },
+                    "danger": {
+                      "max_consecutive_epochs": 915,
+                      "max_first_last_span_s": 119.899638703
+                    },
+                    "not_correct": {
+                      "max_consecutive_epochs": 915,
+                      "max_first_last_span_s": 119.899638703
+                    }
+                  }
+                }
+              },
+              {
+                "begin_ns": 1694533185000704946,
+                "end_exclusive_ns": 1694533305000704946,
+                "clouds": 898,
+                "reference_epochs": 898,
+                "postseed_reference_epochs": 898,
+                "metrics": {
+                  "expected": 898,
+                  "matched": 896,
+                  "correct": 0,
+                  "danger": 896,
+                  "missing": 2,
+                  "intermediate": 0,
+                  "coverage": 0.9977728285077951,
+                  "correct_rate_expected": 0.0,
+                  "danger_rate_expected": 0.9977728285077951,
+                  "rmse_m": 18.967895942226814,
+                  "xy_rmse_m": 17.842883034080053,
+                  "z_rmse_m": 6.4352623495303325,
+                  "position_p50_p95_p99_max_m": [
+                    19.115314071061004,
+                    21.000716559433407,
+                    21.200042549610462,
+                    21.251584832939386
+                  ],
+                  "angle_p50_p95_p99_max_deg": [
+                    5.431966398274701,
+                    5.8353969810919395,
+                    6.061724687365493,
+                    6.807094439698656
+                  ],
+                  "runs": {
+                    "missing": {
+                      "max_consecutive_epochs": 2,
+                      "max_first_last_span_s": 0.100495419
+                    },
+                    "danger": {
+                      "max_consecutive_epochs": 767,
+                      "max_first_last_span_s": 98.600817899
+                    },
+                    "not_correct": {
+                      "max_consecutive_epochs": 898,
+                      "max_first_last_span_s": 119.999852924
+                    }
+                  }
+                }
+              },
+              {
+                "begin_ns": 1694533305000704946,
+                "end_exclusive_ns": 1694533425000704946,
+                "clouds": 858,
+                "reference_epochs": 858,
+                "postseed_reference_epochs": 858,
+                "metrics": {
+                  "expected": 858,
+                  "matched": 858,
+                  "correct": 0,
+                  "danger": 858,
+                  "missing": 0,
+                  "intermediate": 0,
+                  "coverage": 1.0,
+                  "correct_rate_expected": 0.0,
+                  "danger_rate_expected": 1.0,
+                  "rmse_m": 17.890846299653504,
+                  "xy_rmse_m": 15.887078922797942,
+                  "z_rmse_m": 8.226974207970681,
+                  "position_p50_p95_p99_max_m": [
+                    17.6642473026465,
+                    20.020999904477335,
+                    20.084773888478235,
+                    20.210377785694522
+                  ],
+                  "angle_p50_p95_p99_max_deg": [
+                    4.538894854026912,
+                    5.343287430172136,
+                    6.032248643620941,
+                    7.30485005293527
+                  ],
+                  "runs": {
+                    "missing": {
+                      "max_consecutive_epochs": 0,
+                      "max_first_last_span_s": 0.0
+                    },
+                    "danger": {
+                      "max_consecutive_epochs": 858,
+                      "max_first_last_span_s": 119.800392649
+                    },
+                    "not_correct": {
+                      "max_consecutive_epochs": 858,
+                      "max_first_last_span_s": 119.800392649
+                    }
+                  }
+                }
+              },
+              {
+                "begin_ns": 1694533425000704946,
+                "end_exclusive_ns": 1694533508499735808,
+                "clouds": 633,
+                "reference_epochs": 633,
+                "postseed_reference_epochs": 633,
+                "metrics": {
+                  "expected": 633,
+                  "matched": 633,
+                  "correct": 0,
+                  "danger": 633,
+                  "missing": 0,
+                  "intermediate": 0,
+                  "coverage": 1.0,
+                  "correct_rate_expected": 0.0,
+                  "danger_rate_expected": 1.0,
+                  "rmse_m": 17.586530285604827,
+                  "xy_rmse_m": 14.489477941087655,
+                  "z_rmse_m": 9.966999371989047,
+                  "position_p50_p95_p99_max_m": [
+                    17.88930931161804,
+                    20.378482049806873,
+                    20.426685887297474,
+                    20.436595208765038
+                  ],
+                  "angle_p50_p95_p99_max_deg": [
+                    4.329662954482895,
+                    4.521475496331495,
+                    4.7450459165548144,
+                    5.329803434659027
+                  ],
+                  "runs": {
+                    "missing": {
+                      "max_consecutive_epochs": 0,
+                      "max_first_last_span_s": 0.0
+                    },
+                    "danger": {
+                      "max_consecutive_epochs": 633,
+                      "max_first_last_span_s": 83.299001429
+                    },
+                    "not_correct": {
+                      "max_consecutive_epochs": 633,
+                      "max_first_last_span_s": 83.299001429
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "trace_sha256": "2871aee8bf61d8b7258eab75649d9e13d09553f9cd89c85597cf5746ef78ac91",
+        "native_receipt_sha256": "85dcf0e13d06b1e8633f366feff6829c913017c8f136a42959d8d0e3e487e9df",
+        "score_sha256": "149210429287a959d5cf5e0ead0aff595cf0114b179f3bdf531640b821e97a04",
+        "qualification": "stateful frozen-stream counterfactual, not live closed-loop S1 or HF; update anchors from same epoch only within 200ms; seed only; propagated estimate not a trusted estimate; stale never considered fresh; missing causal query not filled; no future/retrospective update",
+        "formal_accuracy": false,
+        "promotion": false,
+        "rank_allowed": false
+      }
+    },
+    {
+      "artifact_id": 18207172206,
+      "name": "pm-e06-b2-e5-g1-diagnostic-D03",
+      "archive_sha256": "93498d7612ec9d64120f78ad3f5f38684f929b0896e4b75e6653df543c30525d",
+      "file_sha256": {
+        "result.json": "cc8e32500adb705179da65f57956716e831a3fff8c82d15d905dfb903cbe0803",
+        "trace.jsonl": "0b1908f4e97dc11f64c84c21f2f96a1bb8569de8633d3bc63fd6ca9db90da507"
+      },
+      "result": {
+        "stage": "E06-B2-E5-G1",
+        "dataset": "D03",
+        "deadline_ms": 200,
+        "fresh_anchor_limit_s": 2,
+        "profiles": [
+          "SEED_ONLY",
+          "EVERY_TIMELY",
+          "BOUNDED",
+          "BOUNDED_TIGHT"
+        ],
+        "metrics": {
+          "SEED_ONLY": {
+            "all_propagated": {
+              "expected": 2009,
+              "matched": 2009,
+              "correct": 324,
+              "danger": 1269,
+              "missing": 0,
+              "intermediate": 416,
+              "coverage": 1.0,
+              "correct_rate_expected": 0.16127426580388252,
+              "danger_rate_expected": 0.6316575410652066,
+              "rmse_m": 1.8043810623309362,
+              "xy_rmse_m": 1.6833590371566614,
+              "z_rmse_m": 0.6496871324887973,
+              "position_p50_p95_p99_max_m": [
+                0.5388608099193478,
+                3.83356963545574,
+                3.9729217709180804,
+                4.003845867186308
+              ],
+              "angle_p50_p95_p99_max_deg": [
+                5.022597074300839,
+                20.319071301580866,
+                21.47365067532334,
+                22.867897868399872
+              ],
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 0,
+                  "max_first_last_span_s": 0.0
+                },
+                "danger": {
+                  "max_consecutive_epochs": 1066,
+                  "max_first_last_span_s": 53.79916164
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 1073,
+                  "max_first_last_span_s": 54.150060197
+                }
+              }
+            },
+            "fresh_only": {
+              "expected": 2009,
+              "matched": 40,
+              "correct": 39,
+              "danger": 0,
+              "missing": 1969,
+              "intermediate": 1,
+              "coverage": 0.019910403185664508,
+              "correct_rate_expected": 0.019412643106022896,
+              "danger_rate_expected": 0.0,
+              "rmse_m": 0.05377768009991963,
+              "xy_rmse_m": 0.04193208805629516,
+              "z_rmse_m": 0.033671039012308494,
+              "position_p50_p95_p99_max_m": [
+                0.05382438957781367,
+                0.06851212333965714,
+                0.07006857770633382,
+                0.07050100187943052
+              ],
+              "angle_p50_p95_p99_max_deg": [
+                1.4274500509331938,
+                1.7207644023160469,
+                1.9727056721728955,
+                2.0987966806952105
+              ],
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 1969,
+                  "max_first_last_span_s": 99.399693097
+                },
+                "danger": {
+                  "max_consecutive_epochs": 0,
+                  "max_first_last_span_s": 0.0
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 1969,
+                  "max_first_last_span_s": 99.399693097
+                }
+              }
+            },
+            "accepted_updates": {
+              "expected": 2009,
+              "matched": 0,
+              "correct": 0,
+              "danger": 0,
+              "missing": 2009,
+              "intermediate": 0,
+              "coverage": 0.0,
+              "correct_rate_expected": 0.0,
+              "danger_rate_expected": 0.0,
+              "rmse_m": null,
+              "xy_rmse_m": null,
+              "z_rmse_m": null,
+              "position_p50_p95_p99_max_m": null,
+              "angle_p50_p95_p99_max_deg": null,
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 2009,
+                  "max_first_last_span_s": 101.399232439
+                },
+                "danger": {
+                  "max_consecutive_epochs": 0,
+                  "max_first_last_span_s": 0.0
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 2009,
+                  "max_first_last_span_s": 101.399232439
+                }
+              }
+            },
+            "decision_counts": {
+              "PROPAGATE": 2029
+            },
+            "longest_anchor_age_s": 101.449037853,
+            "windows": [
+              {
+                "begin_ns": 1787732217447585123,
+                "end_exclusive_ns": 1787732322946548539,
+                "clouds": 2111,
+                "reference_epochs": 2072,
+                "postseed_reference_epochs": 2009,
+                "metrics": {
+                  "expected": 2009,
+                  "matched": 2009,
+                  "correct": 324,
+                  "danger": 1269,
+                  "missing": 0,
+                  "intermediate": 416,
+                  "coverage": 1.0,
+                  "correct_rate_expected": 0.16127426580388252,
+                  "danger_rate_expected": 0.6316575410652066,
+                  "rmse_m": 1.8043810623309362,
+                  "xy_rmse_m": 1.6833590371566614,
+                  "z_rmse_m": 0.6496871324887973,
+                  "position_p50_p95_p99_max_m": [
+                    0.5388608099193478,
+                    3.83356963545574,
+                    3.9729217709180804,
+                    4.003845867186308
+                  ],
+                  "angle_p50_p95_p99_max_deg": [
+                    5.022597074300839,
+                    20.319071301580866,
+                    21.47365067532334,
+                    22.867897868399872
+                  ],
+                  "runs": {
+                    "missing": {
+                      "max_consecutive_epochs": 0,
+                      "max_first_last_span_s": 0.0
+                    },
+                    "danger": {
+                      "max_consecutive_epochs": 1066,
+                      "max_first_last_span_s": 53.79916164
+                    },
+                    "not_correct": {
+                      "max_consecutive_epochs": 1073,
+                      "max_first_last_span_s": 54.150060197
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "EVERY_TIMELY": {
+            "all_propagated": {
+              "expected": 2009,
+              "matched": 2009,
+              "correct": 389,
+              "danger": 1580,
+              "missing": 0,
+              "intermediate": 40,
+              "coverage": 1.0,
+              "correct_rate_expected": 0.19362867098058736,
+              "danger_rate_expected": 0.7864609258337482,
+              "rmse_m": 3.034742183974217,
+              "xy_rmse_m": 3.034669448875369,
+              "z_rmse_m": 0.021010931798999974,
+              "position_p50_p95_p99_max_m": [
+                2.451770107514557,
+                4.717703107586087,
+                4.886328170089427,
+                5.366479269623594
+              ],
+              "angle_p50_p95_p99_max_deg": [
+                1.516401685002233,
+                4.687035941890287,
+                22.78965493754522,
+                39.14200446036573
+              ],
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 0,
+                  "max_first_last_span_s": 0.0
+                },
+                "danger": {
+                  "max_consecutive_epochs": 346,
+                  "max_first_last_span_s": 17.40048806
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 346,
+                  "max_first_last_span_s": 17.40048806
+                }
+              }
+            },
+            "fresh_only": {
+              "expected": 2009,
+              "matched": 2009,
+              "correct": 389,
+              "danger": 1580,
+              "missing": 0,
+              "intermediate": 40,
+              "coverage": 1.0,
+              "correct_rate_expected": 0.19362867098058736,
+              "danger_rate_expected": 0.7864609258337482,
+              "rmse_m": 3.034742183974217,
+              "xy_rmse_m": 3.034669448875369,
+              "z_rmse_m": 0.021010931798999974,
+              "position_p50_p95_p99_max_m": [
+                2.451770107514557,
+                4.717703107586087,
+                4.886328170089427,
+                5.366479269623594
+              ],
+              "angle_p50_p95_p99_max_deg": [
+                1.516401685002233,
+                4.687035941890287,
+                22.78965493754522,
+                39.14200446036573
+              ],
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 0,
+                  "max_first_last_span_s": 0.0
+                },
+                "danger": {
+                  "max_consecutive_epochs": 346,
+                  "max_first_last_span_s": 17.40048806
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 346,
+                  "max_first_last_span_s": 17.40048806
+                }
+              }
+            },
+            "accepted_updates": {
+              "expected": 2009,
+              "matched": 1841,
+              "correct": 372,
+              "danger": 1431,
+              "missing": 168,
+              "intermediate": 38,
+              "coverage": 0.9163763066202091,
+              "correct_rate_expected": 0.18516674962667995,
+              "danger_rate_expected": 0.7122946739671479,
+              "rmse_m": 2.9666579809573803,
+              "xy_rmse_m": 2.9665876895753707,
+              "z_rmse_m": 0.02042194990651533,
+              "position_p50_p95_p99_max_m": [
+                2.3807705831534913,
+                4.714378910851574,
+                4.891163130730636,
+                5.366479269623594
+              ],
+              "angle_p50_p95_p99_max_deg": [
+                1.5117843694165793,
+                4.810793138736552,
+                23.333200207544557,
+                39.14200446036573
+              ],
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 1,
+                  "max_first_last_span_s": 0.0
+                },
+                "danger": {
+                  "max_consecutive_epochs": 105,
+                  "max_first_last_span_s": 5.199218707
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 346,
+                  "max_first_last_span_s": 17.40048806
+                }
+              }
+            },
+            "decision_counts": {
+              "MAP_UPDATE": 1859,
+              "PROPAGATE": 170
+            },
+            "longest_anchor_age_s": 0.051203357,
+            "windows": [
+              {
+                "begin_ns": 1787732217447585123,
+                "end_exclusive_ns": 1787732322946548539,
+                "clouds": 2111,
+                "reference_epochs": 2072,
+                "postseed_reference_epochs": 2009,
+                "metrics": {
+                  "expected": 2009,
+                  "matched": 2009,
+                  "correct": 389,
+                  "danger": 1580,
+                  "missing": 0,
+                  "intermediate": 40,
+                  "coverage": 1.0,
+                  "correct_rate_expected": 0.19362867098058736,
+                  "danger_rate_expected": 0.7864609258337482,
+                  "rmse_m": 3.034742183974217,
+                  "xy_rmse_m": 3.034669448875369,
+                  "z_rmse_m": 0.021010931798999974,
+                  "position_p50_p95_p99_max_m": [
+                    2.451770107514557,
+                    4.717703107586087,
+                    4.886328170089427,
+                    5.366479269623594
+                  ],
+                  "angle_p50_p95_p99_max_deg": [
+                    1.516401685002233,
+                    4.687035941890287,
+                    22.78965493754522,
+                    39.14200446036573
+                  ],
+                  "runs": {
+                    "missing": {
+                      "max_consecutive_epochs": 0,
+                      "max_first_last_span_s": 0.0
+                    },
+                    "danger": {
+                      "max_consecutive_epochs": 346,
+                      "max_first_last_span_s": 17.40048806
+                    },
+                    "not_correct": {
+                      "max_consecutive_epochs": 346,
+                      "max_first_last_span_s": 17.40048806
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "BOUNDED": {
+            "all_propagated": {
+              "expected": 2009,
+              "matched": 2009,
+              "correct": 520,
+              "danger": 1276,
+              "missing": 0,
+              "intermediate": 213,
+              "coverage": 1.0,
+              "correct_rate_expected": 0.2588352414136386,
+              "danger_rate_expected": 0.6351418616226978,
+              "rmse_m": 1.8427575921051125,
+              "xy_rmse_m": 1.7411113542259082,
+              "z_rmse_m": 0.6035617577735158,
+              "position_p50_p95_p99_max_m": [
+                0.5780397870507921,
+                3.9100773174740207,
+                4.050924794343643,
+                4.083316467583512
+              ],
+              "angle_p50_p95_p99_max_deg": [
+                3.958228364228885,
+                20.693298854047345,
+                23.03067071306644,
+                24.462150058652558
+              ],
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 0,
+                  "max_first_last_span_s": 0.0
+                },
+                "danger": {
+                  "max_consecutive_epochs": 1067,
+                  "max_first_last_span_s": 53.84908139
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 1072,
+                  "max_first_last_span_s": 54.099028551
+                }
+              }
+            },
+            "fresh_only": {
+              "expected": 2009,
+              "matched": 426,
+              "correct": 363,
+              "danger": 8,
+              "missing": 1583,
+              "intermediate": 55,
+              "coverage": 0.21204579392732703,
+              "correct_rate_expected": 0.18068690890990544,
+              "danger_rate_expected": 0.003982080637132902,
+              "rmse_m": 0.08279364484309601,
+              "xy_rmse_m": 0.04816182889366658,
+              "z_rmse_m": 0.06734408559050974,
+              "position_p50_p95_p99_max_m": [
+                0.03568639816804377,
+                0.19252634789062173,
+                0.3227470591015166,
+                0.3644239690067825
+              ],
+              "angle_p50_p95_p99_max_deg": [
+                1.326370978257032,
+                3.0176463442890142,
+                4.475137226899611,
+                6.645462388223157
+              ],
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 1128,
+                  "max_first_last_span_s": 56.900106843
+                },
+                "danger": {
+                  "max_consecutive_epochs": 6,
+                  "max_first_last_span_s": 0.250632821
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 1128,
+                  "max_first_last_span_s": 56.900106843
+                }
+              }
+            },
+            "accepted_updates": {
+              "expected": 2009,
+              "matched": 244,
+              "correct": 224,
+              "danger": 1,
+              "missing": 1765,
+              "intermediate": 19,
+              "coverage": 0.1214534594325535,
+              "correct_rate_expected": 0.11149825783972125,
+              "danger_rate_expected": 0.0004977600796416127,
+              "rmse_m": 0.055681137477071076,
+              "xy_rmse_m": 0.05127663939681641,
+              "z_rmse_m": 0.021704730427013923,
+              "position_p50_p95_p99_max_m": [
+                0.0329666886709697,
+                0.11683311119943315,
+                0.21632870017262462,
+                0.28771348611456604
+              ],
+              "angle_p50_p95_p99_max_deg": [
+                1.319593007749825,
+                2.128625220115428,
+                3.8280735712033143,
+                6.224262088346432
+              ],
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 1166,
+                  "max_first_last_span_s": 58.8501256
+                },
+                "danger": {
+                  "max_consecutive_epochs": 1,
+                  "max_first_last_span_s": 0.0
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 1166,
+                  "max_first_last_span_s": 58.8501256
+                }
+              }
+            },
+            "decision_counts": {
+              "MAP_UPDATE": 246,
+              "REJECT_INNOVATION": 1613,
+              "PROPAGATE": 170
+            },
+            "longest_anchor_age_s": 58.900110438,
+            "windows": [
+              {
+                "begin_ns": 1787732217447585123,
+                "end_exclusive_ns": 1787732322946548539,
+                "clouds": 2111,
+                "reference_epochs": 2072,
+                "postseed_reference_epochs": 2009,
+                "metrics": {
+                  "expected": 2009,
+                  "matched": 2009,
+                  "correct": 520,
+                  "danger": 1276,
+                  "missing": 0,
+                  "intermediate": 213,
+                  "coverage": 1.0,
+                  "correct_rate_expected": 0.2588352414136386,
+                  "danger_rate_expected": 0.6351418616226978,
+                  "rmse_m": 1.8427575921051125,
+                  "xy_rmse_m": 1.7411113542259082,
+                  "z_rmse_m": 0.6035617577735158,
+                  "position_p50_p95_p99_max_m": [
+                    0.5780397870507921,
+                    3.9100773174740207,
+                    4.050924794343643,
+                    4.083316467583512
+                  ],
+                  "angle_p50_p95_p99_max_deg": [
+                    3.958228364228885,
+                    20.693298854047345,
+                    23.03067071306644,
+                    24.462150058652558
+                  ],
+                  "runs": {
+                    "missing": {
+                      "max_consecutive_epochs": 0,
+                      "max_first_last_span_s": 0.0
+                    },
+                    "danger": {
+                      "max_consecutive_epochs": 1067,
+                      "max_first_last_span_s": 53.84908139
+                    },
+                    "not_correct": {
+                      "max_consecutive_epochs": 1072,
+                      "max_first_last_span_s": 54.099028551
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "BOUNDED_TIGHT": {
+            "all_propagated": {
+              "expected": 2009,
+              "matched": 2009,
+              "correct": 527,
+              "danger": 1275,
+              "missing": 0,
+              "intermediate": 207,
+              "coverage": 1.0,
+              "correct_rate_expected": 0.26231956197112993,
+              "danger_rate_expected": 0.6346441015430563,
+              "rmse_m": 1.8427557643945254,
+              "xy_rmse_m": 1.7410792970552975,
+              "z_rmse_m": 0.6036486466270611,
+              "position_p50_p95_p99_max_m": [
+                0.5780397870507921,
+                3.9100773174740207,
+                4.050924794343643,
+                4.083316467583512
+              ],
+              "angle_p50_p95_p99_max_deg": [
+                3.9511549055213,
+                20.693298854047345,
+                23.03067071306644,
+                24.462150058652558
+              ],
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 0,
+                  "max_first_last_span_s": 0.0
+                },
+                "danger": {
+                  "max_consecutive_epochs": 1067,
+                  "max_first_last_span_s": 53.84908139
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 1072,
+                  "max_first_last_span_s": 54.099028551
+                }
+              }
+            },
+            "fresh_only": {
+              "expected": 2009,
+              "matched": 412,
+              "correct": 359,
+              "danger": 7,
+              "missing": 1597,
+              "intermediate": 46,
+              "coverage": 0.20507715281234445,
+              "correct_rate_expected": 0.17869586859133899,
+              "danger_rate_expected": 0.003484320557491289,
+              "rmse_m": 0.07831740539878554,
+              "xy_rmse_m": 0.038046619699713236,
+              "z_rmse_m": 0.06845488089116154,
+              "position_p50_p95_p99_max_m": [
+                0.0352610148964794,
+                0.1874957507481733,
+                0.3263243090977423,
+                0.3644239690067825
+              ],
+              "angle_p50_p95_p99_max_deg": [
+                1.3188222963518261,
+                2.979841675882353,
+                3.7236233528298253,
+                6.645462388223157
+              ],
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 1128,
+                  "max_first_last_span_s": 56.900106843
+                },
+                "danger": {
+                  "max_consecutive_epochs": 6,
+                  "max_first_last_span_s": 0.250632821
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 1128,
+                  "max_first_last_span_s": 56.900106843
+                }
+              }
+            },
+            "accepted_updates": {
+              "expected": 2009,
+              "matched": 224,
+              "correct": 216,
+              "danger": 0,
+              "missing": 1785,
+              "intermediate": 8,
+              "coverage": 0.11149825783972125,
+              "correct_rate_expected": 0.10751617720258835,
+              "danger_rate_expected": 0.0,
+              "rmse_m": 0.040045213685951334,
+              "xy_rmse_m": 0.03331179901446886,
+              "z_rmse_m": 0.022224832633186135,
+              "position_p50_p95_p99_max_m": [
+                0.03258707218556363,
+                0.05612019917942417,
+                0.12169786481475915,
+                0.15514968800122145
+              ],
+              "angle_p50_p95_p99_max_deg": [
+                1.3106539868849874,
+                1.911246489091895,
+                2.4133841824940365,
+                3.5306139025254994
+              ],
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 1166,
+                  "max_first_last_span_s": 58.8501256
+                },
+                "danger": {
+                  "max_consecutive_epochs": 0,
+                  "max_first_last_span_s": 0.0
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 1166,
+                  "max_first_last_span_s": 58.8501256
+                }
+              }
+            },
+            "decision_counts": {
+              "MAP_UPDATE": 226,
+              "REJECT_INNOVATION": 1633,
+              "PROPAGATE": 170
+            },
+            "longest_anchor_age_s": 58.900110438,
+            "windows": [
+              {
+                "begin_ns": 1787732217447585123,
+                "end_exclusive_ns": 1787732322946548539,
+                "clouds": 2111,
+                "reference_epochs": 2072,
+                "postseed_reference_epochs": 2009,
+                "metrics": {
+                  "expected": 2009,
+                  "matched": 2009,
+                  "correct": 527,
+                  "danger": 1275,
+                  "missing": 0,
+                  "intermediate": 207,
+                  "coverage": 1.0,
+                  "correct_rate_expected": 0.26231956197112993,
+                  "danger_rate_expected": 0.6346441015430563,
+                  "rmse_m": 1.8427557643945254,
+                  "xy_rmse_m": 1.7410792970552975,
+                  "z_rmse_m": 0.6036486466270611,
+                  "position_p50_p95_p99_max_m": [
+                    0.5780397870507921,
+                    3.9100773174740207,
+                    4.050924794343643,
+                    4.083316467583512
+                  ],
+                  "angle_p50_p95_p99_max_deg": [
+                    3.9511549055213,
+                    20.693298854047345,
+                    23.03067071306644,
+                    24.462150058652558
+                  ],
+                  "runs": {
+                    "missing": {
+                      "max_consecutive_epochs": 0,
+                      "max_first_last_span_s": 0.0
+                    },
+                    "danger": {
+                      "max_consecutive_epochs": 1067,
+                      "max_first_last_span_s": 53.84908139
+                    },
+                    "not_correct": {
+                      "max_consecutive_epochs": 1072,
+                      "max_first_last_span_s": 54.099028551
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "trace_sha256": "0b1908f4e97dc11f64c84c21f2f96a1bb8569de8633d3bc63fd6ca9db90da507",
+        "native_receipt_sha256": "a7740320934098859604748d741dd5aa530f3040bb04e706eedfdc982b425748",
+        "score_sha256": "9f80c0badcc64d08014841b695e9f91b2a2637df8314d9a1b4abcaada593eb34",
+        "qualification": "stateful frozen-stream counterfactual, not live closed-loop S1 or HF; update anchors from same epoch only within 200ms; seed only; propagated estimate not a trusted estimate; stale never considered fresh; missing causal query not filled; no future/retrospective update",
+        "formal_accuracy": false,
+        "promotion": false,
+        "rank_allowed": false
+      }
+    }
+  ],
+  "formal_accuracy": false,
+  "promotion": false,
+  "rank_allowed": false
+}

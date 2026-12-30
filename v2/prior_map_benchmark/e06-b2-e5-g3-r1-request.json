@@ -1,0 +1,89 @@
+{
+  "stage": "E06-B2-E5-G3-R1",
+  "native_run": 52668877305,
+  "native_artifacts": {
+    "LIO": 18208099196,
+    "MAP": 18209181538
+  },
+  "purpose": "Retained-input exact content comparison and corrected independent score without native rerun; divergence diagnostic",
+  "file_locks": {
+    "lio": {
+      "receipt.json": "8c09ad3794700cc6dc4692aa46c65d40472e6226b5e29fb6d0f0b157939fc1d7",
+      "paired-runtime-manifest.json": "1a1e4dab0d976e842f17050fb87140218efe2c7cdeb1a817e19239cacf164623",
+      "imu-odom.jsonl": "b73068a6d9e15901b44f934dc7ee8b1ac888be485c6cccc9272698ef6448c38e",
+      "lio-odom.jsonl": "074ccdbeca961a5376275b753154cb9d44659db71baa7d306b3b7b0d35225027",
+      "params.yaml": "6258f95faa3cf2da0d6913a2cfb7b36b2fb1cd4b6564e46dc108ded950652d9d",
+      "cloud-sends.csv": "efdb1f91d3aefc634c90fcecb74d1700fab9989f061be475efbbd3b97822a9de",
+      "native.log": "e80563fe5f6f7eea3836cba42813e89fa36188ba8a43f3c597ddeb4d7bfc0080"
+    },
+    "map": {
+      "receipt.json": "9cb50e5b801fd654ea5d09dc6dac8c370af0797ec72003f2f7bc6b2c92876f4d",
+      "paired-runtime-manifest.json": "d28cc4485f63468050e514d41e0a3faf18bff694b416baa19975fd7cedaa0977",
+      "imu-odom.jsonl": "ed3a2e2c19a8d6686edcad3b25169440f5babc0768de5d5b52524aecec5a9104",
+      "lio-odom.jsonl": "bd32c36a465cd5f8730fabc74372e67c73adb5403c326e6f4cde07edc0765a3d",
+      "params.yaml": "2f0ecc3a936c1cde13531ee68384933cc8d6dd21dd344105d4e644f40a80123d",
+      "cloud-sends.csv": "de0add8f925219991bf0145e4cb344c6d878d37a4db4bef4d8cd8716b46d0334",
+      "native.log": "00b27a21f06e2670e299b3f8a32053f4490955fe61c1e4905485fe9dd233896b"
+    },
+    "f2": {
+      "result.json": "1d9c67b585e33724d8fab5005717bb24c826eb66d0226fcfaa253517b6b70bd8",
+      "support.csv": "1e67d3a57617229db8a24b9c473e80d95cfa586ed9c37ed59103cbf70b7a96e6",
+      "raw-health.csv": "7f1ebedde0884ca03a2aa2e1a7125fbc7dfd69a6ed119b429e252ff7a7dd8557"
+    },
+    "catalog": {
+      "manifest.json": "d638dbd1051c60da9fa58ac979a4cc8285082e53b735498edfe500ec52eabdd4",
+      "sensor-index.csv": "676f508caf50142d2818e66b113e2f5e654b701fd4f0705e8e65d4fc7539d091",
+      "seed.json": "85e50f67c8c9fed965d4705e01ac3c1bd7367421ca708a0be58543fa9db09b5f"
+    },
+    "evaluator": {
+      "manifest.json": "d638dbd1051c60da9fa58ac979a4cc8285082e53b735498edfe500ec52eabdd4",
+      "reference.csv": "215b5414c5d92b3a64ba2f1a8d94e886700824aa81be2288151bc40b03ed4ee2",
+      "clouds.csv": "d2464638d695d7dfda67d08e2c9a73e77ecd6cacebc8a5b7d75678f7fbb5ac73",
+      "windows.json": "6baa515343771fd3a062dbda8bc0dab161924e7fbb9c74abc02364e53f6feed7"
+    }
+  },
+  "control": {
+    "common": 5078,
+    "metrics": {
+      "lio_single_common_anchor": {
+        "expected": 5119,
+        "matched": 5080,
+        "correct": 306,
+        "danger": 4674,
+        "missing": 39,
+        "intermediate": 100,
+        "rmse_m": 21.421403183571393
+      },
+      "map_absolute": {
+        "expected": 5119,
+        "matched": 5078,
+        "correct": 1335,
+        "danger": 3536,
+        "missing": 41,
+        "intermediate": 207,
+        "rmse_m": 271821.275764405
+      },
+      "common_lio": {
+        "expected": 5078,
+        "matched": 5078,
+        "correct": 304,
+        "danger": 4674,
+        "missing": 0,
+        "intermediate": 100,
+        "rmse_m": 21.42562123365523
+      },
+      "common_map": {
+        "expected": 5078,
+        "matched": 5078,
+        "correct": 1335,
+        "danger": 3536,
+        "missing": 0,
+        "intermediate": 207,
+        "rmse_m": 271821.275764405
+      }
+    }
+  },
+  "formal_accuracy": false,
+  "promotion": false,
+  "rank_allowed": false
+}

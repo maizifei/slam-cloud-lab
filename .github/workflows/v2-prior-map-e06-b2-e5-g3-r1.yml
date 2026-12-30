@@ -1,0 +1,65 @@
+name: V2 Prior Map E06 B2 E5 G3 R1 retained score
+run-name: V2 Prior Map · E06-B2-E5-G3-R1 retained score and divergence diagnosis
+on:
+  push:
+    branches: [experiment/v2-prior-map-benchmark]
+    paths: ['v2/prior_map_benchmark/e06-b2-e5-g3-r1-request.json']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  score:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52668877305
+          name: pm-e06-b2-e5-g3-S3-D04-LIO
+          path: ${{ runner.temp }}/lio
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52668877305
+          name: pm-e06-b2-e5-g3-S3-D04-MAP
+          path: ${{ runner.temp }}/map
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52554151733
+          name: pm-e06-b2-e5-a-evaluator-D04
+          path: ${{ runner.temp }}/evaluator
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52554151733
+          name: pm-e06-b2-e5-a-catalog-D04
+          path: ${{ runner.temp }}/catalog
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52661947609
+          name: pm-e06-b2-e5-f2-r1-diagnostic-D04
+          path: ${{ runner.temp }}/f2
+      - name: Exact retained file locks, paired score and divergence time course
+        run: |
+          sudo apt-get -qq -o Acquire::Retries=2 update
+          sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy python3-yaml
+          /usr/bin/python3 -u v2/prior_map_benchmark/e06_b2e5g3r1_verify.py "$RUNNER_TEMP"
+          /usr/bin/python3 -u v2/prior_map_benchmark/e06_b2e5g3r1_divergence.py "$RUNNER_TEMP/catalog" "$RUNNER_TEMP/f2" "$RUNNER_TEMP/lio" "$RUNNER_TEMP/map" "$RUNNER_TEMP/evaluator-score" "$RUNNER_TEMP/divergence"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e06-b2-e5-g3-r1-S3-score-D04
+          path: ${{ runner.temp }}/evaluator-score
+          retention-days: 21
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e06-b2-e5-g3-r1-divergence-D04
+          path: ${{ runner.temp }}/divergence
+          retention-days: 21

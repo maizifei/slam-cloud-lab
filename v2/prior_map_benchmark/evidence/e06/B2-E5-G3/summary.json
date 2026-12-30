@@ -1,0 +1,1486 @@
+{
+  "stage": "B2-E5-G3",
+  "run_id": 52668877305,
+  "jobs": [
+    {
+      "id": 162994992680,
+      "name": "S3_pair (D04, MAP)",
+      "conclusion": "success"
+    },
+    {
+      "id": 162994993039,
+      "name": "S3_pair (D04, LIO)",
+      "conclusion": "success"
+    },
+    {
+      "id": 163009759437,
+      "name": "score",
+      "conclusion": "failure"
+    }
+  ],
+  "artifacts": [
+    {
+      "artifact_id": 18209181538,
+      "name": "pm-e06-b2-e5-g3-S3-D04-MAP",
+      "archive_sha256": "fb70a8d527cccb00c7de9e28714a36a763a77314557a91008bd85932e3837323",
+      "file_sha256": {
+        "cpu.txt": "4b1ebe526b12ce9b830b970d257dd9f342e7c06f1ccb5020f2b081d5998ea3c4",
+        "resources.jsonl": "c93a85f7b74aec6ebf43dee2bcc158ee8f20f1ff080e53efc93d4b15d7723523",
+        "cloud-sends.csv": "de0add8f925219991bf0145e4cb344c6d878d37a4db4bef4d8cd8716b46d0334",
+        "paired-runtime-manifest.json": "d28cc4485f63468050e514d41e0a3faf18bff694b416baa19975fd7cedaa0977",
+        "source.log": "8ecef739a66af9468d141a7cb13a10185948ea0bb74339a918dbc8baf63593b5",
+        "native.log": "00b27a21f06e2670e299b3f8a32053f4490955fe61c1e4905485fe9dd233896b",
+        "imu-odom.jsonl": "ed3a2e2c19a8d6686edcad3b25169440f5babc0768de5d5b52524aecec5a9104",
+        "params.yaml": "2f0ecc3a936c1cde13531ee68384933cc8d6dd21dd344105d4e644f40a80123d",
+        "packages.tsv": "7598ccf352fd1a8ab125c660a06064287cc1ee81d24df0b629e916f62e968801",
+        "receipt.json": "9cb50e5b801fd654ea5d09dc6dac8c370af0797ec72003f2f7bc6b2c92876f4d",
+        "ldd-relocation_node.txt": "0fca5bf1e86a6b24ab92756a7cd19dfb7a68608a38aefc924794a517eb3fb6a7",
+        "ldd-super_lio_node.txt": "de409f6996aa3dd59cee2d9ffee08052789ec5ceda96d345fcbdfc613139d8fe",
+        "full-lio-source-manifest.json": "716fc184e631c39e0df3a698bf9548651f969e404d6b84c360b650bdc4676192",
+        "deps.log": "04aff468454f46b55c712cec0d1e95238055907608ec45cb7f0a9a3e150ea648",
+        "lio-odom.jsonl": "bd32c36a465cd5f8730fabc74372e67c73adb5403c326e6f4cde07edc0765a3d"
+      },
+      "result": {
+        "stage": "E06-B2-A-S3-pair",
+        "dataset": "D04",
+        "mode": "MAP",
+        "seed_stamp_ns": 1694532829099839183,
+        "diagnostic_only": true,
+        "formal_accuracy": false,
+        "promotion": false,
+        "native_build_reused": true,
+        "map_access": true,
+        "reference_access": false,
+        "seed_access": true,
+        "seed_policy": "one constructor XYZ/yaw seed converted from map_lidar to map_imu; native gravity tilt",
+        "manifest_sha256": "d28cc4485f63468050e514d41e0a3faf18bff694b416baa19975fd7cedaa0977",
+        "tape_sha256": "0a32544ad559f970951c661ffc8b50aa7314b0c50389dd3d6a534e9c39aa6a5c",
+        "native_binary_sha256": "6345ae5eff5a4e8c1096466ed81da1c44da82ac4a95af53f1249467260633280",
+        "upstream_config_sha256": "fc8ac1871ae86d56fdb3eafe2a13d89a1e97651edb6fffdf5b927061e5c9d30e",
+        "input_imu_units": "raw; native initial mean norm scaling, no adapter scale",
+        "extrinsic_policy": "native livox_360 nominal, dataset-specific survey pending",
+        "native_output_semantics": "T_world_imu; /lio/odom header from native state, no rewrite",
+        "complete": true,
+        "counts": {
+          "/livox/imu": 135602,
+          "/livox/lidar": 5196
+        },
+        "start_custom_stamp_ns": 1694532829099839183,
+        "expected_counts": {
+          "/livox/imu": 135602,
+          "/livox/lidar": 5196
+        },
+        "schedule_mono_ns": 1283915801225,
+        "first_bag_ns": 1694532829104353411,
+        "first_imu_frame": "livox_frame",
+        "first_lidar_schema": {
+          "frame": "livox_frame",
+          "point_num": 19968,
+          "timebase": 1694532829099839183,
+          "first_offset_ns": 0,
+          "last_offset_ns": 100298954
+        },
+        "playback_wall_s": 679.558855484,
+        "smoke_pass": true,
+        "map_unchanged": true,
+        "lio_outputs": 5153,
+        "imu_outputs": 134895,
+        "lio_unique_stamps": 5148,
+        "lio_stamp_noninc": 5,
+        "lio_first_stamp_ns": 1694532830994512557,
+        "lio_last_stamp_ns": 1694533508596587896,
+        "lio_frames": [
+          "world"
+        ],
+        "rss_hwm_kib": 720036,
+        "cpu_s": 110.08,
+        "stream_sha256": "4cf2255f5577349c4619acfa9f5f92812c78bcee45c7fdad0c2fc3503844f219"
+      }
+    },
+    {
+      "artifact_id": 18208099196,
+      "name": "pm-e06-b2-e5-g3-S3-D04-LIO",
+      "archive_sha256": "ef45ff301810348a92fea62b43dcb1ddd5f296674f08b0864c122d7899678dc9",
+      "file_sha256": {
+        "cpu.txt": "d53395eb22c253f3a0299c1dbdbdd80d7487a420a47f2f957b93828db88909cc",
+        "resources.jsonl": "b2854294d74bd34f4de16454de834051793be8841f8014d9c0ed1a041f1356be",
+        "cloud-sends.csv": "efdb1f91d3aefc634c90fcecb74d1700fab9989f061be475efbbd3b97822a9de",
+        "paired-runtime-manifest.json": "1a1e4dab0d976e842f17050fb87140218efe2c7cdeb1a817e19239cacf164623",
+        "source.log": "8ecef739a66af9468d141a7cb13a10185948ea0bb74339a918dbc8baf63593b5",
+        "native.log": "e80563fe5f6f7eea3836cba42813e89fa36188ba8a43f3c597ddeb4d7bfc0080",
+        "imu-odom.jsonl": "b73068a6d9e15901b44f934dc7ee8b1ac888be485c6cccc9272698ef6448c38e",
+        "params.yaml": "6258f95faa3cf2da0d6913a2cfb7b36b2fb1cd4b6564e46dc108ded950652d9d",
+        "packages.tsv": "7598ccf352fd1a8ab125c660a06064287cc1ee81d24df0b629e916f62e968801",
+        "receipt.json": "8c09ad3794700cc6dc4692aa46c65d40472e6226b5e29fb6d0f0b157939fc1d7",
+        "ldd-relocation_node.txt": "76038bf7e90f9e3dab692b345ab3c4af97e2e10a617a5e7692d27600403f7525",
+        "ldd-super_lio_node.txt": "5600677fcaee857df025064436dda770ea1c04263b36e007ba40b62b2f8494c4",
+        "full-lio-source-manifest.json": "0a9eee7b33467e95ff7fb574758f494070d516e80bdf683b7acb00b51b2c5bec",
+        "deps.log": "04aff468454f46b55c712cec0d1e95238055907608ec45cb7f0a9a3e150ea648",
+        "lio-odom.jsonl": "074ccdbeca961a5376275b753154cb9d44659db71baa7d306b3b7b0d35225027"
+      },
+      "result": {
+        "stage": "E06-B2-A-S3-pair",
+        "dataset": "D04",
+        "mode": "LIO",
+        "seed_stamp_ns": 1694532829099839183,
+        "diagnostic_only": true,
+        "formal_accuracy": false,
+        "promotion": false,
+        "native_build_reused": true,
+        "map_access": false,
+        "reference_access": false,
+        "seed_access": false,
+        "seed_policy": "none",
+        "manifest_sha256": "1a1e4dab0d976e842f17050fb87140218efe2c7cdeb1a817e19239cacf164623",
+        "tape_sha256": "0a32544ad559f970951c661ffc8b50aa7314b0c50389dd3d6a534e9c39aa6a5c",
+        "native_binary_sha256": "8d99cbb391d62437f54d6d3ec05062304d872cf8775a7475cdd0b6afca0cf4eb",
+        "upstream_config_sha256": "fc8ac1871ae86d56fdb3eafe2a13d89a1e97651edb6fffdf5b927061e5c9d30e",
+        "input_imu_units": "raw; native initial mean norm scaling, no adapter scale",
+        "extrinsic_policy": "native livox_360 nominal, dataset-specific survey pending",
+        "native_output_semantics": "T_world_imu; /lio/odom header from native state, no rewrite",
+        "complete": true,
+        "counts": {
+          "/livox/imu": 135602,
+          "/livox/lidar": 5196
+        },
+        "start_custom_stamp_ns": 1694532829099839183,
+        "expected_counts": {
+          "/livox/imu": 135602,
+          "/livox/lidar": 5196
+        },
+        "schedule_mono_ns": 1250426511778,
+        "first_bag_ns": 1694532829104353411,
+        "first_imu_frame": "livox_frame",
+        "first_lidar_schema": {
+          "frame": "livox_frame",
+          "point_num": 19968,
+          "timebase": 1694532829099839183,
+          "first_offset_ns": 0,
+          "last_offset_ns": 100298954
+        },
+        "playback_wall_s": 679.558875141,
+        "smoke_pass": true,
+        "lio_outputs": 5160,
+        "imu_outputs": 135409,
+        "lio_unique_stamps": 5155,
+        "lio_stamp_noninc": 5,
+        "lio_first_stamp_ns": 1694532830093894958,
+        "lio_last_stamp_ns": 1694533508596587896,
+        "lio_frames": [
+          "world"
+        ],
+        "rss_hwm_kib": 253536,
+        "cpu_s": 122.5,
+        "stream_sha256": "4cf2255f5577349c4619acfa9f5f92812c78bcee45c7fdad0c2fc3503844f219"
+      }
+    }
+  ],
+  "formal_accuracy": false,
+  "promotion": false,
+  "rank_allowed": false,
+  "original_score_failure": "Assertion line 34: manifest byte SHA differs exclusively from JSON topics ordering; each original byte SHA matches its receipt, full decoded manifest equal; same exact tape, counts, source stream hash, seed, config except expected MAP-only parameters.",
+  "controller_reproduced_score": {
+    "stage": "E06-B2-E5-G3-R1",
+    "native_manifest_byte_sha": {
+      "LIO": "1a1e4dab0d976e842f17050fb87140218efe2c7cdeb1a817e19239cacf164623",
+      "MAP": "d28cc4485f63468050e514d41e0a3faf18bff694b416baa19975fd7cedaa0977"
+    },
+    "native_manifest_semantic_equal": true,
+    "dataset": "D04",
+    "expected": 5119,
+    "common": 5078,
+    "anchor_stamp_ns": 1694532832399595515,
+    "transport_gate": true,
+    "native_smoke": {
+      "LIO": true,
+      "MAP": true
+    },
+    "lio_single_common_anchor": {
+      "expected": 5119,
+      "matched": 5080,
+      "correct": 306,
+      "danger": 4674,
+      "missing": 39,
+      "intermediate": 100,
+      "coverage": 0.992381324477437,
+      "correct_rate_expected": 0.05977730025395585,
+      "danger_rate_expected": 0.9130689587810119,
+      "rmse_m": 21.421403183571393,
+      "xy_rmse_m": 20.67530667753754,
+      "z_rmse_m": 5.604302645547802,
+      "position_p50_p95_p99_max_m": [
+        22.92510085502351,
+        30.225343473865863,
+        31.454795996841085,
+        31.857243287717782
+      ],
+      "angle_p50_p95_p99_max_deg": [
+        8.081543546318516,
+        10.581184190294096,
+        11.111537081963426,
+        13.693330786401303
+      ],
+      "runs": {
+        "missing": {
+          "max_consecutive_epochs": 31,
+          "max_first_last_span_s": 3.100069321
+        },
+        "danger": {
+          "max_consecutive_epochs": 2258,
+          "max_first_last_span_s": 302.099850394
+        },
+        "not_correct": {
+          "max_consecutive_epochs": 4768,
+          "max_first_last_span_s": 634.499247797
+        }
+      }
+    },
+    "map_absolute": {
+      "expected": 5119,
+      "matched": 5078,
+      "correct": 1335,
+      "danger": 3536,
+      "missing": 41,
+      "intermediate": 207,
+      "coverage": 0.9919906231685877,
+      "correct_rate_expected": 0.2607931236569643,
+      "danger_rate_expected": 0.690759914045712,
+      "rmse_m": 271821.275764405,
+      "xy_rmse_m": 226881.1092749497,
+      "z_rmse_m": 149705.60514675826,
+      "position_p50_p95_p99_max_m": [
+        15876.271681309736,
+        673943.7929055345,
+        805523.3190172154,
+        840297.109788898
+      ],
+      "angle_p50_p95_p99_max_deg": [
+        77.7344248059894,
+        171.41221980460796,
+        178.18360098508413,
+        179.96670557786263
+      ],
+      "runs": {
+        "missing": {
+          "max_consecutive_epochs": 31,
+          "max_first_last_span_s": 3.100069321
+        },
+        "danger": {
+          "max_consecutive_epochs": 2258,
+          "max_first_last_span_s": 302.099850394
+        },
+        "not_correct": {
+          "max_consecutive_epochs": 3451,
+          "max_first_last_span_s": 469.799556355
+        }
+      }
+    },
+    "common_lio": {
+      "expected": 5078,
+      "matched": 5078,
+      "correct": 304,
+      "danger": 4674,
+      "missing": 0,
+      "intermediate": 100,
+      "coverage": 1.0,
+      "correct_rate_expected": 0.05986608901142182,
+      "danger_rate_expected": 0.9204411185506105,
+      "rmse_m": 21.42562123365523,
+      "xy_rmse_m": 20.679377817154357,
+      "z_rmse_m": 5.6054061711389185,
+      "position_p50_p95_p99_max_m": [
+        22.926964075012723,
+        30.225625638054947,
+        31.45509851519726,
+        31.857243287717782
+      ],
+      "angle_p50_p95_p99_max_deg": [
+        8.082019167303155,
+        10.581203624478102,
+        11.11178316851924,
+        13.693330786401303
+      ],
+      "runs": {
+        "missing": {
+          "max_consecutive_epochs": 0,
+          "max_first_last_span_s": 0.0
+        },
+        "danger": {
+          "max_consecutive_epochs": 4660,
+          "max_first_last_span_s": 621.199782147
+        },
+        "not_correct": {
+          "max_consecutive_epochs": 4760,
+          "max_first_last_span_s": 634.499247797
+        }
+      }
+    },
+    "common_map": {
+      "expected": 5078,
+      "matched": 5078,
+      "correct": 1335,
+      "danger": 3536,
+      "missing": 0,
+      "intermediate": 207,
+      "coverage": 1.0,
+      "correct_rate_expected": 0.26289877904686887,
+      "danger_rate_expected": 0.696337140606538,
+      "rmse_m": 271821.275764405,
+      "xy_rmse_m": 226881.1092749497,
+      "z_rmse_m": 149705.60514675826,
+      "position_p50_p95_p99_max_m": [
+        15876.271681309736,
+        673943.7929055345,
+        805523.3190172154,
+        840297.109788898
+      ],
+      "angle_p50_p95_p99_max_deg": [
+        77.7344248059894,
+        171.41221980460796,
+        178.18360098508413,
+        179.96670557786263
+      ],
+      "runs": {
+        "missing": {
+          "max_consecutive_epochs": 0,
+          "max_first_last_span_s": 0.0
+        },
+        "danger": {
+          "max_consecutive_epochs": 3417,
+          "max_first_last_span_s": 464.899785962
+        },
+        "not_correct": {
+          "max_consecutive_epochs": 3449,
+          "max_first_last_span_s": 469.799556355
+        }
+      }
+    },
+    "windows": [
+      {
+        "begin_ns": 1694532825000704946,
+        "end_exclusive_ns": 1694532945000704946,
+        "clouds": 897,
+        "reference_epochs": 897,
+        "postseed_reference_epochs": 869,
+        "lio": {
+          "expected": 869,
+          "matched": 832,
+          "correct": 306,
+          "danger": 426,
+          "missing": 37,
+          "intermediate": 100,
+          "coverage": 0.9574223245109321,
+          "correct_rate_expected": 0.3521288837744534,
+          "danger_rate_expected": 0.4902186421173763,
+          "rmse_m": 0.5670089204707498,
+          "xy_rmse_m": 0.36754135375348257,
+          "z_rmse_m": 0.43175510324078686,
+          "position_p50_p95_p99_max_m": [
+            0.3072897974643792,
+            1.252034712319954,
+            2.1662414527287104,
+            2.464356101900499
+          ],
+          "angle_p50_p95_p99_max_deg": [
+            0.503651032225019,
+            10.415613335735541,
+            10.632901919600965,
+            12.59124917060232
+          ],
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 31,
+              "max_first_last_span_s": 3.100069321
+            },
+            "danger": {
+              "max_consecutive_epochs": 348,
+              "max_first_last_span_s": 46.300587518
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 518,
+              "max_first_last_span_s": 71.000102001
+            }
+          }
+        },
+        "map": {
+          "expected": 869,
+          "matched": 830,
+          "correct": 733,
+          "danger": 32,
+          "missing": 39,
+          "intermediate": 65,
+          "coverage": 0.9551208285385501,
+          "correct_rate_expected": 0.8434982738780207,
+          "danger_rate_expected": 0.03682393555811277,
+          "rmse_m": 0.2881087833258285,
+          "xy_rmse_m": 0.2860475715374744,
+          "z_rmse_m": 0.034401422165408216,
+          "position_p50_p95_p99_max_m": [
+            0.09204347810560105,
+            0.2003055638884357,
+            1.361230080322198,
+            3.0829169679218977
+          ],
+          "angle_p50_p95_p99_max_deg": [
+            0.22531376231548947,
+            0.5683331415355248,
+            4.13137515002109,
+            12.355631292458622
+          ],
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 31,
+              "max_first_last_span_s": 3.100069321
+            },
+            "danger": {
+              "max_consecutive_epochs": 15,
+              "max_first_last_span_s": 3.300084938
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 43,
+              "max_first_last_span_s": 7.19917346
+            }
+          }
+        }
+      },
+      {
+        "begin_ns": 1694532945000704946,
+        "end_exclusive_ns": 1694533065000704946,
+        "clouds": 946,
+        "reference_epochs": 946,
+        "postseed_reference_epochs": 946,
+        "lio": {
+          "expected": 946,
+          "matched": 946,
+          "correct": 0,
+          "danger": 946,
+          "missing": 0,
+          "intermediate": 0,
+          "coverage": 1.0,
+          "correct_rate_expected": 0.0,
+          "danger_rate_expected": 1.0,
+          "rmse_m": 13.555920274981592,
+          "xy_rmse_m": 13.249182182646885,
+          "z_rmse_m": 2.867428463395257,
+          "position_p50_p95_p99_max_m": [
+            13.067570897674855,
+            21.95102519833535,
+            23.139110622655956,
+            23.504777269038765
+          ],
+          "angle_p50_p95_p99_max_deg": [
+            10.445131757339663,
+            11.132368788545993,
+            13.39092841387941,
+            13.693330786401303
+          ],
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 0,
+              "max_first_last_span_s": 0.0
+            },
+            "danger": {
+              "max_consecutive_epochs": 946,
+              "max_first_last_span_s": 119.400165235
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 946,
+              "max_first_last_span_s": 119.400165235
+            }
+          }
+        },
+        "map": {
+          "expected": 946,
+          "matched": 946,
+          "correct": 602,
+          "danger": 202,
+          "missing": 0,
+          "intermediate": 142,
+          "coverage": 1.0,
+          "correct_rate_expected": 0.6363636363636364,
+          "danger_rate_expected": 0.2135306553911205,
+          "rmse_m": 5.610971840501368,
+          "xy_rmse_m": 5.607473228001577,
+          "z_rmse_m": 0.19811358394842574,
+          "position_p50_p95_p99_max_m": [
+            0.11755401169691482,
+            11.091360900985428,
+            31.061280406643185,
+            39.923428269258395
+          ],
+          "angle_p50_p95_p99_max_deg": [
+            0.4364573443986959,
+            3.1019748356509536,
+            6.24540085702342,
+            7.154958058177633
+          ],
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 0,
+              "max_first_last_span_s": 0.0
+            },
+            "danger": {
+              "max_consecutive_epochs": 115,
+              "max_first_last_span_s": 21.100873826
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 147,
+              "max_first_last_span_s": 26.000644219
+            }
+          }
+        }
+      },
+      {
+        "begin_ns": 1694533065000704946,
+        "end_exclusive_ns": 1694533185000704946,
+        "clouds": 915,
+        "reference_epochs": 915,
+        "postseed_reference_epochs": 915,
+        "lio": {
+          "expected": 915,
+          "matched": 915,
+          "correct": 0,
+          "danger": 915,
+          "missing": 0,
+          "intermediate": 0,
+          "coverage": 1.0,
+          "correct_rate_expected": 0.0,
+          "danger_rate_expected": 1.0,
+          "rmse_m": 27.160530328510912,
+          "xy_rmse_m": 26.774220702253785,
+          "z_rmse_m": 4.56459346634131,
+          "position_p50_p95_p99_max_m": [
+            26.511339309095895,
+            30.188496123548806,
+            30.353460178409744,
+            30.37343398033875
+          ],
+          "angle_p50_p95_p99_max_deg": [
+            9.108308328456578,
+            9.56511399337775,
+            9.605205319187172,
+            9.654091124134489
+          ],
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 0,
+              "max_first_last_span_s": 0.0
+            },
+            "danger": {
+              "max_consecutive_epochs": 915,
+              "max_first_last_span_s": 119.899638703
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 915,
+              "max_first_last_span_s": 119.899638703
+            }
+          }
+        },
+        "map": {
+          "expected": 915,
+          "matched": 915,
+          "correct": 0,
+          "danger": 915,
+          "missing": 0,
+          "intermediate": 0,
+          "coverage": 1.0,
+          "correct_rate_expected": 0.0,
+          "danger_rate_expected": 1.0,
+          "rmse_m": 10707.71898144352,
+          "xy_rmse_m": 10422.83877862461,
+          "z_rmse_m": 2453.5031241807906,
+          "position_p50_p95_p99_max_m": [
+            4757.955862528704,
+            23802.577604703565,
+            26447.430388919223,
+            27147.60611145462
+          ],
+          "angle_p50_p95_p99_max_deg": [
+            56.900717758175354,
+            87.80691277650747,
+            91.17444057984284,
+            91.7561008503716
+          ],
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 0,
+              "max_first_last_span_s": 0.0
+            },
+            "danger": {
+              "max_consecutive_epochs": 915,
+              "max_first_last_span_s": 119.899638703
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 915,
+              "max_first_last_span_s": 119.899638703
+            }
+          }
+        }
+      },
+      {
+        "begin_ns": 1694533185000704946,
+        "end_exclusive_ns": 1694533305000704946,
+        "clouds": 898,
+        "reference_epochs": 898,
+        "postseed_reference_epochs": 898,
+        "lio": {
+          "expected": 898,
+          "matched": 896,
+          "correct": 0,
+          "danger": 896,
+          "missing": 2,
+          "intermediate": 0,
+          "coverage": 0.9977728285077951,
+          "correct_rate_expected": 0.0,
+          "danger_rate_expected": 0.9977728285077951,
+          "rmse_m": 28.843137232546027,
+          "xy_rmse_m": 28.210262954569156,
+          "z_rmse_m": 6.008962427037293,
+          "position_p50_p95_p99_max_m": [
+            28.581494516534953,
+            31.52936278737002,
+            31.815066917606085,
+            31.857243287717782
+          ],
+          "angle_p50_p95_p99_max_deg": [
+            8.188642622894038,
+            8.49664987009384,
+            8.644497057596578,
+            9.132880856996408
+          ],
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 2,
+              "max_first_last_span_s": 0.100495419
+            },
+            "danger": {
+              "max_consecutive_epochs": 767,
+              "max_first_last_span_s": 98.600817899
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 898,
+              "max_first_last_span_s": 119.999852924
+            }
+          }
+        },
+        "map": {
+          "expected": 898,
+          "matched": 896,
+          "correct": 0,
+          "danger": 896,
+          "missing": 2,
+          "intermediate": 0,
+          "coverage": 0.9977728285077951,
+          "correct_rate_expected": 0.0,
+          "danger_rate_expected": 0.9977728285077951,
+          "rmse_m": 99234.1092022477,
+          "xy_rmse_m": 91750.76348868717,
+          "z_rmse_m": 37804.838690392644,
+          "position_p50_p95_p99_max_m": [
+            89794.55136774888,
+            159114.29413525262,
+            168539.61278801013,
+            170612.8230190929
+          ],
+          "angle_p50_p95_p99_max_deg": [
+            134.29298263350583,
+            151.92258472564643,
+            153.25165663052476,
+            153.57920094219395
+          ],
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 2,
+              "max_first_last_span_s": 0.100495419
+            },
+            "danger": {
+              "max_consecutive_epochs": 767,
+              "max_first_last_span_s": 98.600817899
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 898,
+              "max_first_last_span_s": 119.999852924
+            }
+          }
+        }
+      },
+      {
+        "begin_ns": 1694533305000704946,
+        "end_exclusive_ns": 1694533425000704946,
+        "clouds": 858,
+        "reference_epochs": 858,
+        "postseed_reference_epochs": 858,
+        "lio": {
+          "expected": 858,
+          "matched": 858,
+          "correct": 0,
+          "danger": 858,
+          "missing": 0,
+          "intermediate": 0,
+          "coverage": 1.0,
+          "correct_rate_expected": 0.0,
+          "danger_rate_expected": 1.0,
+          "rmse_m": 23.3364514960267,
+          "xy_rmse_m": 22.150135128833792,
+          "z_rmse_m": 7.345847956554099,
+          "position_p50_p95_p99_max_m": [
+            23.182009111640802,
+            25.003996199473278,
+            25.703023315965172,
+            25.882418293142962
+          ],
+          "angle_p50_p95_p99_max_deg": [
+            7.133175054454442,
+            7.835995548877216,
+            8.19924881088898,
+            9.174814707034471
+          ],
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 0,
+              "max_first_last_span_s": 0.0
+            },
+            "danger": {
+              "max_consecutive_epochs": 858,
+              "max_first_last_span_s": 119.800392649
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 858,
+              "max_first_last_span_s": 119.800392649
+            }
+          }
+        },
+        "map": {
+          "expected": 858,
+          "matched": 858,
+          "correct": 0,
+          "danger": 858,
+          "missing": 0,
+          "intermediate": 0,
+          "coverage": 1.0,
+          "correct_rate_expected": 0.0,
+          "danger_rate_expected": 1.0,
+          "rmse_m": 325107.89408266376,
+          "xy_rmse_m": 281440.75122459733,
+          "z_rmse_m": 162745.95646282227,
+          "position_p50_p95_p99_max_m": [
+            311706.29057219916,
+            467528.79318553815,
+            488070.1504108123,
+            495274.70045124926
+          ],
+          "angle_p50_p95_p99_max_deg": [
+            164.7606796607246,
+            178.56535823168218,
+            179.67311731737482,
+            179.96670557786263
+          ],
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 0,
+              "max_first_last_span_s": 0.0
+            },
+            "danger": {
+              "max_consecutive_epochs": 858,
+              "max_first_last_span_s": 119.800392649
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 858,
+              "max_first_last_span_s": 119.800392649
+            }
+          }
+        }
+      },
+      {
+        "begin_ns": 1694533425000704946,
+        "end_exclusive_ns": 1694533508499735808,
+        "clouds": 633,
+        "reference_epochs": 633,
+        "postseed_reference_epochs": 633,
+        "lio": {
+          "expected": 633,
+          "matched": 633,
+          "correct": 0,
+          "danger": 633,
+          "missing": 0,
+          "intermediate": 0,
+          "coverage": 1.0,
+          "correct_rate_expected": 0.0,
+          "danger_rate_expected": 1.0,
+          "rmse_m": 20.62723598601062,
+          "xy_rmse_m": 18.44791496699565,
+          "z_rmse_m": 9.228071184872247,
+          "position_p50_p95_p99_max_m": [
+            21.023159444972922,
+            25.053973978614863,
+            25.098650045031526,
+            25.10743917875217
+          ],
+          "angle_p50_p95_p99_max_deg": [
+            6.893509654106287,
+            7.082108489984054,
+            7.234710179119982,
+            7.666094608862583
+          ],
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 0,
+              "max_first_last_span_s": 0.0
+            },
+            "danger": {
+              "max_consecutive_epochs": 633,
+              "max_first_last_span_s": 83.299001429
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 633,
+              "max_first_last_span_s": 83.299001429
+            }
+          }
+        },
+        "map": {
+          "expected": 633,
+          "matched": 633,
+          "correct": 0,
+          "danger": 633,
+          "missing": 0,
+          "intermediate": 0,
+          "coverage": 1.0,
+          "correct_rate_expected": 0.0,
+          "danger_rate_expected": 1.0,
+          "rmse_m": 659817.7983525214,
+          "xy_rmse_m": 541758.4402716825,
+          "z_rmse_m": 376639.5085717408,
+          "position_p50_p95_p99_max_m": [
+            637258.2644819131,
+            820686.741184497,
+            835870.0615054066,
+            840297.109788898
+          ],
+          "angle_p50_p95_p99_max_deg": [
+            152.23704465933653,
+            155.9460661467573,
+            156.37198489075308,
+            156.67776648886002
+          ],
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 0,
+              "max_first_last_span_s": 0.0
+            },
+            "danger": {
+              "max_consecutive_epochs": 633,
+              "max_first_last_span_s": 83.299001429
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 633,
+              "max_first_last_span_s": 83.299001429
+            }
+          }
+        }
+      }
+    ],
+    "receipts": {
+      "LIO": "8c09ad3794700cc6dc4692aa46c65d40472e6226b5e29fb6d0f0b157939fc1d7",
+      "MAP": "9cb50e5b801fd654ea5d09dc6dac8c370af0797ec72003f2f7bc6b2c92876f4d"
+    },
+    "resources": {
+      "LIO": {
+        "cpu_s": 122.5,
+        "rss_hwm_kib": 253536,
+        "playback_wall_s": 679.558875141
+      },
+      "MAP": {
+        "cpu_s": 110.08,
+        "rss_hwm_kib": 720036,
+        "playback_wall_s": 679.558855484
+      }
+    },
+    "qualification": "Same postseed CustomMsg/IMU input; MAP native constructor XYZ/yaw + gravity; nominal T_imu_lidar; evaluator Slerp <=20ms bracket, no extrapolation; LIO one first common reference gauge (not seed absolute or runtime); full expected denominator incl missed initialization. Interpolation is evaluator-only and not real-time availability.",
+    "formal_accuracy": false,
+    "promotion": false,
+    "rank_allowed": false
+  },
+  "controller_divergence": {
+    "stage": "E06-B2-E5-G3-R1-divergence",
+    "dataset": "D04",
+    "events": [
+      {
+        "method": "LIO",
+        "threshold_m": 0.3,
+        "stamp_ns": 1694532884300976798,
+        "since_seed_s": 55.201137615,
+        "error_m": 0.3012767218740546,
+        "sample_reference_support_0_5": 0.9326171875,
+        "sample_age_s": 0.101030853,
+        "nearby_raw_gaps": {
+          "/livox/imu": [],
+          "/livox/lidar": [
+            {
+              "end_ns": 1694532875000502758,
+              "duration_s": 0.300056193,
+              "relative_to_event_s": -9.30047404
+            },
+            {
+              "end_ns": 1694532875400516069,
+              "duration_s": 0.400013311,
+              "relative_to_event_s": -8.900460729
+            },
+            {
+              "end_ns": 1694532877099662412,
+              "duration_s": 0.399032933,
+              "relative_to_event_s": -7.201314386
+            },
+            {
+              "end_ns": 1694532881300823038,
+              "duration_s": 0.301219314,
+              "relative_to_event_s": -3.00015376
+            },
+            {
+              "end_ns": 1694532889300085278,
+              "duration_s": 0.300078124,
+              "relative_to_event_s": 4.99910848
+            }
+          ]
+        },
+        "native_speed_median_mps": 1.2594244956580973
+      },
+      {
+        "method": "LIO",
+        "threshold_m": 1.0,
+        "stamp_ns": 1694532935900525507,
+        "since_seed_s": 106.800686324,
+        "error_m": 1.1880933725276306,
+        "sample_reference_support_0_5": 0.9833984375,
+        "sample_age_s": 0.699932176,
+        "nearby_raw_gaps": {
+          "/livox/imu": [
+            {
+              "end_ns": 1694532934257442191,
+              "duration_s": 0.650123901,
+              "relative_to_event_s": -1.643083316
+            }
+          ],
+          "/livox/lidar": [
+            {
+              "end_ns": 1694532926000517867,
+              "duration_s": 0.300118319,
+              "relative_to_event_s": -9.90000764
+            },
+            {
+              "end_ns": 1694532926400241976,
+              "duration_s": 0.399724109,
+              "relative_to_event_s": -9.500283531
+            },
+            {
+              "end_ns": 1694532926900414174,
+              "duration_s": 0.399997591,
+              "relative_to_event_s": -9.000111333
+            },
+            {
+              "end_ns": 1694532932000455132,
+              "duration_s": 0.500148023,
+              "relative_to_event_s": -3.900070375
+            },
+            {
+              "end_ns": 1694532933600541178,
+              "duration_s": 1.200024484,
+              "relative_to_event_s": -2.299984329
+            },
+            {
+              "end_ns": 1694532935200593331,
+              "duration_s": 0.800039637,
+              "relative_to_event_s": -0.699932176
+            },
+            {
+              "end_ns": 1694532935900525507,
+              "duration_s": 0.500088041,
+              "relative_to_event_s": 0.0
+            },
+            {
+              "end_ns": 1694532936800647938,
+              "duration_s": 0.499935745,
+              "relative_to_event_s": 0.900122431
+            },
+            {
+              "end_ns": 1694532938300507771,
+              "duration_s": 0.499990017,
+              "relative_to_event_s": 2.399982264
+            },
+            {
+              "end_ns": 1694532939200680656,
+              "duration_s": 0.400078533,
+              "relative_to_event_s": 3.300155149
+            },
+            {
+              "end_ns": 1694532941500234407,
+              "duration_s": 0.399260118,
+              "relative_to_event_s": 5.5997089
+            },
+            {
+              "end_ns": 1694532943400585878,
+              "duration_s": 0.30051857,
+              "relative_to_event_s": 7.500060371
+            },
+            {
+              "end_ns": 1694532945300658436,
+              "duration_s": 0.300068425,
+              "relative_to_event_s": 9.400132929
+            }
+          ]
+        },
+        "native_speed_median_mps": 1.0112043870166791
+      },
+      {
+        "method": "LIO",
+        "threshold_m": 10.0,
+        "stamp_ns": 1694532978700059072,
+        "since_seed_s": 149.600219889,
+        "error_m": 10.009936536068105,
+        "sample_reference_support_0_5": 0.68408203125,
+        "sample_age_s": 0.500140459,
+        "nearby_raw_gaps": {
+          "/livox/imu": [],
+          "/livox/lidar": []
+        },
+        "native_speed_median_mps": 1.6542573244742989
+      },
+      {
+        "method": "MAP",
+        "threshold_m": 0.3,
+        "stamp_ns": 1694532935900525507,
+        "since_seed_s": 106.800686324,
+        "error_m": 1.7779355298050126,
+        "sample_reference_support_0_5": 0.9833984375,
+        "sample_age_s": 0.699932176,
+        "nearby_raw_gaps": {
+          "/livox/imu": [
+            {
+              "end_ns": 1694532934257442191,
+              "duration_s": 0.650123901,
+              "relative_to_event_s": -1.643083316
+            }
+          ],
+          "/livox/lidar": [
+            {
+              "end_ns": 1694532926000517867,
+              "duration_s": 0.300118319,
+              "relative_to_event_s": -9.90000764
+            },
+            {
+              "end_ns": 1694532926400241976,
+              "duration_s": 0.399724109,
+              "relative_to_event_s": -9.500283531
+            },
+            {
+              "end_ns": 1694532926900414174,
+              "duration_s": 0.399997591,
+              "relative_to_event_s": -9.000111333
+            },
+            {
+              "end_ns": 1694532932000455132,
+              "duration_s": 0.500148023,
+              "relative_to_event_s": -3.900070375
+            },
+            {
+              "end_ns": 1694532933600541178,
+              "duration_s": 1.200024484,
+              "relative_to_event_s": -2.299984329
+            },
+            {
+              "end_ns": 1694532935200593331,
+              "duration_s": 0.800039637,
+              "relative_to_event_s": -0.699932176
+            },
+            {
+              "end_ns": 1694532935900525507,
+              "duration_s": 0.500088041,
+              "relative_to_event_s": 0.0
+            },
+            {
+              "end_ns": 1694532936800647938,
+              "duration_s": 0.499935745,
+              "relative_to_event_s": 0.900122431
+            },
+            {
+              "end_ns": 1694532938300507771,
+              "duration_s": 0.499990017,
+              "relative_to_event_s": 2.399982264
+            },
+            {
+              "end_ns": 1694532939200680656,
+              "duration_s": 0.400078533,
+              "relative_to_event_s": 3.300155149
+            },
+            {
+              "end_ns": 1694532941500234407,
+              "duration_s": 0.399260118,
+              "relative_to_event_s": 5.5997089
+            },
+            {
+              "end_ns": 1694532943400585878,
+              "duration_s": 0.30051857,
+              "relative_to_event_s": 7.500060371
+            },
+            {
+              "end_ns": 1694532945300658436,
+              "duration_s": 0.300068425,
+              "relative_to_event_s": 9.400132929
+            }
+          ]
+        },
+        "native_speed_median_mps": 2.6542621703907185
+      },
+      {
+        "method": "MAP",
+        "threshold_m": 1.0,
+        "stamp_ns": 1694532935900525507,
+        "since_seed_s": 106.800686324,
+        "error_m": 1.7779355298050126,
+        "sample_reference_support_0_5": 0.9833984375,
+        "sample_age_s": 0.699932176,
+        "nearby_raw_gaps": {
+          "/livox/imu": [
+            {
+              "end_ns": 1694532934257442191,
+              "duration_s": 0.650123901,
+              "relative_to_event_s": -1.643083316
+            }
+          ],
+          "/livox/lidar": [
+            {
+              "end_ns": 1694532926000517867,
+              "duration_s": 0.300118319,
+              "relative_to_event_s": -9.90000764
+            },
+            {
+              "end_ns": 1694532926400241976,
+              "duration_s": 0.399724109,
+              "relative_to_event_s": -9.500283531
+            },
+            {
+              "end_ns": 1694532926900414174,
+              "duration_s": 0.399997591,
+              "relative_to_event_s": -9.000111333
+            },
+            {
+              "end_ns": 1694532932000455132,
+              "duration_s": 0.500148023,
+              "relative_to_event_s": -3.900070375
+            },
+            {
+              "end_ns": 1694532933600541178,
+              "duration_s": 1.200024484,
+              "relative_to_event_s": -2.299984329
+            },
+            {
+              "end_ns": 1694532935200593331,
+              "duration_s": 0.800039637,
+              "relative_to_event_s": -0.699932176
+            },
+            {
+              "end_ns": 1694532935900525507,
+              "duration_s": 0.500088041,
+              "relative_to_event_s": 0.0
+            },
+            {
+              "end_ns": 1694532936800647938,
+              "duration_s": 0.499935745,
+              "relative_to_event_s": 0.900122431
+            },
+            {
+              "end_ns": 1694532938300507771,
+              "duration_s": 0.499990017,
+              "relative_to_event_s": 2.399982264
+            },
+            {
+              "end_ns": 1694532939200680656,
+              "duration_s": 0.400078533,
+              "relative_to_event_s": 3.300155149
+            },
+            {
+              "end_ns": 1694532941500234407,
+              "duration_s": 0.399260118,
+              "relative_to_event_s": 5.5997089
+            },
+            {
+              "end_ns": 1694532943400585878,
+              "duration_s": 0.30051857,
+              "relative_to_event_s": 7.500060371
+            },
+            {
+              "end_ns": 1694532945300658436,
+              "duration_s": 0.300068425,
+              "relative_to_event_s": 9.400132929
+            }
+          ]
+        },
+        "native_speed_median_mps": 2.6542621703907185
+      },
+      {
+        "method": "MAP",
+        "threshold_m": 10.0,
+        "stamp_ns": 1694533055800517042,
+        "since_seed_s": 226.700677859,
+        "error_m": 11.932916851600885,
+        "sample_reference_support_0_5": 0.0,
+        "sample_age_s": 0.599977102,
+        "nearby_raw_gaps": {
+          "/livox/imu": [],
+          "/livox/lidar": [
+            {
+              "end_ns": 1694533048499783386,
+              "duration_s": 0.300116957,
+              "relative_to_event_s": -7.300733656
+            },
+            {
+              "end_ns": 1694533049400113967,
+              "duration_s": 0.599625281,
+              "relative_to_event_s": -6.400403075
+            },
+            {
+              "end_ns": 1694533050400364257,
+              "duration_s": 0.799816598,
+              "relative_to_event_s": -5.400152785
+            },
+            {
+              "end_ns": 1694533050900379481,
+              "duration_s": 0.399812595,
+              "relative_to_event_s": -4.900137561
+            },
+            {
+              "end_ns": 1694533052000361847,
+              "duration_s": 0.300258041,
+              "relative_to_event_s": -3.800155195
+            },
+            {
+              "end_ns": 1694533052500260051,
+              "duration_s": 0.499898204,
+              "relative_to_event_s": -3.300256991
+            },
+            {
+              "end_ns": 1694533055200539940,
+              "duration_s": 0.799949768,
+              "relative_to_event_s": -0.599977102
+            },
+            {
+              "end_ns": 1694533055800517042,
+              "duration_s": 0.500126553,
+              "relative_to_event_s": 0.0
+            },
+            {
+              "end_ns": 1694533056800646375,
+              "duration_s": 0.300017751,
+              "relative_to_event_s": 1.000129333
+            },
+            {
+              "end_ns": 1694533058100418555,
+              "duration_s": 0.49979469,
+              "relative_to_event_s": 2.299901513
+            },
+            {
+              "end_ns": 1694533058600576356,
+              "duration_s": 0.500157801,
+              "relative_to_event_s": 2.800059314
+            },
+            {
+              "end_ns": 1694533059700472471,
+              "duration_s": 0.400230308,
+              "relative_to_event_s": 3.899955429
+            },
+            {
+              "end_ns": 1694533060400626262,
+              "duration_s": 0.39995408,
+              "relative_to_event_s": 4.60010922
+            },
+            {
+              "end_ns": 1694533061400684803,
+              "duration_s": 0.399956605,
+              "relative_to_event_s": 5.600167761
+            },
+            {
+              "end_ns": 1694533062400712645,
+              "duration_s": 0.600228523,
+              "relative_to_event_s": 6.600195603
+            },
+            {
+              "end_ns": 1694533063800621791,
+              "duration_s": 0.600100823,
+              "relative_to_event_s": 8.000104749
+            },
+            {
+              "end_ns": 1694533064500637795,
+              "duration_s": 0.300019875,
+              "relative_to_event_s": 8.700120753
+            },
+            {
+              "end_ns": 1694533065600767317,
+              "duration_s": 0.300067333,
+              "relative_to_event_s": 9.800250275
+            }
+          ]
+        },
+        "native_speed_median_mps": 0.7978111677513888
+      },
+      {
+        "method": "MAP",
+        "threshold_m": 100.0,
+        "stamp_ns": 1694533073800902081,
+        "since_seed_s": 244.701062898,
+        "error_m": 100.66941771565304,
+        "sample_reference_support_0_5": 0.0,
+        "sample_age_s": 0.49998681,
+        "nearby_raw_gaps": {
+          "/livox/imu": [],
+          "/livox/lidar": [
+            {
+              "end_ns": 1694533064500637795,
+              "duration_s": 0.300019875,
+              "relative_to_event_s": -9.300264286
+            },
+            {
+              "end_ns": 1694533065600767317,
+              "duration_s": 0.300067333,
+              "relative_to_event_s": -8.200134764
+            },
+            {
+              "end_ns": 1694533066800785911,
+              "duration_s": 0.300484947,
+              "relative_to_event_s": -7.00011617
+            },
+            {
+              "end_ns": 1694533069700561772,
+              "duration_s": 0.399707818,
+              "relative_to_event_s": -4.100340309
+            },
+            {
+              "end_ns": 1694533071001333938,
+              "duration_s": 0.301466187,
+              "relative_to_event_s": -2.799568143
+            },
+            {
+              "end_ns": 1694533075899758196,
+              "duration_s": 0.398320657,
+              "relative_to_event_s": 2.098856115
+            },
+            {
+              "end_ns": 1694533077101085945,
+              "duration_s": 0.30131259,
+              "relative_to_event_s": 3.300183864
+            }
+          ]
+        },
+        "native_speed_median_mps": 7.191051946669352
+      },
+      {
+        "method": "MAP",
+        "threshold_m": 1000.0,
+        "stamp_ns": 1694533098200146630,
+        "since_seed_s": 269.100307447,
+        "error_m": 1003.7423268095714,
+        "sample_reference_support_0_5": 0.0,
+        "sample_age_s": 0.0,
+        "nearby_raw_gaps": {
+          "/livox/imu": [],
+          "/livox/lidar": [
+            {
+              "end_ns": 1694533092799981412,
+              "duration_s": 0.300089094,
+              "relative_to_event_s": -5.400165218
+            },
+            {
+              "end_ns": 1694533095000044610,
+              "duration_s": 0.500088822,
+              "relative_to_event_s": -3.20010202
+            },
+            {
+              "end_ns": 1694533105600215909,
+              "duration_s": 0.300084806,
+              "relative_to_event_s": 7.400069279
+            },
+            {
+              "end_ns": 1694533107000385083,
+              "duration_s": 0.500121292,
+              "relative_to_event_s": 8.800238453
+            }
+          ]
+        },
+        "native_speed_median_mps": 81.6785287321031
+      },
+      {
+        "method": "MAP",
+        "threshold_m": 10000.0,
+        "stamp_ns": 1694533145499793855,
+        "since_seed_s": 316.399954672,
+        "error_m": 10024.681187711447,
+        "sample_reference_support_0_5": 0.96728515625,
+        "sample_age_s": 0.300025575,
+        "nearby_raw_gaps": {
+          "/livox/imu": [],
+          "/livox/lidar": [
+            {
+              "end_ns": 1694533142900031125,
+              "duration_s": 0.300157973,
+              "relative_to_event_s": -2.59976273
+            },
+            {
+              "end_ns": 1694533144499755162,
+              "duration_s": 0.300020345,
+              "relative_to_event_s": -1.000038693
+            },
+            {
+              "end_ns": 1694533149100190375,
+              "duration_s": 0.300224899,
+              "relative_to_event_s": 3.60039652
+            },
+            {
+              "end_ns": 1694533150699922487,
+              "duration_s": 0.300030575,
+              "relative_to_event_s": 5.200128632
+            }
+          ]
+        },
+        "native_speed_median_mps": 308.74778499698874
+      }
+    ],
+    "native_pose_speed": {
+      "LIO": {
+        "valid_strict": 5155,
+        "invalid": 0,
+        "noninc": 5,
+        "max_speed_mps": 2.3102733735020644,
+        "speed_p50_p95_p99_mps": [
+          1.638501501822411,
+          1.7544906605593331,
+          1.8375717405763574
+        ]
+      },
+      "MAP": {
+        "valid_strict": 5148,
+        "invalid": 0,
+        "noninc": 5,
+        "max_speed_mps": 4866.384131100049,
+        "speed_p50_p95_p99_mps": [
+          413.949187518259,
+          4214.459855828539,
+          4700.747139877319
+        ]
+      }
+    },
+    "raw_gap_counts": {
+      "/livox/imu": 2,
+      "/livox/lidar": 233
+    },
+    "score_sha256": "77ef02d1d90744187fa54677b96f3389cae7a025a9f7e8413bd5206d812b7378",
+    "support_sha256": "1e67d3a57617229db8a24b9c473e80d95cfa586ed9c37ed59103cbf70b7a96e6",
+    "native_log_sha256": {
+      "LIO": "e80563fe5f6f7eea3836cba42813e89fa36188ba8a43f3c597ddeb4d7bfc0080",
+      "MAP": "00b27a21f06e2670e299b3f8a32053f4490955fe61c1e4905485fe9dd233896b"
+    },
+    "qualification": "sustained 5 successive scored epochs, inter-epoch gap <=0.5s; native speed computed only from monotonic raw lidar-rate pose pairs <=0.5s; reference sample from F2 is retrospective rigid-header geometry proxy, temporal association not causality; no bias or covariance logged",
+    "formal_accuracy": false,
+    "promotion": false,
+    "rank_allowed": false
+  },
+  "controller_score_per_epoch_sha256": "2b7cecb76f348cd76165195b0b80bc89ffd668a23ef2c5ec80f8b1551c36d511",
+  "qualification": "Actual ZIPs verified, control score now valid on retained native tracks; independent remote R1 pending; no native rerun."
+}

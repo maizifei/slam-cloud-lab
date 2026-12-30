@@ -1,5 +1,5 @@
 """Reuse exact full CustomMsg/IMU tape (E5-D1); only MAP receives map and unique seed."""
-import sys,shutil
+import sys,shutil,json
 from pathlib import Path
 from e06_b2e5b_runtime import load_catalog,read,sha,write
 from e06_b2e5d1_lio_runtime import main as full_lio
@@ -12,7 +12,8 @@ def main(mode,catalog,consumer,rt,out):
     # Same manifest in both arms; metadata hashes do not give LIO runtime the actual seed/map.
     x.pop('map_access');x.pop('seed_access')
     x.update(stage='E06-B2-E5-G3',map_sha256=m['map_sha256'],seed_sha256=m['seed_sha256'])
-    write(rt/'manifest.json',x);write(out/'paired-runtime-manifest.json',x)
+    canonical=json.dumps(x,indent=2,sort_keys=True,allow_nan=False)+'\n'
+    (rt/'manifest.json').write_text(canonical);(out/'paired-runtime-manifest.json').write_text(canonical)
     if mode=='MAP':
         ci=read(consumer/'index.json');assert ci['dataset']==ds and sha(consumer/'index.json')==m['consumer_index_sha256'] and sha(consumer/ci['map'])==m['map_sha256']
         shutil.copyfile(consumer/ci['map'],rt/'map.pcd');shutil.copyfile(catalog/'seed.json',rt/'seed.json')
