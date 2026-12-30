@@ -1,0 +1,1125 @@
+{
+  "stage": "Map-4 review and local preflight",
+  "completed_run": 52669047625,
+  "completed_job_count": 12,
+  "all_jobs_success": true,
+  "archive_count_verified": 20,
+  "native_recovery": {
+    "D03": {
+      "stage": "Map-4-A2-R1",
+      "dataset": "D03",
+      "original_run": 52663212015,
+      "original_failure_preserved": true,
+      "archive_tree_exact": true,
+      "native_replay_repeated": false,
+      "native_clouds": 2021,
+      "native_low_poses": 2021,
+      "native_high_poses": 21012,
+      "all_dispositions": {
+        "qualified": 1993,
+        "ambiguous_native_stamp": 28
+      },
+      "selected_dispositions": {
+        "qualified": 104,
+        "ambiguous_native_stamp": 1
+      },
+      "total_source_second_bins": 105,
+      "native_selected_bins": 105,
+      "state_to_filtered_end_ms_quantiles": [
+        0.003815,
+        2.589225,
+        5.5910114,
+        5.913019
+      ],
+      "low_quaternion_norm_error_max": 3.396817852452383e-05,
+      "old_norm_limit": 0.0001,
+      "old_norm_limit_violation_count": 0,
+      "diagnostic_norm_limit": 0.002,
+      "raw_pose_unchanged": true,
+      "only_normalized_pose_used_for_centered_geometry": true,
+      "all_states_unchanged": true,
+      "raw_imu_CDR_stream_verified": true,
+      "exact_source_stamp_and_point_count": true,
+      "source_receive_causal": true,
+      "frame": "pose_centered_native_world_geometry_not_certified_imu_cloud",
+      "native_source_qualified_for_diagnostic_match": true,
+      "independent_dense_body_and_rotation_matrix_not_available": true,
+      "hf_factor_admission": false,
+      "promotion": false
+    },
+    "D04": {
+      "stage": "Map-4-A2-R1",
+      "dataset": "D04",
+      "original_run": 52663212015,
+      "original_failure_preserved": true,
+      "archive_tree_exact": true,
+      "native_replay_repeated": false,
+      "native_clouds": 5189,
+      "native_low_poses": 5189,
+      "native_high_poses": 136147,
+      "all_dispositions": {
+        "qualified": 5183,
+        "ambiguous_native_stamp": 6
+      },
+      "selected_dispositions": {
+        "qualified": 680,
+        "ambiguous_native_stamp": 1,
+        "no_raw_scan_in_time_bin": 2
+      },
+      "total_source_second_bins": 683,
+      "native_selected_bins": 681,
+      "state_to_filtered_end_ms_quantiles": [
+        0.0,
+        2.387285,
+        5.4600235999999995,
+        6.349802
+      ],
+      "low_quaternion_norm_error_max": 0.00032824345769488783,
+      "old_norm_limit": 0.0001,
+      "old_norm_limit_violation_count": 2935,
+      "diagnostic_norm_limit": 0.002,
+      "raw_pose_unchanged": true,
+      "only_normalized_pose_used_for_centered_geometry": true,
+      "all_states_unchanged": true,
+      "raw_imu_CDR_stream_verified": true,
+      "exact_source_stamp_and_point_count": true,
+      "source_receive_causal": true,
+      "frame": "pose_centered_native_world_geometry_not_certified_imu_cloud",
+      "native_source_qualified_for_diagnostic_match": true,
+      "independent_dense_body_and_rotation_matrix_not_available": true,
+      "hf_factor_admission": false,
+      "promotion": false
+    }
+  },
+  "paired_map_comparison": {
+    "D03": {
+      "stage": "Map-4-A3-R1-S",
+      "dataset": "D03",
+      "same_exact_roster_and_seed": true,
+      "cases": {
+        "full": {
+          "attempted": 100,
+          "accepted": 0,
+          "accepted_fraction_of_attempts": 0.0,
+          "disposition": {
+            "before_seed": 4,
+            "rank": 78,
+            "support": 22,
+            "unqualified_source": 1
+          },
+          "longest_between_accepted_s": null,
+          "postseed_outage_edge_inclusive_max_s": 100.49550675,
+          "accepted_fraction_of_postseed_bins": 0.0,
+          "seed_geometry_diagnostic": {
+            "K12": {
+              "near_fraction_p05_p50_p95": [
+                0.03669238650188897,
+                0.8697643920673013,
+                0.9914177489177489
+              ],
+              "planar_fraction_p05_p50_p95": [
+                0.0,
+                0.06518841802621395,
+                0.17593961672464314
+              ],
+              "full_rank_count": 29
+            },
+            "MS12-6": {
+              "near_fraction_p05_p50_p95": [
+                0.03669238650188897,
+                0.8697643920673013,
+                0.9914177489177489
+              ],
+              "planar_fraction_p05_p50_p95": [
+                0.0,
+                0.13757209805335258,
+                0.27112284561133665
+              ],
+              "full_rank_count": 54
+            }
+          },
+          "model": {
+            "policy": "K12-MS-guard",
+            "base_valid": 33154,
+            "fine_valid": 59763,
+            "selected_map_model": {
+              "k12_valid": 33154,
+              "k6_valid": 59763,
+              "k6_only": 44003,
+              "valid": 77157,
+              "points": 336870
+            }
+          }
+        },
+        "balanced-26": {
+          "attempted": 100,
+          "accepted": 1,
+          "accepted_fraction_of_attempts": 0.01,
+          "disposition": {
+            "before_seed": 4,
+            "support": 21,
+            "rank": 72,
+            "split_reject": 5,
+            "accepted": 1,
+            "seed_disagreement": 1,
+            "unqualified_source": 1
+          },
+          "longest_between_accepted_s": null,
+          "postseed_outage_edge_inclusive_max_s": 89.946997166,
+          "accepted_fraction_of_postseed_bins": 0.009900990099009901,
+          "seed_geometry_diagnostic": {
+            "K12": {
+              "near_fraction_p05_p50_p95": [
+                0.03244823702676947,
+                0.8528816782991193,
+                0.9881904761904762
+              ],
+              "planar_fraction_p05_p50_p95": [
+                0.0,
+                0.09820470081279964,
+                0.1961351743269655
+              ],
+              "full_rank_count": 28
+            },
+            "MS12-6": {
+              "near_fraction_p05_p50_p95": [
+                0.03244823702676947,
+                0.8528816782991193,
+                0.9881904761904762
+              ],
+              "planar_fraction_p05_p50_p95": [
+                0.0,
+                0.27532397303926304,
+                0.41422551673228347
+              ],
+              "full_rank_count": 68
+            }
+          },
+          "model": {
+            "policy": "K12-MS-guard",
+            "base_valid": 12839,
+            "fine_valid": 28628,
+            "selected_map_model": {
+              "k12_valid": 12839,
+              "k6_valid": 28628,
+              "k6_only": 20359,
+              "valid": 33198,
+              "points": 87371
+            }
+          }
+        },
+        "normal-priority-26": {
+          "attempted": 100,
+          "accepted": 30,
+          "accepted_fraction_of_attempts": 0.3,
+          "disposition": {
+            "before_seed": 4,
+            "accepted": 30,
+            "rank": 47,
+            "split_reject": 5,
+            "support": 11,
+            "seed_disagreement": 7,
+            "unqualified_source": 1
+          },
+          "longest_between_accepted_s": 3.049614191,
+          "postseed_outage_edge_inclusive_max_s": 53.948302508,
+          "accepted_fraction_of_postseed_bins": 0.297029702970297,
+          "seed_geometry_diagnostic": {
+            "K12": {
+              "near_fraction_p05_p50_p95": [
+                0.03244823702676947,
+                0.853878985689179,
+                0.9863176535243949
+              ],
+              "planar_fraction_p05_p50_p95": [
+                0.00714178992977738,
+                0.15383519333250034,
+                0.29748174983656567
+              ],
+              "full_rank_count": 53
+            },
+            "MS12-6": {
+              "near_fraction_p05_p50_p95": [
+                0.03244823702676947,
+                0.853878985689179,
+                0.9863176535243949
+              ],
+              "planar_fraction_p05_p50_p95": [
+                0.008240925236073811,
+                0.33998790078644886,
+                0.5082738982329146
+              ],
+              "full_rank_count": 70
+            }
+          },
+          "model": {
+            "policy": "K12-MS-guard",
+            "base_valid": 24149,
+            "fine_valid": 34562,
+            "selected_map_model": {
+              "k12_valid": 24149,
+              "k6_valid": 34562,
+              "k6_only": 19122,
+              "valid": 43271,
+              "points": 87371
+            }
+          }
+        }
+      },
+      "paired": {
+        "full__balanced-26": {
+          "common_accepted": 0,
+          "only_a": 0,
+          "only_b": 1,
+          "common_position_difference_rms_m": null,
+          "common_rotation_difference_rms_deg": null
+        },
+        "full__normal-priority-26": {
+          "common_accepted": 0,
+          "only_a": 0,
+          "only_b": 30,
+          "common_position_difference_rms_m": null,
+          "common_rotation_difference_rms_deg": null
+        },
+        "balanced-26__normal-priority-26": {
+          "common_accepted": 1,
+          "only_a": 0,
+          "only_b": 29,
+          "common_position_difference_rms_m": 0.01951830282831995,
+          "common_rotation_difference_rms_deg": 0.23174641214317554
+        }
+      },
+      "trajectory_or_truth_accuracy": false,
+      "formal_accuracy": false,
+      "hf_factor_admission": false,
+      "promotion": false
+    },
+    "D04": {
+      "stage": "Map-4-A3-R1-S",
+      "dataset": "D04",
+      "same_exact_roster_and_seed": true,
+      "cases": {
+        "full": {
+          "attempted": 677,
+          "accepted": 51,
+          "accepted_fraction_of_attempts": 0.07533234859675036,
+          "disposition": {
+            "before_seed": 3,
+            "accepted": 51,
+            "seed_disagreement": 52,
+            "unqualified_source": 3,
+            "support": 316,
+            "rank": 257,
+            "rank_final": 1
+          },
+          "longest_between_accepted_s": 1.205857754,
+          "postseed_outage_edge_inclusive_max_s": 629.000039101,
+          "accepted_fraction_of_postseed_bins": 0.075,
+          "seed_geometry_diagnostic": {
+            "K12": {
+              "near_fraction_p05_p50_p95": [
+                0.0,
+                0.09246088193456614,
+                0.9857153034915537
+              ],
+              "planar_fraction_p05_p50_p95": [
+                0.0,
+                0.052619159981123174,
+                0.41733384467194223
+              ],
+              "full_rank_count": 430
+            },
+            "MS12-6": {
+              "near_fraction_p05_p50_p95": [
+                0.0,
+                0.09246088193456614,
+                0.9857153034915537
+              ],
+              "planar_fraction_p05_p50_p95": [
+                0.0,
+                0.06220561961994478,
+                0.524012944911689
+              ],
+              "full_rank_count": 459
+            }
+          },
+          "model": {
+            "policy": "K12-MS-guard",
+            "base_valid": 542413,
+            "fine_valid": 736121,
+            "selected_map_model": {
+              "k12_valid": 542413,
+              "k6_valid": 736121,
+              "k6_only": 276269,
+              "valid": 818682,
+              "points": 1981707
+            }
+          }
+        },
+        "balanced-52": {
+          "attempted": 677,
+          "accepted": 51,
+          "accepted_fraction_of_attempts": 0.07533234859675036,
+          "disposition": {
+            "before_seed": 3,
+            "accepted": 51,
+            "seed_disagreement": 52,
+            "unqualified_source": 3,
+            "support": 43,
+            "rank": 531
+          },
+          "longest_between_accepted_s": 1.205857754,
+          "postseed_outage_edge_inclusive_max_s": 629.000039101,
+          "accepted_fraction_of_postseed_bins": 0.075,
+          "seed_geometry_diagnostic": {
+            "K12": {
+              "near_fraction_p05_p50_p95": [
+                0.0,
+                0.08640259439425527,
+                0.9809927150786308
+              ],
+              "planar_fraction_p05_p50_p95": [
+                0.0,
+                0.005966039467645709,
+                0.13833509540351402
+              ],
+              "full_rank_count": 157
+            },
+            "MS12-6": {
+              "near_fraction_p05_p50_p95": [
+                0.0,
+                0.08640259439425527,
+                0.9809927150786308
+              ],
+              "planar_fraction_p05_p50_p95": [
+                0.0,
+                0.05494880546075085,
+                0.5032540423638496
+              ],
+              "full_rank_count": 440
+            }
+          },
+          "model": {
+            "policy": "K12-MS-guard",
+            "base_valid": 69282,
+            "fine_valid": 396443,
+            "selected_map_model": {
+              "k12_valid": 69282,
+              "k6_valid": 396443,
+              "k6_only": 348767,
+              "valid": 418049,
+              "points": 1030947
+            }
+          }
+        },
+        "normal-priority-52": {
+          "attempted": 677,
+          "accepted": 51,
+          "accepted_fraction_of_attempts": 0.07533234859675036,
+          "disposition": {
+            "before_seed": 3,
+            "accepted": 51,
+            "split_reject": 1,
+            "seed_disagreement": 51,
+            "unqualified_source": 3,
+            "support": 89,
+            "rank": 484,
+            "rank_final": 1
+          },
+          "longest_between_accepted_s": 1.205857754,
+          "postseed_outage_edge_inclusive_max_s": 629.000039101,
+          "accepted_fraction_of_postseed_bins": 0.075,
+          "seed_geometry_diagnostic": {
+            "K12": {
+              "near_fraction_p05_p50_p95": [
+                0.0,
+                0.08529188779378317,
+                0.9804069586582517
+              ],
+              "planar_fraction_p05_p50_p95": [
+                0.0,
+                0.008942661756970016,
+                0.1776809741931182
+              ],
+              "full_rank_count": 203
+            },
+            "MS12-6": {
+              "near_fraction_p05_p50_p95": [
+                0.0,
+                0.08529188779378317,
+                0.9804069586582517
+              ],
+              "planar_fraction_p05_p50_p95": [
+                0.0,
+                0.05635999108932947,
+                0.5403473493837466
+              ],
+              "full_rank_count": 444
+            }
+          },
+          "model": {
+            "policy": "K12-MS-guard",
+            "base_valid": 101997,
+            "fine_valid": 432695,
+            "selected_map_model": {
+              "k12_valid": 101997,
+              "k6_valid": 432695,
+              "k6_only": 355408,
+              "valid": 457405,
+              "points": 1030947
+            }
+          }
+        }
+      },
+      "paired": {
+        "full__balanced-52": {
+          "common_accepted": 51,
+          "only_a": 0,
+          "only_b": 0,
+          "common_position_difference_rms_m": 0.019157130426447698,
+          "common_rotation_difference_rms_deg": 0.06571545068886678
+        },
+        "full__normal-priority-52": {
+          "common_accepted": 51,
+          "only_a": 0,
+          "only_b": 0,
+          "common_position_difference_rms_m": 0.018913905484544535,
+          "common_rotation_difference_rms_deg": 0.06551881734865928
+        },
+        "balanced-52__normal-priority-52": {
+          "common_accepted": 51,
+          "only_a": 0,
+          "only_b": 0,
+          "common_position_difference_rms_m": 0.011766855151386578,
+          "common_rotation_difference_rms_deg": 0.040605982519923284
+        }
+      },
+      "trajectory_or_truth_accuracy": false,
+      "formal_accuracy": false,
+      "hf_factor_admission": false,
+      "promotion": false
+    }
+  },
+  "H0_actual": {
+    "D03": {
+      "stage": "Map-4-H0",
+      "dataset": "D03",
+      "raw_imu_callback_exact": true,
+      "lio_pose_callback_exact": true,
+      "bag_CDR_exact": true,
+      "actual_graph_factors": {
+        "LioAbsolute": 1987,
+        "GNSS_fixed": 0,
+        "MapAbsolute": 0
+      },
+      "graph_association_max_s": {
+        "LioAbsolute": 0.010635138
+      },
+      "lio_pending": 0,
+      "all_absolute_sources_off": true,
+      "hf_samples": 2091,
+      "hf_span_s": 104.48490643501282,
+      "hf_max_output_gap_s": 0.05043292045593262,
+      "hf_max_position_step_m": 0.5514775705124043,
+      "original_imu_gap_max_s": 0.006545075,
+      "core_sha256": "93f11fa49068babf2bcea79ecdccee35455ffd164abb887faea6892cc21e227d",
+      "source_plan": {
+        "dataset": "D03",
+        "source_native_artifact_exact": true,
+        "raw_imu_count": 21111,
+        "raw_imu_first_ns": 1787732217468262771,
+        "raw_imu_last_ns": 1787732323002843219,
+        "raw_gap_max_ns": 6545075,
+        "raw_gaps_over_100ms": [],
+        "native_pose_dispositions": {
+          "selected": 1991,
+          "ambiguous_native_stamp": 28,
+          "insufficient_real_terminal_IMU": 2
+        },
+        "native_pose_count": 2021,
+        "selected_lio_count": 1991,
+        "delivery_policy": "native recorded receive mapped to original bag schedule; original state epoch unchanged; no synthetic tail",
+        "raw_imu_units_hypothesis": "acceleration g, exact constant 9.806 from frozen HF gravityMagnitude; not calibrated",
+        "imu_axes_hypothesis": "native S3 uses raw IMU vector without rotation; rename only to imu; nominal physical frame not certified",
+        "raw_pose_normalization_bound": 0.002,
+        "gnss": false,
+        "map": false,
+        "seed": false,
+        "reference": false,
+        "promotion": false
+      },
+      "no_reference_or_map_used": true,
+      "imu_scale_and_startup_not_certified": true,
+      "physical_frame_not_certified": true,
+      "formal_accuracy": false,
+      "promotion": false
+    },
+    "D04": {
+      "stage": "Map-4-H0",
+      "dataset": "D04",
+      "raw_imu_callback_exact": true,
+      "lio_pose_callback_exact": true,
+      "bag_CDR_exact": true,
+      "actual_graph_factors": {
+        "LioAbsolute": 5181,
+        "GNSS_fixed": 0,
+        "MapAbsolute": 0
+      },
+      "graph_association_max_s": {
+        "LioAbsolute": 0.012191296
+      },
+      "lio_pending": 0,
+      "all_absolute_sources_off": true,
+      "hf_samples": 13543,
+      "hf_span_s": 682.1066794395447,
+      "hf_max_output_gap_s": 0.9358105659484863,
+      "hf_max_position_step_m": 2.1983048294873178,
+      "original_imu_gap_max_s": 0.889895729,
+      "core_sha256": "93f11fa49068babf2bcea79ecdccee35455ffd164abb887faea6892cc21e227d",
+      "source_plan": {
+        "dataset": "D04",
+        "source_native_artifact_exact": true,
+        "raw_imu_count": 136422,
+        "raw_imu_first_ns": 1694532825003727366,
+        "raw_imu_last_ns": 1694533508662356513,
+        "raw_gap_max_ns": 889895729,
+        "raw_gaps_over_100ms": [
+          [
+            1694532933607318290,
+            1694532934257442191
+          ],
+          [
+            1694533205392290597,
+            1694533206282186326
+          ]
+        ],
+        "native_pose_dispositions": {
+          "selected": 5182,
+          "ambiguous_native_stamp": 6,
+          "insufficient_real_terminal_IMU": 1
+        },
+        "native_pose_count": 5189,
+        "selected_lio_count": 5182,
+        "delivery_policy": "native recorded receive mapped to original bag schedule; original state epoch unchanged; no synthetic tail",
+        "raw_imu_units_hypothesis": "acceleration g, exact constant 9.806 from frozen HF gravityMagnitude; not calibrated",
+        "imu_axes_hypothesis": "native S3 uses raw IMU vector without rotation; rename only to imu; nominal physical frame not certified",
+        "raw_pose_normalization_bound": 0.002,
+        "gnss": false,
+        "map": false,
+        "seed": false,
+        "reference": false,
+        "promotion": false
+      },
+      "no_reference_or_map_used": true,
+      "imu_scale_and_startup_not_certified": true,
+      "physical_frame_not_certified": true,
+      "formal_accuracy": false,
+      "promotion": false
+    }
+  },
+  "H1_local_real_archive": {
+    "D03": {
+      "stage": "Map-4-H1",
+      "dataset": "D03",
+      "actual_factor_receipt_exact": true,
+      "optimized_states": 1031,
+      "optimized_trajectory_samples": 1031,
+      "finite_bias_and_nonnegative_covariance_diagonals": true,
+      "accelerometer_bias_norm": {
+        "n": 1031,
+        "p50": 0.10883964118162297,
+        "p95": 0.3487102636107844,
+        "max": 0.4033617350868157
+      },
+      "gyro_bias_norm": {
+        "n": 1031,
+        "p50": 0.008505705197840809,
+        "p95": 0.012538991966972588,
+        "max": 0.04649742523102546
+      },
+      "pose_covariance_diagonal_max": 0.020704441188666385,
+      "normal_interval_step_m": {
+        "n": 2090,
+        "p50": 0.027863121788366363,
+        "p95": 0.09546251600226799,
+        "max": 0.5514775705124043
+      },
+      "normal_excluding_gap_recovery_step_m": {
+        "n": 2090,
+        "p50": 0.027863121788366363,
+        "p95": 0.09546251600226799,
+        "max": 0.5514775705124043
+      },
+      "hf_interval_s": {
+        "n": 2090,
+        "p50": 0.04999208450317383,
+        "p95": 0.050161969661712644,
+        "max": 0.05043292045593262
+      },
+      "gap_windows": [],
+      "largest_steps": [
+        {
+          "source_offset_s": 33.2949435710907,
+          "dt_s": 0.04998302459716797,
+          "step_m": 0.5514775705124043,
+          "near_natural_gap": false
+        },
+        {
+          "source_offset_s": 103.18513655662537,
+          "dt_s": 0.04999256134033203,
+          "step_m": 0.47190265009072313,
+          "near_natural_gap": false
+        },
+        {
+          "source_offset_s": 104.18482065200806,
+          "dt_s": 0.05001688003540039,
+          "step_m": 0.438112280250044,
+          "near_natural_gap": false
+        },
+        {
+          "source_offset_s": 74.73965406417847,
+          "dt_s": 0.04993319511413574,
+          "step_m": 0.32052794672238516,
+          "near_natural_gap": false
+        },
+        {
+          "source_offset_s": 73.73979163169861,
+          "dt_s": 0.0500948429107666,
+          "step_m": 0.3109448635075904,
+          "near_natural_gap": false
+        },
+        {
+          "source_offset_s": 52.59173655509949,
+          "dt_s": 0.05016350746154785,
+          "step_m": 0.2747586356054545,
+          "near_natural_gap": false
+        },
+        {
+          "source_offset_s": 32.295177698135376,
+          "dt_s": 0.049950361251831055,
+          "step_m": 0.2686148856342947,
+          "near_natural_gap": false
+        },
+        {
+          "source_offset_s": 13.948009014129639,
+          "dt_s": 0.04999518394470215,
+          "step_m": 0.23092214622764637,
+          "near_natural_gap": false
+        },
+        {
+          "source_offset_s": 103.78482246398926,
+          "dt_s": 0.050217628479003906,
+          "step_m": 0.2077632064641017,
+          "near_natural_gap": false
+        },
+        {
+          "source_offset_s": 91.93689203262329,
+          "dt_s": 0.05008125305175781,
+          "step_m": 0.2064223776626122,
+          "near_natural_gap": false
+        }
+      ],
+      "raw_acceleration_norm_quantiles": [
+        0.09298083243885732,
+        0.704090303841115,
+        1.170736465407844,
+        3.5291697348694377,
+        6.925321953270084
+      ],
+      "raw_first_1s_norm_quantiles": [
+        0.24610635781593823,
+        0.9990659618924752,
+        5.018433504496369
+      ],
+      "raw_acceleration_g_hypothesis_only": true,
+      "physical_calibration_certified": false,
+      "formal_accuracy": false,
+      "promotion": false,
+      "gnss_map_off": true
+    },
+    "D04": {
+      "stage": "Map-4-H1",
+      "dataset": "D04",
+      "actual_factor_receipt_exact": true,
+      "optimized_states": 5183,
+      "optimized_trajectory_samples": 5183,
+      "finite_bias_and_nonnegative_covariance_diagonals": true,
+      "accelerometer_bias_norm": {
+        "n": 5183,
+        "p50": 0.10900145129864076,
+        "p95": 0.14493505862961598,
+        "max": 0.15350452472524045
+      },
+      "gyro_bias_norm": {
+        "n": 5183,
+        "p50": 0.016853183053146162,
+        "p95": 0.018656254488006705,
+        "max": 0.018951805796506356
+      },
+      "pose_covariance_diagonal_max": 64.33844689307327,
+      "normal_interval_step_m": {
+        "n": 13540,
+        "p50": 0.08219139287487406,
+        "p95": 0.09114010670977081,
+        "max": 1.4308120630973438
+      },
+      "normal_excluding_gap_recovery_step_m": {
+        "n": 13341,
+        "p50": 0.08217303383590523,
+        "p95": 0.09060113174836448,
+        "max": 0.9973484500436369
+      },
+      "hf_interval_s": {
+        "n": 13542,
+        "p50": 0.05002784729003906,
+        "p95": 0.052543139457702635,
+        "max": 0.9358105659484863
+      },
+      "gap_windows": [
+        {
+          "raw_gap_s": 0.650123901,
+          "source_start_ns": 1694532933607318290,
+          "source_end_ns": 1694532934257442191,
+          "overlapping_hf_intervals": 2,
+          "max_output_gap_s": 0.6501238346099854,
+          "crossing_step_m_max": 2.1983048294873178,
+          "postgap_5s_step_m": {
+            "n": 99,
+            "p50": 0.23502552800561705,
+            "p95": 0.5961505138654956,
+            "max": 1.4308120630973438
+          },
+          "first_factor_after_gap_s": 0.039871931076049805,
+          "first_optimized_state_after_gap_s": 0.11590170860290527,
+          "resumed_output_after_gap_s": 0.0
+        },
+        {
+          "raw_gap_s": 0.889895729,
+          "source_start_ns": 1694533205392290597,
+          "source_end_ns": 1694533206282186326,
+          "overlapping_hf_intervals": 1,
+          "max_output_gap_s": 0.9358105659484863,
+          "crossing_step_m_max": 0.06642629937854556,
+          "postgap_5s_step_m": {
+            "n": 99,
+            "p50": 0.02469533231663734,
+            "p95": 0.0901184080773438,
+            "max": 0.0935674911714388
+          },
+          "first_factor_after_gap_s": 0.014293193817138672,
+          "first_optimized_state_after_gap_s": 0.08419561386108398,
+          "resumed_output_after_gap_s": 0.0
+        }
+      ],
+      "largest_steps": [
+        {
+          "source_offset_s": 107.09758043289185,
+          "dt_s": 0.6501238346099854,
+          "step_m": 2.1983048294873178,
+          "near_natural_gap": true
+        },
+        {
+          "source_offset_s": 112.26335644721985,
+          "dt_s": 0.05114316940307617,
+          "step_m": 1.4308120630973438,
+          "near_natural_gap": true
+        },
+        {
+          "source_offset_s": 114.06804466247559,
+          "dt_s": 0.04992270469665527,
+          "step_m": 0.9973484500436369,
+          "near_natural_gap": false
+        },
+        {
+          "source_offset_s": 112.16353631019592,
+          "dt_s": 0.049971818923950195,
+          "step_m": 0.8952124846182749,
+          "near_natural_gap": true
+        },
+        {
+          "source_offset_s": 111.86326789855957,
+          "dt_s": 0.050251007080078125,
+          "step_m": 0.887992754067931,
+          "near_natural_gap": true
+        },
+        {
+          "source_offset_s": 108.74833750724792,
+          "dt_s": 0.049497365951538086,
+          "step_m": 0.8381591968506121,
+          "near_natural_gap": true
+        },
+        {
+          "source_offset_s": 111.96431612968445,
+          "dt_s": 0.049417972564697266,
+          "step_m": 0.833831440573504,
+          "near_natural_gap": true
+        },
+        {
+          "source_offset_s": 113.2183985710144,
+          "dt_s": 0.04955697059631348,
+          "step_m": 0.8330991601362184,
+          "near_natural_gap": false
+        },
+        {
+          "source_offset_s": 113.36773204803467,
+          "dt_s": 0.05060577392578125,
+          "step_m": 0.7768485415123862,
+          "near_natural_gap": false
+        },
+        {
+          "source_offset_s": 112.76350712776184,
+          "dt_s": 0.05092430114746094,
+          "step_m": 0.7749381908375155,
+          "near_natural_gap": false
+        }
+      ],
+      "raw_acceleration_norm_quantiles": [
+        0.07990287345539375,
+        0.7252483413382782,
+        1.0219926608629581,
+        1.4030200541077247,
+        6.465689551451983
+      ],
+      "raw_first_1s_norm_quantiles": [
+        0.9324364929974143,
+        0.9919887105517875,
+        1.0730995111007202
+      ],
+      "raw_acceleration_g_hypothesis_only": true,
+      "physical_calibration_certified": false,
+      "formal_accuracy": false,
+      "promotion": false,
+      "gnss_map_off": true
+    }
+  },
+  "local_map_diagnostics": {
+    "D03_normal_oracle": {
+      "stage": "Map-4-A4-oracle",
+      "dataset": "D03",
+      "map_case": "normal-priority-26",
+      "attempted": 100,
+      "reference_qualified": 99,
+      "groups": {
+        "all": {
+          "n": 99,
+          "fixed_near": [
+            0.03128302867538769,
+            0.8571428571428571,
+            0.9863339371857762
+          ],
+          "oracle_near": [
+            0.843501907622372,
+            0.9757785467128027,
+            1.0
+          ],
+          "fixed_planar": [
+            0.008078489127609808,
+            0.3466424682395644,
+            0.5083510751543538
+          ],
+          "oracle_planar": [
+            0.3618410231687605,
+            0.4757412398921833,
+            0.5515650591446768
+          ],
+          "seed_offset_m": [
+            0.029801973255627355,
+            0.5424982543313981,
+            3.768055617473292
+          ],
+          "seed_offset_deg": [
+            1.4022862287988536,
+            5.102793779300149,
+            20.142537000972627
+          ],
+          "oracle_dispositions": {
+            "accepted": 62,
+            "rank": 23,
+            "split_reject": 11,
+            "support": 3
+          },
+          "fixed_accepted_to_nominal_ref_m": [
+            0.009827511776394304,
+            0.023496974802059686,
+            0.0513111075917228
+          ]
+        },
+        "first_60s": {
+          "n": 60,
+          "fixed_near": [
+            0.7412142215376717,
+            0.9543459058041821,
+            1.0
+          ],
+          "oracle_near": [
+            0.8692341646435665,
+            0.9759036144578314,
+            1.0
+          ],
+          "fixed_planar": [
+            0.21498889711324942,
+            0.4180778772516449,
+            0.512359325258655
+          ],
+          "oracle_planar": [
+            0.3498839738941262,
+            0.4760048261654043,
+            0.5865010351966874
+          ],
+          "seed_offset_m": [
+            0.027206774707662394,
+            0.06190311361569795,
+            0.7095977549111723
+          ],
+          "seed_offset_deg": [
+            1.2620751971645474,
+            2.564915838669722,
+            7.000098421841108
+          ],
+          "oracle_dispositions": {
+            "accepted": 40,
+            "rank": 12,
+            "split_reject": 7,
+            "support": 1
+          },
+          "fixed_accepted_to_nominal_ref_m": [
+            0.009827511776394304,
+            0.023496974802059686,
+            0.0513111075917228
+          ]
+        },
+        "after_60s": {
+          "n": 39,
+          "fixed_near": [
+            0.0,
+            0.33882783882783885,
+            0.8946265318031512
+          ],
+          "oracle_near": [
+            0.7584534731323722,
+            0.975,
+            1.0
+          ],
+          "fixed_planar": [
+            0.0,
+            0.17032967032967034,
+            0.37897023809523805
+          ],
+          "oracle_planar": [
+            0.37878357864167383,
+            0.4679611650485437,
+            0.5377430555555556
+          ],
+          "seed_offset_m": [
+            0.5454469602229504,
+            2.855888492292544,
+            3.9411129631236252
+          ],
+          "seed_offset_deg": [
+            1.7297350553218145,
+            17.564193764792396,
+            20.77198289387315
+          ],
+          "oracle_dispositions": {
+            "rank": 11,
+            "accepted": 22,
+            "split_reject": 4,
+            "support": 2
+          },
+          "fixed_accepted_to_nominal_ref_m": null
+        },
+        "fixed_reject": {
+          "n": 69,
+          "fixed_near": [
+            0.004123711340206189,
+            0.7428571428571429,
+            0.9833470869780491
+          ],
+          "oracle_near": [
+            0.78785151856018,
+            0.9743589743589743,
+            1.0
+          ],
+          "fixed_planar": [
+            0.0020618556701030946,
+            0.2261682242990654,
+            0.4444143534190926
+          ],
+          "oracle_planar": [
+            0.3458158085569253,
+            0.4726890756302521,
+            0.5951552795031055
+          ],
+          "seed_offset_m": [
+            0.03199457600727311,
+            0.7082067324960837,
+            3.870157140752506
+          ],
+          "seed_offset_deg": [
+            1.5075648945875386,
+            6.39587355317973,
+            20.264928716902926
+          ],
+          "oracle_dispositions": {
+            "rank": 23,
+            "accepted": 35,
+            "split_reject": 8,
+            "support": 3
+          },
+          "fixed_accepted_to_nominal_ref_m": null
+        }
+      },
+      "reference_only_in_offline_evaluator": true,
+      "no_extrapolation": true,
+      "bracket_limit_ns": 150000000,
+      "reference_frame_and_extrinsic_nominal_only": true,
+      "no_runtime_seed_export": true,
+      "hf_factor_admission": false,
+      "formal_accuracy": false,
+      "promotion": false
+    },
+    "D03_normal_causal": {
+      "stage": "Map-4-A5-causal-shadow",
+      "dataset": "D03",
+      "map_case": "normal-priority-26",
+      "attempted": 100,
+      "accepted": 36,
+      "fixed_accepted": 30,
+      "common_accepted": 30,
+      "newly_accepted": 6,
+      "lost_fixed_accepted": 0,
+      "paired_delta_m": [
+        0.0013174417840602214,
+        0.0189431016781595,
+        0.04118411674671316
+      ],
+      "paired_delta_deg": [
+        0.016572988345895844,
+        0.3513736628447561,
+        0.9556660760762089
+      ],
+      "dispositions": {
+        "before_seed": 4,
+        "accepted": 36,
+        "rank": 43,
+        "support": 14,
+        "seed_disagreement": 6,
+        "split_reject": 1,
+        "unqualified_source": 1
+      },
+      "postseed_outage_edge_inclusive_max_s": 53.948302508,
+      "fixed_outage_s": 53.948302508,
+      "fixed_diagnostic_processing_delay_ms": 250,
+      "no_per_frame_reference_access": true,
+      "source_geometry_not_certified": true,
+      "shadow_only": true,
+      "online_latency_not_measured": true,
+      "no_hf_factor_admission": true,
+      "formal_accuracy": false,
+      "promotion": false
+    }
+  },
+  "map_factor_admission": false,
+  "formal_accuracy": false,
+  "promotion": false
+}

@@ -1,0 +1,120 @@
+name: V2 Unified Map-4-A4 / A5 / H1 · coverage, causal shadow and gap health
+'on':
+  push:
+    branches: [feature/v2-unified-fusion-baseline]
+    paths: [.github/workflows/v2-unified-map-4-d.yml]
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  actions: read
+env:
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+jobs:
+  oracle:
+    name: Map-4-A4 · ${{ matrix.ds }} · ${{ matrix.case }} · isolated reference coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - {ds: D03, case: full}
+        - {ds: D03, case: normal-priority-26}
+        - {ds: D04, case: full}
+    steps:
+    - uses: actions/checkout@v4
+      with: {persist-credentials: false}
+    - name: Install numerical dependencies
+      run: sudo apt-get -qq -o Acquire::Retries=2 update && sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy python3-yaml
+    - uses: actions/download-artifact@v4
+      with: {name: 'map4-A2-R1-${{ matrix.ds }}-recovered', path: '${{ runner.temp }}/native', run-id: 52669047625, github-token: '${{ github.token }}'}
+    - uses: actions/download-artifact@v4
+      with: {name: 'map4-A3-R1-${{ matrix.ds }}-${{ matrix.case }}', path: '${{ runner.temp }}/old', run-id: 52669047625, github-token: '${{ github.token }}'}
+    - uses: actions/download-artifact@v4
+      if: matrix.case == 'full'
+      with: {name: 'pm-e05-global-consumer-${{ matrix.ds }}', path: '${{ runner.temp }}/map', run-id: 52186048676, github-token: '${{ github.token }}'}
+    - uses: actions/download-artifact@v4
+      if: matrix.case != 'full'
+      with: {name: 'map4-A1-${{ matrix.ds }}-intake', path: '${{ runner.temp }}/map', run-id: 52640942299, github-token: '${{ github.token }}'}
+    - uses: actions/download-artifact@v4
+      with: {name: 'pm-e06-b2-e5-a-evaluator-${{ matrix.ds }}', path: '${{ runner.temp }}/eval', run-id: 52554151733, github-token: '${{ github.token }}'}
+    - name: Verify exact archives and compare fixed-seed versus nominal-reference overlap
+      env: {GH_TOKEN: '${{ github.token }}', DS: '${{ matrix.ds }}', CASE: '${{ matrix.case }}'}
+      run: |
+        set -euo pipefail
+        u=v2/unified_fusion/map4d
+        root="$RUNNER_TEMP"; out="$root/evidence"; mkdir -p "$out"
+        if [ "$CASE" = full ]; then mapname="pm-e05-global-consumer-$DS"; m="$root/map/map.pcd"; else mapname="map4-A1-$DS-intake"; m="$root/map/$CASE.pcd"; fi
+        /usr/bin/python3 "$u/audit.py" verify "$out" "map4-A2-R1-$DS-recovered=$root/native" "map4-A3-R1-$DS-$CASE=$root/old" "$mapname=$root/map" "pm-e06-b2-e5-a-evaluator-$DS=$root/eval"
+        /usr/bin/python3 -u "$u/map_diagnostic.py" oracle "$DS" "$CASE" "$root/native" "$root/old" "$m" "$root/eval" "$out"
+        (cd "$out" && sha256sum report.json rows.jsonl verified-inputs.json > SHA256SUMS)
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with: {name: 'map4-A4-${{ matrix.ds }}-${{ matrix.case }}', path: '${{ runner.temp }}/evidence', if-no-files-found: error, retention-days: 90, compression-level: 3}
+  causal:
+    name: Map-4-A5 · ${{ matrix.ds }} · ${{ matrix.case }} · prior accepted pose only
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - {ds: D03, case: normal-priority-26}
+        - {ds: D04, case: full}
+        - {ds: D04, case: normal-priority-52}
+    steps:
+    - uses: actions/checkout@v4
+      with: {persist-credentials: false}
+    - name: Install numeric dependencies
+      run: sudo apt-get -qq -o Acquire::Retries=2 update && sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy python3-yaml
+    - uses: actions/download-artifact@v4
+      with: {name: 'map4-A2-R1-${{ matrix.ds }}-recovered', path: '${{ runner.temp }}/native', run-id: 52669047625, github-token: '${{ github.token }}'}
+    - uses: actions/download-artifact@v4
+      with: {name: 'map4-A3-R1-${{ matrix.ds }}-${{ matrix.case }}', path: '${{ runner.temp }}/old', run-id: 52669047625, github-token: '${{ github.token }}'}
+    - uses: actions/download-artifact@v4
+      if: matrix.case == 'full'
+      with: {name: 'pm-e05-global-consumer-${{ matrix.ds }}', path: '${{ runner.temp }}/map', run-id: 52186048676, github-token: '${{ github.token }}'}
+    - uses: actions/download-artifact@v4
+      if: matrix.case != 'full'
+      with: {name: 'map4-A1-${{ matrix.ds }}-intake', path: '${{ runner.temp }}/map', run-id: 52640942299, github-token: '${{ github.token }}'}
+    - name: Verify exact artifacts; causal shadow with frozen matcher thresholds
+      env: {GH_TOKEN: '${{ github.token }}', DS: '${{ matrix.ds }}', CASE: '${{ matrix.case }}'}
+      run: |
+        set -euo pipefail
+        root="$RUNNER_TEMP"; out="$root/evidence"; u=v2/unified_fusion/map4d; mkdir -p "$out"
+        if [ "$CASE" = full ]; then mapname="pm-e05-global-consumer-$DS"; m="$root/map/map.pcd"; else mapname="map4-A1-$DS-intake"; m="$root/map/$CASE.pcd"; fi
+        /usr/bin/python3 "$u/audit.py" verify "$out" "map4-A2-R1-$DS-recovered=$root/native" "map4-A3-R1-$DS-$CASE=$root/old" "$mapname=$root/map"
+        test ! -e "$root/eval"
+        /usr/bin/python3 -u "$u/map_diagnostic.py" causal "$DS" "$CASE" "$root/native" "$root/old" "$m" "$out"
+        (cd "$out" && sha256sum report.json rows.jsonl verified-inputs.json > SHA256SUMS)
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with: {name: 'map4-A5-${{ matrix.ds }}-${{ matrix.case }}', path: '${{ runner.temp }}/evidence', if-no-files-found: error, retention-days: 90, compression-level: 3}
+  hf_health:
+    name: Map-4-H1 · ${{ matrix.ds }} · independent H0 graph and gap audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix: {ds: [D03, D04]}
+    steps:
+    - uses: actions/checkout@v4
+      with: {persist-credentials: false}
+    - name: Install numeric dependencies
+      run: sudo apt-get -qq -o Acquire::Retries=2 update && sudo apt-get -y -qq --no-install-recommends install python3-numpy
+    - uses: actions/download-artifact@v4
+      with: {name: 'map4-H0-${{ matrix.ds }}-evidence', path: '${{ runner.temp }}/h0', run-id: 52669047625, github-token: '${{ github.token }}'}
+    - uses: actions/download-artifact@v4
+      with: {name: 'map4-A2-R1-${{ matrix.ds }}-recovered', path: '${{ runner.temp }}/native', run-id: 52669047625, github-token: '${{ github.token }}'}
+    - name: Verify original H0 receipts and independent discontinuity characterization
+      env: {GH_TOKEN: '${{ github.token }}', DS: '${{ matrix.ds }}'}
+      run: |
+        set -euo pipefail
+        root="$RUNNER_TEMP"; out="$root/evidence"; u=v2/unified_fusion/map4d; mkdir -p "$out"
+        /usr/bin/python3 "$u/audit.py" verify "$out" "map4-H0-$DS-evidence=$root/h0" "map4-A2-R1-$DS-recovered=$root/native"
+        /usr/bin/python3 -u "$u/audit.py" h0 "$DS" "$root/h0" "$root/native" "$out"
+        (cd "$out" && sha256sum report.json verified-inputs.json > SHA256SUMS)
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with: {name: 'map4-H1-${{ matrix.ds }}', path: '${{ runner.temp }}/evidence', if-no-files-found: error, retention-days: 90, compression-level: 3}
