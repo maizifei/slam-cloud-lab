@@ -1,0 +1,52 @@
+name: DS-0 DS-1 dataset registry gates
+on:
+  push:
+    branches: [feature/dataset-infrastructure]
+    paths:
+      - 'datasets/catalog/**'
+      - 'datasets/schemas/**'
+      - 'datasets/cli.py'
+      - 'datasets/tests/**'
+      - 'datasets/CATALOG.md'
+      - '.github/workflows/dataset-infrastructure-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  catalog:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m datasets.cli validate --check-doc
+      - run: python3 -m unittest discover -s datasets/tests -v
+      - name: JSON schema gate
+        run: |
+          python3 -c 'import jsonschema' || python3 -m pip install --user --break-system-packages jsonschema==4.26.0
+          python3 -c 'import json,jsonschema; from pathlib import Path; jsonschema.validate(json.loads(Path("datasets/catalog/registry.json").read_text()), json.loads(Path("datasets/schemas/registry.schema.json").read_text()))'
+      - name: Frozen execution inputs unchanged
+        run: |
+          git fetch --no-tags --depth=1 origin 2d4100b3383decf802b994a4c5e7d66e152797d5
+          git diff --exit-code 2d4100b3383decf802b994a4c5e7d66e152797d5 HEAD -- datasets/registry.json v2 adapter config scripts i2nav datasets/evidence datasets/baselines datasets/run-request.json
+  provenance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        commit:
+          - '2d4100b3383decf802b994a4c5e7d66e152797d5'
+          - 'e2d34052d1635bdd85e3ab56ee057765920c01b7'
+          - '952f537ce5113e52831050d87b30f15d50e5c0fe'
+          - '936ce89f61aa988365dff702baa3c3addc01101d'
+          - 'e0506061cd16c022e5329989b6aeffadacecb4b9'
+          - 'beba1170c8b041e692ae4cfb165eb4b86faea0ab'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify immutable Git paths and blob hashes (no dataset download)
+        env:
+          EVIDENCE_COMMIT: ${{ matrix.commit }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$EVIDENCE_COMMIT"
+          python3 -m datasets.cli verify-provenance --commit "$EVIDENCE_COMMIT"

@@ -1,0 +1,25 @@
+# Dataset Infrastructure rollout — DS-0 / DS-1
+
+Base: 2d4100b3383decf802b994a4c5e7d66e152797d5 (main). Independent development branch feature/dataset-infrastructure. No estimator, historical catalog, request, bundle key or benchmark baseline changes.
+
+## DS-0 audit
+- Branch audit: 29 heads enumerated; 9 primary branches recursively inventoried (including evidence/v2); selected sources read.
+- Core five: 72 sequence identities (4 RTK, 17 MSN, 10 i2Nav, 27 FPV2, 14 MAG4D). Maps/GLoc discovery adds 11 JEPLO/Koide/TIERS entries; combined 83. This is an audited inventory, not a count of verified full downloads.
+- C3-B4-D: 17/17 reproduced metrics and coverage; 15/17 strict association. Keep Building00/Street02 diagnostic exceptions. Six existing v2 bundle recipes separate from 17 historical results.
+- FPV2: 27 source metadata, eight LIO diagnostic, one recorded-LIO fusion candidate; no generic admission. MAG4D: 14 inventory, three LIO diagnostic, two branch-local fusion executions; no generic admission.
+- D03/D04 map and GLoc source locks indexed; TIERS README-only. Further inspection of newest track-specific receipts, D07, remaining data candidates and historical branches is pending.
+
+## DS-1
+Single discovery registry with sequence aliases, explicit evidence status and immutable provenance; generated catalog and query-only CLI. Local validator and parallel CI verify schema invariants, catalog reproducibility and evidence commits. Historical V1/V2 execution registries remain untouched.
+
+## Parallel next steps (after this CI)
+| Work | Scope | Gate |
+|---|---|---|
+| DS-2A | Wrap existing v2/data providers: HF, Kaggle, OneDrive; review scoped Google Drive plugin and Zenodo public provider. | Metadata/cold/fail-closed tests, exact hashes, no secret output |
+| DS-2B | Reuse v2/data normalizers and bundle; add versioned adapters separately, not modify old contract key. | Fixture normalization/physical contract and bundle parity |
+| DS-2C | Complete sequence-specific provenance for C3, latest map/GLoc and MAG4D/FPV2 branches. | No optimistic promotion; document data-vs-benchmark gaps |
+| DS-3 | Implement common prepare/validate/resolve execution routing separately from discovery; use existing immutable recipes. | Deny unqualified routes; functional tests |
+| DS-4 | Parallel source and short replay qualification on available data; then frozen non-regression. | No heavy runs until reviewed requests |
+| DS-5 | Gradual consumer migration, README entry on main after explicit review. | Historical runtime contracts intact |
+
+No main merge in DS-0/DS-1. This phase consumes no raw cloud datasets or OAuth secrets.

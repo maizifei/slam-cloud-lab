@@ -1,0 +1,2109 @@
+{
+  "schema_version": 1,
+  "policy": {
+    "generic_execution": false,
+    "automatic_promotion": false,
+    "reference_evaluator_only": true
+  },
+  "datasets": [
+    {
+      "id": "rtk-slam",
+      "name": "RTK-SLAM",
+      "provider": "huggingface",
+      "source": {
+        "url": "https://huggingface.co/datasets/Willyzw/rtk-slam-dataset",
+        "provider": "huggingface",
+        "secret_names": [],
+        "lock": "v1"
+      },
+      "evidence": [
+        "v1",
+        "v2_data",
+        "c3_inventory",
+        "c3_final"
+      ],
+      "sequences": [
+        {
+          "id": "construction_seq1",
+          "aliases": [],
+          "stage": "historically_replayed",
+          "evidence": [
+            "c3_inventory",
+            "c3_final"
+          ],
+          "tracks": {
+            "lio": {
+              "status": "historical_result",
+              "reference": "sparse_control_points",
+              "evidence": [
+                "c3_final"
+              ],
+              "notes": "Paired frozen control; not a standalone generic recipe or independent accuracy claim."
+            },
+            "lio_gnss_hf": {
+              "status": "frozen_reproduced_strict",
+              "reference": "sparse_control_points",
+              "evidence": [
+                "c3_final",
+                "c3_report"
+              ],
+              "notes": "C3 frozen recipe only; no promotion; dataset-local metrics."
+            }
+          },
+          "bundle_route": "v2_data_legacy",
+          "notes": "Frozen C3 reproduced; strict factor association passed."
+        },
+        {
+          "id": "construction_seq2",
+          "aliases": [],
+          "stage": "historically_replayed",
+          "evidence": [
+            "c3_inventory",
+            "c3_final"
+          ],
+          "tracks": {
+            "lio": {
+              "status": "historical_result",
+              "reference": "sparse_control_points",
+              "evidence": [
+                "c3_final"
+              ],
+              "notes": "Paired frozen control; not a standalone generic recipe or independent accuracy claim."
+            },
+            "lio_gnss_hf": {
+              "status": "frozen_reproduced_strict",
+              "reference": "sparse_control_points",
+              "evidence": [
+                "c3_final",
+                "c3_report"
+              ],
+              "notes": "C3 frozen recipe only; no promotion; dataset-local metrics."
+            },
+            "online_map": {
+              "status": "diagnostic_only",
+              "reference": "sparse_control_points",
+              "evidence": [
+                "map_rtk",
+                "map_protocol"
+              ],
+              "notes": "Independent map session; no generic admission."
+            }
+          },
+          "bundle_route": "v2_data_legacy",
+          "notes": "Frozen C3 reproduced; strict factor association passed."
+        },
+        {
+          "id": "stadtgarten_seq1",
+          "aliases": [],
+          "stage": "historically_replayed",
+          "evidence": [
+            "c3_inventory",
+            "c3_final"
+          ],
+          "tracks": {
+            "lio": {
+              "status": "historical_result",
+              "reference": "sparse_control_points",
+              "evidence": [
+                "c3_final"
+              ],
+              "notes": "Paired frozen control; not a standalone generic recipe or independent accuracy claim."
+            },
+            "lio_gnss_hf": {
+              "status": "frozen_reproduced_strict",
+              "reference": "sparse_control_points",
+              "evidence": [
+                "c3_final",
+                "c3_report"
+              ],
+              "notes": "C3 frozen recipe only; no promotion; dataset-local metrics."
+            }
+          },
+          "bundle_route": "v2_data_legacy",
+          "notes": "Frozen C3 reproduced; strict factor association passed."
+        },
+        {
+          "id": "stadtgarten_seq2",
+          "aliases": [],
+          "stage": "historically_replayed",
+          "evidence": [
+            "c3_inventory",
+            "c3_final"
+          ],
+          "tracks": {
+            "lio": {
+              "status": "historical_result",
+              "reference": "sparse_control_points",
+              "evidence": [
+                "c3_final"
+              ],
+              "notes": "Paired frozen control; not a standalone generic recipe or independent accuracy claim."
+            },
+            "lio_gnss_hf": {
+              "status": "frozen_reproduced_strict",
+              "reference": "sparse_control_points",
+              "evidence": [
+                "c3_final",
+                "c3_report"
+              ],
+              "notes": "C3 frozen recipe only; no promotion; dataset-local metrics."
+            }
+          },
+          "bundle_route": null,
+          "notes": "Frozen C3 reproduced; strict factor association passed."
+        }
+      ],
+      "notes": "Historical frozen benchmark remains unchanged. Existing generic v2 data bundle coverage is narrower than C3."
+    },
+    {
+      "id": "msn-de",
+      "name": "MSN-DE",
+      "provider": "kaggle",
+      "source": {
+        "url": "https://www.kaggle.com/datasets/lizhipro2025/msn-de-campus",
+        "provider": "kaggle",
+        "secret_names": [
+          "KAGGLE_USERNAME",
+          "KAGGLE_KEY"
+        ],
+        "lock": "v1"
+      },
+      "evidence": [
+        "v1",
+        "v2_data",
+        "c3_inventory",
+        "c3_final",
+        "msn_lock"
+      ],
+      "sequences": [
+        {
+          "id": "01_0705_outdoor_open-sky",
+          "aliases": [
+            "open-sky_01"
+          ],
+          "stage": "historically_replayed",
+          "evidence": [
+            "c3_inventory",
+            "c3_final"
+          ],
+          "tracks": {
+            "lio": {
+              "status": "historical_result",
+              "reference": "conditional_position",
+              "evidence": [
+                "c3_final"
+              ],
+              "notes": "Paired frozen control; not a standalone generic recipe or independent accuracy claim."
+            },
+            "lio_gnss_hf": {
+              "status": "frozen_reproduced_strict",
+              "reference": "conditional_position",
+              "evidence": [
+                "c3_final",
+                "c3_report"
+              ],
+              "notes": "C3 frozen recipe only; no promotion; dataset-local metrics."
+            }
+          },
+          "bundle_route": null,
+          "notes": "Frozen C3 reproduced; strict factor association passed."
+        },
+        {
+          "id": "02_0702_outdoor_open-sky",
+          "aliases": [
+            "open-sky_02"
+          ],
+          "stage": "historically_replayed",
+          "evidence": [
+            "c3_inventory",
+            "c3_final"
+          ],
+          "tracks": {
+            "lio": {
+              "status": "historical_result",
+              "reference": "conditional_position",
+              "evidence": [
+                "c3_final"
+              ],
+              "notes": "Paired frozen control; not a standalone generic recipe or independent accuracy claim."
+            },
+            "lio_gnss_hf": {
+              "status": "frozen_reproduced_strict",
+              "reference": "conditional_position",
+              "evidence": [
+                "c3_final",
+                "c3_report"
+              ],
+              "notes": "C3 frozen recipe only; no promotion; dataset-local metrics."
+            }
+          },
+          "bundle_route": null,
+          "notes": "Frozen C3 reproduced; strict factor association passed."
+        },
+        {
+          "id": "campus_01",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "c3_inventory"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "No C3-B4-D row; original inventory only, further admission required."
+        },
+        {
+          "id": "campus_02",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "c3_inventory"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "No C3-B4-D row; original inventory only, further admission required."
+        },
+        {
+          "id": "03_1128_outdoor_campus",
+          "aliases": [
+            "campus_03"
+          ],
+          "stage": "historically_replayed",
+          "evidence": [
+            "c3_inventory",
+            "c3_final"
+          ],
+          "tracks": {
+            "lio": {
+              "status": "historical_result",
+              "reference": "conditional_position",
+              "evidence": [
+                "c3_final"
+              ],
+              "notes": "Paired frozen control; not a standalone generic recipe or independent accuracy claim."
+            },
+            "lio_gnss_hf": {
+              "status": "frozen_reproduced_strict",
+              "reference": "conditional_position",
+              "evidence": [
+                "c3_final",
+                "c3_report"
+              ],
+              "notes": "C3 frozen recipe only; no promotion; dataset-local metrics."
+            }
+          },
+          "bundle_route": null,
+          "notes": "Frozen C3 reproduced; strict factor association passed."
+        },
+        {
+          "id": "campus_04",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "c3_inventory"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "No C3-B4-D row; original inventory only, further admission required."
+        },
+        {
+          "id": "campus_05",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "c3_inventory"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "No C3-B4-D row; original inventory only, further admission required."
+        },
+        {
+          "id": "06_1128_outdoor_campus",
+          "aliases": [
+            "campus_06"
+          ],
+          "stage": "historically_replayed",
+          "evidence": [
+            "c3_inventory",
+            "c3_final"
+          ],
+          "tracks": {
+            "lio": {
+              "status": "historical_result",
+              "reference": "conditional_position",
+              "evidence": [
+                "c3_final"
+              ],
+              "notes": "Paired frozen control; not a standalone generic recipe or independent accuracy claim."
+            },
+            "lio_gnss_hf": {
+              "status": "frozen_reproduced_strict",
+              "reference": "conditional_position",
+              "evidence": [
+                "c3_final",
+                "c3_report"
+              ],
+              "notes": "C3 frozen recipe only; no promotion; dataset-local metrics."
+            }
+          },
+          "bundle_route": "v2_data_legacy",
+          "notes": "Frozen C3 reproduced; strict factor association passed."
+        },
+        {
+          "id": "07_1128_outdoor_campus",
+          "aliases": [
+            "campus_07"
+          ],
+          "stage": "historically_replayed",
+          "evidence": [
+            "c3_inventory",
+            "c3_final"
+          ],
+          "tracks": {
+            "lio": {
+              "status": "historical_result",
+              "reference": "conditional_position",
+              "evidence": [
+                "c3_final"
+              ],
+              "notes": "Paired frozen control; not a standalone generic recipe or independent accuracy claim."
+            },
+            "lio_gnss_hf": {
+              "status": "frozen_reproduced_strict",
+              "reference": "conditional_position",
+              "evidence": [
+                "c3_final",
+                "c3_report"
+              ],
+              "notes": "C3 frozen recipe only; no promotion; dataset-local metrics."
+            }
+          },
+          "bundle_route": "v2_data_legacy",
+          "notes": "Frozen C3 reproduced; strict factor association passed."
+        },
+        {
+          "id": "campus_08",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "c3_inventory"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "No C3-B4-D row; original inventory only, further admission required."
+        },
+        {
+          "id": "campus_09",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "c3_inventory"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "No C3-B4-D row; original inventory only, further admission required."
+        },
+        {
+          "id": "indoor_01",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "c3_inventory"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "No C3-B4-D row; original inventory only, further admission required."
+        },
+        {
+          "id": "indoor_02",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "c3_inventory"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "No C3-B4-D row; original inventory only, further admission required."
+        },
+        {
+          "id": "indoor_03",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "c3_inventory"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "No C3-B4-D row; original inventory only, further admission required."
+        },
+        {
+          "id": "transition_01",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "c3_inventory"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "No C3-B4-D row; original inventory only, further admission required."
+        },
+        {
+          "id": "transition_02",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "c3_inventory"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "No C3-B4-D row; original inventory only, further admission required."
+        },
+        {
+          "id": "transition_03",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "c3_inventory"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "No C3-B4-D row; original inventory only, further admission required."
+        }
+      ],
+      "notes": "Historical frozen benchmark remains unchanged. Existing generic v2 data bundle coverage is narrower than C3."
+    },
+    {
+      "id": "i2nav-robot",
+      "name": "i2Nav-Robot",
+      "provider": "onedrive-rclone",
+      "source": {
+        "url": "https://1drv.ms/f/c/7da41598f6f07e02/EgJ-8PaYFaQggH3CBQAAAAABlmP45s_NHaBuLd3xXk04AA?e=sMNBhd",
+        "provider": "onedrive-rclone",
+        "secret_names": [
+          "ONEDRIVE_RCLONE_CONFIG"
+        ],
+        "lock": "v1"
+      },
+      "evidence": [
+        "v1",
+        "v2_data",
+        "c3_inventory",
+        "c3_final",
+        "i2nav_lock",
+        "i2nav_contract"
+      ],
+      "sequences": [
+        {
+          "id": "building00",
+          "aliases": [],
+          "stage": "historically_replayed",
+          "evidence": [
+            "c3_inventory",
+            "c3_final"
+          ],
+          "tracks": {
+            "lio": {
+              "status": "historical_result",
+              "reference": "dense_local_independence_unverified",
+              "evidence": [
+                "c3_final"
+              ],
+              "notes": "Paired frozen control; not a standalone generic recipe or independent accuracy claim."
+            },
+            "lio_gnss_hf": {
+              "status": "frozen_reproduced_diagnostic",
+              "reference": "dense_local_independence_unverified",
+              "evidence": [
+                "c3_final",
+                "c3_report"
+              ],
+              "notes": "C3 frozen recipe only; no promotion; dataset-local metrics."
+            }
+          },
+          "bundle_route": "v2_data_legacy",
+          "notes": "Frozen C3 reproduced; strict association exception retained."
+        },
+        {
+          "id": "building01",
+          "aliases": [],
+          "stage": "historically_replayed",
+          "evidence": [
+            "c3_inventory",
+            "c3_final"
+          ],
+          "tracks": {
+            "lio": {
+              "status": "historical_result",
+              "reference": "dense_local_independence_unverified",
+              "evidence": [
+                "c3_final"
+              ],
+              "notes": "Paired frozen control; not a standalone generic recipe or independent accuracy claim."
+            },
+            "lio_gnss_hf": {
+              "status": "frozen_reproduced_strict",
+              "reference": "dense_local_independence_unverified",
+              "evidence": [
+                "c3_final",
+                "c3_report"
+              ],
+              "notes": "C3 frozen recipe only; no promotion; dataset-local metrics."
+            }
+          },
+          "bundle_route": null,
+          "notes": "Frozen C3 reproduced; strict factor association passed."
+        },
+        {
+          "id": "building02",
+          "aliases": [],
+          "stage": "historically_replayed",
+          "evidence": [
+            "c3_inventory",
+            "c3_final"
+          ],
+          "tracks": {
+            "lio": {
+              "status": "historical_result",
+              "reference": "dense_local_independence_unverified",
+              "evidence": [
+                "c3_final"
+              ],
+              "notes": "Paired frozen control; not a standalone generic recipe or independent accuracy claim."
+            },
+            "lio_gnss_hf": {
+              "status": "frozen_reproduced_strict",
+              "reference": "dense_local_independence_unverified",
+              "evidence": [
+                "c3_final",
+                "c3_report"
+              ],
+              "notes": "C3 frozen recipe only; no promotion; dataset-local metrics."
+            }
+          },
+          "bundle_route": null,
+          "notes": "Frozen C3 reproduced; strict factor association passed."
+        },
+        {
+          "id": "parking00",
+          "aliases": [],
+          "stage": "historically_replayed",
+          "evidence": [
+            "c3_inventory",
+            "c3_final"
+          ],
+          "tracks": {
+            "lio": {
+              "status": "historical_result",
+              "reference": "dense_local_independence_unverified",
+              "evidence": [
+                "c3_final"
+              ],
+              "notes": "Paired frozen control; not a standalone generic recipe or independent accuracy claim."
+            },
+            "lio_gnss_hf": {
+              "status": "frozen_reproduced_strict",
+              "reference": "dense_local_independence_unverified",
+              "evidence": [
+                "c3_final",
+                "c3_report"
+              ],
+              "notes": "C3 frozen recipe only; no promotion; dataset-local metrics."
+            }
+          },
+          "bundle_route": null,
+          "notes": "Frozen C3 reproduced; strict factor association passed."
+        },
+        {
+          "id": "parking01",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "c3_inventory"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "No C3-B4-D row; original inventory only, further admission required."
+        },
+        {
+          "id": "parking02",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "c3_inventory"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "No C3-B4-D row; original inventory only, further admission required."
+        },
+        {
+          "id": "playground00",
+          "aliases": [],
+          "stage": "historically_replayed",
+          "evidence": [
+            "c3_inventory",
+            "c3_final"
+          ],
+          "tracks": {
+            "lio": {
+              "status": "historical_result",
+              "reference": "dense_local_independence_unverified",
+              "evidence": [
+                "c3_final"
+              ],
+              "notes": "Paired frozen control; not a standalone generic recipe or independent accuracy claim."
+            },
+            "lio_gnss_hf": {
+              "status": "frozen_reproduced_strict",
+              "reference": "dense_local_independence_unverified",
+              "evidence": [
+                "c3_final",
+                "c3_report"
+              ],
+              "notes": "C3 frozen recipe only; no promotion; dataset-local metrics."
+            }
+          },
+          "bundle_route": null,
+          "notes": "Frozen C3 reproduced; strict factor association passed."
+        },
+        {
+          "id": "street00",
+          "aliases": [],
+          "stage": "historically_replayed",
+          "evidence": [
+            "c3_inventory",
+            "c3_final"
+          ],
+          "tracks": {
+            "lio": {
+              "status": "historical_result",
+              "reference": "dense_local_independence_unverified",
+              "evidence": [
+                "c3_final"
+              ],
+              "notes": "Paired frozen control; not a standalone generic recipe or independent accuracy claim."
+            },
+            "lio_gnss_hf": {
+              "status": "frozen_reproduced_strict",
+              "reference": "dense_local_independence_unverified",
+              "evidence": [
+                "c3_final",
+                "c3_report"
+              ],
+              "notes": "C3 frozen recipe only; no promotion; dataset-local metrics."
+            }
+          },
+          "bundle_route": null,
+          "notes": "Frozen C3 reproduced; strict factor association passed."
+        },
+        {
+          "id": "street01",
+          "aliases": [],
+          "stage": "historically_replayed",
+          "evidence": [
+            "c3_inventory",
+            "c3_final"
+          ],
+          "tracks": {
+            "lio": {
+              "status": "historical_result",
+              "reference": "dense_local_independence_unverified",
+              "evidence": [
+                "c3_final"
+              ],
+              "notes": "Paired frozen control; not a standalone generic recipe or independent accuracy claim."
+            },
+            "lio_gnss_hf": {
+              "status": "frozen_reproduced_strict",
+              "reference": "dense_local_independence_unverified",
+              "evidence": [
+                "c3_final",
+                "c3_report"
+              ],
+              "notes": "C3 frozen recipe only; no promotion; dataset-local metrics."
+            }
+          },
+          "bundle_route": null,
+          "notes": "Frozen C3 reproduced; strict factor association passed."
+        },
+        {
+          "id": "street02",
+          "aliases": [],
+          "stage": "historically_replayed",
+          "evidence": [
+            "c3_inventory",
+            "c3_final"
+          ],
+          "tracks": {
+            "lio": {
+              "status": "historical_result",
+              "reference": "dense_local_independence_unverified",
+              "evidence": [
+                "c3_final"
+              ],
+              "notes": "Paired frozen control; not a standalone generic recipe or independent accuracy claim."
+            },
+            "lio_gnss_hf": {
+              "status": "frozen_reproduced_diagnostic",
+              "reference": "dense_local_independence_unverified",
+              "evidence": [
+                "c3_final",
+                "c3_report"
+              ],
+              "notes": "C3 frozen recipe only; no promotion; dataset-local metrics."
+            }
+          },
+          "bundle_route": null,
+          "notes": "Frozen C3 reproduced; strict association exception retained."
+        }
+      ],
+      "notes": "Historical frozen benchmark remains unchanged. Existing generic v2 data bundle coverage is narrower than C3."
+    },
+    {
+      "id": "fpv2",
+      "name": "FusionPortableV2",
+      "provider": "gdrive-rclone",
+      "source": {
+        "url": "https://fusionportable.github.io/dataset/fusionportable_v2_data/",
+        "folder_id": "1PYhnf3PlY5r0hbyzWDGTUTPxRMl6SYa-",
+        "secret_names": [
+          "GOOGLEDRIVE_RCLONE_CONFIG"
+        ],
+        "lock": "fp_inventory"
+      },
+      "evidence": [
+        "fp_inventory",
+        "fp_qual",
+        "fp_delivery",
+        "fp_extrinsics",
+        "fp_reference",
+        "fp_fusion"
+      ],
+      "sequences": [
+        {
+          "id": "handheld_escalator00",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "fp_inventory"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "Drive metadata only; payload admission pending.",
+          "source_file": {
+            "path": "sensor_data/handheld_escalator00.7z",
+            "bytes": 8607517370,
+            "sha256": "47b9172f3eb33ce978790885a376e94561c60d9ab80af9fddf9cfe4c1cc1b95e",
+            "md5": "9465fd8e7804679bcc022c824e31f80b",
+            "hash_scope": "provider_metadata"
+          }
+        },
+        {
+          "id": "handheld_escalator01",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "fp_inventory"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "Drive metadata only; payload admission pending.",
+          "source_file": {
+            "path": "sensor_data/handheld_escalator01.7z",
+            "bytes": 8546773530,
+            "sha256": "b7a6d8fb9735d5b9d4ecbd77f82a1431474c7056da815adddb4abf2067c78b13",
+            "md5": "53b36b1e4e141f373e2b9f7969e1848c",
+            "hash_scope": "provider_metadata"
+          }
+        },
+        {
+          "id": "handheld_grass00",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "fp_inventory"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "Drive metadata only; payload admission pending.",
+          "source_file": {
+            "path": "sensor_data/handheld_grass00.7z",
+            "bytes": 4421389473,
+            "sha256": "929fd94cf443e808c05daf7f71b9beac47b328cdf786138d5e9e7ce3c48c4f53",
+            "md5": "59bc48ddebe12082ce1b0f06b77d785f",
+            "hash_scope": "provider_metadata"
+          }
+        },
+        {
+          "id": "handheld_room00",
+          "aliases": [],
+          "stage": "diagnostic_replayed",
+          "evidence": [
+            "fp_inventory",
+            "fp_qual"
+          ],
+          "tracks": {
+            "lio": {
+              "status": "diagnostic_only",
+              "reference": "conditional_position",
+              "evidence": [
+                "fp_qual",
+                "fp_delivery"
+              ],
+              "notes": "Runtime candidate, not executable catalog admission; clock/reference unresolved."
+            }
+          },
+          "bundle_route": null,
+          "notes": "Candidate; no automatic promotion.",
+          "source_file": {
+            "path": "sensor_data/handheld_room00.7z",
+            "bytes": 5302738838,
+            "sha256": "e21d4b692db07d6f3b25fcc4401f5f89934712e7ddd21f699c0b6dbded485ab6",
+            "md5": "bf65d187aa4f84112ed84776d47d7151",
+            "hash_scope": "provider_metadata"
+          }
+        },
+        {
+          "id": "handheld_room01",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "fp_inventory"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "Drive metadata only; payload admission pending.",
+          "source_file": {
+            "path": "sensor_data/handheld_room01.7z",
+            "bytes": 4126946357,
+            "sha256": "7bab89a2f04cc219eada5f7ee5f303cea73ca64b09472715c082849a904cc530",
+            "md5": "bee2fd63e534b3479fd7498c40fedd6d",
+            "hash_scope": "provider_metadata"
+          }
+        },
+        {
+          "id": "handheld_underground00",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "fp_inventory"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "Drive metadata only; payload admission pending.",
+          "source_file": {
+            "path": "sensor_data/handheld_underground.7z",
+            "bytes": 13803334067,
+            "sha256": "d3d103a9603bd06ee87e3cb6381e83953e58aee5d28639f239b60c49a9a660a7",
+            "md5": "c90e31eaa1fb3c2e32b06ef5314f7e4a",
+            "hash_scope": "provider_metadata"
+          }
+        },
+        {
+          "id": "legged_grass00",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "fp_inventory"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "Drive metadata only; payload admission pending.",
+          "source_file": {
+            "path": "sensor_data/legged_grass00.7z",
+            "bytes": 10147663882,
+            "sha256": "c5657d21e348aa8af494ea5335bddd57c4d0987751e4d68d1ba75a53efceae4e",
+            "md5": "b7b2ecdefbdad0b74e1abc3d47ff4df2",
+            "hash_scope": "provider_metadata"
+          }
+        },
+        {
+          "id": "legged_grass01",
+          "aliases": [],
+          "stage": "diagnostic_replayed",
+          "evidence": [
+            "fp_inventory",
+            "fp_qual"
+          ],
+          "tracks": {
+            "lio": {
+              "status": "diagnostic_only",
+              "reference": "conditional_position",
+              "evidence": [
+                "fp_qual",
+                "fp_delivery"
+              ],
+              "notes": "Runtime candidate, not executable catalog admission; clock/reference unresolved."
+            }
+          },
+          "bundle_route": null,
+          "notes": "Candidate; no automatic promotion.",
+          "source_file": {
+            "path": "sensor_data/legged_grass01.7z",
+            "bytes": 3615812265,
+            "sha256": "49ea0bf2ab9aea72f1908a56b624dd6f95b8ee9173b88c6405918d169720a079",
+            "md5": "60ee5a6907bc7cc3775502b23cad8de1",
+            "hash_scope": "provider_metadata"
+          }
+        },
+        {
+          "id": "legged_room00",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "fp_inventory"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "Drive metadata only; payload admission pending.",
+          "source_file": {
+            "path": "sensor_data/legged_room00.7z",
+            "bytes": 6343861382,
+            "sha256": "0591258e7c6aa6bb97998d8775d0bd02c1e369cbc021a125082ea411a043cc49",
+            "md5": "bea5907c040dd97ec0062634306183af",
+            "hash_scope": "provider_metadata"
+          }
+        },
+        {
+          "id": "legged_transition00",
+          "aliases": [],
+          "stage": "diagnostic_replayed",
+          "evidence": [
+            "fp_inventory",
+            "fp_qual"
+          ],
+          "tracks": {
+            "lio": {
+              "status": "diagnostic_only",
+              "reference": "conditional_position",
+              "evidence": [
+                "fp_qual",
+                "fp_delivery"
+              ],
+              "notes": "Runtime candidate, not executable catalog admission; clock/reference unresolved."
+            }
+          },
+          "bundle_route": null,
+          "notes": "Candidate; no automatic promotion.",
+          "source_file": {
+            "path": "sensor_data/legged_transition00.7z",
+            "bytes": 8159115717,
+            "sha256": "e09f389024c639045c4f59782a1348cf48f81adfc7764f45a3478226cb593a2a",
+            "md5": "3a34e929875fe7f89c755b8bec4f428e",
+            "hash_scope": "provider_metadata"
+          }
+        },
+        {
+          "id": "legged_underground00",
+          "aliases": [],
+          "stage": "diagnostic_replayed",
+          "evidence": [
+            "fp_inventory",
+            "fp_qual"
+          ],
+          "tracks": {
+            "lio": {
+              "status": "diagnostic_only",
+              "reference": "conditional_position",
+              "evidence": [
+                "fp_qual",
+                "fp_delivery"
+              ],
+              "notes": "Runtime candidate, not executable catalog admission; clock/reference unresolved."
+            }
+          },
+          "bundle_route": null,
+          "notes": "Candidate; no automatic promotion.",
+          "source_file": {
+            "path": "sensor_data/legged_underground00.7z",
+            "bytes": 8828936015,
+            "sha256": "f52d40121e1d2d16a51ea31c4bb89a3a2ad0094e72010c8bf61b26989cb7a782",
+            "md5": "bb5cc8e25b4ac1303bad36d50c797011",
+            "hash_scope": "provider_metadata"
+          }
+        },
+        {
+          "id": "ugv_campus00",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "fp_inventory"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "Drive metadata only; payload admission pending.",
+          "source_file": {
+            "path": "sensor_data/ugv_campus00.7z",
+            "bytes": 10046220495,
+            "sha256": "ed8a8deef9cbbb5e79aaa25f1259f723982a72efe662e7a61bbf48285570ddac",
+            "md5": "2b74a6f8cf9f9b4ff0e1d28848ad7674",
+            "hash_scope": "provider_metadata"
+          }
+        },
+        {
+          "id": "ugv_campus01",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "fp_inventory"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "Drive metadata only; payload admission pending.",
+          "source_file": {
+            "path": "sensor_data/ugv_campus01.7z",
+            "bytes": 5603741826,
+            "sha256": "3e9467287cd312a7de4dc2c8f13c3c8835fb0791244f3d0c346198f090153ab6",
+            "md5": "23ef0af5f1fcb9113bd33b129acd978f",
+            "hash_scope": "provider_metadata"
+          }
+        },
+        {
+          "id": "ugv_parking00",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "fp_inventory"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "Drive metadata only; payload admission pending.",
+          "source_file": {
+            "path": "sensor_data/ugv_parking00.7z",
+            "bytes": 4063287652,
+            "sha256": "350240b3d99007204a594c3674b1d56a9bf778843cd144588b2067941304cc98",
+            "md5": "243e628257064071f4e121c53fd344d7",
+            "hash_scope": "provider_metadata"
+          }
+        },
+        {
+          "id": "ugv_parking01",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "fp_inventory"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "Drive metadata only; payload admission pending.",
+          "source_file": {
+            "path": "sensor_data/ugv_parking01.7z",
+            "bytes": 7885637275,
+            "sha256": "4aedcc758d8ca27988c3b6edd23a3d59e72d8bce0d380fd25913dd7dc11f94f0",
+            "md5": "0b28c52834cc7361206caa4cc691cc07",
+            "hash_scope": "provider_metadata"
+          }
+        },
+        {
+          "id": "ugv_parking02",
+          "aliases": [],
+          "stage": "diagnostic_replayed",
+          "evidence": [
+            "fp_inventory",
+            "fp_qual"
+          ],
+          "tracks": {
+            "lio": {
+              "status": "diagnostic_only",
+              "reference": "conditional_position",
+              "evidence": [
+                "fp_qual",
+                "fp_delivery"
+              ],
+              "notes": "Runtime candidate, not executable catalog admission; clock/reference unresolved."
+            }
+          },
+          "bundle_route": null,
+          "notes": "Candidate; no automatic promotion.",
+          "source_file": {
+            "path": "sensor_data/ugv_parking02.7z",
+            "bytes": 1969161129,
+            "sha256": "226ff132a22ccc804d91927b1b8d5ba9cb00eb11a6a53aff6a92b436232eff99",
+            "md5": "194c3d0896f276be5689dc200c5268e8",
+            "hash_scope": "provider_metadata"
+          }
+        },
+        {
+          "id": "ugv_parking03",
+          "aliases": [],
+          "stage": "diagnostic_replayed",
+          "evidence": [
+            "fp_inventory",
+            "fp_qual"
+          ],
+          "tracks": {
+            "lio": {
+              "status": "diagnostic_only",
+              "reference": "conditional_position",
+              "evidence": [
+                "fp_qual",
+                "fp_delivery"
+              ],
+              "notes": "Runtime candidate, not executable catalog admission; clock/reference unresolved."
+            }
+          },
+          "bundle_route": null,
+          "notes": "Candidate; no automatic promotion.",
+          "source_file": {
+            "path": "sensor_data/ugv_parking03.7z",
+            "bytes": 2040249074,
+            "sha256": "31d2621425b7cd62b5c7e9eb3b40a48e0d955f58b244172bd294a98910c9bab7",
+            "md5": "6bac06e297df7e68bbbd1192766b7c0f",
+            "hash_scope": "provider_metadata"
+          }
+        },
+        {
+          "id": "ugv_transition00",
+          "aliases": [],
+          "stage": "diagnostic_replayed",
+          "evidence": [
+            "fp_inventory",
+            "fp_qual"
+          ],
+          "tracks": {
+            "lio": {
+              "status": "diagnostic_only",
+              "reference": "conditional_position",
+              "evidence": [
+                "fp_qual",
+                "fp_delivery"
+              ],
+              "notes": "Runtime candidate, not executable catalog admission; clock/reference unresolved."
+            },
+            "lio_gnss_hf": {
+              "status": "diagnostic_only",
+              "reference": "conditional_position",
+              "evidence": [
+                "fp_qual",
+                "fp_fusion",
+                "fp_delivery"
+              ],
+              "notes": "Recorded LIO; same-sequence candidate lever; no live HF or independent qualification."
+            }
+          },
+          "bundle_route": null,
+          "notes": "Candidate; no automatic promotion.",
+          "source_file": {
+            "path": "sensor_data/ugv_transition00.7z",
+            "bytes": 14779194746,
+            "sha256": "27e74353bf65e61da3843bb2712aa4b852893dbe8d471ea63bcbaf1a22c6887f",
+            "md5": "4f767b54529a45b63ce30a89c0fbcd39",
+            "hash_scope": "provider_metadata"
+          }
+        },
+        {
+          "id": "ugv_transition01",
+          "aliases": [],
+          "stage": "diagnostic_replayed",
+          "evidence": [
+            "fp_inventory",
+            "fp_qual"
+          ],
+          "tracks": {
+            "lio": {
+              "status": "diagnostic_only",
+              "reference": "conditional_position",
+              "evidence": [
+                "fp_qual",
+                "fp_delivery"
+              ],
+              "notes": "Runtime candidate, not executable catalog admission; clock/reference unresolved."
+            }
+          },
+          "bundle_route": null,
+          "notes": "Candidate; no automatic promotion.",
+          "source_file": {
+            "path": "sensor_data/ugv_transition01.7z",
+            "bytes": 11460922572,
+            "sha256": "3dc067719e0b06739bef590fd5bd6fe96a8898e051a3b4d671ef847d60c7611e",
+            "md5": "3cfa8f57e8f80e1c5d2715e2fe70cee5",
+            "hash_scope": "provider_metadata"
+          }
+        },
+        {
+          "id": "vehicle_campus00",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "fp_inventory"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "Drive metadata only; payload admission pending.",
+          "source_file": {
+            "path": "sensor_data/vehicle_campus00.7z",
+            "bytes": 21602723982,
+            "sha256": "806a861e4498c8f54731e7f83a6a95bfae17f14a2b3d0208f3b47663140dca13",
+            "md5": "79133f2534d0309e146326bd1bdef013",
+            "hash_scope": "provider_metadata"
+          }
+        },
+        {
+          "id": "vehicle_campus01",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "fp_inventory"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "Drive metadata only; payload admission pending.",
+          "source_file": {
+            "path": "sensor_data/vehicle_campus01.7z",
+            "bytes": 14445174169,
+            "sha256": "9fc516e4b6179416af64c82201d85145120568acd8061f07710836461bfc8ed1",
+            "md5": "2c9d52032874833be2d8a63b99f88b11",
+            "hash_scope": "provider_metadata"
+          }
+        },
+        {
+          "id": "vehicle_downhill00",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "fp_inventory"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "Drive metadata only; payload admission pending.",
+          "source_file": {
+            "path": "sensor_data/vehicle_downhill00.7z",
+            "bytes": 19271161907,
+            "sha256": "8503cd0636fe3b103852c3556d0d065bb796c4dd92ca3f37bebebe8d7dd290ce",
+            "md5": "3a6ecb5ba5d6242ad3e75b7521ee846c",
+            "hash_scope": "provider_metadata"
+          }
+        },
+        {
+          "id": "vehicle_highway00",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "fp_inventory"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "Drive metadata only; payload admission pending.",
+          "source_file": {
+            "path": "sensor_data/vehicle_highway00.7z",
+            "bytes": 19916970486,
+            "sha256": "fd237d8ec9e668bb2c0d2768fc35ca1800a0db0b460c438afd94e4c1b71eacec",
+            "md5": "18a2899fa903ac3720501df16b965321",
+            "hash_scope": "provider_metadata"
+          }
+        },
+        {
+          "id": "vehicle_highway01",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "fp_inventory"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "Drive metadata only; payload admission pending.",
+          "source_file": {
+            "path": "sensor_data/vehicle_highway01.7z",
+            "bytes": 11335730116,
+            "sha256": "117f4b011c420807219e9b371d7f8f9f9762ec9b21cfe1413618e08e193d717b",
+            "md5": "f19442d0450edd1f15d7f6bc586dbc47",
+            "hash_scope": "provider_metadata"
+          }
+        },
+        {
+          "id": "vehicle_multilayer00",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "fp_inventory"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "Drive metadata only; payload admission pending.",
+          "source_file": {
+            "path": "sensor_data/vehicle_multilayer00.7z",
+            "bytes": 20337301579,
+            "sha256": "9a81154c9d239c019219e62ee9123054750acd08942fc065078dd5a1d9e2bde0",
+            "md5": "39c4fa585201f692ef91c897a213cf23",
+            "hash_scope": "provider_metadata"
+          }
+        },
+        {
+          "id": "vehicle_street00",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "fp_inventory"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "Drive metadata only; payload admission pending.",
+          "source_file": {
+            "path": "sensor_data/vehicle_street00.7z",
+            "bytes": 19200781393,
+            "sha256": "9de37c4c3eec53529ee4ab397c5a9102e31a0b3fff9757f378009bffd920785b",
+            "md5": "0abcad56ef2c6ef94642762739274e95",
+            "hash_scope": "provider_metadata"
+          }
+        },
+        {
+          "id": "vehicle_tunnel00",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "fp_inventory"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "Drive metadata only; payload admission pending.",
+          "source_file": {
+            "path": "sensor_data/vehicle_tunnel00.7z",
+            "bytes": 19978990308,
+            "sha256": "528060ac1c0dbb95048b5aae7493c933e7843082de5c7f6fb34057e5d955f9a8",
+            "md5": "a2f44aeafbf8e8e87f0109f57befd11a",
+            "hash_scope": "provider_metadata"
+          }
+        }
+      ],
+      "notes": "27 archives; 8 diagnostic LIO cases and one recorded-LIO fusion candidate. Not generic executable."
+    },
+    {
+      "id": "mag4d",
+      "name": "MAG4D",
+      "provider": "gdrive-rclone",
+      "source": {
+        "url": "https://mag4d-dataset.github.io/Mag4d-Dataset/",
+        "secret_names": [
+          "GOOGLEDRIVE_RCLONE_CONFIG"
+        ],
+        "lock": "mag_spec"
+      },
+      "evidence": [
+        "mag_spec",
+        "mag_catalog",
+        "mag_qual",
+        "mag_tracks",
+        "mag_closeout",
+        "mag_sensor",
+        "mag_reference",
+        "mag_calibration"
+      ],
+      "sequences": [
+        {
+          "id": "campus_day_fwd_01",
+          "aliases": [],
+          "stage": "diagnostic_replayed",
+          "evidence": [
+            "mag_catalog",
+            "mag_qual",
+            "mag_tracks"
+          ],
+          "tracks": {
+            "lio": {
+              "status": "diagnostic_only",
+              "reference": "reference_frame_unverified",
+              "evidence": [
+                "mag_qual",
+                "mag_tracks"
+              ],
+              "notes": "diagnostic_only_quaternion_gate_failed"
+            },
+            "lio_gnss_hf": {
+              "status": "branch_execution_diagnostic",
+              "reference": "reference_frame_unverified",
+              "evidence": [
+                "mag_tracks",
+                "mag_closeout"
+              ],
+              "notes": "Branch-specific native recipe only; lever arm and repeatability unresolved."
+            }
+          },
+          "bundle_route": null,
+          "notes": "candidate_normalized",
+          "duration_s": 1203.8
+        },
+        {
+          "id": "campus_day_fwd_04",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "mag_catalog"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "inventory_only",
+          "duration_s": 1291.9
+        },
+        {
+          "id": "campus_day_fwd_08",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "mag_catalog"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "inventory_only",
+          "duration_s": 1181.2
+        },
+        {
+          "id": "campus_day_fwd_09",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "mag_catalog"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "inventory_only",
+          "duration_s": 1132.3
+        },
+        {
+          "id": "campus_day_rev_05",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "mag_catalog"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "inventory_only",
+          "duration_s": 1299.1
+        },
+        {
+          "id": "campus_day_rev_07",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "mag_catalog"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "inventory_only",
+          "duration_s": 1234.9
+        },
+        {
+          "id": "campus_night_fwd_00",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "mag_catalog"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "inventory_only",
+          "duration_s": 1117.3
+        },
+        {
+          "id": "campus_night_rev_11",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "mag_catalog"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "inventory_only",
+          "duration_s": 1224.4
+        },
+        {
+          "id": "circle_day_fwd_rev_02",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "mag_catalog"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "inventory_only",
+          "duration_s": 822.1
+        },
+        {
+          "id": "circle_day_fwd_rev_06",
+          "aliases": [],
+          "stage": "diagnostic_replayed",
+          "evidence": [
+            "mag_catalog",
+            "mag_qual",
+            "mag_tracks"
+          ],
+          "tracks": {
+            "lio": {
+              "status": "diagnostic_only",
+              "reference": "reference_frame_unverified",
+              "evidence": [
+                "mag_qual",
+                "mag_tracks"
+              ],
+              "notes": "pass"
+            },
+            "lio_gnss_hf": {
+              "status": "branch_execution_diagnostic",
+              "reference": "reference_frame_unverified",
+              "evidence": [
+                "mag_tracks",
+                "mag_closeout"
+              ],
+              "notes": "Branch-specific native recipe only; lever arm and repeatability unresolved."
+            }
+          },
+          "bundle_route": null,
+          "notes": "candidate_normalized",
+          "duration_s": 763
+        },
+        {
+          "id": "circle_day_fwd_rev_10",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "mag_catalog"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "inventory_only",
+          "duration_s": 993.2
+        },
+        {
+          "id": "circle_night_fwd_rev_00",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "mag_catalog"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "inventory_only",
+          "duration_s": 816.9
+        },
+        {
+          "id": "library_day_fwd_03",
+          "aliases": [],
+          "stage": "diagnostic_replayed",
+          "evidence": [
+            "mag_catalog",
+            "mag_qual",
+            "mag_tracks"
+          ],
+          "tracks": {
+            "lio": {
+              "status": "diagnostic_only",
+              "reference": "reference_frame_unverified",
+              "evidence": [
+                "mag_qual",
+                "mag_tracks"
+              ],
+              "notes": "pass"
+            }
+          },
+          "bundle_route": null,
+          "notes": "candidate_full_lio_pass",
+          "duration_s": 163.3
+        },
+        {
+          "id": "campus_circle_night_rev_12",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "mag_catalog"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "inventory_only",
+          "duration_s": 1406.2
+        }
+      ],
+      "notes": "14 sequences; 3 LIO diagnostic cases; 2 branch-only fusion cases. Public generic resolver not qualified."
+    },
+    {
+      "id": "jeplo",
+      "name": "JEPLO",
+      "provider": "huggingface",
+      "source": {
+        "url": "https://huggingface.co/datasets/ASIG-Lab/JEPLO-Dataset",
+        "secret_names": [],
+        "lock": "jeplo_lock"
+      },
+      "evidence": [
+        "jeplo_lock",
+        "map_protocol",
+        "map_summary",
+        "gloc_lock",
+        "gloc_plan"
+      ],
+      "sequences": [
+        {
+          "id": "EIL_Box",
+          "aliases": [],
+          "stage": "diagnostic_replayed",
+          "evidence": [
+            "jeplo_lock",
+            "map_summary"
+          ],
+          "tracks": {
+            "online_map": {
+              "status": "diagnostic_only",
+              "reference": "reference_frame_unverified",
+              "evidence": [
+                "map_protocol",
+                "map_summary"
+              ],
+              "notes": "D03 query, EIL_Mix independent mapping session; cross-session frame not closed."
+            }
+          },
+          "bundle_route": null,
+          "notes": ""
+        },
+        {
+          "id": "EIL_Mask1",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "jeplo_lock"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": ""
+        },
+        {
+          "id": "EIL_Mask2",
+          "aliases": [],
+          "stage": "diagnostic_replayed",
+          "evidence": [
+            "jeplo_lock",
+            "gloc_lock"
+          ],
+          "tracks": {
+            "global_relocalization": {
+              "status": "diagnostic_only",
+              "reference": "reference_frame_unverified",
+              "evidence": [
+                "gloc_lock",
+                "gloc_plan"
+              ],
+              "notes": "GLoc query; Mask1 map; 17/24 labels; not formal accuracy."
+            }
+          },
+          "bundle_route": null,
+          "notes": ""
+        },
+        {
+          "id": "EIL_Mix",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "jeplo_lock"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": ""
+        },
+        {
+          "id": "EIL_Stairs",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "jeplo_lock"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": ""
+        }
+      ],
+      "notes": "Map and global relocation branch assets; no formal admission."
+    },
+    {
+      "id": "koide",
+      "name": "Koide localization dataset",
+      "provider": "zenodo",
+      "source": {
+        "url": "https://zenodo.org/records/10122133",
+        "secret_names": [],
+        "lock": "koide_lock"
+      },
+      "evidence": [
+        "koide_lock",
+        "map_protocol",
+        "map_summary",
+        "gloc_lock",
+        "gloc_plan"
+      ],
+      "sequences": [
+        {
+          "id": "outdoor_hard_01",
+          "aliases": [],
+          "stage": "diagnostic_replayed",
+          "evidence": [
+            "map_summary",
+            "koide_lock"
+          ],
+          "tracks": {
+            "online_map": {
+              "status": "diagnostic_only",
+              "reference": "registration_derived",
+              "evidence": [
+                "map_summary",
+                "map_protocol"
+              ],
+              "notes": "D04 continuous 01a/01b; reference/map correlation and IMU calibration not closed."
+            }
+          },
+          "bundle_route": null,
+          "notes": ""
+        },
+        {
+          "id": "outdoor_hard_02",
+          "aliases": [],
+          "stage": "inventoried",
+          "evidence": [
+            "koide_lock"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "Reference listed; full query validation not asserted."
+        },
+        {
+          "id": "outdoor_kidnap_a",
+          "aliases": [],
+          "stage": "diagnostic_replayed",
+          "evidence": [
+            "gloc_lock",
+            "gloc_plan"
+          ],
+          "tracks": {
+            "global_relocalization": {
+              "status": "diagnostic_only",
+              "reference": "registration_derived",
+              "evidence": [
+                "gloc_lock",
+                "gloc_plan"
+              ],
+              "notes": "23/24 reference labels; diagnostic only."
+            }
+          },
+          "bundle_route": null,
+          "notes": ""
+        },
+        {
+          "id": "indoor_kidnap_02",
+          "aliases": [],
+          "stage": "diagnostic_replayed",
+          "evidence": [
+            "gloc_lock",
+            "gloc_plan"
+          ],
+          "tracks": {
+            "global_relocalization": {
+              "status": "diagnostic_only",
+              "reference": "registration_derived",
+              "evidence": [
+                "gloc_lock",
+                "gloc_plan"
+              ],
+              "notes": "23/24 reference labels; diagnostic only."
+            }
+          },
+          "bundle_route": null,
+          "notes": ""
+        }
+      ],
+      "notes": "Zenodo public acquisition; generic provider pending."
+    },
+    {
+      "id": "tiers",
+      "name": "TIERS multi-modal LiDAR dataset",
+      "provider": "unresolved",
+      "source": {
+        "url": "https://github.com/TIERS/multi_modal_lidar_dataset",
+        "secret_names": [],
+        "lock": "tiers_probe"
+      },
+      "evidence": [
+        "tiers_probe"
+      ],
+      "sequences": [
+        {
+          "id": "IndoorOffice1",
+          "aliases": [],
+          "stage": "discovered",
+          "evidence": [
+            "tiers_probe"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "README mention only; no raw package validation."
+        },
+        {
+          "id": "IndoorOffice2",
+          "aliases": [],
+          "stage": "discovered",
+          "evidence": [
+            "tiers_probe"
+          ],
+          "tracks": {},
+          "bundle_route": null,
+          "notes": "README mention only; no raw package validation."
+        }
+      ],
+      "notes": "D05 discovery only."
+    }
+  ],
+  "provenance": {
+    "v1": {
+      "branch": "main",
+      "commit": "2d4100b3383decf802b994a4c5e7d66e152797d5",
+      "path": "datasets/registry.json",
+      "blob_sha": "ec95c1a471eb5972e39b4cdf9182c3dc15f19b3b",
+      "review": "contents_reviewed"
+    },
+    "v2_recipe": {
+      "branch": "main",
+      "commit": "2d4100b3383decf802b994a4c5e7d66e152797d5",
+      "path": "v2/catalog.json",
+      "blob_sha": "1ee5240934e2871aa4b273798b6da7a1b3189908",
+      "review": "contents_reviewed"
+    },
+    "v2_data": {
+      "branch": "main",
+      "commit": "2d4100b3383decf802b994a4c5e7d66e152797d5",
+      "path": "v2/data/catalog.json",
+      "blob_sha": "ef3838d0deb6062fd89780e96c4e98b8e980581a",
+      "review": "contents_reviewed"
+    },
+    "c3_inventory": {
+      "branch": "main",
+      "commit": "2d4100b3383decf802b994a4c5e7d66e152797d5",
+      "path": "v2/benchmark_pair/c3/catalog.json",
+      "blob_sha": "370f4b7f58a4f1fc435ab1ede6f9653204d9ba64",
+      "review": "contents_reviewed"
+    },
+    "c3_final": {
+      "branch": "main",
+      "commit": "2d4100b3383decf802b994a4c5e7d66e152797d5",
+      "path": "v2/benchmark_pair/c3/b4-d-results.json",
+      "blob_sha": "6e75bdbcbe288fe662d72acb7482ca2b19e1c156",
+      "review": "contents_reviewed"
+    },
+    "c3_report": {
+      "branch": "main",
+      "commit": "2d4100b3383decf802b994a4c5e7d66e152797d5",
+      "path": "v2/benchmark_pair/c3/benchmark-report-v0.3.md",
+      "blob_sha": "3c7e16d03b8fa2f2c41f832d7e152c32a7a5121d",
+      "review": "contents_reviewed"
+    },
+    "msn_lock": {
+      "branch": "main",
+      "commit": "2d4100b3383decf802b994a4c5e7d66e152797d5",
+      "path": "v2/benchmark_pair/c3/msn-source-lock.json",
+      "blob_sha": "1bb161a70a800cdde3721c1ca07836a6513b6fb0",
+      "review": "contents_reviewed"
+    },
+    "i2nav_lock": {
+      "branch": "main",
+      "commit": "2d4100b3383decf802b994a4c5e7d66e152797d5",
+      "path": "v2/benchmark_pair/c3/i2nav-source-lock.json",
+      "blob_sha": "3c5183046d3c9df88ec4c5f9592ca990b5505f3f",
+      "review": "contents_reviewed"
+    },
+    "i2nav_contract": {
+      "branch": "main",
+      "commit": "2d4100b3383decf802b994a4c5e7d66e152797d5",
+      "path": "datasets/evidence/2026-12-19/i2nav-prepare/contract.json",
+      "blob_sha": "629371d9a1ecd455f498a5bacdf56f8f00176f63",
+      "review": "contents_reviewed"
+    },
+    "fp_inventory": {
+      "branch": "feature/v2-06-c6-a-fpv2-inventory",
+      "commit": "e2d34052d1635bdd85e3ab56ee057765920c01b7",
+      "path": "v2/data/fpv2/c6a-source-inventory.json",
+      "blob_sha": "f313d6dfe0bfa7c6c4256dfbb30cba50405f3b4d",
+      "review": "contents_reviewed"
+    },
+    "fp_qual": {
+      "branch": "feature/v2-06-c6-a-fpv2-inventory",
+      "commit": "e2d34052d1635bdd85e3ab56ee057765920c01b7",
+      "path": "v2/data/fpv2/c6-capability-registry-candidate.json",
+      "blob_sha": "215cea05acead4b9f9059deba8a9db0fe5bfeaea",
+      "review": "contents_reviewed"
+    },
+    "fp_delivery": {
+      "branch": "feature/v2-06-c6-a-fpv2-inventory",
+      "commit": "e2d34052d1635bdd85e3ab56ee057765920c01b7",
+      "path": "v2/data/fpv2/C6-DELIVERY.md",
+      "blob_sha": "d9f1202872fb7c10c769c21534cad0a3f983f8a5",
+      "review": "contents_reviewed"
+    },
+    "fp_extrinsics": {
+      "branch": "feature/v2-06-c6-a-fpv2-inventory",
+      "commit": "e2d34052d1635bdd85e3ab56ee057765920c01b7",
+      "path": "v2/data/fpv2/c6-extrinsics-lock.json",
+      "blob_sha": "eee6b935d3a5f89e27a9d660b08ae3ba5e77067a",
+      "review": "contents_reviewed"
+    },
+    "fp_reference": {
+      "branch": "feature/v2-06-c6-a-fpv2-inventory",
+      "commit": "e2d34052d1635bdd85e3ab56ee057765920c01b7",
+      "path": "v2/data/fpv2/c6-reference-locks.json",
+      "blob_sha": "ff0f307fddd74cf97aa7f90df6d9356fd605fe84",
+      "review": "contents_reviewed"
+    },
+    "fp_fusion": {
+      "branch": "feature/v2-06-c6-a-fpv2-inventory",
+      "commit": "e2d34052d1635bdd85e3ab56ee057765920c01b7",
+      "path": "v2/data/fpv2/c6-fusion-profile-candidate.json",
+      "blob_sha": "0f8f48bd49eef2c7068d70eaf91888e3a842d4c0",
+      "review": "contents_reviewed"
+    },
+    "mag_spec": {
+      "branch": "experiment/v2-benchmark-mag4d",
+      "commit": "952f537ce5113e52831050d87b30f15d50e5c0fe",
+      "path": "v2/data/mag4d/dataset-spec.json",
+      "blob_sha": "c6fd9cab896894e96675da23a3fbfe973b4860e4",
+      "review": "contents_reviewed"
+    },
+    "mag_catalog": {
+      "branch": "experiment/v2-benchmark-mag4d",
+      "commit": "952f537ce5113e52831050d87b30f15d50e5c0fe",
+      "path": "v2/data/mag4d/sequence-catalog.json",
+      "blob_sha": "1e12f6dfae38a90e47be1c9887974e5268ea74c2",
+      "review": "contents_reviewed"
+    },
+    "mag_closeout": {
+      "branch": "experiment/v2-benchmark-mag4d",
+      "commit": "952f537ce5113e52831050d87b30f15d50e5c0fe",
+      "path": "v2/data/mag4d/closeout.json",
+      "blob_sha": "ab64624c079460d526afd79a936b59f59efb632e",
+      "review": "contents_reviewed"
+    },
+    "mag_qual": {
+      "branch": "experiment/v2-benchmark-mag4d",
+      "commit": "952f537ce5113e52831050d87b30f15d50e5c0fe",
+      "path": "v2/data/mag4d/final-qualification.json",
+      "blob_sha": "33545ed926f0593ce271d9d5f9a59583feac3d86",
+      "review": "contents_reviewed"
+    },
+    "mag_tracks": {
+      "branch": "experiment/v2-benchmark-mag4d",
+      "commit": "952f537ce5113e52831050d87b30f15d50e5c0fe",
+      "path": "v2/data/mag4d/track-registration.json",
+      "blob_sha": "0c64204d788a796ceddece3233ba4e29c464d8e0",
+      "review": "contents_reviewed"
+    },
+    "mag_sensor": {
+      "branch": "experiment/v2-benchmark-mag4d",
+      "commit": "952f537ce5113e52831050d87b30f15d50e5c0fe",
+      "path": "v2/data/mag4d/sensor-contract.json",
+      "blob_sha": "be272d4ad23486b83175a9bed279d7055bdc7d84",
+      "review": "contents_reviewed"
+    },
+    "mag_reference": {
+      "branch": "experiment/v2-benchmark-mag4d",
+      "commit": "952f537ce5113e52831050d87b30f15d50e5c0fe",
+      "path": "v2/data/mag4d/reference-contract.json",
+      "blob_sha": "da886c38a7ae810f36f90b3eb26a03e684c37c9d",
+      "review": "contents_reviewed"
+    },
+    "mag_calibration": {
+      "branch": "experiment/v2-benchmark-mag4d",
+      "commit": "952f537ce5113e52831050d87b30f15d50e5c0fe",
+      "path": "v2/data/mag4d/calibration-source.json",
+      "blob_sha": "420082cf7bc6a6db546bce7baf0ffabb31968509",
+      "review": "contents_reviewed"
+    },
+    "map_summary": {
+      "branch": "experiment/v2-prior-map-benchmark",
+      "commit": "936ce89f61aa988365dff702baa3c3addc01101d",
+      "path": "v2/prior_map_benchmark/evidence/e06/B2-E5-A/summary.json",
+      "blob_sha": "e6f6a5ca23db4f7ce97801127ce8f45d6efcd77b",
+      "review": "contents_reviewed"
+    },
+    "map_protocol": {
+      "branch": "experiment/v2-prior-map-benchmark",
+      "commit": "936ce89f61aa988365dff702baa3c3addc01101d",
+      "path": "v2/prior_map_benchmark/E06.md",
+      "blob_sha": "ada31df6c3897efe8a3e9226ed31dca84f09492e",
+      "review": "contents_reviewed"
+    },
+    "map_rtk": {
+      "branch": "experiment/v2-prior-map-benchmark",
+      "commit": "936ce89f61aa988365dff702baa3c3addc01101d",
+      "path": "v2/prior_map_benchmark/inputs.json",
+      "blob_sha": "65bf0a8757be58ec9bbb0e65e54e13ecfdc859da",
+      "review": "contents_reviewed"
+    },
+    "jeplo_lock": {
+      "branch": "experiment/v2-prior-map-benchmark",
+      "commit": "936ce89f61aa988365dff702baa3c3addc01101d",
+      "path": "v2/prior_map_benchmark/D03.json",
+      "blob_sha": "6af225ae64957d6078ef6e7b99d7870ace46cff3",
+      "review": "contents_reviewed"
+    },
+    "koide_lock": {
+      "branch": "experiment/v2-prior-map-benchmark",
+      "commit": "936ce89f61aa988365dff702baa3c3addc01101d",
+      "path": "v2/prior_map_benchmark/D04.json",
+      "blob_sha": "41a51c3a02332b3a27feb178bf2cec8943e87b7f",
+      "review": "contents_reviewed"
+    },
+    "tiers_probe": {
+      "branch": "experiment/v2-prior-map-benchmark",
+      "commit": "936ce89f61aa988365dff702baa3c3addc01101d",
+      "path": "v2/prior_map_benchmark/D05.json",
+      "blob_sha": "b7a9c012825836f55355ba13078c1117d5b2ff72",
+      "review": "contents_reviewed"
+    },
+    "gloc_lock": {
+      "branch": "experiment/v2-gloc",
+      "commit": "e0506061cd16c022e5329989b6aeffadacecb4b9",
+      "path": "v2/gloc3/source-lock.json",
+      "blob_sha": "049858099d4e914b6a27092cbb7c84a64bcbb7b3",
+      "review": "contents_reviewed"
+    },
+    "gloc_plan": {
+      "branch": "experiment/v2-gloc",
+      "commit": "e0506061cd16c022e5329989b6aeffadacecb4b9",
+      "path": "v2/gloc3/PLAN.md",
+      "blob_sha": "fb045c92ead018e93adeda6273c46b1d4cf7acc7",
+      "review": "contents_reviewed"
+    },
+    "unified_admission": {
+      "branch": "feature/v2-unified-fusion-baseline",
+      "commit": "beba1170c8b041e692ae4cfb165eb4b86faea0ab",
+      "path": "v2/unified_fusion/dataset-registry.json",
+      "blob_sha": "4fef2c8d475567de88e18046998e746e738dc21a",
+      "review": "contents_reviewed"
+    },
+    "v2_cli": {
+      "branch": "main",
+      "commit": "2d4100b3383decf802b994a4c5e7d66e152797d5",
+      "path": "v2/data/cli.py",
+      "blob_sha": "06abb527e189beba46d3d92ef2d133213fa8d52c",
+      "review": "contents_reviewed"
+    },
+    "v2_provider": {
+      "branch": "main",
+      "commit": "2d4100b3383decf802b994a4c5e7d66e152797d5",
+      "path": "v2/data/providers.py",
+      "blob_sha": "40e0afec21909676d31ea4528927994f0c367731",
+      "review": "contents_reviewed"
+    },
+    "v2_normalizer": {
+      "branch": "main",
+      "commit": "2d4100b3383decf802b994a4c5e7d66e152797d5",
+      "path": "v2/data/normalizers.py",
+      "blob_sha": "9702f3f4ac6e15e2eea2aeac655f7858768db9ab",
+      "review": "contents_reviewed"
+    },
+    "v2_bundle": {
+      "branch": "main",
+      "commit": "2d4100b3383decf802b994a4c5e7d66e152797d5",
+      "path": "v2/data/bundle.py",
+      "blob_sha": "b3c53ccc18f001ae2273b38d3b501e72a0ec5fc3",
+      "review": "contents_reviewed"
+    },
+    "gdrive_plugin": {
+      "branch": "main",
+      "commit": "2d4100b3383decf802b994a4c5e7d66e152797d5",
+      "path": "v2/data/plugins/gdrive.py",
+      "blob_sha": "e4d6d943412820a476809a5f718a31643b430c36",
+      "review": "contents_reviewed"
+    }
+  }
+}

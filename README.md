@@ -1,5 +1,11 @@
 # SLAM Cloud Lab
 
+## Dataset infrastructure / 数据集管理入口
+
+- [Datasets](datasets/README.md): current registry, onboarding and data contracts.
+- [Dataset catalog](datasets/CATALOG.md): sequence-level evidence and capability status across branches.
+- [Legacy V1 registry](datasets/registry.json) and [V2 execution catalog](v2/data/catalog.json) remain frozen compatibility inputs; discovery does not imply generic execution admission.
+
 Public-data-only experiment repository. Never upload proprietary code, logs, credentials or datasets.
 
 ## v2 architecture upgrade (2026-12-20)

@@ -1,0 +1,318 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Dataset discovery registry (not execution admission)",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "policy": {
+      "type": "object",
+      "properties": {
+        "generic_execution": {
+          "const": false
+        },
+        "automatic_promotion": {
+          "const": false
+        },
+        "reference_evaluator_only": {
+          "const": true
+        }
+      },
+      "required": [
+        "generic_execution",
+        "automatic_promotion",
+        "reference_evaluator_only"
+      ],
+      "additionalProperties": false
+    },
+    "datasets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "provider": {
+            "enum": [
+              "huggingface",
+              "kaggle",
+              "onedrive-rclone",
+              "gdrive-rclone",
+              "zenodo",
+              "unresolved"
+            ]
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string",
+                "pattern": "^https://"
+              },
+              "secret_names": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Z0-9_]*$"
+                },
+                "minItems": 0,
+                "uniqueItems": true
+              },
+              "lock": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+              },
+              "provider": {
+                "type": "string",
+                "minLength": 1
+              },
+              "folder_id": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "url",
+              "secret_names",
+              "lock"
+            ],
+            "additionalProperties": false
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "notes": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sequences": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+                },
+                "aliases": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+                  },
+                  "minItems": 0,
+                  "uniqueItems": true
+                },
+                "stage": {
+                  "enum": [
+                    "discovered",
+                    "inventoried",
+                    "historically_replayed",
+                    "diagnostic_replayed"
+                  ]
+                },
+                "evidence": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                },
+                "tracks": {
+                  "type": "object",
+                  "propertyNames": {
+                    "enum": [
+                      "lio",
+                      "livo",
+                      "lio_gnss_hf",
+                      "online_map",
+                      "lio_map_hf",
+                      "lio_map_gnss_hf",
+                      "global_relocalization",
+                      "robustness"
+                    ]
+                  },
+                  "additionalProperties": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "enum": [
+                          "historical_result",
+                          "frozen_reproduced_strict",
+                          "frozen_reproduced_diagnostic",
+                          "diagnostic_only",
+                          "branch_execution_diagnostic"
+                        ]
+                      },
+                      "reference": {
+                        "enum": [
+                          "sparse_control_points",
+                          "conditional_position",
+                          "dense_local_independence_unverified",
+                          "reference_frame_unverified",
+                          "registration_derived"
+                        ]
+                      },
+                      "evidence": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+                        },
+                        "minItems": 1,
+                        "uniqueItems": true
+                      },
+                      "notes": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "status",
+                      "reference",
+                      "evidence",
+                      "notes"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "bundle_route": {
+                  "enum": [
+                    null,
+                    "v2_data_legacy"
+                  ]
+                },
+                "notes": {
+                  "type": "string"
+                },
+                "duration_s": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "source_file": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "bytes": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "sha256": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    },
+                    "md5": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{32}$"
+                    },
+                    "hash_scope": {
+                      "enum": [
+                        "provider_metadata",
+                        "downloaded_payload"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "bytes",
+                    "sha256",
+                    "md5",
+                    "hash_scope"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "id",
+                "aliases",
+                "stage",
+                "evidence",
+                "tracks",
+                "bundle_route",
+                "notes"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "provider",
+          "source",
+          "evidence",
+          "notes",
+          "sequences"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "branch": {
+            "type": "string",
+            "minLength": 1
+          },
+          "commit": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "blob_sha": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "review": {
+            "enum": [
+              "contents_reviewed",
+              "path_inventory_only"
+            ]
+          }
+        },
+        "required": [
+          "branch",
+          "commit",
+          "path",
+          "blob_sha",
+          "review"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "policy",
+    "datasets",
+    "provenance"
+  ],
+  "additionalProperties": false
+}
