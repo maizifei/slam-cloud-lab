@@ -1,0 +1,796 @@
+name: V2 Unified Map-4H · native online map producer and dataset admission
+'on':
+  push:
+    branches:
+    - feature/v2-unified-fusion-baseline
+    paths:
+    - .github/workflows/v2-unified-map-4-h.yml
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  actions: read
+env:
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  DEBIAN_FRONTEND: noninteractive
+  ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+  CMAKE_BUILD_PARALLEL_LEVEL: '2'
+jobs:
+  admission:
+    name: Map-4H · independent cross-dataset admission join
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        path: unified
+        persist-credentials: false
+    - uses: actions/checkout@v4
+      with:
+        ref: 936ce89f61aa988365dff702baa3c3addc01101d
+        path: partner
+        persist-credentials: false
+    - name: Audit exact candidate sequence capabilities, immutable map/query locks
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        git -C unified rev-parse HEAD > evidence/unified-commit.txt
+
+        git -C partner rev-parse HEAD > evidence/partner-commit.txt
+
+        python3 unified/v2/unified_fusion/map4h/admission.py unified partner evidence | tee evidence/admission.log
+
+        '
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4H-admission
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+  live_d03_m26:
+    name: Map-4H · ${{ matrix.ds }} · ${{ matrix.arm }} native live graph
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb
+    defaults:
+      run:
+        shell: bash
+    env:
+      ROS_DOMAIN_ID: '63'
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+    timeout-minutes: 65
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        path: benchmark-control
+        persist-credentials: false
+    - name: Install same signed Jazzy runtime and numerical dependencies
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        apt-get update
+
+        apt-get install -y --no-install-recommends build-essential pkg-config binutils cmake git libeigen3-dev libboost-all-dev libtbb-dev libpcl-dev libgoogle-glog-dev
+        libgflags-dev libyaml-cpp-dev python3-colcon-common-extensions python3-numpy python3-scipy python3-yaml curl zstd ros-jazzy-pcl-conversions ros-jazzy-tf2-eigen
+        ros-jazzy-urdf ros-jazzy-kdl-parser ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-rosidl-default-generators ros-jazzy-visualization-msgs ros-jazzy-rosbag2-transport
+        ros-jazzy-ros2bag ros-jazzy-rclpy ros-jazzy-rosbag2-py
+
+        '
+    - name: Coherent Jazzy ABI and native timer smoke
+      run: 'set -eo pipefail
+
+        here="$(pwd)"
+
+        (cd benchmark-control && bash v2/map/p09b2r/ros_coherent.sh "$here/evidence/ros-abi")
+
+        '
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4-B3-diagnostic-anchor-runtime
+        path: candidate
+        run-id: 52715480182
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4G-${{ matrix.ds }}-shared
+        path: shared
+        run-id: 52751959923
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: ${{ matrix.native }}
+        path: native
+        run-id: ${{ matrix.native_run }}
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4-B2-${{ matrix.ds }}-${{ matrix.case }}
+        path: b2
+        run-id: 52715480182
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: ${{ matrix.map }}
+        path: map
+        run-id: ${{ matrix.map_run }}
+        github-token: ${{ github.token }}
+    - name: Verify all immutable runtime and input trees
+      run: 'set -eo pipefail
+
+        u=benchmark-control/v2/unified_fusion/map4h
+
+        python3 "$u/verify.py" evidence map4-B3-diagnostic-anchor-runtime=candidate "map4G-$DS-shared=shared" "$NATIVE=native" "map4-B2-$DS-$CASE=b2" "$MAP=map"
+
+        '
+      env:
+        DS: ${{ matrix.ds }}
+        ARM: ${{ matrix.arm }}
+        CASE: ${{ matrix.case }}
+        NATIVE: ${{ matrix.native }}
+        MAP: ${{ matrix.map }}
+        GH_TOKEN: ${{ github.token }}
+    - name: Restore candidate adapter with unchanged HF core and verify runtime
+      run: 'set -eo pipefail
+
+        u=benchmark-control/v2/unified_fusion
+
+        test -s candidate/map4f-anchor-delta.json
+
+        (cd candidate && sha256sum -c SHA256SUMS)
+
+        cmp candidate/map1c3b-source-delta.json "$u/map1c3b/LOCAL_DELTA.json"
+
+        tar -C / -I zstd -xf candidate/native.tar.zst
+
+        ldconfig
+
+        tar -I zstd -xf candidate/runtime.tar.zst
+
+        source /opt/ros/jazzy/setup.bash
+
+        source ws/install/setup.bash
+
+        source v2_unified_overlay/install/local_setup.bash
+
+        python3 "$u/p2b/binary_receipt.py" evidence/runtime-before
+
+        python3 "$u/p2b/verify_runtime_identity.py" evidence/runtime-before/runtime-binaries.json candidate/runtime-binaries.json
+
+        ros2 run rtk_hf_adapter rtk_hf_estimator --self-test | tee evidence/adapter-self-test.txt
+
+        '
+    - name: Prepare actual native scan messages; no recorded MAP pose in bag
+      run: 'set -eo pipefail
+
+        source /opt/ros/jazzy/setup.bash
+
+        source ws/install/setup.bash
+
+        source v2_unified_overlay/install/local_setup.bash
+
+        u=benchmark-control/v2/unified_fusion
+
+        if [ "$CASE" = full ]; then m=map/map.pcd; else m=map/$CASE.pcd; fi
+
+        python3 -u "$u/map4h/live.py" prepare "$DS" "$ARM" shared native b2 "$m" evidence/arm 2>&1 | tee evidence/prep.log
+
+        # Remove all offline shadow results, reference-bearing metadata and native archives from runtime working directory.
+
+        rm -rf shared native b2 map
+
+        '
+      env:
+        DS: ${{ matrix.ds }}
+        ARM: ${{ matrix.arm }}
+        CASE: ${{ matrix.case }}
+        NATIVE: ${{ matrix.native }}
+        MAP: ${{ matrix.map }}
+    - name: 1x live matcher, actual HF graph and post-runtime identity
+      run: 'set -eo pipefail
+
+        source /opt/ros/jazzy/setup.bash
+
+        source ws/install/setup.bash
+
+        source v2_unified_overlay/install/local_setup.bash
+
+        u=benchmark-control/v2/unified_fusion
+
+        python3 -u "$u/map4h/live.py" replay evidence/arm 2>&1 | tee evidence/replay.log
+
+        python3 "$u/p2b/binary_receipt.py" evidence/runtime-after
+
+        python3 "$u/p2b/verify_runtime_identity.py" evidence/runtime-after/runtime-binaries.json candidate/runtime-binaries.json
+
+        python3 -u "$u/map4h/live.py" audit evidence/arm 2>&1 | tee evidence/audit.log
+
+        '
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4H-${{ matrix.ds }}-${{ matrix.arm }}-live-evidence
+        path: 'evidence/
+
+          !evidence/arm/bag/**
+
+          !evidence/arm/map.pcd'
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+        - &id001
+          ds: D03
+          arm: M26
+          case: normal-priority-26
+          native: map4-B1-D03
+          native_run: 52706549772
+          map: map4-A1-D03-intake
+          map_run: 52640942299
+  score_d03_m26:
+    name: Map-4H · ${{ matrix.ds }} · ${{ matrix.arm }} isolated pair and nominal evaluator
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    needs: live_d03_m26
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - *id001
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Numerical dependencies
+      run: sudo apt-get -qq -o Acquire::Retries=2 update && sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy python3-yaml
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4G-${{ matrix.ds }}-H-evidence
+        path: H
+        run-id: 52751959923
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4H-${{ matrix.ds }}-${{ matrix.arm }}-live-evidence
+        path: M
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4-B2-${{ matrix.ds }}-${{ matrix.case }}
+        path: b2
+        run-id: 52715480182
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: pm-e06-b2-e5-a-evaluator-${{ matrix.ds }}
+        path: eval
+        run-id: 52554151733
+        github-token: ${{ github.token }}
+    - name: Exact H/M pairing followed by isolated nominal reference scoring
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        u=v2/unified_fusion/map4h
+
+        python3 "$u/verify.py" evidence "map4G-$DS-H-evidence=H" "map4-B2-$DS-$CASE=b2" "pm-e06-b2-e5-a-evaluator-$DS=eval"
+
+        python3 -u "$u/pair.py" "$DS" "$ARM" H M b2 eval evidence 2>&1 | tee evidence/pair-score.log
+
+        '
+      env:
+        DS: ${{ matrix.ds }}
+        ARM: ${{ matrix.arm }}
+        CASE: ${{ matrix.case }}
+        NATIVE: ${{ matrix.native }}
+        MAP: ${{ matrix.map }}
+        GH_TOKEN: ${{ github.token }}
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4H-${{ matrix.ds }}-${{ matrix.arm }}-paired-score
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+  live_d04_m52:
+    name: Map-4H · ${{ matrix.ds }} · ${{ matrix.arm }} native live graph
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb
+    defaults:
+      run:
+        shell: bash
+    env:
+      ROS_DOMAIN_ID: '63'
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+    timeout-minutes: 65
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        path: benchmark-control
+        persist-credentials: false
+    - name: Install same signed Jazzy runtime and numerical dependencies
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        apt-get update
+
+        apt-get install -y --no-install-recommends build-essential pkg-config binutils cmake git libeigen3-dev libboost-all-dev libtbb-dev libpcl-dev libgoogle-glog-dev
+        libgflags-dev libyaml-cpp-dev python3-colcon-common-extensions python3-numpy python3-scipy python3-yaml curl zstd ros-jazzy-pcl-conversions ros-jazzy-tf2-eigen
+        ros-jazzy-urdf ros-jazzy-kdl-parser ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-rosidl-default-generators ros-jazzy-visualization-msgs ros-jazzy-rosbag2-transport
+        ros-jazzy-ros2bag ros-jazzy-rclpy ros-jazzy-rosbag2-py
+
+        '
+    - name: Coherent Jazzy ABI and native timer smoke
+      run: 'set -eo pipefail
+
+        here="$(pwd)"
+
+        (cd benchmark-control && bash v2/map/p09b2r/ros_coherent.sh "$here/evidence/ros-abi")
+
+        '
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4-B3-diagnostic-anchor-runtime
+        path: candidate
+        run-id: 52715480182
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4G-${{ matrix.ds }}-shared
+        path: shared
+        run-id: 52751959923
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: ${{ matrix.native }}
+        path: native
+        run-id: ${{ matrix.native_run }}
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4-B2-${{ matrix.ds }}-${{ matrix.case }}
+        path: b2
+        run-id: 52715480182
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: ${{ matrix.map }}
+        path: map
+        run-id: ${{ matrix.map_run }}
+        github-token: ${{ github.token }}
+    - name: Verify all immutable runtime and input trees
+      run: 'set -eo pipefail
+
+        u=benchmark-control/v2/unified_fusion/map4h
+
+        python3 "$u/verify.py" evidence map4-B3-diagnostic-anchor-runtime=candidate "map4G-$DS-shared=shared" "$NATIVE=native" "map4-B2-$DS-$CASE=b2" "$MAP=map"
+
+        '
+      env:
+        DS: ${{ matrix.ds }}
+        ARM: ${{ matrix.arm }}
+        CASE: ${{ matrix.case }}
+        NATIVE: ${{ matrix.native }}
+        MAP: ${{ matrix.map }}
+        GH_TOKEN: ${{ github.token }}
+    - name: Restore candidate adapter with unchanged HF core and verify runtime
+      run: 'set -eo pipefail
+
+        u=benchmark-control/v2/unified_fusion
+
+        test -s candidate/map4f-anchor-delta.json
+
+        (cd candidate && sha256sum -c SHA256SUMS)
+
+        cmp candidate/map1c3b-source-delta.json "$u/map1c3b/LOCAL_DELTA.json"
+
+        tar -C / -I zstd -xf candidate/native.tar.zst
+
+        ldconfig
+
+        tar -I zstd -xf candidate/runtime.tar.zst
+
+        source /opt/ros/jazzy/setup.bash
+
+        source ws/install/setup.bash
+
+        source v2_unified_overlay/install/local_setup.bash
+
+        python3 "$u/p2b/binary_receipt.py" evidence/runtime-before
+
+        python3 "$u/p2b/verify_runtime_identity.py" evidence/runtime-before/runtime-binaries.json candidate/runtime-binaries.json
+
+        ros2 run rtk_hf_adapter rtk_hf_estimator --self-test | tee evidence/adapter-self-test.txt
+
+        '
+    - name: Prepare actual native scan messages; no recorded MAP pose in bag
+      run: 'set -eo pipefail
+
+        source /opt/ros/jazzy/setup.bash
+
+        source ws/install/setup.bash
+
+        source v2_unified_overlay/install/local_setup.bash
+
+        u=benchmark-control/v2/unified_fusion
+
+        if [ "$CASE" = full ]; then m=map/map.pcd; else m=map/$CASE.pcd; fi
+
+        python3 -u "$u/map4h/live.py" prepare "$DS" "$ARM" shared native b2 "$m" evidence/arm 2>&1 | tee evidence/prep.log
+
+        # Remove all offline shadow results, reference-bearing metadata and native archives from runtime working directory.
+
+        rm -rf shared native b2 map
+
+        '
+      env:
+        DS: ${{ matrix.ds }}
+        ARM: ${{ matrix.arm }}
+        CASE: ${{ matrix.case }}
+        NATIVE: ${{ matrix.native }}
+        MAP: ${{ matrix.map }}
+    - name: 1x live matcher, actual HF graph and post-runtime identity
+      run: 'set -eo pipefail
+
+        source /opt/ros/jazzy/setup.bash
+
+        source ws/install/setup.bash
+
+        source v2_unified_overlay/install/local_setup.bash
+
+        u=benchmark-control/v2/unified_fusion
+
+        python3 -u "$u/map4h/live.py" replay evidence/arm 2>&1 | tee evidence/replay.log
+
+        python3 "$u/p2b/binary_receipt.py" evidence/runtime-after
+
+        python3 "$u/p2b/verify_runtime_identity.py" evidence/runtime-after/runtime-binaries.json candidate/runtime-binaries.json
+
+        python3 -u "$u/map4h/live.py" audit evidence/arm 2>&1 | tee evidence/audit.log
+
+        '
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4H-${{ matrix.ds }}-${{ matrix.arm }}-live-evidence
+        path: 'evidence/
+
+          !evidence/arm/bag/**
+
+          !evidence/arm/map.pcd'
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+        - &id002
+          ds: D04
+          arm: M52
+          case: normal-priority-52
+          native: map4-B1-D04-R1-native
+          native_run: 52715480182
+          map: map4-A1-D04-intake
+          map_run: 52640942299
+  score_d04_m52:
+    name: Map-4H · ${{ matrix.ds }} · ${{ matrix.arm }} isolated pair and nominal evaluator
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    needs: live_d04_m52
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - *id002
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Numerical dependencies
+      run: sudo apt-get -qq -o Acquire::Retries=2 update && sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy python3-yaml
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4G-${{ matrix.ds }}-H-evidence
+        path: H
+        run-id: 52751959923
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4H-${{ matrix.ds }}-${{ matrix.arm }}-live-evidence
+        path: M
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4-B2-${{ matrix.ds }}-${{ matrix.case }}
+        path: b2
+        run-id: 52715480182
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: pm-e06-b2-e5-a-evaluator-${{ matrix.ds }}
+        path: eval
+        run-id: 52554151733
+        github-token: ${{ github.token }}
+    - name: Exact H/M pairing followed by isolated nominal reference scoring
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        u=v2/unified_fusion/map4h
+
+        python3 "$u/verify.py" evidence "map4G-$DS-H-evidence=H" "map4-B2-$DS-$CASE=b2" "pm-e06-b2-e5-a-evaluator-$DS=eval"
+
+        python3 -u "$u/pair.py" "$DS" "$ARM" H M b2 eval evidence 2>&1 | tee evidence/pair-score.log
+
+        '
+      env:
+        DS: ${{ matrix.ds }}
+        ARM: ${{ matrix.arm }}
+        CASE: ${{ matrix.case }}
+        NATIVE: ${{ matrix.native }}
+        MAP: ${{ matrix.map }}
+        GH_TOKEN: ${{ github.token }}
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4H-${{ matrix.ds }}-${{ matrix.arm }}-paired-score
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+  live_d04_mfull:
+    name: Map-4H · ${{ matrix.ds }} · ${{ matrix.arm }} native live graph
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb
+    defaults:
+      run:
+        shell: bash
+    env:
+      ROS_DOMAIN_ID: '63'
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+    timeout-minutes: 65
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        path: benchmark-control
+        persist-credentials: false
+    - name: Install same signed Jazzy runtime and numerical dependencies
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        apt-get update
+
+        apt-get install -y --no-install-recommends build-essential pkg-config binutils cmake git libeigen3-dev libboost-all-dev libtbb-dev libpcl-dev libgoogle-glog-dev
+        libgflags-dev libyaml-cpp-dev python3-colcon-common-extensions python3-numpy python3-scipy python3-yaml curl zstd ros-jazzy-pcl-conversions ros-jazzy-tf2-eigen
+        ros-jazzy-urdf ros-jazzy-kdl-parser ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-rosidl-default-generators ros-jazzy-visualization-msgs ros-jazzy-rosbag2-transport
+        ros-jazzy-ros2bag ros-jazzy-rclpy ros-jazzy-rosbag2-py
+
+        '
+    - name: Coherent Jazzy ABI and native timer smoke
+      run: 'set -eo pipefail
+
+        here="$(pwd)"
+
+        (cd benchmark-control && bash v2/map/p09b2r/ros_coherent.sh "$here/evidence/ros-abi")
+
+        '
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4-B3-diagnostic-anchor-runtime
+        path: candidate
+        run-id: 52715480182
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4G-${{ matrix.ds }}-shared
+        path: shared
+        run-id: 52751959923
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: ${{ matrix.native }}
+        path: native
+        run-id: ${{ matrix.native_run }}
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4-B2-${{ matrix.ds }}-${{ matrix.case }}
+        path: b2
+        run-id: 52715480182
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: ${{ matrix.map }}
+        path: map
+        run-id: ${{ matrix.map_run }}
+        github-token: ${{ github.token }}
+    - name: Verify all immutable runtime and input trees
+      run: 'set -eo pipefail
+
+        u=benchmark-control/v2/unified_fusion/map4h
+
+        python3 "$u/verify.py" evidence map4-B3-diagnostic-anchor-runtime=candidate "map4G-$DS-shared=shared" "$NATIVE=native" "map4-B2-$DS-$CASE=b2" "$MAP=map"
+
+        '
+      env:
+        DS: ${{ matrix.ds }}
+        ARM: ${{ matrix.arm }}
+        CASE: ${{ matrix.case }}
+        NATIVE: ${{ matrix.native }}
+        MAP: ${{ matrix.map }}
+        GH_TOKEN: ${{ github.token }}
+    - name: Restore candidate adapter with unchanged HF core and verify runtime
+      run: 'set -eo pipefail
+
+        u=benchmark-control/v2/unified_fusion
+
+        test -s candidate/map4f-anchor-delta.json
+
+        (cd candidate && sha256sum -c SHA256SUMS)
+
+        cmp candidate/map1c3b-source-delta.json "$u/map1c3b/LOCAL_DELTA.json"
+
+        tar -C / -I zstd -xf candidate/native.tar.zst
+
+        ldconfig
+
+        tar -I zstd -xf candidate/runtime.tar.zst
+
+        source /opt/ros/jazzy/setup.bash
+
+        source ws/install/setup.bash
+
+        source v2_unified_overlay/install/local_setup.bash
+
+        python3 "$u/p2b/binary_receipt.py" evidence/runtime-before
+
+        python3 "$u/p2b/verify_runtime_identity.py" evidence/runtime-before/runtime-binaries.json candidate/runtime-binaries.json
+
+        ros2 run rtk_hf_adapter rtk_hf_estimator --self-test | tee evidence/adapter-self-test.txt
+
+        '
+    - name: Prepare actual native scan messages; no recorded MAP pose in bag
+      run: 'set -eo pipefail
+
+        source /opt/ros/jazzy/setup.bash
+
+        source ws/install/setup.bash
+
+        source v2_unified_overlay/install/local_setup.bash
+
+        u=benchmark-control/v2/unified_fusion
+
+        if [ "$CASE" = full ]; then m=map/map.pcd; else m=map/$CASE.pcd; fi
+
+        python3 -u "$u/map4h/live.py" prepare "$DS" "$ARM" shared native b2 "$m" evidence/arm 2>&1 | tee evidence/prep.log
+
+        # Remove all offline shadow results, reference-bearing metadata and native archives from runtime working directory.
+
+        rm -rf shared native b2 map
+
+        '
+      env:
+        DS: ${{ matrix.ds }}
+        ARM: ${{ matrix.arm }}
+        CASE: ${{ matrix.case }}
+        NATIVE: ${{ matrix.native }}
+        MAP: ${{ matrix.map }}
+    - name: 1x live matcher, actual HF graph and post-runtime identity
+      run: 'set -eo pipefail
+
+        source /opt/ros/jazzy/setup.bash
+
+        source ws/install/setup.bash
+
+        source v2_unified_overlay/install/local_setup.bash
+
+        u=benchmark-control/v2/unified_fusion
+
+        python3 -u "$u/map4h/live.py" replay evidence/arm 2>&1 | tee evidence/replay.log
+
+        python3 "$u/p2b/binary_receipt.py" evidence/runtime-after
+
+        python3 "$u/p2b/verify_runtime_identity.py" evidence/runtime-after/runtime-binaries.json candidate/runtime-binaries.json
+
+        python3 -u "$u/map4h/live.py" audit evidence/arm 2>&1 | tee evidence/audit.log
+
+        '
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4H-${{ matrix.ds }}-${{ matrix.arm }}-live-evidence
+        path: 'evidence/
+
+          !evidence/arm/bag/**
+
+          !evidence/arm/map.pcd'
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+        - &id003
+          ds: D04
+          arm: Mfull
+          case: full
+          native: map4-B1-D04-R1-native
+          native_run: 52715480182
+          map: pm-e05-global-consumer-D04
+          map_run: 52186048676
+  score_d04_mfull:
+    name: Map-4H · ${{ matrix.ds }} · ${{ matrix.arm }} isolated pair and nominal evaluator
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    needs: live_d04_mfull
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - *id003
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Numerical dependencies
+      run: sudo apt-get -qq -o Acquire::Retries=2 update && sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy python3-yaml
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4G-${{ matrix.ds }}-H-evidence
+        path: H
+        run-id: 52751959923
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4H-${{ matrix.ds }}-${{ matrix.arm }}-live-evidence
+        path: M
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4-B2-${{ matrix.ds }}-${{ matrix.case }}
+        path: b2
+        run-id: 52715480182
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: pm-e06-b2-e5-a-evaluator-${{ matrix.ds }}
+        path: eval
+        run-id: 52554151733
+        github-token: ${{ github.token }}
+    - name: Exact H/M pairing followed by isolated nominal reference scoring
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        u=v2/unified_fusion/map4h
+
+        python3 "$u/verify.py" evidence "map4G-$DS-H-evidence=H" "map4-B2-$DS-$CASE=b2" "pm-e06-b2-e5-a-evaluator-$DS=eval"
+
+        python3 -u "$u/pair.py" "$DS" "$ARM" H M b2 eval evidence 2>&1 | tee evidence/pair-score.log
+
+        '
+      env:
+        DS: ${{ matrix.ds }}
+        ARM: ${{ matrix.arm }}
+        CASE: ${{ matrix.case }}
+        NATIVE: ${{ matrix.native }}
+        MAP: ${{ matrix.map }}
+        GH_TOKEN: ${{ github.token }}
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4H-${{ matrix.ds }}-${{ matrix.arm }}-paired-score
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
