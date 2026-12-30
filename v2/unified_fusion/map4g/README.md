@@ -1,0 +1,18 @@
+# Map-4G: exact common CDR, native cross-dataset H/M graph, outage attribution
+
+## Prior round closure
+
+Run 52715480182: 14/15 jobs passed. D04 B1 source reacquisition, native geometry, B2, B2-S, B3 isolated adapter build, and both H3 controls succeeded. D03 actual M graph buffered 25 MapAbsolute factors (32 supplied, 7 innovation rejects, 0 pending; 1987 LIO, 0 GNSS). M/H output max gap 50.43 ms. H3 D04 5118 LIO factors, 0 GNSS/map, raw gap 889.9 ms and HF maximum output gap 935.8 ms. This is mechanism verification only.
+
+M0-paired failed on exact common LIO CDR digest, not a graph exception. H/M logged identical raw/normalized pose and delivery roster, source and map plans, IMU epoch and LIO callback pose tapes, core and candidate binaries. The IMU common CDR hash is also identical; the independently serialized LIO hashes differ. Old bags were excluded from evidence, so exact differing byte offsets cannot be reconstructed or attributed to padding with certainty. Never weaken the strict byte-equality gate or retrospectively claim paired admission. Full prior evidence and metadata are pinned; exact prior failure assertion persisted.
+
+## New execution
+
+- D03 and D04 each prepare a single locked common sensor bag using the frozen H3 source and one serialization. Byte rows and bag times are copied unchanged into H and M bags, never deserialized/re-serialized for arm creation. The complete prepared bags and tree hashes are retained as one immutable artifact per dataset, verified on all replay jobs. The independent subprocess serialization probe logs semantic equality and any differing byte offsets; no byte rewriting by conjecture.
+- D03 H and M26; D04 H, M52 and Mfull. Same exact prior B3 executable and core; no rebuild. GNSS entirely disabled. Native map candidates reuse exactly prior causal guard, 20% tail/400ms delivery/100ms real terminal IMU screen and one known seed, sigma 0.5 m / 0.2 rad. Local plan D03 32 candidates identical to previous plan; D04 103 for each map, same source epochs and map transforms differing by 1.57 cm RMS. All D04 candidates before first large natural IMU interruption; long outage assessed, not hidden.
+- Paired admission checks complete CDR/delivery fingerprints, prepared artifact manifest, actual callback timestamps and LIO pose tape, core and runtime binary identity, factors, zero GNSS, trajectory output and exact source epochs. Paired output is not accuracy.
+- Independent scoring only after exact pairing: all B2 attempted state epochs with exact common LIO and bounded HF/reference interpolation, including rejected map observations. Compare nominal LIO / H / M trajectory error using one known seed, no trajectory fit. H/M use same pre-factor captured map-to-HF transform; LIO uses nominal seed-to-native binding and reports source age. Separate before/within/after actual factor span, >=60s and >=300s outages. No reference access during matching, preparation or graph replay. Datasets' physical IMU scale/frame/covariance remain unverified; no formal accuracy.
+- B4 reference oracle direct native body diagnostic independently in parallel, D03 full, D04 full/N52. Does not output a runtime tape or admit any factor. Local D03 full oracle 0/99 qualified under existing tests (rank 51/support 48); even a nominal reference initialization cannot rescue the full map in this controlled test. No change to the matcher or thresholds.
+- R4, 17-sequence baseline, main, partner and GLoc branches untouched. No joint GNSS/map admission or promotion.
+
+Python syntax and shell script syntax locally checked; local numeric source eligibility and D03 oracle verified. ROS CDR shared tape generation and actual new paired replays require CI validation.
