@@ -1,0 +1,190 @@
+name: DS-4 closeout and DS-5 consumer gates
+run-name: DS-4-D / E · DS-5-A / B parallel
+on:
+  push:
+    branches: [feature/dataset-infrastructure]
+    paths: ['.github/workflows/dataset-ds5-parallel.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  closeout:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: e2d34052d1635bdd85e3ab56ee057765920c01b7
+          path: fpv2-lock
+          persist-credentials: false
+      - run: |
+          mkdir -p ds5-evidence
+          python3 -m datasets.preparation verify --fpv2-history fpv2-lock/v2/data/fpv2/c6-d2br2-receipts.json > ds5-evidence/closeout.json
+          python3 -m datasets.preparation resolve --dataset msn-de --sequence campus_07
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ds4-closeout
+          path: ds5-evidence/
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: plan
+        run: python3 -m datasets.consumer plan --out ds5-evidence/plan.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ds4e-reviewed-plan
+          path: ds5-evidence/
+  data-consumer:
+    needs: plan
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    name: DS4E DS5A - ${{ matrix.id }}
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base
+    timeout-minutes: 240
+    defaults:
+      run:
+        shell: bash
+    env:
+      DATASET: ${{ matrix.dataset }}
+      SEQUENCE: ${{ matrix.sequence }}
+      CASE_KEY: ${{ matrix.key }}
+    steps:
+      - name: Install only data tooling
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git curl python3-venv python3-numpy ca-certificates util-linux passwd
+          if [[ "$DATASET" == rtk-slam ]]; then
+            apt-get install -y --no-install-recommends build-essential cmake python3-colcon-common-extensions ros-jazzy-rosidl-default-generators ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-rosbag2-py
+          fi
+          apt-get clean
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.snapshot }}
+          path: legacy
+          persist-credentials: false
+      - name: Set up independent decoders
+        working-directory: legacy
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ matrix.snapshot }}"
+          if [[ "$DATASET" == rtk-slam ]]; then
+            bash ../v2/data/setup_rtk.sh
+          else
+            python3 -m venv .data-venv --system-site-packages
+            if [[ "$DATASET" == msn-de ]]; then
+              .data-venv/bin/pip install 'numpy==2.2.6' 'rosbags==0.10.11' 'requests==2.32.5' 'PyYAML==6.0.2' 'scipy==1.15.3'
+            else
+              .data-venv/bin/pip install 'rosbags==0.11.11' 'numpy==2.5.5' 'PyYAML==6.0.2'
+            fi
+          fi
+          # Keep frozen converters for parity, but eliminate access to any estimator configuration.
+          rm -rf config adapter
+      - name: Acquire source from configured provider (no fusion code)
+        working-directory: legacy
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          set -euo pipefail
+          # Scope credentials to only the selected provider.
+          if [[ "$DATASET" != msn-de ]]; then unset KAGGLE_USERNAME KAGGLE_KEY; fi
+          if [[ "$DATASET" == rtk-slam ]]; then py=python3; else py=.data-venv/bin/python; fi
+          "$py" ../v2/data/cli.py acquire --dataset "$DATASET" --sequence "$SEQUENCE"
+      - name: Normalize into sensors plus isolated reference
+        working-directory: legacy
+        run: |
+          set -eo pipefail
+          if [[ "$DATASET" == rtk-slam ]]; then
+            source /opt/ros/jazzy/setup.bash
+            source msg_ws/install/setup.bash
+            py=python3
+          else
+            py=.data-venv/bin/python
+          fi
+          "$py" ../v2/data/cli.py normalize --dataset "$DATASET" --sequence "$SEQUENCE"
+      - name: Verify bundle independently of provider and decoder runtime
+        working-directory: legacy
+        run: |
+          python3 ../v2/data/cli.py verify --dataset "$DATASET" --sequence "$SEQUENCE"
+          python3 - <<'PY'
+          import json,os
+          m=json.load(open('bundle/bundle-manifest.json'))
+          assert m['contract_key']==os.environ['CASE_KEY']
+          assert m['reference_evaluation_only']
+          PY
+      - name: Real root-private CAS and unprivileged consumer handoff
+        run: |
+          useradd --system --no-create-home dataset-consumer
+          python3 -m datasets.consumer handoff --dataset "$DATASET" --sequence "$SEQUENCE" --key "$CASE_KEY" --private legacy --view ds5-view --out ds5-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ds5-consumer-${{ matrix.id }}
+          path: |
+            legacy/data-evidence/
+            ds5-evidence/
+          if-no-files-found: warn
+          retention-days: 90
+  map-gloc:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [d07, jeplo, koide-outdoor, koide-indoor]
+    name: DS5A asset - ${{ matrix.mode }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo useradd --system --no-create-home dataset-consumer
+      - name: Verify artifact zip and real read-only geometry / evaluator separation
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODE: ${{ matrix.mode }}
+        run: sudo --preserve-env=GH_TOKEN,GITHUB_REPOSITORY python3 -m datasets.asset_handoff "$MODE" --out ds5-evidence/asset-handoff.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ds5-asset-${{ matrix.mode }}
+          path: ds5-evidence/
+          if-no-files-found: warn
+  frozen-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 042ed37914c387ba1b189786db3a2f1afbf44b94
+          path: decoder-fixture
+          persist-credentials: false
+      - name: Catalog, legacy data and native consumer tests
+        env:
+          MSN_DECODER_ROOT: ${{ github.workspace }}/decoder-fixture
+        run: |
+          python3 -m datasets.cli validate --check-doc
+          python3 -m unittest discover -s datasets/tests -v
+          python3 -m unittest datasets.test_execute datasets.test_ds4 -v
+          python3 -m unittest discover -s v2/data -p 'test_*.py' -v
+          python3 -m unittest discover -s v2/runner -p 'test_*.py' -v
+      - name: Frozen baseline inputs must remain unchanged
+        run: |
+          git fetch --no-tags --depth=1 origin 2d4100b3383decf802b994a4c5e7d66e152797d5
+          git diff --exit-code 2d4100b3383decf802b994a4c5e7d66e152797d5 HEAD -- datasets/registry.json v2 adapter config scripts i2nav datasets/evidence datasets/baselines datasets/run-request.json

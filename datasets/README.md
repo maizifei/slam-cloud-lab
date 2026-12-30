@@ -50,3 +50,14 @@ The reviewed request pair under `datasets/requests/` is checked by `python -m da
 
 ## DS-4 candidate preparation and map assets
 See [DS4.md](DS4.md) for the reviewed retry, candidate receipt interface and map/query/reference separation. Existing execution routes and historical baselines are frozen. Candidate preparation does not authorize algorithm runs.
+
+## DS-4 closeout / DS-5 consumer handoff
+
+[DS5.md](DS5.md) records the verified five-dataset preparation receipts and current migration work. Query evidence independently from the discovery catalog:
+
+```bash
+python -m datasets.preparation list
+python -m datasets.preparation resolve --dataset msn-de --sequence campus_07
+```
+
+Durable compact receipts: [preparation/DS4/lock.json](preparation/DS4/lock.json). Consumer handoff is explicit and data-only; no generic benchmarking authorization.

@@ -41,3 +41,8 @@ No main merge in DS-0/DS-1. This phase consumes no raw cloud datasets or OAuth s
 - DS-4-A: RTK and MSN verified, i2Nav conversion passed counts but failed contract hash; final aggregate skipped. DS-1 regression 7/7 passed. See [DS4.md](DS4.md).
 - DS-4-A-R1: independent one-ULP contract reconciliation with strict frozen bag and truth checks, preserve logs; reuse prior successful receipts without heavy reruns.
 - DS-4-B1/B2: parallel pinned FPV2/MAG4D candidate full data preparation. DS-4-C: isolated map/query/reference manifest, fixture validation and D07 map/reference subset check. DS-5-A: consumer projection only, no benchmark migration or promotion.
+
+## DS-4-D / DS-5-A/B tranche
+- DS-4-A-R1/B1/B2/C run 52759938260: 5/5 successful. Seven ZIPs and selected compact JSON verified/persisted; i2Nav this time exact contract bag/truth parity, no actual float adjustment. Five representative preparation receipts (three legacy, two candidate) not generic admission. [DS5.md](DS5.md).
+- DS-4-E / DS-5-A: remaining three legacy data recipes in parallel with real native CAS handoff; four parallel diagnostic map/GLoc asset handoffs using locked previous geometry/reference ZIPs. No estimator build, no accuracy promotion.
+- DS-5-B: lightweight frozen diff and existing contract tests. Full algorithm/non-regression replay and main merge remain pending review.

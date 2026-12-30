@@ -1,0 +1,71 @@
+{
+  "manifest": {
+    "schema_version": 1,
+    "dataset": "mag4d",
+    "query_session": "circle_day_fwd_rev_02",
+    "map_session": "circle_day_fwd_rev_06",
+    "frame_status": "unverified",
+    "independence": "unverified",
+    "assets": [
+      {
+        "role": "map",
+        "path": "map/circle_day_fwd_rev_06.ply",
+        "sha256": "a7b2b40136d992bbb43c17a3134b5e566e27e7578475e44a084beed5fe80953a",
+        "bytes": 43305192,
+        "access": "consumer"
+      },
+      {
+        "role": "reference",
+        "path": "reference/circle_day_fwd_rev_02.csv",
+        "sha256": "398710227fdbef0b59e292673df19c3afd75029beede0eedc53b6133acdc38e0",
+        "bytes": 1225957,
+        "access": "evaluator"
+      },
+      {
+        "role": "query",
+        "path": "query/circle_day_fwd_rev_02_0.db3",
+        "sha256": "0764b72be07daaf5741531588488eb5a40a460591184a988b7d97e681087297a",
+        "bytes": 9801646080,
+        "access": "consumer"
+      }
+    ],
+    "promotion": false
+  },
+  "view": {
+    "dataset": "mag4d",
+    "consumer": [
+      {
+        "role": "map",
+        "path": "map/circle_day_fwd_rev_06.ply",
+        "sha256": "a7b2b40136d992bbb43c17a3134b5e566e27e7578475e44a084beed5fe80953a",
+        "bytes": 43305192,
+        "access": "consumer"
+      },
+      {
+        "role": "query",
+        "path": "query/circle_day_fwd_rev_02_0.db3",
+        "sha256": "0764b72be07daaf5741531588488eb5a40a460591184a988b7d97e681087297a",
+        "bytes": 9801646080,
+        "access": "consumer"
+      }
+    ],
+    "evaluator": [
+      {
+        "role": "reference",
+        "path": "reference/circle_day_fwd_rev_02.csv",
+        "sha256": "398710227fdbef0b59e292673df19c3afd75029beede0eedc53b6133acdc38e0",
+        "bytes": 1225957,
+        "access": "evaluator"
+      }
+    ],
+    "execution_authorized": false,
+    "promotion": false
+  },
+  "verified_roles": [
+    "map",
+    "reference"
+  ],
+  "query_previous_receipt_only": true,
+  "registration_ready": false,
+  "promotion": false
+}
