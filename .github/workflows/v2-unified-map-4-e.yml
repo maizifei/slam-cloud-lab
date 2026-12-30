@@ -1,0 +1,374 @@
+name: V2 Unified Map-4-B1 / A6 / A7 / H2 · native geometry, shadow score and gap attribution
+'on':
+  push:
+    branches:
+    - feature/v2-unified-fusion-baseline
+    paths:
+    - .github/workflows/v2-unified-map-4-e.yml
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  actions: read
+env:
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  DEBIAN_FRONTEND: noninteractive
+  ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+  CMAKE_BUILD_PARALLEL_LEVEL: '2'
+jobs:
+  native_build:
+    name: Map-4-B1-build · exact source read-only diagnostic instrumentation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    container: ros:jazzy@sha256:87607f86c5b50042f4f0c966554e0e0b8ebf31b95834b7fd37855a81995be363
+    defaults:
+      run:
+        shell: bash
+    steps:
+    - name: Install identical Jazzy build dependency set
+      run: "set -eo pipefail\nmkdir -p \"$RUNNER_TEMP/build\"\napt-get -qq -o Acquire::Retries=2 update\napt-get -y -qq --no-install-recommends -o Acquire::Retries=2\
+        \ install git curl ca-certificates python3-numpy python3-scipy python3-yaml libpcl-dev libgflags-dev libgoogle-glog-dev libtbb-dev libeigen3-dev libboost-all-dev\
+        \ ros-jazzy-pcl-conversions ros-jazzy-rosidl-default-generators ros-jazzy-tf2-ros ros-jazzy-visualization-msgs ros-jazzy-nav-msgs ros-jazzy-rosgraph-msgs\
+        \ cmake build-essential python3-colcon-common-extensions\ndpkg-query -W -f='${Package}\t${Version}\n' > \"$RUNNER_TEMP/build/packages.tsv\""
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        path: control
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        path: partner
+        ref: 45544ff46777d89a5df53c719680669c9985e8cf
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        path: e06_s3/src/upstream
+        ref: c13c5de2b7c714f1a7242fb9867d41a9ead53c74
+        repository: Liansheng-Wang/Super-LIO
+        submodules: recursive
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        path: e06_s3/livox-source
+        ref: 21445540f0d100dc86a7e6df312dd70bbdb4afdf
+        repository: Livox-SDK/livox_ros_driver2
+    - name: Exact upstream source, pinned diagnostic patch and message-only Livox interfaces
+      run: |
+        set -eo pipefail
+        git config --global --add safe.directory "$GITHUB_WORKSPACE/e06_s3/src/upstream"
+        git config --global --add safe.directory "$GITHUB_WORKSPACE/e06_s3/livox-source"
+        test "$(git -C e06_s3/src/upstream rev-parse HEAD)" = c13c5de2b7c714f1a7242fb9867d41a9ead53c74
+        test "$(git -C e06_s3/livox-source rev-parse HEAD)" = 21445540f0d100dc86a7e6df312dd70bbdb4afdf
+        git -C e06_s3/src/upstream submodule status --recursive > "$RUNNER_TEMP/build/submodules.txt"
+        bash partner/v2/prior_map_benchmark/e06_b1_livox_msgs.sh e06_s3/livox-source e06_s3/src/livox_ros_driver2 "$RUNNER_TEMP/build"
+        python3 control/v2/unified_fusion/map4e/instrument.py e06_s3/src/upstream "$RUNNER_TEMP/build"
+        test "$(git -C e06_s3/src/upstream diff --name-only)" = src/super_lio/src/lio/super_lio.cpp
+        git -C e06_s3/src/upstream diff > "$RUNNER_TEMP/build/trace-only.patch"
+        cmp "$RUNNER_TEMP/build/instrument.json" control/v2/unified_fusion/map4e/INSTRUMENT_LOCK.json
+    - name: Compile once for both independent native replay jobs
+      run: |
+        set -eo pipefail
+        cd e06_s3
+        source /opt/ros/jazzy/setup.bash
+        colcon build --base-paths src --packages-up-to super_lio --parallel-workers 1 --cmake-args -DBUILD_TESTING=OFF 2>&1 | tee "$RUNNER_TEMP/build/colcon.log"
+        source install/local_setup.bash
+        ros2 pkg executables super_lio | tee "$RUNNER_TEMP/build/executables.txt"
+        grep -q super_lio_node "$RUNNER_TEMP/build/executables.txt"
+        sha256sum install/super_lio/lib/super_lio/super_lio_node install/super_lio/share/super_lio/config/livox_360.yaml > "$RUNNER_TEMP/build/binary-config.sha256"
+        echo "fc8ac1871ae86d56fdb3eafe2a13d89a1e97651edb6fffdf5b927061e5c9d30e  install/super_lio/share/super_lio/config/livox_360.yaml" | sha256sum -c -
+        tar -czf "$RUNNER_TEMP/build/S3-instrumented-install.tgz" install
+        (cd "$RUNNER_TEMP/build" && sha256sum S3-instrumented-install.tgz instrument.json binary-config.sha256 trace-only.patch > SHA256SUMS)
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4-B1-instrumented-native-build
+        path: ${{ runner.temp }}/build
+        if-no-files-found: error
+        retention-days: 90
+        compression-level: 3
+  native_replay:
+    name: Map-4-B1 · ${{ matrix.ds }} · native IMU body, matrix and raw timestamps
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        ds:
+        - D03
+        - D04
+    needs: native_build
+    container: ros:jazzy@sha256:87607f86c5b50042f4f0c966554e0e0b8ebf31b95834b7fd37855a81995be363
+    defaults:
+      run:
+        shell: bash
+    steps:
+    - name: Install same native runtime dependencies
+      run: |-
+        set -eo pipefail
+        mkdir -p "$RUNNER_TEMP/evidence/native_trace"
+        apt-get -qq -o Acquire::Retries=2 update
+        apt-get -y -qq --no-install-recommends -o Acquire::Retries=2 install git curl ca-certificates python3-numpy python3-scipy python3-yaml libpcl-dev libgflags-dev libgoogle-glog-dev libtbb-dev libeigen3-dev libboost-all-dev ros-jazzy-pcl-conversions ros-jazzy-rosidl-default-generators ros-jazzy-tf2-ros ros-jazzy-visualization-msgs ros-jazzy-nav-msgs ros-jazzy-rosgraph-msgs
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        path: control
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        path: partner
+        ref: 45544ff46777d89a5df53c719680669c9985e8cf
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4-B1-instrumented-native-build
+        path: ${{ runner.temp }}/build
+    - uses: actions/download-artifact@v4
+      with:
+        name: pm-e06-b2-e5-a-catalog-${{ matrix.ds }}
+        path: ${{ runner.temp }}/catalog
+        run-id: 52554151733
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: pm-e06-b2-e5-d1-S3-LIO-${{ matrix.ds }}
+        path: ${{ runner.temp }}/original
+        run-id: 52613013768
+        github-token: ${{ github.token }}
+    - name: Verify locked source archives and trace-only build
+      run: |
+        set -eo pipefail
+        u=control/v2/unified_fusion/map4b
+        out="$RUNNER_TEMP/evidence"
+        python3 "$u/asset_check.py" "$out" "pm-e06-b2-e5-a-catalog-$DS=$RUNNER_TEMP/catalog" "pm-e06-b2-e5-d1-S3-LIO-$DS=$RUNNER_TEMP/original"
+        cp "$RUNNER_TEMP/original/full-lio-source-manifest.json" "$out/parent-source-manifest.json"
+        rm -rf "$RUNNER_TEMP/original"
+        (cd "$RUNNER_TEMP/build" && sha256sum -c SHA256SUMS)
+        cmp "$RUNNER_TEMP/build/instrument.json" control/v2/unified_fusion/map4e/INSTRUMENT_LOCK.json
+        mkdir -p e06_s3
+        tar -xzf "$RUNNER_TEMP/build/S3-instrumented-install.tgz" -C e06_s3
+        (cd e06_s3 && sha256sum -c "$RUNNER_TEMP/build/binary-config.sha256")
+        cp "$RUNNER_TEMP/build/instrument.json" "$RUNNER_TEMP/build/binary-config.sha256" "$out/"
+        source /opt/ros/jazzy/setup.bash
+        source e06_s3/install/local_setup.bash
+        ldd e06_s3/install/super_lio/lib/super_lio/super_lio_node | tee "$out/ldd.txt"
+        ! grep -q 'not found' "$out/ldd.txt"
+      env:
+        GH_TOKEN: ${{ github.token }}
+        DS: ${{ matrix.ds }}
+    - name: Reacquire same source tape, no reference, map or seed
+      run: |
+        set -eo pipefail
+        /usr/bin/python3 partner/v2/prior_map_benchmark/test_e06_b2e5b_runtime.py
+        /usr/bin/python3 -u partner/v2/prior_map_benchmark/e06_b2e5d1_lio_runtime.py "$DS" "$RUNNER_TEMP/catalog" "$RUNNER_TEMP/runtime" "$RUNNER_TEMP/evidence" 2>&1 | tee "$RUNNER_TEMP/evidence/source.log"
+        chmod a-w "$RUNNER_TEMP/runtime/"*
+        rm -rf "$RUNNER_TEMP/catalog"
+        test ! -e "$RUNNER_TEMP/runtime/map.pcd"
+        test ! -e "$RUNNER_TEMP/runtime/seed.json"
+      env:
+        DS: ${{ matrix.ds }}
+    - name: Native real replay with immutable raw IMU and direct native body/matrix logging
+      run: |
+        set -eo pipefail
+        source /opt/ros/jazzy/setup.bash
+        source e06_s3/install/local_setup.bash
+        export MAP4_NATIVE_TRACE_DIR="$RUNNER_TEMP/evidence/native_trace"
+        python3 -u control/v2/unified_fusion/map4b/source_inspect.py "$RUNNER_TEMP/runtime" "$RUNNER_TEMP/evidence"
+        python3 -u control/v2/unified_fusion/map4b/capture.py partner "$DS" "$RUNNER_TEMP/runtime" "$GITHUB_WORKSPACE/e06_s3/install" "$RUNNER_TEMP/evidence"
+      env:
+        DS: ${{ matrix.ds }}
+    - name: Qualify native matrix-to-world XYZ and exact source identity
+      run: |
+        set -eo pipefail
+        python3 -u control/v2/unified_fusion/map4e/native_audit.py "$DS" "$RUNNER_TEMP/evidence"
+        (cd "$RUNNER_TEMP/evidence" && find . -type f -not -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+      env:
+        DS: ${{ matrix.ds }}
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4-B1-${{ matrix.ds }}
+        path: ${{ runner.temp }}/evidence
+        if-no-files-found: error
+        retention-days: 90
+        compression-level: 3
+  score:
+    name: Map-4-A6 · ${{ matrix.ds }} · ${{ matrix.case }} · independent observation score
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - ds: D03
+          case: normal-priority-26
+        - ds: D04
+          case: full
+        - ds: D04
+          case: normal-priority-52
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - &id001
+      name: Install numerical dependencies
+      run: sudo apt-get -qq -o Acquire::Retries=2 update && sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy python3-yaml
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4-A3-R1-${{ matrix.ds }}-${{ matrix.case }}
+        path: ${{ runner.temp }}/old
+        run-id: 52669047625
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4-A5-${{ matrix.ds }}-${{ matrix.case }}
+        path: ${{ runner.temp }}/causal
+        run-id: 52704060621
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: pm-e06-b2-e5-a-evaluator-${{ matrix.ds }}
+        path: ${{ runner.temp }}/eval
+        run-id: 52554151733
+        github-token: ${{ github.token }}
+    - name: Independent nominal-reference accepted and newly accepted pose assessment
+      run: |
+        set -euo pipefail
+        u=v2/unified_fusion/map4e; r="$RUNNER_TEMP"; o="$r/evidence"
+        python3 "$u/common.py" verify "$o" "map4-A3-R1-$DS-$CASE=$r/old" "map4-A5-$DS-$CASE=$r/causal" "pm-e06-b2-e5-a-evaluator-$DS=$r/eval"
+        python3 -u "$u/diagnose.py" a6 "$DS" "$CASE" "$r/old" "$r/causal" "$r/eval" "$o"
+        (cd "$o" && sha256sum report.json per-epoch.json verified-inputs.json > SHA256SUMS)
+      env: &id002
+        GH_TOKEN: ${{ github.token }}
+        DS: ${{ matrix.ds }}
+        CASE: ${{ matrix.case }}
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4-A6-${{ matrix.ds }}-${{ matrix.case }}
+        path: ${{ runner.temp }}/evidence
+        if-no-files-found: error
+        retention-days: 90
+        compression-level: 3
+  hf_seed:
+    name: Map-4-A7 · ${{ matrix.ds }} · ${{ matrix.case }} · H0 relative-pose shadow
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - ds: D03
+          case: normal-priority-26
+        - ds: D04
+          case: full
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - *id001
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4-A2-R1-${{ matrix.ds }}-recovered
+        path: ${{ runner.temp }}/native
+        run-id: 52669047625
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4-A3-R1-${{ matrix.ds }}-${{ matrix.case }}
+        path: ${{ runner.temp }}/old
+        run-id: 52669047625
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4-A5-${{ matrix.ds }}-${{ matrix.case }}
+        path: ${{ runner.temp }}/causal
+        run-id: 52704060621
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4-H0-${{ matrix.ds }}-evidence
+        path: ${{ runner.temp }}/h0
+        run-id: 52669047625
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: pm-e05-global-consumer-${{ matrix.ds }}
+        path: ${{ runner.temp }}/map
+        run-id: 52186048676
+        github-token: ${{ github.token }}
+      if: matrix.case == 'full'
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4-A1-${{ matrix.ds }}-intake
+        path: ${{ runner.temp }}/map
+        run-id: 52640942299
+        github-token: ${{ github.token }}
+      if: matrix.case != 'full'
+    - name: Exact archived H0 witness and causal prior accepted pose; no reference download
+      run: |
+        set -euo pipefail
+        u=v2/unified_fusion/map4e; r="$RUNNER_TEMP"; o="$r/evidence"
+        if [ "$CASE" = full ]; then mapname="pm-e05-global-consumer-$DS"; m="$r/map/map.pcd"; else mapname="map4-A1-$DS-intake"; m="$r/map/$CASE.pcd"; fi
+        python3 "$u/common.py" verify "$o" "map4-A2-R1-$DS-recovered=$r/native" "map4-A3-R1-$DS-$CASE=$r/old" "map4-A5-$DS-$CASE=$r/causal" "map4-H0-$DS-evidence=$r/h0" "$mapname=$r/map"
+        test ! -e "$r/eval"
+        python3 -u "$u/hf_shadow.py" "$DS" "$CASE" "$r/native" "$r/old" "$r/causal" "$r/h0" "$m" "$o"
+        (cd "$o" && sha256sum report.json rows.jsonl verified-inputs.json > SHA256SUMS)
+      env: *id002
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4-A7-${{ matrix.ds }}-${{ matrix.case }}
+        path: ${{ runner.temp }}/evidence
+        if-no-files-found: error
+        retention-days: 90
+        compression-level: 3
+  health:
+    name: Map-4-H2 · ${{ matrix.ds }} · isolated relative-motion and IMU evidence
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        ds:
+        - D03
+        - D04
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - *id001
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4-A2-${{ matrix.ds }}-native
+        path: ${{ runner.temp }}/original
+        run-id: 52663212015
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4-H0-${{ matrix.ds }}-evidence
+        path: ${{ runner.temp }}/h0
+        run-id: 52669047625
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: pm-e06-b2-e5-a-evaluator-${{ matrix.ds }}
+        path: ${{ runner.temp }}/eval
+        run-id: 52554151733
+        github-token: ${{ github.token }}
+    - name: Independent relative motion, raw IMU stationary-window and natural gap audit
+      run: |
+        set -euo pipefail
+        u=v2/unified_fusion/map4e; r="$RUNNER_TEMP"; o="$r/evidence"
+        python3 "$u/common.py" verify "$o" "map4-A2-$DS-native=$r/original" "map4-H0-$DS-evidence=$r/h0" "pm-e06-b2-e5-a-evaluator-$DS=$r/eval"
+        python3 -u "$u/diagnose.py" h2 "$DS" "$r/original" "$r/h0" "$r/eval" "$o"
+        (cd "$o" && sha256sum report.json samples.json static-windows.json verified-inputs.json > SHA256SUMS)
+      env:
+        GH_TOKEN: ${{ github.token }}
+        DS: ${{ matrix.ds }}
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4-H2-${{ matrix.ds }}
+        path: ${{ runner.temp }}/evidence
+        if-no-files-found: error
+        retention-days: 90
+        compression-level: 3
