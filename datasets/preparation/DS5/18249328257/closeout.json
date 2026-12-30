@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "source_run": 52759938260,
+  "cases": [
+    {
+      "dataset": "rtk-slam",
+      "sequence": "construction_seq2",
+      "mode_requested": "cold",
+      "contract_key": "d96c515f6afa0a2486c1e9dc0697ce7ec1af1c6fa1a5c09bd4a27f36f7d02138",
+      "topic_counts": {
+        "/rtk/livox_lidar": 5878,
+        "/livox/imu": 119819,
+        "/rtk/fixed": 1382
+      },
+      "bundle_pass": true,
+      "reference_evaluation_only": true,
+      "status": "verified_legacy_bundle",
+      "runtime_admission": false
+    },
+    {
+      "dataset": "msn-de",
+      "sequence": "07_1128_outdoor_campus",
+      "mode_requested": "cold",
+      "contract_key": "319acd171ef64b7e4bd79fe96e465f3a1fe90318bca1f08d3232ee3179857e93",
+      "topic_counts": {
+        "/livox/imu": 118266,
+        "/rtk/livox_lidar": 5913,
+        "/rtk/fixed": 346
+      },
+      "bundle_pass": true,
+      "reference_evaluation_only": true,
+      "status": "verified_legacy_bundle",
+      "runtime_admission": false
+    },
+    {
+      "dataset": "i2nav-robot",
+      "sequence": "building00",
+      "mode_requested": "recover",
+      "contract_key": "1442be563693ed52ae857b8237e6a28dbefdd284d2d66c53136eac2e67605471",
+      "topic_counts": {
+        "/livox/mid360/imu": 248858,
+        "/livox/mid360/points": 12442,
+        "/novatel/oem7/fix": 1244,
+        "/ublox/f9p/fix": 1244
+      },
+      "bundle_pass": true,
+      "reference_evaluation_only": true,
+      "status": "verified_legacy_bundle",
+      "runtime_admission": false
+    },
+    {
+      "dataset": "fpv2",
+      "sequence": "legged_transition00",
+      "snapshot": "e2d34052d1635bdd85e3ab56ee057765920c01b7",
+      "topic_counts": {
+        "/os_cloud_node/imu/data_raw": 23398,
+        "/os_cloud_node/points": 2340
+      },
+      "data_preparation_pass": true,
+      "scope": "sensor-only; no evaluator reference or GNSS in bundle",
+      "promotion": false,
+      "generic_execution": false,
+      "algorithm_build": false,
+      "status": "verified_sensor_only",
+      "runtime_admission": false
+    },
+    {
+      "dataset": "mag4d",
+      "sequence": "library_day_fwd_03",
+      "snapshot": "952f537ce5113e52831050d87b30f15d50e5c0fe",
+      "topic_counts": {
+        "/livox/imu": 32688,
+        "/livox/lidar": 1634
+      },
+      "data_preparation_pass": true,
+      "scope": "candidate LIO bundle; calibration and reference independence unverified",
+      "promotion": false,
+      "generic_execution": false,
+      "algorithm_build": false,
+      "status": "verified_candidate_bundle",
+      "runtime_admission": false
+    }
+  ],
+  "map_asset": {
+    "manifest": {
+      "schema_version": 1,
+      "dataset": "mag4d",
+      "query_session": "circle_day_fwd_rev_02",
+      "map_session": "circle_day_fwd_rev_06",
+      "frame_status": "unverified",
+      "independence": "unverified",
+      "assets": [
+        {
+          "role": "map",
+          "path": "map/circle_day_fwd_rev_06.ply",
+          "sha256": "a7b2b40136d992bbb43c17a3134b5e566e27e7578475e44a084beed5fe80953a",
+          "bytes": 43305192,
+          "access": "consumer"
+        },
+        {
+          "role": "reference",
+          "path": "reference/circle_day_fwd_rev_02.csv",
+          "sha256": "398710227fdbef0b59e292673df19c3afd75029beede0eedc53b6133acdc38e0",
+          "bytes": 1225957,
+          "access": "evaluator"
+        },
+        {
+          "role": "query",
+          "path": "query/circle_day_fwd_rev_02_0.db3",
+          "sha256": "0764b72be07daaf5741531588488eb5a40a460591184a988b7d97e681087297a",
+          "bytes": 9801646080,
+          "access": "consumer"
+        }
+      ],
+      "promotion": false
+    },
+    "view": {
+      "dataset": "mag4d",
+      "consumer": [
+        {
+          "role": "map",
+          "path": "map/circle_day_fwd_rev_06.ply",
+          "sha256": "a7b2b40136d992bbb43c17a3134b5e566e27e7578475e44a084beed5fe80953a",
+          "bytes": 43305192,
+          "access": "consumer"
+        },
+        {
+          "role": "query",
+          "path": "query/circle_day_fwd_rev_02_0.db3",
+          "sha256": "0764b72be07daaf5741531588488eb5a40a460591184a988b7d97e681087297a",
+          "bytes": 9801646080,
+          "access": "consumer"
+        }
+      ],
+      "evaluator": [
+        {
+          "role": "reference",
+          "path": "reference/circle_day_fwd_rev_02.csv",
+          "sha256": "398710227fdbef0b59e292673df19c3afd75029beede0eedc53b6133acdc38e0",
+          "bytes": 1225957,
+          "access": "evaluator"
+        }
+      ],
+      "execution_authorized": false,
+      "promotion": false
+    },
+    "verified_roles": [
+      "map",
+      "reference"
+    ],
+    "query_previous_receipt_only": true,
+    "registration_ready": false,
+    "promotion": false
+  },
+  "verified_datasets": 5,
+  "fpv2_historical_rechecked": true,
+  "fpv2_external_pin_compared": true,
+  "generic_execution": false,
+  "promotion": false
+}

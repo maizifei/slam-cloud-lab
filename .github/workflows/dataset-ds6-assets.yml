@@ -1,0 +1,43 @@
+name: DS6-C asset geometry consumer
+run-name: DS6-C · isolated geometry consumer
+on:
+  push:
+    branches: [feature/dataset-infrastructure]
+    paths: ['.github/workflows/dataset-ds6-assets.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  asset-geometry:
+    name: DS6 asset geometry - ${{ matrix.mode }}
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [d07, jeplo, koide-outdoor, koide-indoor]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install decoder only and create consumer UID
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3-numpy
+          sudo useradd --system --no-create-home dataset-consumer
+      - name: Geometry adapter unit tests
+        run: /usr/bin/python3 -m unittest datasets.test_asset_geometry -v
+      - name: Real map/query geometry decoding under read-only consumer UID
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODE: ${{ matrix.mode }}
+        run: |
+          sudo --preserve-env=GH_TOKEN,GITHUB_REPOSITORY /usr/bin/python3 -m datasets.asset_geometry "$MODE" --out ds6-evidence/geometry-consumer.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ds6-geometry-${{ matrix.mode }}
+          path: ds6-evidence/
+          if-no-files-found: warn
+          retention-days: 90

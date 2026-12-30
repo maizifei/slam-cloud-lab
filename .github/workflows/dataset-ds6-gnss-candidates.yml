@@ -1,0 +1,78 @@
+name: DS-6-D GNSS candidate preparation
+run-name: DS-6-D FPV2 GNSS / MAG4D candidate bundle (no admission)
+on:
+  push:
+    branches: [feature/dataset-infrastructure]
+    paths: ['.github/workflows/dataset-ds6-gnss-candidates.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fpv2-gnss:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: e2d34052d1635bdd85e3ab56ee057765920c01b7
+          path: pinned
+          persist-credentials: false
+      - name: Candidate plan and exact registry route
+        run: python3 -m datasets.gnss_candidate plan --dataset fpv2 --sequence ugv_transition00 --pinned pinned --out ds6-evidence/receipt.json
+      - name: Frozen decoder dependencies
+        run: sudo apt-get update -qq && sudo apt-get install -y rclone p7zip-full python3-lz4 python3-numpy
+      - name: Locked archive and full native GNSS decode
+        working-directory: pinned
+        env:
+          DRIVE_CONFIG: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+        run: /usr/bin/python3 v2/data/fpv2/c6_gnss_candidate.py ugv_transition00
+      - name: Quality ledger and SPD transport qualification
+        run: /usr/bin/python3 -m datasets.gnss_candidate verify-fpv2 --dataset fpv2 --sequence ugv_transition00 --pinned pinned --out ds6-evidence/receipt.json
+      - name: Remove raw GNSS and native decode evidence
+        if: always()
+        run: rm -rf pinned/c6-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ds6-fpv2-ugv_transition00-gnss
+          path: ds6-evidence/receipt.json
+          retention-days: 90
+  mag4d-gnss:
+    strategy:
+      fail-fast: false
+      matrix:
+        sequence: [campus_day_fwd_01, circle_day_fwd_rev_06]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 952f537ce5113e52831050d87b30f15d50e5c0fe
+          path: pinned
+          persist-credentials: false
+      - name: Candidate plan and exact registry route
+        run: python3 -m datasets.gnss_candidate plan --dataset mag4d --sequence "${{ matrix.sequence }}" --pinned pinned --out ds6-evidence/receipt.json
+      - name: Frozen bundle dependencies and private consumer UID
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends rclone python3-venv
+          sudo useradd --system --no-create-home mag4d-check
+          python3 -m venv /tmp/ds6-mag
+          /tmp/ds6-mag/bin/pip install 'rosbags==0.10.11' pyyaml
+      - name: Actual LiDAR/IMU/GNSS conversion, CAS and nonprivileged readback
+        env:
+          RCLONE_SECRET: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+        run: |
+          sudo --preserve-env=RCLONE_SECRET /tmp/ds6-mag/bin/python datasets/gnss_candidate.py build-mag4d --dataset mag4d --sequence "${{ matrix.sequence }}" --pinned pinned --out ds6-evidence/receipt.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ds6-mag4d-${{ matrix.sequence }}-gnss
+          path: ds6-evidence/receipt.json
+          retention-days: 90

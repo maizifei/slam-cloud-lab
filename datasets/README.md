@@ -61,3 +61,17 @@ python -m datasets.preparation resolve --dataset msn-de --sequence campus_07
 ```
 
 Durable compact receipts: [preparation/DS4/lock.json](preparation/DS4/lock.json). Consumer handoff is explicit and data-only; no generic benchmarking authorization.
+
+
+## DS-5 closeout / DS-6 runtime qualification
+
+See [DS6.md](DS6.md) for the completed DS5 evidence and independent DS6 tasks. The unified evidence query now includes all six immutable legacy recipes plus two candidate cases.
+
+```bash
+python -m datasets.preparation verify-all
+python -m datasets.preparation list
+python -m datasets.preparation resolve --dataset rtk-slam --sequence stadtgarten_seq1
+```
+
+`verify` retains its historical DS4 result for existing callers; `verify-all` includes the DS5 closeout and four frozen asset handoff summaries. No entry is granted generic algorithm execution. Raw sensor/cache payloads are runner-local, not committed to Git.
+

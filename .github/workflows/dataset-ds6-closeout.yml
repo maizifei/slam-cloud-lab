@@ -1,0 +1,38 @@
+name: DS6-B preparation closeout and frozen fence
+on:
+  push:
+    branches: [feature/dataset-infrastructure]
+    paths:
+      - .github/workflows/dataset-ds6-closeout.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m datasets.preparation verify
+          python -m unittest datasets.test_preparation_ds5
+          mkdir -p ds6-evidence
+          python -m datasets.preparation verify-all > ds6-evidence/preparation.json
+          python -m datasets.preparation list > ds6-evidence/cases.json
+          python -m datasets.preparation resolve --dataset msn-de --sequence campus_06
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ds6-preparation-closeout
+          path: ds6-evidence/
+          if-no-files-found: error
+  frozen-fence:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: |
+          git diff --exit-code 2d4100b3383decf802b994a4c5e7d66e152797d5 HEAD -- v2 experiments datasets/evidence datasets/baselines datasets/registry.json
+          python -m datasets.cli validate --check-doc

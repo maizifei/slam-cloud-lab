@@ -46,3 +46,10 @@ No main merge in DS-0/DS-1. This phase consumes no raw cloud datasets or OAuth s
 - DS-4-A-R1/B1/B2/C run 52759938260: 5/5 successful. Seven ZIPs and selected compact JSON verified/persisted; i2Nav this time exact contract bag/truth parity, no actual float adjustment. Five representative preparation receipts (three legacy, two candidate) not generic admission. [DS5.md](DS5.md).
 - DS-4-E / DS-5-A: remaining three legacy data recipes in parallel with real native CAS handoff; four parallel diagnostic map/GLoc asset handoffs using locked previous geometry/reference ZIPs. No estimator build, no accuracy promotion.
 - DS-5-B: lightweight frozen diff and existing contract tests. Full algorithm/non-regression replay and main merge remain pending review.
+
+
+## DS-5 closeout / DS-6 independent tasks
+- DS4-E/DS5-A/B Actions run 52772813671: 10/10 jobs passed. All six immutable legacy bundle recipes have verified full data preparation; the latest three additionally have actual runner-local cold publish, warm restore, and unprivileged sensor/calibration-only readback. Four sampled asset handoffs contain 104 query geometries; no registration accuracy or verified independent reference.
+- Persist nine verified artifact ZIP identities and 27 JSON members in `datasets/preparation/DS5`. Unified `preparation verify-all/list/resolve` handles eight representative prepared sequences; `verify` retains its DS4 historical behavior.
+- DS6-A: explicit frozen native full fusion replay of RTK construction_seq2 and MSN campus07 (reviewed native timing/profile only); source and runtime gates must pass before reporting metrics. DS6-B: independent evidence verification and frozen fence. DS6-C: four parallel geometry-consuming jobs. DS6-D: independent FPV2 GNSS candidate quality and two MAG4D candidate GNSS bundles. No automatic promotion, generic executor or main merge. See [DS6.md](DS6.md).
+

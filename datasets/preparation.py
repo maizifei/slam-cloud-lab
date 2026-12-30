@@ -50,10 +50,17 @@ def verify(root=EVIDENCE, historical=None):
     return {"schema_version":1,"source_run":lock["run"],"cases":rows,"map_asset":asset,
             "verified_datasets":len({r["dataset"] for r in rows}),"fpv2_historical_rechecked":True,"fpv2_external_pin_compared":historical is not None,
             "generic_execution":False,"promotion":False}
+def verify_all(historical=None):
+    """Unified verified preparation view, including actual DS5 consumer receipts."""
+    from datasets.preparation_ds5 import verify as verify_ds5
+    previous=verify(historical=historical)
+    return verify_ds5(previous)
+
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument("action",choices=("list","resolve","verify"))
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("action",choices=("list","resolve","verify","verify-all"))
     p.add_argument("--dataset");p.add_argument("--sequence");p.add_argument("--fpv2-history",type=Path)
-    a=p.parse_args(); r=verify(historical=read(a.fpv2_history) if a.fpv2_history else None)
+    a=p.parse_args(); historical=read(a.fpv2_history) if a.fpv2_history else None
+    r=verify(historical=historical) if a.action=="verify" else verify_all(historical=historical)
     if a.action=="resolve":
         d,s=lookup(read(CATALOG),a.dataset,a.sequence)
         matches=[c for c in r["cases"] if (c["dataset"],c["sequence"])==(d["id"],s["id"])]
@@ -61,3 +68,4 @@ def main():
     elif a.action=="list":r=r["cases"]
     print(json.dumps(r,indent=2))
 if __name__=="__main__":main()
+
