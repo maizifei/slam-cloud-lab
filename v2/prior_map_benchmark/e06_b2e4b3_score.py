@@ -8,7 +8,7 @@ from e06_b2e4b_pacing import deadline_counts
 from e06_b2e4b3_online import CLIP
 def main(ev,run,out):
     out.mkdir(parents=True,exist_ok=True)
-    m=read(ev/'manifest.json');r=read(run/'replay-receipt.json');full=r['stage'] in ('E06-B2-E5-E1','E06-B2-E5-E2','E06-B2-E5-E3')
+    m=read(ev/'manifest.json');r=read(run/'replay-receipt.json');full=r['stage'] in ('E06-B2-E5-E1','E06-B2-E5-E2','E06-B2-E5-E2-R1','E06-B2-E5-E3')
     if full:
         from e06_b2e5b_runtime import CATALOG_SHA
         rt=read(run/'full-runtime-manifest.json')
@@ -50,7 +50,7 @@ def main(ev,run,out):
         err[q]=e;delays[q]=((rec-release)/1e6,(rec-send)/1e6)
     statuses=rows(run/'status.csv') if method=='S5' else []
     qstats=lambda x:{k:float(v) for k,v in zip(('p50','p95','p99','max'),np.percentile(x,[50,95,99,100]))} if len(x) else None
-    assert r['stage'] in ('E06-B2-E4-B3','E06-B2-E4-B4-A','E06-B2-E4-B2-R2','E06-B2-E4-B4-B','E06-B2-E5-E1','E06-B2-E5-E2','E06-B2-E5-E3')
+    assert r['stage'] in ('E06-B2-E4-B3','E06-B2-E4-B4-A','E06-B2-E4-B2-R2','E06-B2-E4-B4-B','E06-B2-E5-E1','E06-B2-E5-E2','E06-B2-E5-E2-R1','E06-B2-E5-E3')
     d=dict(stage=r['stage'],pacing_profile=r.get('pacing_profile','ONE'),rate=r.get('rate',1.0),method=method,dataset='D04',complete=r['complete'],seed_accepted=r.get('seed_accepted'),constructor_seed_count=r.get('constructor_seed_count'),metrics=summarize(err,epochs),
       deadlines_ms=deadline_counts([(err.get(t,{}).get('class','missing'),delays.get(t,(None,None))[0]) for t in epochs]),
       release_to_output_ms=qstats([x[0] for x in delays.values()]),send_to_output_ms=qstats([x[1] for x in delays.values()]),
@@ -77,9 +77,14 @@ def main(ev,run,out):
                 state_pairs[state_at.get(t,'no_exact_status')+':'+err[q]['class']]+=1
         d['pose_class_by_native_stamp_status']=dict(state_pairs)
         d['pose_class_by_exact_status']=dict(Counter(state_at.get(t,'no_exact_status')+':'+err.get(t,{}).get('class','missing') for t in epochs))
-    if r['stage']=='E06-B2-E5-E2':
+    if r['stage'] in ('E06-B2-E5-E2','E06-B2-E5-E2-R1'):
         from e06_b2e5e2_recovery import compose,MAX_AGE_NS
         assert sha(run/'recovery-events.jsonl')==r['recovery_events_sha256'] and sha(run/'recovery-plan.jsonl')==r['recovery_plan_sha256']
+        if r['stage']=='E06-B2-E5-E2-R1':
+            from e06_b2e5e2r1_plan import verify_lock
+            assert sha(run/'recovery-input-lock.json')==r['recovery_lock_sha256']
+            lock=read(run/'recovery-input-lock.json')
+            verify_lock(lock,r['source_manifest_sha256'],r['recovery_plan_sha256'])
         plan={x['query_ns']:x for x in map(json.loads,(run/'recovery-plan.jsonl').read_text().splitlines())}
         events=[json.loads(x) for x in (run/'recovery-events.jsonl').read_text().splitlines()]
         assert len(events)==r['recovery_attempts']<=4 and len({x['lost_reset_count'] for x in events})==len(events)

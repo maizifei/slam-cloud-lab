@@ -37,13 +37,13 @@ def replay(rt,out,p):
     plan={};events=[];attempted=set()
     if recovery:
         from e06_b2e5e2_recovery import PROFILES,candidate
-        from e06_b2e5d2_causal import from_full
+        from e06_b2e5e2r1_plan import admit_plan
         assert full and recovery in PROFILES
-        with sqlite3.connect((rt/'tape.sqlite').resolve().as_uri()+'?mode=ro&immutable=1',uri=True) as db:
-            queries=list(db.execute("SELECT stamp_ns,bag_ns FROM packets WHERE topic='/livox/points' AND stamp_ns>=? ORDER BY seq",(s['stamp_ns'],)))
-        plan,miss,src=from_full('D04',Path(os.environ['E06_RECOVERY_LIO']),Path(os.environ['E06_RECOVERY_AUDIT']),m,queries)
-        (out/'recovery-plan.jsonl').write_text(''.join(json.dumps(v)+'\n' for v in plan.values()))
-        r.update(stage='E06-B2-E5-E2',recovery_profile=recovery,recovery_plan_sha256=sha(out/'recovery-plan.jsonl'),recovery_input_missing=len(miss),
+        plan,miss,lock=admit_plan(rt,Path(os.environ['E06_RECOVERY_INPUT']))
+        import shutil
+        shutil.copyfile(Path(os.environ['E06_RECOVERY_INPUT'])/'plan.jsonl',out/'recovery-plan.jsonl')
+        shutil.copyfile(Path(os.environ['E06_RECOVERY_INPUT'])/'lock.json',out/'recovery-input-lock.json')
+        r.update(stage='E06-B2-E5-E2-R1',recovery_lock_sha256=sha(out/'recovery-input-lock.json'),recovery_profile=recovery,recovery_plan_sha256=sha(out/'recovery-plan.jsonl'),recovery_input_missing=miss,
             qualification='only native LOST, previously received TRACKING pose, 5s anchor, bounded causal LIO delta; max four resets, no truth; HOLD is motion-free ablation')
     write(out/'replay-receipt.json',r)
     rclpy.init();node=Node('e06_paced_driver')

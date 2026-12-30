@@ -1,0 +1,121 @@
+{
+  "stage": "E06-B2-E5-F2",
+  "run_id": 52641445546,
+  "results": {
+    "D03": {
+      "artifact_id": 18196095564,
+      "archive_sha256": "48a92f566a0e5525e65487897b583431b305892e45c2abbb05c4c154d01d324c",
+      "file_hashes": {
+        "result.json": "7f29ec9e34fa34ddbfcc85f2fbcd33e8e2b8157e5c02e3282545ca9d7f1ba688",
+        "support.csv": "096df46503e2083846a3a51d0a637215b56bbadcee5ac417ead097aff6f5da83"
+      },
+      "result": {
+        "stage": "E06-B2-E5-F2",
+        "dataset": "D03",
+        "sampled_epochs": 102,
+        "map_sha256": "0934237c00731289ec0102b62ebd200fcd6fa18e7d9fd2811f40ddc107751c1d",
+        "catalog_sha256": "23c74cfda7680bdf65d42900dc7e085a46d1d8e4d490844fedc2af1e07f99c61",
+        "sample_policy": "first reference epoch per elapsed second; finite 0.3-80m range; deterministic up to 2048 original points per scan",
+        "groups": {
+          "intermediate:reference": {
+            "n": 2,
+            "support_p10_p50_p90": [
+              0.78212890625,
+              0.84033203125,
+              0.89853515625
+            ]
+          },
+          "intermediate:native": {
+            "n": 2,
+            "support_p10_p50_p90": [
+              0.816357421875,
+              0.864990234375,
+              0.913623046875
+            ]
+          },
+          "intermediate:lio": {
+            "n": 2,
+            "support_p10_p50_p90": [
+              0.699658203125,
+              0.802978515625,
+              0.906298828125
+            ]
+          },
+          "correct:reference": {
+            "n": 21,
+            "support_p10_p50_p90": [
+              0.80615234375,
+              0.8701171875,
+              0.9228515625
+            ]
+          },
+          "correct:native": {
+            "n": 21,
+            "support_p10_p50_p90": [
+              0.8603515625,
+              0.90380859375,
+              0.94189453125
+            ]
+          },
+          "correct:lio": {
+            "n": 21,
+            "support_p10_p50_p90": [
+              0.5478515625,
+              0.73974609375,
+              0.87939453125
+            ]
+          },
+          "danger:reference": {
+            "n": 69,
+            "support_p10_p50_p90": [
+              0.7603515625,
+              0.90283203125,
+              0.9513671875
+            ]
+          },
+          "danger:native": {
+            "n": 69,
+            "support_p10_p50_p90": [
+              0.85078125,
+              0.9453125,
+              0.99482421875
+            ]
+          },
+          "danger:lio": {
+            "n": 69,
+            "support_p10_p50_p90": [
+              0.12939453125,
+              0.6884765625,
+              0.90703125
+            ]
+          },
+          "missing:reference": {
+            "n": 10,
+            "support_p10_p50_p90": [
+              0.23251953125,
+              0.441162109375,
+              0.938916015625
+            ]
+          },
+          "missing:lio": {
+            "n": 10,
+            "support_p10_p50_p90": [
+              0.0,
+              0.1494140625,
+              0.749365234375
+            ]
+          }
+        },
+        "support_sha256": "096df46503e2083846a3a51d0a637215b56bbadcee5ac417ead097aff6f5da83",
+        "formal_accuracy": false,
+        "promotion": false,
+        "rank_allowed": false,
+        "qualification": "rigid header pose only; no deskew, no registration, no point time correction; distance to prior discrete map points is support proxy, not true overlap/certainty; evaluation only, no runtime output"
+      }
+    }
+  },
+  "D04_failure": "assert len(p)>0 after finite/range filtering of a sampled input; no D04 support artifact; record unavailable scan instead of abort",
+  "formal_accuracy": false,
+  "promotion": false,
+  "rank_allowed": false
+}
