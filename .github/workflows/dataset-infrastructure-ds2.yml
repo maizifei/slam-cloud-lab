@@ -1,0 +1,101 @@
+name: DS-2 data infrastructure bridge
+on:
+  push:
+    branches: [feature/dataset-infrastructure]
+    paths:
+      - 'datasets/source_probe.py'
+      - 'datasets/route.py'
+      - 'datasets/requests/DS-2-B-legacy-plan.json'
+      - 'datasets/tests/test_route.py'
+      - '.github/workflows/dataset-infrastructure-ds2.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  route-and-bundle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 042ed37914c387ba1b189786db3a2f1afbf44b94
+          path: decoder-fixture
+          persist-credentials: false
+      - name: Validate unified plan and legacy contract fixtures
+        env:
+          MSN_DECODER_ROOT: ${{ github.workspace }}/decoder-fixture
+        run: |
+          python3 -m unittest discover -s datasets/tests -v
+          python3 -m unittest discover -s v2/data -p 'test_*.py' -v
+          python3 -m datasets.route --request datasets/requests/DS-2-B-legacy-plan.json --out ds2-evidence/legacy-plan.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ds2-b-legacy-plan
+          path: ds2-evidence/
+          retention-days: 30
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        include:
+          - dataset: rtk-slam
+            ref: '042ed37914c387ba1b189786db3a2f1afbf44b94'
+          - dataset: msn-de
+            ref: '042ed37914c387ba1b189786db3a2f1afbf44b94'
+          - dataset: i2nav-robot
+            ref: 'b2e3378c238f8ba184e7be587a6ad7fe7a1e216f'
+          - dataset: fpv2
+            ref: 'e2d34052d1635bdd85e3ab56ee057765920c01b7'
+          - dataset: mag4d
+            ref: '952f537ce5113e52831050d87b30f15d50e5c0fe'
+    name: metadata - ${{ matrix.dataset }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
+          path: pinned
+          persist-credentials: false
+      - name: Prepare metadata probe dependencies
+        env:
+          DATASET: ${{ matrix.dataset }}
+          LOCK_COMMIT: ${{ matrix.ref }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$LOCK_COMMIT"
+          python3 -m venv .probe
+          if [[ "$DATASET" == msn-de ]]; then .probe/bin/pip install requests==2.32.5; fi
+          if [[ "$DATASET" == i2nav-robot || "$DATASET" == fpv2 || "$DATASET" == mag4d ]]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y rclone
+          fi
+      - name: Hugging Face source listing
+        if: matrix.dataset == 'rtk-slam'
+        run: .probe/bin/python -m datasets.source_probe --dataset rtk-slam --checkout pinned --out ds2-evidence/source.json
+      - name: Kaggle split archive listing
+        if: matrix.dataset == 'msn-de'
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: .probe/bin/python -m datasets.source_probe --dataset msn-de --checkout pinned --out ds2-evidence/source.json
+      - name: OneDrive source listing
+        if: matrix.dataset == 'i2nav-robot'
+        env:
+          RCLONE_CONFIG_TEXT: ${{ secrets.ONEDRIVE_RCLONE_CONFIG }}
+        run: .probe/bin/python -m datasets.source_probe --dataset i2nav-robot --checkout pinned --out ds2-evidence/source.json
+      - name: Scoped Google Drive listing
+        if: matrix.dataset == 'fpv2' || matrix.dataset == 'mag4d'
+        env:
+          DATASET: ${{ matrix.dataset }}
+          RCLONE_CONFIG_TEXT: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+        run: .probe/bin/python -m datasets.source_probe --dataset "$DATASET" --out ds2-evidence/source.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ds2-a-${{ matrix.dataset }}
+          path: ds2-evidence/
+          if-no-files-found: warn
+          retention-days: 30

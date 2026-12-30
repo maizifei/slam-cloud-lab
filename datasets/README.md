@@ -25,6 +25,16 @@ python -m datasets.cli render
 
 `select` 返回证据状态，不启动评测；`--strict-frozen-only` 仅选择 C3 冻结复现严格因子关联通过的样本，不等同独立真值或新算法晋级。无资格或无既有 bundle 路径的 resolve 请求 fail closed。所有跨分支证据使用 commit + path + blob SHA，不依赖分支 HEAD 或短期 Artifact。
 
+## DS-2：来源预检与准备计划
+
+```bash
+python -m datasets.route --request datasets/requests/DS-2-B-legacy-plan.json --out /tmp/ds-plan.json
+```
+
+现支持由统一 canonical ID / alias 生成六条既有 data-only recipe 的 plan，直接调用原 v2 planner 计算 contract key，拒绝诊断候选、重复别名或不合格的 recover。该命令**只生成计划**，不会发起下载和执行。
+
+`datasets/source_probe.py` 包装五个核心数据集的 remote metadata gate；HF/Kaggle/OneDrive 复用已验证历史探测，Google Drive 仅列举有明确锁的目录并比对 size / MD5 / 可用的 SHA256。metadata 不代表 payload verified，不自动重锁或晋级。执行由独立 DS-2 CI 矩阵负责。
+
 ## 现有执行实现（继续复用，不能改写 contract key）
 
 - [v2/data/README.md](../v2/data/README.md)：数据层已有 Provider、Normalizer、Bundle、plan/acquire/recover-check/normalize/verify。

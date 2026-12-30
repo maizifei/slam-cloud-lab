@@ -23,3 +23,10 @@ Single discovery registry with sequence aliases, explicit evidence status and im
 | DS-5 | Gradual consumer migration, README entry on main after explicit review. | Historical runtime contracts intact |
 
 No main merge in DS-0/DS-1. This phase consumes no raw cloud datasets or OAuth secrets.
+
+## DS-2A/B/C initial tranche
+- DS-0/DS-1 commit 694d86a77518f213373680197b93d7cf1c18899b: Actions run 52715315127, 7/7 jobs success.
+- DS-2A: wrapper source metadata preflight across core five: no downloads, no changes to historical locks, separate read-only probes. GDrive verifies publisher size and MD5 where locked; SHA256 only when provider returns it. Missing/changed MD5 fails. MAG4D inventory-only rows have size checks only.
+- DS-2B: route plan for all six legacy bundle routes via unchanged v2/data/cli.py; alias dedup, unsupported recover and candidate admission rejected; frozen bundle corruption fixtures remain existing tests.
+- DS-2C partial: add MAG4D inventory and three immutable source/reference lock references; other latest map/GLoc receipts still pending. No generic execution authorized.
+- DS-2 gate: parallel source jobs and route/bundle gate. Actual cold/recover data-plane validation remains DS-4; do not misinterpret metadata checks as payload qualification.
