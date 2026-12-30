@@ -1,0 +1,146 @@
+{
+  "run_id": 52675679111,
+  "head_sha": "32ee3d4a4624132ab8c24d4331787133d953e188",
+  "verified_zip_sha256": true,
+  "artifacts": [
+    {
+      "artifact_id": 18209792595,
+      "name": "pm-e06-b2-e5-g3-r1-divergence-D04",
+      "zip_sha256": "6283a36e989af36da9c1cf7bfb0c92b46631066676986a467f658b2064374860",
+      "evidence_sha256": "5e50d842689c550b88906ed6eef567d6565fdaefee040c6f3adaff3bd9696906",
+      "evidence_filename": "result.json",
+      "summary": {
+        "stage": "E06-B2-E5-G3-R1-divergence",
+        "dataset": "D04",
+        "native_pose_speed": {
+          "LIO": {
+            "valid_strict": 5155,
+            "invalid": 0,
+            "noninc": 5,
+            "max_speed_mps": 2.3102733735020644,
+            "speed_p50_p95_p99_mps": [
+              1.638501501822411,
+              1.7544906605593331,
+              1.8375717405763574
+            ]
+          },
+          "MAP": {
+            "valid_strict": 5148,
+            "invalid": 0,
+            "noninc": 5,
+            "max_speed_mps": 4866.384131100049,
+            "speed_p50_p95_p99_mps": [
+              413.949187518259,
+              4214.459855828539,
+              4700.747139877319
+            ]
+          }
+        },
+        "raw_gap_counts": {
+          "/livox/imu": 2,
+          "/livox/lidar": 233
+        },
+        "qualification": "sustained 5 successive scored epochs, inter-epoch gap <=0.5s; native speed computed only from monotonic raw lidar-rate pose pairs <=0.5s; reference sample from F2 is retrospective rigid-header geometry proxy, temporal association not causality; no bias or covariance logged"
+      }
+    },
+    {
+      "artifact_id": 18208604269,
+      "name": "pm-e06-b2-e5-g3-r1-S3-score-D04",
+      "zip_sha256": "7d80fe40519dca8b845d7f1c191ce7f864acfa63b9fb0955c6343ca85872958c",
+      "evidence_sha256": "8fe00d0c70277a03e459627c0657137bc47ced5d0a9957196ec1a23607e4112b",
+      "evidence_filename": "result.json",
+      "summary": {
+        "stage": "E06-B2-E5-G3-R1",
+        "dataset": "D04",
+        "expected": 5119,
+        "common": 5078,
+        "transport_gate": true,
+        "native_manifest_semantic_equal": true,
+        "lio_single_common_anchor": {
+          "expected": 5119,
+          "matched": 5080,
+          "correct": 306,
+          "danger": 4674,
+          "missing": 39,
+          "intermediate": 100,
+          "coverage": 0.992381324477437,
+          "correct_rate_expected": 0.05977730025395585,
+          "danger_rate_expected": 0.9130689587810119,
+          "rmse_m": 21.42140318357139,
+          "xy_rmse_m": 20.67530667753754,
+          "z_rmse_m": 5.604302645547802,
+          "position_p50_p95_p99_max_m": [
+            22.925100855023498,
+            30.225343473865845,
+            31.454795996841085,
+            31.857243287717804
+          ],
+          "angle_p50_p95_p99_max_deg": [
+            8.081543546318521,
+            10.581184190294096,
+            11.111537081963426,
+            13.693330786401301
+          ],
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 31,
+              "max_first_last_span_s": 3.100069321
+            },
+            "danger": {
+              "max_consecutive_epochs": 2258,
+              "max_first_last_span_s": 302.099850394
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 4768,
+              "max_first_last_span_s": 634.499247797
+            }
+          }
+        },
+        "map_absolute": {
+          "expected": 5119,
+          "matched": 5078,
+          "correct": 1335,
+          "danger": 3536,
+          "missing": 41,
+          "intermediate": 207,
+          "coverage": 0.9919906231685877,
+          "correct_rate_expected": 0.2607931236569643,
+          "danger_rate_expected": 0.690759914045712,
+          "rmse_m": 271821.275764405,
+          "xy_rmse_m": 226881.1092749497,
+          "z_rmse_m": 149705.60514675826,
+          "position_p50_p95_p99_max_m": [
+            15876.271681309736,
+            673943.7929055345,
+            805523.3190172154,
+            840297.109788898
+          ],
+          "angle_p50_p95_p99_max_deg": [
+            77.7344248059894,
+            171.41221980460796,
+            178.18360098508413,
+            179.96670557786263
+          ],
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 31,
+              "max_first_last_span_s": 3.100069321
+            },
+            "danger": {
+              "max_consecutive_epochs": 2258,
+              "max_first_last_span_s": 302.099850394
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 3451,
+              "max_first_last_span_s": 469.799556355
+            }
+          }
+        },
+        "qualification": "Same postseed CustomMsg/IMU input; MAP native constructor XYZ/yaw + gravity; nominal T_imu_lidar; evaluator Slerp <=20ms bracket, no extrapolation; LIO one first common reference gauge (not seed absolute or runtime); full expected denominator incl missed initialization. Interpolation is evaluator-only and not real-time availability."
+      }
+    }
+  ],
+  "formal_accuracy": false,
+  "promotion": false,
+  "rank_allowed": false
+}

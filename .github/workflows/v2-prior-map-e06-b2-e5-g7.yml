@@ -1,0 +1,84 @@
+name: V2 Prior Map E06 B2 E5 G7 reentry diagnosis
+run-name: V2 Prior Map · E06-B2-E5-G7 frozen map-exit/reentry diagnostics
+on:
+  push:
+    branches: [experiment/v2-prior-map-benchmark]
+    paths: ['v2/prior_map_benchmark/e06-b2-e5-g7-request.json']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  reentry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        dataset: [D03,D04]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52675679149
+          name: pm-e06-b2-e5-g5-diagnostic-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/coverage
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52634872850
+          name: pm-e06-b2-e5-d2-S1-score-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/s1
+      - uses: actions/download-artifact@v4
+        if: matrix.dataset == 'D03'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52588188430
+          name: pm-e06-b2-e5-b-S4-score-D03
+          path: ${{ runner.temp }}/s4
+      - uses: actions/download-artifact@v4
+        if: matrix.dataset == 'D04'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52641445743
+          name: pm-e06-b2-e5-e3-S4-score-D04
+          path: ${{ runner.temp }}/s4
+      - uses: actions/download-artifact@v4
+        if: matrix.dataset == 'D03'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52613013785
+          name: pm-e06-b2-e5-c-S5-score-D03
+          path: ${{ runner.temp }}/s5
+      - uses: actions/download-artifact@v4
+        if: matrix.dataset == 'D04'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52661947601
+          name: pm-e06-b2-e5-e2-r1-S5-score-LIO_DELTA
+          path: ${{ runner.temp }}/s5
+      - uses: actions/download-artifact@v4
+        if: matrix.dataset == 'D04'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52675679147
+          name: pm-e06-b2-e5-g4-S2-score-D04
+          path: ${{ runner.temp }}/s2
+      - uses: actions/download-artifact@v4
+        if: matrix.dataset == 'D04'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52675679111
+          name: pm-e06-b2-e5-g3-r1-S3-score-D04
+          path: ${{ runner.temp }}/s3
+      - name: Frozen score consistency and sustained coverage transitions
+        run: |
+          python3 -u v2/prior_map_benchmark/e06_b2e5g7_reentry.py ${{ matrix.dataset }} "$RUNNER_TEMP/coverage" "$RUNNER_TEMP/s1" "$RUNNER_TEMP/s4" "$RUNNER_TEMP/s5" "$RUNNER_TEMP/s2" "$RUNNER_TEMP/s3" "$RUNNER_TEMP/diagnostic"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e06-b2-e5-g7-reentry-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/diagnostic
+          retention-days: 21

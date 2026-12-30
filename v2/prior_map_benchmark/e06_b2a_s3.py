@@ -1,7 +1,7 @@
 """Matched native Super-LIO LIO-only and immutable map relocation diagnostic.
 Identical fixed post-seed CustomMsg+IMU subset, no reference timeline at runtime.
 """
-import csv,json,math,os,signal,sqlite3,subprocess,sys,time,hashlib,struct
+import csv,json,math,os,signal,sqlite3,subprocess,sys,time,hashlib,struct,re
 import numpy as np
 from scipy.spatial.transform import Rotation
 from pathlib import Path
@@ -21,7 +21,11 @@ def ns(s):return int(s.sec)*1_000_000_000+int(s.nanosec)
 
 def main(ds,mode,runtime,install,out):
     out.mkdir(parents=True,exist_ok=True)
-    assert mode in ('LIO','MAP')
+    # New profiles explicitly request only the native memory-map update flag.
+    requested_profile=mode
+    assert mode in ('LIO','MAP','MAP_OFF','MAP_ON')
+    map_update=mode=='MAP_ON'
+    if mode in ('MAP_OFF','MAP_ON'):mode='MAP'
     expected_files={'tape.sqlite','manifest.json'}|({'map.pcd','seed.json'} if mode=='MAP' else set())
     assert {p.name for p in runtime.iterdir()}==expected_files
     m=read(runtime/'manifest.json');assert m['dataset']==ds and not m['formal_accuracy']
@@ -31,7 +35,7 @@ def main(ds,mode,runtime,install,out):
     cfg=yaml.safe_load(src.read_text());p=cfg['/**']['ros__parameters']
     assert p['lio.ros.lidar_topic']=='/livox/lidar' and p['lio.ros.imu_topic']=='/livox/imu' and p['lio.sensor.lidar_type']==1
     # Native defaults, nominal built-in Livox extrinsic. Disable only extra map/output recording.
-    p.update({'use_sim_time':True,'lio.map.save_map':False,'lio.output.map':False,'lio.output.dense':False,'lio.output.robot':False,'lio.relocation.update_map':False})
+    p.update({'use_sim_time':True,'lio.map.save_map':False,'lio.output.map':False,'lio.output.dense':False,'lio.output.robot':False,'lio.relocation.update_map':map_update})
     seed_stamp={'D03':1787732221497510685,'D04':1694532829099839183}[ds]
     # Both modes use the same profile; only MAP receives the known seed/map.
     if mode=='MAP':
@@ -50,6 +54,8 @@ def main(ds,mode,runtime,install,out):
         assert fixed.is_file() and fixed.resolve()==(runtime/'map.pcd').resolve()
     params=out/'params.yaml';params.write_text(yaml.safe_dump(cfg))
     result=dict(stage='E06-B2-A-S3-pair',dataset=ds,mode=mode,seed_stamp_ns=seed_stamp,diagnostic_only=True,formal_accuracy=False,promotion=False,native_build_reused=True,map_access=mode=='MAP',reference_access=False,seed_access=mode=='MAP',seed_policy='one constructor XYZ/yaw seed converted from map_lidar to map_imu; native gravity tilt' if mode=='MAP' else 'none',manifest_sha256=sha(runtime/'manifest.json'),tape_sha256=m['tape_sha256'],native_binary_sha256=sha(exe),upstream_config_sha256=sha(src),input_imu_units='raw; native initial mean norm scaling, no adapter scale',extrinsic_policy='native livox_360 nominal, dataset-specific survey pending',native_output_semantics='T_world_imu; /lio/odom header from native state, no rewrite',complete=False,counts={'/livox/imu':0,'/livox/lidar':0})
+    if requested_profile in ('MAP_OFF','MAP_ON'):
+        result.update(stage='E06-B2-E5-G6-S3',profile=requested_profile,map_update_requested=map_update,save_map_requested=False,working_map_policy='native online ivox insert after 100-call delay' if map_update else 'fixed prior-map ivox',prior_map_sha256=m['map_sha256'],seed_sha256=m['seed_sha256'])
     rows=[];imu_rows=[];sent=[];resources=[];stream_hash=hashlib.sha256()
     def save():(out/'receipt.json').write_text(json.dumps(result,indent=2)+'\n')
     save()
@@ -139,5 +145,11 @@ def main(ds,mode,runtime,install,out):
             try:proc.wait(timeout=15)
             except subprocess.TimeoutExpired:os.killpg(proc.pid,signal.SIGKILL);proc.wait()
         log.close()
+        if requested_profile in ('MAP_OFF','MAP_ON'):
+            raw_log=(out/'native.log').read_text(errors='replace')
+            delay=[int(v) for v in re.findall(r'Update map Delay:\s*(\d+)\s*%',raw_log)]
+            timing=re.findall(r'\[UpdateMap\].*?average time usage:\s*([0-9.eE+-]+)\s*ms\s*,\s*called times:\s*(\d+)',raw_log)
+            result.update(prior_map_file_unchanged=sha(runtime/'map.pcd')==m['map_sha256'], native_exit_code=proc.returncode, map_update_delay_trace=delay,map_update_delay_complete=(delay==list(range(1,101))),native_update_timing=[dict(mean_ms=float(v),calls=int(n)) for v,n in timing],map_insert_count_observed=False,native_log_sha256=sha(out/'native.log'),params_sha256=sha(params),pose_sha256={name:sha(out/name) for name in ('lio-odom.jsonl','imu-odom.jsonl','cloud-sends.csv','resources.jsonl')})
+            save()
     print(result)
 if __name__=='__main__':main(sys.argv[1],sys.argv[2],*map(lambda x:Path(x).resolve(),sys.argv[3:]))
