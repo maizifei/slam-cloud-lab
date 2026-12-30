@@ -1,0 +1,200 @@
+{
+  "stage": "B2-E5-F4",
+  "run_id": 52661947606,
+  "jobs": [
+    {
+      "id": 162972191430,
+      "name": "evaluator (D03)",
+      "conclusion": "success"
+    }
+  ],
+  "artifacts": [
+    {
+      "artifact_id": 18204700316,
+      "name": "pm-e06-b2-e5-f4-diagnostic-D03",
+      "archive_sha256": "551a36fdeeb0a8007811510d800c2cb612a0c0adf5c9f9ae136ed890a0555059",
+      "file_hashes": {
+        "alias.csv": "f10a20ad4cb03aff9b8410e49e907eab408a03e230ef448e25dae47a6ad48bf8",
+        "result.json": "e771b71740a7248fa609fd665cd925b7d9e6757c2bca20bfdad2729be3d56b76"
+      },
+      "result": {
+        "stage": "E06-B2-E5-F4",
+        "dataset": "D03",
+        "samples": 102,
+        "qualified": 102,
+        "groups": {
+          "intermediate:reference_deskew_gain": {
+            "n": 2,
+            "p10_p50_p90": [
+              0.01318359375,
+              0.03466796875,
+              0.05615234375
+            ],
+            "positive": 2
+          },
+          "intermediate:best_perturb_minus_reference": {
+            "n": 2,
+            "p10_p50_p90": [
+              0.032568359375,
+              0.076904296875,
+              0.121240234375
+            ],
+            "positive": 2
+          },
+          "intermediate:native_minus_reference_deskew": {
+            "n": 2,
+            "p10_p50_p90": [
+              -0.0006835937499999997,
+              0.01025390625,
+              0.02119140625
+            ],
+            "positive": 1
+          },
+          "correct:reference_deskew_gain": {
+            "n": 21,
+            "p10_p50_p90": [
+              -0.013671875,
+              0.00048828125,
+              0.0107421875
+            ],
+            "positive": 11
+          },
+          "correct:best_perturb_minus_reference": {
+            "n": 21,
+            "p10_p50_p90": [
+              0.01904296875,
+              0.07666015625,
+              0.173828125
+            ],
+            "positive": 21
+          },
+          "correct:native_minus_reference_deskew": {
+            "n": 21,
+            "p10_p50_p90": [
+              0.01171875,
+              0.03125,
+              0.05810546875
+            ],
+            "positive": 21
+          },
+          "danger:reference_deskew_gain": {
+            "n": 69,
+            "p10_p50_p90": [
+              -0.004101562499999999,
+              0.0,
+              0.00244140625
+            ],
+            "positive": 34
+          },
+          "danger:best_perturb_minus_reference": {
+            "n": 69,
+            "p10_p50_p90": [
+              -0.007031249999999999,
+              0.03857421875,
+              0.15791015625000002
+            ],
+            "positive": 59
+          },
+          "danger:native_minus_reference_deskew": {
+            "n": 69,
+            "p10_p50_p90": [
+              -0.08310546875,
+              0.0625,
+              0.21787109375
+            ],
+            "positive": 50
+          },
+          "missing:reference_deskew_gain": {
+            "n": 10,
+            "p10_p50_p90": [
+              -0.003515625,
+              -0.000244140625,
+              0.002978515624999998
+            ],
+            "positive": 3
+          },
+          "missing:best_perturb_minus_reference": {
+            "n": 10,
+            "p10_p50_p90": [
+              0.053076171875,
+              0.432861328125,
+              0.51416015625
+            ],
+            "positive": 10
+          }
+        },
+        "fixed_perturbations": [
+          [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          [
+            -0.5,
+            0.0,
+            0.0
+          ],
+          [
+            0.5,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          [
+            0.0,
+            -0.5,
+            0.0
+          ],
+          [
+            0.0,
+            0.5,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            -20.0
+          ],
+          [
+            0.0,
+            0.0,
+            -10.0
+          ],
+          [
+            0.0,
+            0.0,
+            10.0
+          ],
+          [
+            0.0,
+            0.0,
+            20.0
+          ]
+        ],
+        "alias_sha256": "f10a20ad4cb03aff9b8410e49e907eab408a03e230ef448e25dae47a6ad48bf8",
+        "qualification": "reference interpolation used ONLY in evaluator, max 150 ms bracket, no extrapolation; same point subset for reference/native and rigid/deskew; geometric support proxy and finite perturbations, not global search or qualification",
+        "formal_accuracy": false,
+        "promotion": false,
+        "rank_allowed": false
+      },
+      "native_receipt_extract": null
+    }
+  ],
+  "formal_accuracy": false,
+  "promotion": false,
+  "rank_allowed": false
+}

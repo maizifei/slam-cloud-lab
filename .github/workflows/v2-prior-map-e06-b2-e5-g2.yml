@@ -1,0 +1,69 @@
+name: V2 Prior Map E06 B2 E5 G2 independent native agreement
+run-name: V2 Prior Map · E06-B2-E5-G2 D04 independent native agreement
+on:
+  push:
+    branches: [experiment/v2-prior-map-benchmark]
+    paths: ['v2/prior_map_benchmark/e06-b2-e5-g2-request.json']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evaluator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        dataset: [D04]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52634872850
+          name: pm-e06-b2-e5-d2-S1-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/native
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52634872850
+          name: pm-e06-b2-e5-d2-S1-score-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/score
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52554151733
+          name: pm-e06-b2-e5-a-evaluator-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/evaluator
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52641445743
+          name: pm-e06-b2-e5-e3-S4-online-D04
+          path: ${{ runner.temp }}/s4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52634872899
+          name: pm-e06-b2-e5-e1-S5-online-D04
+          path: ${{ runner.temp }}/s5
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52661947601
+          name: pm-e06-b2-e5-e2-r1-S5-online-LIO_DELTA
+          path: ${{ runner.temp }}/s5r
+      - name: Independent native run agreement counterfactual
+        run: |
+          set -eo pipefail
+          sudo apt-get -qq -o Acquire::Retries=2 update
+          sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy
+          /usr/bin/python3 v2/prior_map_benchmark/e06_b2e5g2_agreement.py "$RUNNER_TEMP/evaluator" "$RUNNER_TEMP/native" "$RUNNER_TEMP/score" "$RUNNER_TEMP/s4" "$RUNNER_TEMP/s5" "$RUNNER_TEMP/s5r" "$RUNNER_TEMP/diagnostic"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e06-b2-e5-g2-diagnostic-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/diagnostic
+          retention-days: 21

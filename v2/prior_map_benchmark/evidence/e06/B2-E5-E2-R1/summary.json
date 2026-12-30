@@ -1,0 +1,1217 @@
+{
+  "stage": "B2-E5-E2-R1",
+  "run_id": 52661947601,
+  "jobs": [
+    {
+      "id": 162972191193,
+      "name": "S5_online (LIO_DELTA)",
+      "conclusion": "success"
+    },
+    {
+      "id": 162972191660,
+      "name": "S5_online (HOLD)",
+      "conclusion": "success"
+    },
+    {
+      "id": 162987342209,
+      "name": "score (HOLD)",
+      "conclusion": "success"
+    },
+    {
+      "id": 162987342220,
+      "name": "score (LIO_DELTA)",
+      "conclusion": "success"
+    }
+  ],
+  "artifacts": [
+    {
+      "artifact_id": 18206465278,
+      "name": "pm-e06-b2-e5-e2-r1-S5-score-LIO_DELTA",
+      "archive_sha256": "a6777b9af1f069bdd71a37bbe1c3ab8671a0b6540e630ea91cce76f3f0dfb3c1",
+      "file_hashes": {
+        "result.json": "b98a44d2131316e454f695b5e2a92dc100fa19982f98f2153810b824185361d9",
+        "per-epoch.csv": "2053d3669839266ded96c05288c7cce4c1ca7d851a0252c0d30addc578f20aab"
+      },
+      "result": {
+        "stage": "E06-B2-E5-E2-R1",
+        "pacing_profile": "ONE",
+        "rate": 1.0,
+        "method": "S5",
+        "dataset": "D04",
+        "complete": true,
+        "seed_accepted": true,
+        "constructor_seed_count": null,
+        "metrics": {
+          "expected": 5119,
+          "matched": 1543,
+          "correct": 1250,
+          "danger": 110,
+          "missing": 3576,
+          "intermediate": 183,
+          "coverage": 0.30142605977730025,
+          "correct_rate_expected": 0.2441883180308654,
+          "danger_rate_expected": 0.021488571986716155,
+          "rmse_m": 0.7743683265233177,
+          "xy_rmse_m": 0.7729132835644978,
+          "z_rmse_m": 0.047448511168105466,
+          "position_p50_p95_p99_max_m": [
+            0.10572631791615862,
+            2.275972350120485,
+            3.7192420263727732,
+            4.180590089452839
+          ],
+          "angle_p50_p95_p99_max_deg": [
+            0.16918329901252158,
+            9.396626981898047,
+            12.274944086213287,
+            13.384918277599214
+          ],
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 3569,
+              "max_first_last_span_s": 485.299831532
+            },
+            "danger": {
+              "max_consecutive_epochs": 104,
+              "max_first_last_span_s": 16.800367779
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 3573,
+              "max_first_last_span_s": 485.900044145
+            }
+          }
+        },
+        "deadlines_ms": {
+          "50": {
+            "expected": 5119,
+            "matched": 1543,
+            "correct": 1250,
+            "danger": 110,
+            "not_timely_correct": 3869
+          },
+          "100": {
+            "expected": 5119,
+            "matched": 1543,
+            "correct": 1250,
+            "danger": 110,
+            "not_timely_correct": 3869
+          },
+          "200": {
+            "expected": 5119,
+            "matched": 1543,
+            "correct": 1250,
+            "danger": 110,
+            "not_timely_correct": 3869
+          },
+          "250": {
+            "expected": 5119,
+            "matched": 1543,
+            "correct": 1250,
+            "danger": 110,
+            "not_timely_correct": 3869
+          },
+          "500": {
+            "expected": 5119,
+            "matched": 1543,
+            "correct": 1250,
+            "danger": 110,
+            "not_timely_correct": 3869
+          }
+        },
+        "release_to_output_ms": {
+          "p50": 13.456754,
+          "p95": 23.019940899999998,
+          "p99": 27.832276599999993,
+          "max": 43.127204
+        },
+        "send_to_output_ms": {
+          "p50": 13.24841,
+          "p95": 22.8797762,
+          "p99": 27.63584444,
+          "max": 42.917557
+        },
+        "sender_lateness_ms": {
+          "p50": 0.5367255,
+          "p95": 0.5884595,
+          "p99": 0.6393582300000001,
+          "max": 6.306882
+        },
+        "resources": {
+          "native_cpu_ticks": 15655,
+          "clock_ticks_per_sec": 100,
+          "native_rss_hwm_kib": 1280272,
+          "wall_s": 686.658346892,
+          "scope": "native ROS node only; CPU includes init; wall includes fixed 3s drain; excludes replay Python"
+        },
+        "duplicate": 0,
+        "invalid": 0,
+        "unmatched": 0,
+        "seedrows": 1,
+        "status_states": {
+          "0": 37,
+          "1": 1464,
+          "3": 1311,
+          "2": 45
+        },
+        "max_reset_count": 2,
+        "receipt_sha256": "80e25d1e230af73a9c5a3b862384f14a6a08496e97fbd5faf5ff8ed2d3b24215",
+        "interface_sha256": "3ee38dabd0fbd44f50625ebce80ae80873d68e2eb5a0adf7e8ccc9235f33effe",
+        "reference_access": false,
+        "formal_accuracy": false,
+        "promotion": false,
+        "rank_allowed": false,
+        "qualification": "online ROS output callback latency includes DDS; first valid observed pose; no alignment; missing retained; not identical offline algorithm settings",
+        "windows": [
+          {
+            "begin_ns": 1694532825000704946,
+            "end_exclusive_ns": 1694532945000704946,
+            "clouds": 897,
+            "reference_epochs": 897,
+            "postseed_reference_epochs": 869,
+            "metrics": {
+              "expected": 869,
+              "matched": 862,
+              "correct": 729,
+              "danger": 64,
+              "missing": 7,
+              "intermediate": 69,
+              "coverage": 0.9919447640966629,
+              "correct_rate_expected": 0.8388952819332566,
+              "danger_rate_expected": 0.07364787111622555,
+              "rmse_m": 0.8395378751552677,
+              "xy_rmse_m": 0.8385307250180001,
+              "z_rmse_m": 0.04111042472425528,
+              "position_p50_p95_p99_max_m": [
+                0.10695258457294796,
+                2.477406087648389,
+                3.908476552890735,
+                4.180590089452839
+              ],
+              "angle_p50_p95_p99_max_deg": [
+                0.14027981853240717,
+                10.414964124844502,
+                12.546571514161014,
+                13.384918277599214
+              ],
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 7,
+                  "max_first_last_span_s": 0.599917931
+                },
+                "danger": {
+                  "max_consecutive_epochs": 64,
+                  "max_first_last_span_s": 10.69998522
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 76,
+                  "max_first_last_span_s": 14.000069026
+                }
+              }
+            }
+          },
+          {
+            "begin_ns": 1694532945000704946,
+            "end_exclusive_ns": 1694533065000704946,
+            "clouds": 946,
+            "reference_epochs": 946,
+            "postseed_reference_epochs": 946,
+            "metrics": {
+              "expected": 946,
+              "matched": 681,
+              "correct": 521,
+              "danger": 46,
+              "missing": 265,
+              "intermediate": 114,
+              "coverage": 0.7198731501057083,
+              "correct_rate_expected": 0.5507399577167019,
+              "danger_rate_expected": 0.048625792811839326,
+              "rmse_m": 0.6830183674009668,
+              "xy_rmse_m": 0.6808467161449251,
+              "z_rmse_m": 0.05442278311289968,
+              "position_p50_p95_p99_max_m": [
+                0.10402202786424662,
+                1.8369795611990245,
+                3.309031196529337,
+                3.4499551031036475
+              ],
+              "angle_p50_p95_p99_max_deg": [
+                0.2413931159184155,
+                6.14764654974027,
+                9.744421372487157,
+                10.690914255044568
+              ],
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 265,
+                  "max_first_last_span_s": 41.500919396
+                },
+                "danger": {
+                  "max_consecutive_epochs": 40,
+                  "max_first_last_span_s": 5.800314134
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 269,
+                  "max_first_last_span_s": 42.101132009
+                }
+              }
+            }
+          },
+          {
+            "begin_ns": 1694533065000704946,
+            "end_exclusive_ns": 1694533185000704946,
+            "clouds": 915,
+            "reference_epochs": 915,
+            "postseed_reference_epochs": 915,
+            "metrics": {
+              "expected": 915,
+              "matched": 0,
+              "correct": 0,
+              "danger": 0,
+              "missing": 915,
+              "intermediate": 0,
+              "coverage": 0.0,
+              "correct_rate_expected": 0.0,
+              "danger_rate_expected": 0.0,
+              "rmse_m": null,
+              "xy_rmse_m": null,
+              "z_rmse_m": null,
+              "position_p50_p95_p99_max_m": null,
+              "angle_p50_p95_p99_max_deg": null,
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 915,
+                  "max_first_last_span_s": 119.899638703
+                },
+                "danger": {
+                  "max_consecutive_epochs": 0,
+                  "max_first_last_span_s": 0.0
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 915,
+                  "max_first_last_span_s": 119.899638703
+                }
+              }
+            }
+          },
+          {
+            "begin_ns": 1694533185000704946,
+            "end_exclusive_ns": 1694533305000704946,
+            "clouds": 898,
+            "reference_epochs": 898,
+            "postseed_reference_epochs": 898,
+            "metrics": {
+              "expected": 898,
+              "matched": 0,
+              "correct": 0,
+              "danger": 0,
+              "missing": 898,
+              "intermediate": 0,
+              "coverage": 0.0,
+              "correct_rate_expected": 0.0,
+              "danger_rate_expected": 0.0,
+              "rmse_m": null,
+              "xy_rmse_m": null,
+              "z_rmse_m": null,
+              "position_p50_p95_p99_max_m": null,
+              "angle_p50_p95_p99_max_deg": null,
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 898,
+                  "max_first_last_span_s": 119.999852924
+                },
+                "danger": {
+                  "max_consecutive_epochs": 0,
+                  "max_first_last_span_s": 0.0
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 898,
+                  "max_first_last_span_s": 119.999852924
+                }
+              }
+            }
+          },
+          {
+            "begin_ns": 1694533305000704946,
+            "end_exclusive_ns": 1694533425000704946,
+            "clouds": 858,
+            "reference_epochs": 858,
+            "postseed_reference_epochs": 858,
+            "metrics": {
+              "expected": 858,
+              "matched": 0,
+              "correct": 0,
+              "danger": 0,
+              "missing": 858,
+              "intermediate": 0,
+              "coverage": 0.0,
+              "correct_rate_expected": 0.0,
+              "danger_rate_expected": 0.0,
+              "rmse_m": null,
+              "xy_rmse_m": null,
+              "z_rmse_m": null,
+              "position_p50_p95_p99_max_m": null,
+              "angle_p50_p95_p99_max_deg": null,
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 858,
+                  "max_first_last_span_s": 119.800392649
+                },
+                "danger": {
+                  "max_consecutive_epochs": 0,
+                  "max_first_last_span_s": 0.0
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 858,
+                  "max_first_last_span_s": 119.800392649
+                }
+              }
+            }
+          },
+          {
+            "begin_ns": 1694533425000704946,
+            "end_exclusive_ns": 1694533508499735808,
+            "clouds": 633,
+            "reference_epochs": 633,
+            "postseed_reference_epochs": 633,
+            "metrics": {
+              "expected": 633,
+              "matched": 0,
+              "correct": 0,
+              "danger": 0,
+              "missing": 633,
+              "intermediate": 0,
+              "coverage": 0.0,
+              "correct_rate_expected": 0.0,
+              "danger_rate_expected": 0.0,
+              "rmse_m": null,
+              "xy_rmse_m": null,
+              "z_rmse_m": null,
+              "position_p50_p95_p99_max_m": null,
+              "angle_p50_p95_p99_max_deg": null,
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 633,
+                  "max_first_last_span_s": 83.299001429
+                },
+                "danger": {
+                  "max_consecutive_epochs": 0,
+                  "max_first_last_span_s": 0.0
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 633,
+                  "max_first_last_span_s": 83.299001429
+                }
+              }
+            }
+          }
+        ],
+        "reset_reasons": {
+          "1": 2857
+        },
+        "first_pose_wait_drops_max": 0,
+        "pose_class_by_native_stamp_status": {
+          "0:correct": 3,
+          "1:correct": 1211,
+          "1:intermediate": 173,
+          "0:intermediate": 1,
+          "0:danger": 31,
+          "1:danger": 79,
+          "2:intermediate": 9,
+          "2:correct": 36
+        },
+        "pose_class_by_exact_status": {
+          "no_exact_status:correct": 1248,
+          "no_exact_status:intermediate": 183,
+          "1:correct": 2,
+          "no_exact_status:missing": 3576,
+          "no_exact_status:danger": 110
+        },
+        "recovery_profile": "LIO_DELTA",
+        "recovery_events": [
+          {
+            "profile": "LIO_DELTA",
+            "query_ns": 1694532934300604791,
+            "query_release_ns": 2012198190381,
+            "anchor_query_ns": 1694532932200460681,
+            "anchor_native_stamp_ns": 1694532932200460672,
+            "anchor_pose": [
+              -54.61059078624981,
+              71.17650322564121,
+              -12.185086888330543,
+              -0.0028207238531894985,
+              -0.039328365869127475,
+              0.9576649470100155,
+              0.2851721803109703
+            ],
+            "anchor_receive_ns": 2010218297001,
+            "anchor_status_receive_ns": 2010218949124,
+            "lost_receive_ns": 2012108523621,
+            "lost_reset_count": 1,
+            "anchor_lio": {
+              "query_ns": 1694532932200460681,
+              "bag_ns": 1694532932405335232,
+              "source_stamp_ns": 1694532932197477555,
+              "source_recv_mono_ns": 1881619599384,
+              "source_deadline_mono_ns": 1881826417069,
+              "source_age_ns": 2983126,
+              "pose": [
+                -74.7355888444763,
+                42.3711916887182,
+                -2.079230677186389,
+                0.019757676733250372,
+                -0.02312086506619656,
+                0.9098794993537229,
+                -0.413756397490738
+              ]
+            },
+            "query_lio": {
+              "query_ns": 1694532934300604791,
+              "bag_ns": 1694532934402396911,
+              "source_stamp_ns": 1694532934297314139,
+              "source_recv_mono_ns": 1883752339927,
+              "source_deadline_mono_ns": 1883823478748,
+              "source_age_ns": 3290652,
+              "pose": [
+                -76.33678344606093,
+                44.31544587945602,
+                -2.159886441043554,
+                0.016085352302953437,
+                -0.008700473924314814,
+                0.9892841899474071,
+                -0.14485287264975022
+              ]
+            },
+            "delta_m": 2.5200106869989174,
+            "delta_deg": 32.28129434663975,
+            "seed_pose": [
+              -52.90495075124832,
+              73.03123944817443,
+              -12.21972037519083,
+              0.006453858544904277,
+              -0.026399077821720213,
+              0.8411411943786782,
+              0.5401323240829564
+            ],
+            "request_mono_ns": 2012199301284,
+            "response_mono_ns": 2012204455950,
+            "accepted": true,
+            "response": "accepted: the reset applies at the next frame at or after the stamp",
+            "first_10s_metrics": {
+              "expected": 58,
+              "matched": 58,
+              "correct": 0,
+              "danger": 58,
+              "missing": 0,
+              "intermediate": 0,
+              "coverage": 1.0,
+              "correct_rate_expected": 0.0,
+              "danger_rate_expected": 1.0,
+              "rmse_m": 3.0326605249706287,
+              "xy_rmse_m": 3.0296074347899333,
+              "z_rmse_m": 0.13604650227289813,
+              "position_p50_p95_p99_max_m": [
+                3.0364298859136536,
+                3.935606115025033,
+                4.0675658061300135,
+                4.180590089452839
+              ],
+              "angle_p50_p95_p99_max_deg": [
+                11.891842695392654,
+                13.001498012763639,
+                13.370357953252658,
+                13.384918277599214
+              ],
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 0,
+                  "max_first_last_span_s": 0.0
+                },
+                "danger": {
+                  "max_consecutive_epochs": 58,
+                  "max_first_last_span_s": 9.799936958
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 58,
+                  "max_first_last_span_s": 9.799936958
+                }
+              }
+            },
+            "first_correct_after_s": 16.900223577
+          }
+        ],
+        "recovery_attempts": 1,
+        "recovery_accepted": 1
+      },
+      "native_receipt_extract": null
+    },
+    {
+      "artifact_id": 18205877851,
+      "name": "pm-e06-b2-e5-e2-r1-S5-online-HOLD",
+      "archive_sha256": "2eec2ecc819d2b49981332292e81348fc1b6ce21f2e8924495f214ef84c34ec4",
+      "file_hashes": {
+        "imu-qos.txt": "3c9bfb3aba780ecaec6a175a1c2c23419e08219041c0576ecd8187725afc09d2",
+        "cpu.txt": "3d9601a374bc3faf0c92865c7dfdd07f45e654ae6742304cea818ce3e5a7bdb4",
+        "lifecycle-inactive.txt": "b78847ee77aa1c451086d932474666ae3185f6acbf68647e1f9af9f94568a8df",
+        "recovery-plan.jsonl": "f71bbde993ac826c38495009ee9d369b52930882a27911bede6a7b7e6406328b",
+        "recovery-input-lock.json": "885c766cd03f6f646ca93302ee1d06c6dfa3a4c41a8e97549b2ff288b630cc31",
+        "command.json": "b6f4451671f7443c6a638578b2d80daa094029cbed352c52c235dfa281729d5d",
+        "full-seed.json": "85e50f67c8c9fed965d4705e01ac3c1bd7367421ca708a0be58543fa9db09b5f",
+        "executables.txt": "f621df0db0ae3d63f7177954831433cfa5e3f80581c841b53c4de5c7270c9249",
+        "lifecycle-active.txt": "aae66ee43dceec89dcf5da07c3424f8da3d36e24c9c80852877208f85382efb1",
+        "nodes.txt": "97f8567058d89081e57471ae7cc35eb50604a56ec06b2d2c40fb3686506ba522",
+        "cloud-sends.csv": "dc49032a5ade72201575e59ecb212efb54ccf31b21236cd1d98bddbce083fe02",
+        "replay-receipt.json": "19d10a81e48620eacd4785fa7a11325d51bbc1e7fa23b0ff1138c37f2e0411e0",
+        "result.json": "3ee38dabd0fbd44f50625ebce80ae80873d68e2eb5a0adf7e8ccc9235f33effe",
+        "source.log": "48346b58bfd88d654d5a39c9db83fbc82c84cc52cc7569b2d6ce17e9a6618e4f",
+        "points-qos.txt": "5c0e715e05f6e81ee82411977a5b5b1f36f223c3def43ae5dc732852bf4136e0",
+        "lifecycle-activate.txt": "9c463e6acdaffaadb46a6a35864ceb0f2adfc54d57398e123dbea65498f850b2",
+        "image-inspect.json": "8e15b83ed2f2d050966996b25eb047e8add7b261fb0462695e3db9d9c2661ec5",
+        "recovery-events.jsonl": "25b5fc766d0be1365c65c648a047d268a39c12f6ca5df0f7e45a9c83a9f4ea93",
+        "poses.csv": "27eed80525eaf90c0ac8435d745d4a4fab479e92e8f9ee5fb7c9746abb21eb39",
+        "native.log": "4f0eaad85c84c739cf1ddbf2ab41a87f7be880dc4bf7e5c4da6c96cc16804ff2",
+        "status.csv": "844d5d1df5b989392b725c4b3297ea4ac60a85301ce1d30a4564aab5f42edb74",
+        "lifecycle-configure.txt": "9c463e6acdaffaadb46a6a35864ceb0f2adfc54d57398e123dbea65498f850b2",
+        "lifecycle-before.txt": "822c695b09bfce02d90cd9b5c246391691b429218186c11dc448b7022dd12d2d",
+        "full-runtime-manifest.json": "4013b18d803fc37ec6aeb3a6e53977a87c9c64aaa8a72ab3d5ecbe3ae7f508a6",
+        "status-interface.txt": "3df9adb61b7fa1ce474131c9c078ddf90cd58171c80e97204d4004a8608e0e8b",
+        "topics.txt": "48b18323ff7fa32494a689d5c0e1f0a4d8b72150731f4f93cdacc51a6a8a348b",
+        "driver.log": "6e6c1cb5cba579c9cca21226ac5c8556236d14f1279b9c5cc80139e209d480ed",
+        "initialize-interface.txt": "0445a6d2e5bb6336052208e47862f301ab6db3d3bc2bc013713cd38d261f35ba"
+      },
+      "result": {
+        "stage": "E06-B2-E5-E2-R1",
+        "method": "S5",
+        "dataset": "D04",
+        "graph": {
+          "topic_list_ok": true,
+          "points_subscriber": true,
+          "imu_subscriber": true,
+          "topics": [
+            "/benchmark/imu [sensor_msgs/msg/Imu]",
+            "/benchmark/points [sensor_msgs/msg/PointCloud2]",
+            "/clock [rosgraph_msgs/msg/Clock]",
+            "/diagnostics [diagnostic_msgs/msg/DiagnosticArray]",
+            "/glim_localization/odometry [nav_msgs/msg/Odometry]",
+            "/glim_localization/pose [geometry_msgs/msg/PoseWithCovarianceStamped]",
+            "/glim_localization/status [glim_localization_msgs/msg/LocalizationStatus]",
+            "/glim_localization/transition_event [lifecycle_msgs/msg/TransitionEvent]",
+            "/initialpose [geometry_msgs/msg/PoseWithCovarianceStamped]",
+            "/parameter_events [rcl_interfaces/msg/ParameterEvent]",
+            "/rosout [rcl_interfaces/msg/Log]"
+          ],
+          "nodes": [
+            "/glim_localization"
+          ],
+          "process_alive": true
+        },
+        "map_unchanged": true,
+        "online_interface_ready": true
+      },
+      "native_receipt_extract": {
+        "complete": true,
+        "method": "S5",
+        "recovery_profile": "HOLD",
+        "recovery_attempts": 1,
+        "recovery_accepted": 1,
+        "seed_calls": 1,
+        "clouds_sent": null,
+        "map_unchanged": null,
+        "reference_access": false
+      }
+    },
+    {
+      "artifact_id": 18204244605,
+      "name": "pm-e06-b2-e5-e2-r1-S5-score-HOLD",
+      "archive_sha256": "6a7251936e64791c154397fad8518570e857dd4bac60c4c9ad0fe1c7e9d40ba0",
+      "file_hashes": {
+        "result.json": "4d0bdcc4bf5c0ac1fad79ff2930a87ed0a8f97296bc85c841a9210714eca02a4",
+        "per-epoch.csv": "8a5db1ffc3af3006dbfcb0903326dfd8fdb1d9ec554938cf17c1a487df627556"
+      },
+      "result": {
+        "stage": "E06-B2-E5-E2-R1",
+        "pacing_profile": "ONE",
+        "rate": 1.0,
+        "method": "S5",
+        "dataset": "D04",
+        "complete": true,
+        "seed_accepted": true,
+        "constructor_seed_count": null,
+        "metrics": {
+          "expected": 5119,
+          "matched": 874,
+          "correct": 729,
+          "danger": 76,
+          "missing": 4245,
+          "intermediate": 69,
+          "coverage": 0.17073647196718109,
+          "correct_rate_expected": 0.1424106270756007,
+          "danger_rate_expected": 0.014846649736276616,
+          "rmse_m": 2.0580959786442574,
+          "xy_rmse_m": 2.0526017384462487,
+          "z_rmse_m": 0.15028360069914548,
+          "position_p50_p95_p99_max_m": [
+            0.10810685423769469,
+            6.334557500487177,
+            8.928223257660948,
+            9.632602508401954
+          ],
+          "angle_p50_p95_p99_max_deg": [
+            0.14119075850731083,
+            44.00768540448574,
+            47.387881117340406,
+            48.42518539179116
+          ],
+          "runs": {
+            "missing": {
+              "max_consecutive_epochs": 4238,
+              "max_first_last_span_s": 560.998783982
+            },
+            "danger": {
+              "max_consecutive_epochs": 76,
+              "max_first_last_span_s": 12.900221131
+            },
+            "not_correct": {
+              "max_consecutive_epochs": 4326,
+              "max_first_last_span_s": 577.499214822
+            }
+          }
+        },
+        "deadlines_ms": {
+          "50": {
+            "expected": 5119,
+            "matched": 874,
+            "correct": 729,
+            "danger": 76,
+            "not_timely_correct": 4390
+          },
+          "100": {
+            "expected": 5119,
+            "matched": 874,
+            "correct": 729,
+            "danger": 76,
+            "not_timely_correct": 4390
+          },
+          "200": {
+            "expected": 5119,
+            "matched": 874,
+            "correct": 729,
+            "danger": 76,
+            "not_timely_correct": 4390
+          },
+          "250": {
+            "expected": 5119,
+            "matched": 874,
+            "correct": 729,
+            "danger": 76,
+            "not_timely_correct": 4390
+          },
+          "500": {
+            "expected": 5119,
+            "matched": 874,
+            "correct": 729,
+            "danger": 76,
+            "not_timely_correct": 4390
+          }
+        },
+        "release_to_output_ms": {
+          "p50": 17.6181585,
+          "p95": 29.268633749999996,
+          "p99": 38.333386749999995,
+          "max": 49.258627
+        },
+        "send_to_output_ms": {
+          "p50": 17.429721999999998,
+          "p95": 29.11050395,
+          "p99": 38.17813715,
+          "max": 49.135719
+        },
+        "sender_lateness_ms": {
+          "p50": 0.3968315,
+          "p95": 0.5651202000000001,
+          "p99": 0.7095937500000004,
+          "max": 6.30171
+        },
+        "resources": {
+          "native_cpu_ticks": 13768,
+          "clock_ticks_per_sec": 100,
+          "native_rss_hwm_kib": 1279892,
+          "wall_s": 686.658611576,
+          "scope": "native ROS node only; CPU includes init; wall includes fixed 3s drain; excludes replay Python"
+        },
+        "duplicate": 0,
+        "invalid": 0,
+        "unmatched": 0,
+        "seedrows": 1,
+        "status_states": {
+          "0": 82,
+          "1": 795,
+          "3": 1980
+        },
+        "max_reset_count": 2,
+        "receipt_sha256": "19d10a81e48620eacd4785fa7a11325d51bbc1e7fa23b0ff1138c37f2e0411e0",
+        "interface_sha256": "3ee38dabd0fbd44f50625ebce80ae80873d68e2eb5a0adf7e8ccc9235f33effe",
+        "reference_access": false,
+        "formal_accuracy": false,
+        "promotion": false,
+        "rank_allowed": false,
+        "qualification": "online ROS output callback latency includes DDS; first valid observed pose; no alignment; missing retained; not identical offline algorithm settings",
+        "windows": [
+          {
+            "begin_ns": 1694532825000704946,
+            "end_exclusive_ns": 1694532945000704946,
+            "clouds": 897,
+            "reference_epochs": 897,
+            "postseed_reference_epochs": 869,
+            "metrics": {
+              "expected": 869,
+              "matched": 862,
+              "correct": 729,
+              "danger": 64,
+              "missing": 7,
+              "intermediate": 69,
+              "coverage": 0.9919447640966629,
+              "correct_rate_expected": 0.8388952819332566,
+              "danger_rate_expected": 0.07364787111622555,
+              "rmse_m": 1.7702507700210728,
+              "xy_rmse_m": 1.7651566512972456,
+              "z_rmse_m": 0.1342005407637933,
+              "position_p50_p95_p99_max_m": [
+                0.10695258457293587,
+                6.167305796946161,
+                7.194987438360105,
+                8.232482678954156
+              ],
+              "angle_p50_p95_p99_max_deg": [
+                0.14027981853211918,
+                43.86774460260131,
+                46.98487116862107,
+                48.42518539179116
+              ],
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 7,
+                  "max_first_last_span_s": 0.599917931
+                },
+                "danger": {
+                  "max_consecutive_epochs": 64,
+                  "max_first_last_span_s": 10.69998522
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 76,
+                  "max_first_last_span_s": 14.000069026
+                }
+              }
+            }
+          },
+          {
+            "begin_ns": 1694532945000704946,
+            "end_exclusive_ns": 1694533065000704946,
+            "clouds": 946,
+            "reference_epochs": 946,
+            "postseed_reference_epochs": 946,
+            "metrics": {
+              "expected": 946,
+              "matched": 12,
+              "correct": 0,
+              "danger": 12,
+              "missing": 934,
+              "intermediate": 0,
+              "coverage": 0.012684989429175475,
+              "correct_rate_expected": 0.0,
+              "danger_rate_expected": 0.012684989429175475,
+              "rmse_m": 9.132033098654702,
+              "xy_rmse_m": 9.112781072813439,
+              "z_rmse_m": 0.5926631706949063,
+              "position_p50_p95_p99_max_m": [
+                9.118589631505973,
+                9.576995280875243,
+                9.621481062896612,
+                9.632602508401954
+              ],
+              "angle_p50_p95_p99_max_deg": [
+                44.674131691125986,
+                48.2112585262888,
+                48.228170784743355,
+                48.232398849357
+              ],
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 934,
+                  "max_first_last_span_s": 117.199871846
+                },
+                "danger": {
+                  "max_consecutive_epochs": 12,
+                  "max_first_last_span_s": 1.900167486
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 946,
+                  "max_first_last_span_s": 119.400165235
+                }
+              }
+            }
+          },
+          {
+            "begin_ns": 1694533065000704946,
+            "end_exclusive_ns": 1694533185000704946,
+            "clouds": 915,
+            "reference_epochs": 915,
+            "postseed_reference_epochs": 915,
+            "metrics": {
+              "expected": 915,
+              "matched": 0,
+              "correct": 0,
+              "danger": 0,
+              "missing": 915,
+              "intermediate": 0,
+              "coverage": 0.0,
+              "correct_rate_expected": 0.0,
+              "danger_rate_expected": 0.0,
+              "rmse_m": null,
+              "xy_rmse_m": null,
+              "z_rmse_m": null,
+              "position_p50_p95_p99_max_m": null,
+              "angle_p50_p95_p99_max_deg": null,
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 915,
+                  "max_first_last_span_s": 119.899638703
+                },
+                "danger": {
+                  "max_consecutive_epochs": 0,
+                  "max_first_last_span_s": 0.0
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 915,
+                  "max_first_last_span_s": 119.899638703
+                }
+              }
+            }
+          },
+          {
+            "begin_ns": 1694533185000704946,
+            "end_exclusive_ns": 1694533305000704946,
+            "clouds": 898,
+            "reference_epochs": 898,
+            "postseed_reference_epochs": 898,
+            "metrics": {
+              "expected": 898,
+              "matched": 0,
+              "correct": 0,
+              "danger": 0,
+              "missing": 898,
+              "intermediate": 0,
+              "coverage": 0.0,
+              "correct_rate_expected": 0.0,
+              "danger_rate_expected": 0.0,
+              "rmse_m": null,
+              "xy_rmse_m": null,
+              "z_rmse_m": null,
+              "position_p50_p95_p99_max_m": null,
+              "angle_p50_p95_p99_max_deg": null,
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 898,
+                  "max_first_last_span_s": 119.999852924
+                },
+                "danger": {
+                  "max_consecutive_epochs": 0,
+                  "max_first_last_span_s": 0.0
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 898,
+                  "max_first_last_span_s": 119.999852924
+                }
+              }
+            }
+          },
+          {
+            "begin_ns": 1694533305000704946,
+            "end_exclusive_ns": 1694533425000704946,
+            "clouds": 858,
+            "reference_epochs": 858,
+            "postseed_reference_epochs": 858,
+            "metrics": {
+              "expected": 858,
+              "matched": 0,
+              "correct": 0,
+              "danger": 0,
+              "missing": 858,
+              "intermediate": 0,
+              "coverage": 0.0,
+              "correct_rate_expected": 0.0,
+              "danger_rate_expected": 0.0,
+              "rmse_m": null,
+              "xy_rmse_m": null,
+              "z_rmse_m": null,
+              "position_p50_p95_p99_max_m": null,
+              "angle_p50_p95_p99_max_deg": null,
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 858,
+                  "max_first_last_span_s": 119.800392649
+                },
+                "danger": {
+                  "max_consecutive_epochs": 0,
+                  "max_first_last_span_s": 0.0
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 858,
+                  "max_first_last_span_s": 119.800392649
+                }
+              }
+            }
+          },
+          {
+            "begin_ns": 1694533425000704946,
+            "end_exclusive_ns": 1694533508499735808,
+            "clouds": 633,
+            "reference_epochs": 633,
+            "postseed_reference_epochs": 633,
+            "metrics": {
+              "expected": 633,
+              "matched": 0,
+              "correct": 0,
+              "danger": 0,
+              "missing": 633,
+              "intermediate": 0,
+              "coverage": 0.0,
+              "correct_rate_expected": 0.0,
+              "danger_rate_expected": 0.0,
+              "rmse_m": null,
+              "xy_rmse_m": null,
+              "z_rmse_m": null,
+              "position_p50_p95_p99_max_m": null,
+              "angle_p50_p95_p99_max_deg": null,
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 633,
+                  "max_first_last_span_s": 83.299001429
+                },
+                "danger": {
+                  "max_consecutive_epochs": 0,
+                  "max_first_last_span_s": 0.0
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 633,
+                  "max_first_last_span_s": 83.299001429
+                }
+              }
+            }
+          }
+        ],
+        "reset_reasons": {
+          "1": 2857
+        },
+        "first_pose_wait_drops_max": 0,
+        "pose_class_by_native_stamp_status": {
+          "0:correct": 3,
+          "1:correct": 726,
+          "1:intermediate": 68,
+          "0:intermediate": 1,
+          "0:danger": 76
+        },
+        "pose_class_by_exact_status": {
+          "no_exact_status:correct": 727,
+          "no_exact_status:intermediate": 69,
+          "1:correct": 2,
+          "no_exact_status:missing": 4245,
+          "no_exact_status:danger": 76
+        },
+        "recovery_profile": "HOLD",
+        "recovery_events": [
+          {
+            "profile": "HOLD",
+            "query_ns": 1694532934300604791,
+            "query_release_ns": 1590787370227,
+            "anchor_query_ns": 1694532932200460681,
+            "anchor_native_stamp_ns": 1694532932200460672,
+            "anchor_pose": [
+              -54.61059078624989,
+              71.17650322564118,
+              -12.185086888330545,
+              -0.0028207238531916404,
+              -0.0393283658691171,
+              0.957664947010015,
+              0.28517218031097274
+            ],
+            "anchor_receive_ns": 1588809686506,
+            "anchor_status_receive_ns": 1588810880911,
+            "lost_receive_ns": 1590698871774,
+            "lost_reset_count": 1,
+            "anchor_lio": {
+              "query_ns": 1694532932200460681,
+              "bag_ns": 1694532932405335232,
+              "source_stamp_ns": 1694532932197477555,
+              "source_recv_mono_ns": 1881619599384,
+              "source_deadline_mono_ns": 1881826417069,
+              "source_age_ns": 2983126,
+              "pose": [
+                -74.7355888444763,
+                42.3711916887182,
+                -2.079230677186389,
+                0.019757676733250372,
+                -0.02312086506619656,
+                0.9098794993537229,
+                -0.413756397490738
+              ]
+            },
+            "query_lio": {
+              "query_ns": 1694532934300604791,
+              "bag_ns": 1694532934402396911,
+              "source_stamp_ns": 1694532934297314139,
+              "source_recv_mono_ns": 1883752339927,
+              "source_deadline_mono_ns": 1883823478748,
+              "source_age_ns": 3290652,
+              "pose": [
+                -76.33678344606093,
+                44.31544587945602,
+                -2.159886441043554,
+                0.016085352302953437,
+                -0.008700473924314814,
+                0.9892841899474071,
+                -0.14485287264975022
+              ]
+            },
+            "delta_m": 2.5200106869989174,
+            "delta_deg": 32.28129434663975,
+            "seed_pose": [
+              -54.61059078624989,
+              71.17650322564118,
+              -12.185086888330545,
+              -0.0028207238531916404,
+              -0.0393283658691171,
+              0.957664947010015,
+              0.28517218031097274
+            ],
+            "request_mono_ns": 1590788460860,
+            "response_mono_ns": 1590793631557,
+            "accepted": true,
+            "response": "accepted: the reset applies at the next frame at or after the stamp",
+            "first_10s_metrics": {
+              "expected": 58,
+              "matched": 58,
+              "correct": 0,
+              "danger": 58,
+              "missing": 0,
+              "intermediate": 0,
+              "coverage": 1.0,
+              "correct_rate_expected": 0.0,
+              "danger_rate_expected": 1.0,
+              "rmse_m": 6.315161184832741,
+              "xy_rmse_m": 6.2980165901017156,
+              "z_rmse_m": 0.4650245383005371,
+              "position_p50_p95_p99_max_m": [
+                6.256953782007294,
+                7.19294435824614,
+                7.2489716593686975,
+                7.294797201028885
+              ],
+              "angle_p50_p95_p99_max_deg": [
+                44.04479514757284,
+                46.877742025862965,
+                47.452812647101794,
+                47.684131221876704
+              ],
+              "runs": {
+                "missing": {
+                  "max_consecutive_epochs": 0,
+                  "max_first_last_span_s": 0.0
+                },
+                "danger": {
+                  "max_consecutive_epochs": 58,
+                  "max_first_last_span_s": 9.799936958
+                },
+                "not_correct": {
+                  "max_consecutive_epochs": 58,
+                  "max_first_last_span_s": 9.799936958
+                }
+              }
+            },
+            "first_correct_after_s": null
+          }
+        ],
+        "recovery_attempts": 1,
+        "recovery_accepted": 1
+      },
+      "native_receipt_extract": null
+    },
+    {
+      "artifact_id": 18204114921,
+      "name": "pm-e06-b2-e5-e2-r1-S5-online-LIO_DELTA",
+      "archive_sha256": "56fbb88f2ebf8660812eb7b98b4169ff0e8e0e845a004abe0d3fbee87f551a7d",
+      "file_hashes": {
+        "imu-qos.txt": "cddcd4a93f6f8d489e5b220f9767a9f24b042f87f7effb570c8c52db41e67b79",
+        "cpu.txt": "f714a1ad57457d4b047ce52351754eb0eca05dc8afa599139612cda2bf4ee4b5",
+        "lifecycle-inactive.txt": "b78847ee77aa1c451086d932474666ae3185f6acbf68647e1f9af9f94568a8df",
+        "recovery-plan.jsonl": "f71bbde993ac826c38495009ee9d369b52930882a27911bede6a7b7e6406328b",
+        "recovery-input-lock.json": "885c766cd03f6f646ca93302ee1d06c6dfa3a4c41a8e97549b2ff288b630cc31",
+        "command.json": "b6f4451671f7443c6a638578b2d80daa094029cbed352c52c235dfa281729d5d",
+        "full-seed.json": "85e50f67c8c9fed965d4705e01ac3c1bd7367421ca708a0be58543fa9db09b5f",
+        "executables.txt": "f621df0db0ae3d63f7177954831433cfa5e3f80581c841b53c4de5c7270c9249",
+        "lifecycle-active.txt": "aae66ee43dceec89dcf5da07c3424f8da3d36e24c9c80852877208f85382efb1",
+        "nodes.txt": "97f8567058d89081e57471ae7cc35eb50604a56ec06b2d2c40fb3686506ba522",
+        "cloud-sends.csv": "531e138943ee6cdd9468431fee448b168066fe60b8b21e6beb34c9dfb9edc895",
+        "replay-receipt.json": "80e25d1e230af73a9c5a3b862384f14a6a08496e97fbd5faf5ff8ed2d3b24215",
+        "result.json": "3ee38dabd0fbd44f50625ebce80ae80873d68e2eb5a0adf7e8ccc9235f33effe",
+        "source.log": "48346b58bfd88d654d5a39c9db83fbc82c84cc52cc7569b2d6ce17e9a6618e4f",
+        "points-qos.txt": "3a740c34f37dc659521ddda72873653d7d7efd30b3a753782aef077e9235267b",
+        "lifecycle-activate.txt": "9c463e6acdaffaadb46a6a35864ceb0f2adfc54d57398e123dbea65498f850b2",
+        "image-inspect.json": "8bd5d8e32a2b3996d4c5be078fe17fafed7654b47b88cc8fb585a9f8b8bb4577",
+        "recovery-events.jsonl": "7e9449a8da3d32b84940ebd60b81373a05ba4a979ba6650c9b3fe060b0000c0b",
+        "poses.csv": "2dcbdc33a3fc23fa1131e153a1b3edf311c057e8c8362a96b935baeb5c3e2ed8",
+        "native.log": "2106a5035e569670d6276f1f810cbffae45fd7864cc2712ff24bb0ce34e61dbe",
+        "status.csv": "c254eb61a83fbc54e99594d8afd9f5e6c7bc3911a0f8ba55cf9ef82acde5d865",
+        "lifecycle-configure.txt": "9c463e6acdaffaadb46a6a35864ceb0f2adfc54d57398e123dbea65498f850b2",
+        "lifecycle-before.txt": "822c695b09bfce02d90cd9b5c246391691b429218186c11dc448b7022dd12d2d",
+        "full-runtime-manifest.json": "4013b18d803fc37ec6aeb3a6e53977a87c9c64aaa8a72ab3d5ecbe3ae7f508a6",
+        "status-interface.txt": "3df9adb61b7fa1ce474131c9c078ddf90cd58171c80e97204d4004a8608e0e8b",
+        "topics.txt": "48b18323ff7fa32494a689d5c0e1f0a4d8b72150731f4f93cdacc51a6a8a348b",
+        "driver.log": "3d7ae8085136858390328a9e57c72cd11457a23bf039b8701fee38136937cfdf",
+        "initialize-interface.txt": "0445a6d2e5bb6336052208e47862f301ab6db3d3bc2bc013713cd38d261f35ba"
+      },
+      "result": {
+        "stage": "E06-B2-E5-E2-R1",
+        "method": "S5",
+        "dataset": "D04",
+        "graph": {
+          "topic_list_ok": true,
+          "points_subscriber": true,
+          "imu_subscriber": true,
+          "topics": [
+            "/benchmark/imu [sensor_msgs/msg/Imu]",
+            "/benchmark/points [sensor_msgs/msg/PointCloud2]",
+            "/clock [rosgraph_msgs/msg/Clock]",
+            "/diagnostics [diagnostic_msgs/msg/DiagnosticArray]",
+            "/glim_localization/odometry [nav_msgs/msg/Odometry]",
+            "/glim_localization/pose [geometry_msgs/msg/PoseWithCovarianceStamped]",
+            "/glim_localization/status [glim_localization_msgs/msg/LocalizationStatus]",
+            "/glim_localization/transition_event [lifecycle_msgs/msg/TransitionEvent]",
+            "/initialpose [geometry_msgs/msg/PoseWithCovarianceStamped]",
+            "/parameter_events [rcl_interfaces/msg/ParameterEvent]",
+            "/rosout [rcl_interfaces/msg/Log]"
+          ],
+          "nodes": [
+            "/glim_localization"
+          ],
+          "process_alive": true
+        },
+        "map_unchanged": true,
+        "online_interface_ready": true
+      },
+      "native_receipt_extract": {
+        "complete": true,
+        "method": "S5",
+        "recovery_profile": "LIO_DELTA",
+        "recovery_attempts": 1,
+        "recovery_accepted": 1,
+        "seed_calls": 1,
+        "clouds_sent": null,
+        "map_unchanged": null,
+        "reference_access": false
+      }
+    }
+  ],
+  "formal_accuracy": false,
+  "promotion": false,
+  "rank_allowed": false
+}

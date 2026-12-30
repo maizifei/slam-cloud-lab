@@ -1,0 +1,168 @@
+{
+  "stage": "B2-E5-F2-R1",
+  "run_id": 52661947609,
+  "jobs": [
+    {
+      "id": 162972191710,
+      "name": "evaluator (D04)",
+      "conclusion": "success"
+    }
+  ],
+  "artifacts": [
+    {
+      "artifact_id": 18203458880,
+      "name": "pm-e06-b2-e5-f2-r1-diagnostic-D04",
+      "archive_sha256": "fc2009674930998d3565b6c826e814e6eac40ee7b8785eb458b1e0f39264bce6",
+      "file_hashes": {
+        "result.json": "1d9c67b585e33724d8fab5005717bb24c826eb66d0226fcfaa253517b6b70bd8",
+        "support.csv": "1e67d3a57617229db8a24b9c473e80d95cfa586ed9c37ed59103cbf70b7a96e6",
+        "raw-health.csv": "7f1ebedde0884ca03a2aa2e1a7125fbc7dfd69a6ed119b429e252ff7a7dd8557"
+      },
+      "result": {
+        "stage": "E06-B2-E5-F2-R1",
+        "raw_clouds": 5147,
+        "empty_range_scans": 22,
+        "empty_range_stamps": [
+          1694532939400694250,
+          1694532939500716641,
+          1694532946000800095,
+          1694532951100972570,
+          1694532957301000673,
+          1694532957400115201,
+          1694533274799906317,
+          1694533274999947142,
+          1694533275099862923,
+          1694533275199816124,
+          1694533275299751121,
+          1694533275399819188,
+          1694533275499791375,
+          1694533275599996398,
+          1694533282400029455,
+          1694533282499936991,
+          1694533282599543041,
+          1694533282700032889,
+          1694533282800169975,
+          1694533282900192466,
+          1694533283000037985,
+          1694533283100127642
+        ],
+        "empty_range_s1_classes": {
+          "missing": 22
+        },
+        "empty_range_mola_classes": {
+          "danger": 6,
+          "correct": 15,
+          "missing": 1
+        },
+        "offset_gt_200ms_scans": 756,
+        "offset_gt_200ms_points": 9474133,
+        "sampled_no_support": 1,
+        "raw_health_sha256": "7f1ebedde0884ca03a2aa2e1a7125fbc7dfd69a6ed119b429e252ff7a7dd8557",
+        "dataset": "D04",
+        "sampled_epochs": 679,
+        "map_sha256": "d80854cdcb6c6cf7bbb57fa69e4ced11770bda6a154253b21781d0e757eace08",
+        "catalog_sha256": "d638dbd1051c60da9fa58ac979a4cc8285082e53b735498edfe500ec52eabdd4",
+        "sample_policy": "first reference epoch per elapsed second; finite 0.3-80m range; deterministic up to 2048 original points per scan",
+        "groups": {
+          "correct:reference": {
+            "n": 383,
+            "support_p10_p50_p90": [
+              0.82978515625,
+              0.97412109375,
+              0.99462890625
+            ]
+          },
+          "correct:native": {
+            "n": 383,
+            "support_p10_p50_p90": [
+              0.8369140625,
+              0.97607421875,
+              0.99462890625
+            ]
+          },
+          "correct:lio": {
+            "n": 383,
+            "support_p10_p50_p90": [
+              0.0513671875,
+              0.16357421875,
+              0.8965820312500001
+            ]
+          },
+          "intermediate:reference": {
+            "n": 76,
+            "support_p10_p50_p90": [
+              0.7521372699969586,
+              0.917724609375,
+              0.986572265625
+            ]
+          },
+          "intermediate:native": {
+            "n": 76,
+            "support_p10_p50_p90": [
+              0.8251953125,
+              0.956787109375,
+              0.985107421875
+            ]
+          },
+          "intermediate:lio": {
+            "n": 76,
+            "support_p10_p50_p90": [
+              0.019287109375,
+              0.16552734375,
+              0.781982421875
+            ]
+          },
+          "missing:reference": {
+            "n": 190,
+            "support_p10_p50_p90": [
+              0.0,
+              0.013427734375,
+              0.27553710937499987
+            ]
+          },
+          "danger:reference": {
+            "n": 29,
+            "support_p10_p50_p90": [
+              0.56533203125,
+              0.95361328125,
+              0.9796463815789473
+            ]
+          },
+          "danger:native": {
+            "n": 29,
+            "support_p10_p50_p90": [
+              0.71796875,
+              0.91748046875,
+              0.97958984375
+            ]
+          },
+          "danger:lio": {
+            "n": 29,
+            "support_p10_p50_p90": [
+              0.0,
+              0.07958984375,
+              0.2515625
+            ]
+          },
+          "missing:lio": {
+            "n": 188,
+            "support_p10_p50_p90": [
+              0.0,
+              0.0,
+              0.02700195312500006
+            ]
+          }
+        },
+        "support_sha256": "1e67d3a57617229db8a24b9c473e80d95cfa586ed9c37ed59103cbf70b7a96e6",
+        "formal_accuracy": false,
+        "promotion": false,
+        "rank_allowed": false,
+        "qualification": "rigid header pose only; no deskew; empty sampled scan retained as unavailable (not zero support); offset >200 ms is fixed diagnostic, not MOLA dynamic threshold; no causation or runtime output"
+      },
+      "native_receipt_extract": null
+    }
+  ],
+  "formal_accuracy": false,
+  "promotion": false,
+  "rank_allowed": false
+}

@@ -1,0 +1,135 @@
+name: V2 Prior Map E06 B2 E5 G3 full S3 paired
+run-name: V2 Prior Map · E06-B2-E5-G3 Super-LIO full D04 MAP LIO paired
+on:
+  push:
+    branches: [experiment/v2-prior-map-benchmark]
+    paths: ['v2/prior_map_benchmark/e06-b2-e5-g3-request.json']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  S3_pair:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        dataset: [D04]
+        mode: [LIO, MAP]
+    defaults:
+      run:
+        shell: bash
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+    steps:
+      - name: Restore verified Jazzy runtime dependencies
+        run: |
+          set -eo pipefail
+          mkdir -p "$RUNNER_TEMP/evidence"
+          apt-get -qq -o Acquire::Retries=2 update
+          apt-get -y -qq --no-install-recommends -o Acquire::Retries=2 install git curl ca-certificates python3-numpy python3-scipy python3-yaml libpcl-dev libgflags-dev libgoogle-glog-dev libtbb-dev libeigen3-dev libboost-all-dev ros-jazzy-pcl-conversions ros-jazzy-rosidl-default-generators ros-jazzy-tf2-ros ros-jazzy-visualization-msgs ros-jazzy-nav-msgs ros-jazzy-rosgraph-msgs 2>&1 | tee "$RUNNER_TEMP/evidence/deps.log"
+          dpkg-query -W -f='${Package}\t${Version}\n' > "$RUNNER_TEMP/evidence/packages.tsv"
+          lscpu > "$RUNNER_TEMP/evidence/cpu.txt"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52207020837
+          name: pm-e06-b1-S3-jazzy-build
+          path: ${{ runner.temp }}/build
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52554151733
+          name: pm-e06-b2-e5-a-catalog-${{ matrix.dataset }}
+          path: ${{ runner.temp }}/catalog
+      - uses: actions/download-artifact@v4
+        if: matrix.mode == 'MAP'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52186048676
+          name: pm-e05-global-consumer-D04
+          path: ${{ runner.temp }}/consumer
+      - name: Reacquire full locked original CustomMsg and IMU; MAP only gets map and unique seed
+        timeout-minutes: 55
+        run: |
+          set -eo pipefail
+          /usr/bin/python3 v2/prior_map_benchmark/test_e06_b2e5b_runtime.py
+          /usr/bin/python3 -u v2/prior_map_benchmark/e06_b2e5g3_runtime.py ${{ matrix.mode }} "$RUNNER_TEMP/catalog" "$RUNNER_TEMP/consumer" "$RUNNER_TEMP/runtime" "$RUNNER_TEMP/evidence" 2>&1 | tee "$RUNNER_TEMP/evidence/source.log"
+          chmod a-w "$RUNNER_TEMP/runtime/"*
+          rm -rf "$RUNNER_TEMP/catalog" "$RUNNER_TEMP/consumer"
+      - name: Verify exact installed binaries and isolate MAP from LIO
+        run: |
+          set -eo pipefail
+          echo "e901cc3dcd1668c0d86d1efe70119310b70a539302998be0afb71303cbd6ac64  $RUNNER_TEMP/build/S3-install.tgz" | sha256sum -c -
+          mkdir -p e06_s3
+          tar -xzf "$RUNNER_TEMP/build/S3-install.tgz" -C e06_s3
+          source /opt/ros/jazzy/setup.bash
+          source e06_s3/install/local_setup.bash
+          for exe in super_lio_node relocation_node; do
+            ldd "e06_s3/install/super_lio/lib/super_lio/$exe" | tee "$RUNNER_TEMP/evidence/ldd-$exe.txt"
+          done
+          ! grep -q 'not found' "$RUNNER_TEMP/evidence"/ldd-*.txt
+          if [ "${{ matrix.mode }}" = LIO ]; then
+            test ! -e "$RUNNER_TEMP/runtime/map.pcd"
+            test ! -e "$RUNNER_TEMP/runtime/seed.json"
+          else
+            root="$GITHUB_WORKSPACE/e06_s3/src/upstream/src/super_lio"
+            mkdir -p "$root/benchmark_map"
+            grep -aFq "$root/" e06_s3/install/super_lio/lib/liblio.so
+            ln -s "$RUNNER_TEMP/runtime/map.pcd" "$root/benchmark_map/map.pcd"
+          fi
+      - name: Native paired same postseed original CustomMsg and IMU, 1x
+        timeout-minutes: 20
+        run: |
+          set -eo pipefail
+          source /opt/ros/jazzy/setup.bash
+          source e06_s3/install/local_setup.bash
+          /usr/bin/python3 -u v2/prior_map_benchmark/e06_b2a_s3.py ${{ matrix.dataset }} ${{ matrix.mode }} "$RUNNER_TEMP/runtime" "$GITHUB_WORKSPACE/e06_s3/install" "$RUNNER_TEMP/evidence"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e06-b2-e5-g3-S3-${{ matrix.dataset }}-${{ matrix.mode }}
+          path: ${{ runner.temp }}/evidence
+          retention-days: 21
+
+  score:
+    needs: S3_pair
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm-e06-b2-e5-g3-S3-D04-LIO
+          path: ${{ runner.temp }}/lio
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm-e06-b2-e5-g3-S3-D04-MAP
+          path: ${{ runner.temp }}/map
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52554151733
+          name: pm-e06-b2-e5-a-evaluator-D04
+          path: ${{ runner.temp }}/evaluator
+      - name: Absolute MAP and one-anchor LIO full expected denominator
+        run: |
+          sudo apt-get -qq -o Acquire::Retries=2 update
+          sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy python3-yaml
+          /usr/bin/python3 -u v2/prior_map_benchmark/e06_b2e5g3_score.py "$RUNNER_TEMP/lio" "$RUNNER_TEMP/map" "$RUNNER_TEMP/evaluator" "$RUNNER_TEMP/score"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm-e06-b2-e5-g3-S3-score-D04
+          path: ${{ runner.temp }}/score
+          retention-days: 21

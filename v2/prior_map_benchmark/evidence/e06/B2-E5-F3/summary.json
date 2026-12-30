@@ -1,0 +1,473 @@
+{
+  "stage": "B2-E5-F3",
+  "run_id": 52661947650,
+  "jobs": [
+    {
+      "id": 162972191435,
+      "name": "evaluator (D04)",
+      "conclusion": "success"
+    },
+    {
+      "id": 162972191884,
+      "name": "evaluator (D03)",
+      "conclusion": "success"
+    }
+  ],
+  "artifacts": [
+    {
+      "artifact_id": 18203429827,
+      "name": "pm-e06-b2-e5-f3-diagnostic-D04",
+      "archive_sha256": "5235ca6e6b2a39388bde338dfa1e3013498fb926257d64a031aee7a88dea770c",
+      "file_hashes": {
+        "decisions.csv": "3c0eb69287136ddc3f8282170c48088d9aace08eb0ad40f7e24e27f1a8257911",
+        "result.json": "da8975b7ea3d7372911e2eb7f69492927e21f588bb086e53f6d6465e10b43425"
+      },
+      "result": {
+        "stage": "E06-B2-E5-F3",
+        "dataset": "D04",
+        "profiles": {
+          "SHORT": [
+            [
+              500000000,
+              0.15,
+              3.0
+            ]
+          ],
+          "MULTI": [
+            [
+              500000000,
+              0.15,
+              3.0
+            ],
+            [
+              1500000000,
+              0.3,
+              6.0
+            ]
+          ],
+          "MULTI_LOOSE": [
+            [
+              500000000,
+              0.3,
+              6.0
+            ],
+            [
+              1500000000,
+              0.6,
+              12.0
+            ]
+          ]
+        },
+        "lookback_tolerance_ns": 300000000,
+        "metrics": {
+          "NATIVE": {
+            "expected": 5119,
+            "matched": 3751,
+            "correct": 3014,
+            "danger": 226,
+            "missing": 1368,
+            "intermediate": 511,
+            "coverage": 0.7327603047470209,
+            "correct_rate_expected": 0.5887868724360227,
+            "danger_rate_expected": 0.04414924789998047,
+            "rmse_m": 1.2586837593128417,
+            "xy_rmse_m": 1.2506956332446806,
+            "z_rmse_m": 0.14158120970169388,
+            "position_p50_p95_p99_max_m": [
+              0.08106518705513989,
+              0.32625591351441374,
+              8.05725425806958,
+              8.49933798224202
+            ],
+            "angle_p50_p95_p99_max_deg": [
+              0.32987885257145166,
+              2.6234654201903354,
+              9.744457892035546,
+              27.098230314009058
+            ],
+            "runs": {
+              "missing": {
+                "max_consecutive_epochs": 878,
+                "max_first_last_span_s": 120.899616121
+              },
+              "danger": {
+                "max_consecutive_epochs": 107,
+                "max_first_last_span_s": 11.698719816
+              },
+              "not_correct": {
+                "max_consecutive_epochs": 990,
+                "max_first_last_span_s": 133.199529891
+              }
+            },
+            "rejected_native_correct": 0,
+            "rejected_native_danger": 0
+          },
+          "SHORT": {
+            "expected": 5119,
+            "matched": 2981,
+            "correct": 2532,
+            "danger": 92,
+            "missing": 2138,
+            "intermediate": 357,
+            "coverage": 0.5823403008400078,
+            "correct_rate_expected": 0.49462785700332096,
+            "danger_rate_expected": 0.017972260207071693,
+            "rmse_m": 0.9307588271784197,
+            "xy_rmse_m": 0.9241044522457257,
+            "z_rmse_m": 0.1110988555754516,
+            "position_p50_p95_p99_max_m": [
+              0.07831440145184212,
+              0.2516098658392732,
+              6.94750199693712,
+              8.49933798224202
+            ],
+            "angle_p50_p95_p99_max_deg": [
+              0.3151997388252837,
+              1.1457966074569523,
+              3.304122762146891,
+              10.940883805500377
+            ],
+            "runs": {
+              "missing": {
+                "max_consecutive_epochs": 891,
+                "max_first_last_span_s": 122.300064769
+              },
+              "danger": {
+                "max_consecutive_epochs": 19,
+                "max_first_last_span_s": 2.599975199
+              },
+              "not_correct": {
+                "max_consecutive_epochs": 994,
+                "max_first_last_span_s": 133.599712119
+              }
+            },
+            "rejected_native_correct": 482,
+            "rejected_native_danger": 134
+          },
+          "MULTI": {
+            "expected": 5119,
+            "matched": 2737,
+            "correct": 2357,
+            "danger": 58,
+            "missing": 2382,
+            "intermediate": 322,
+            "coverage": 0.5346747411603829,
+            "correct_rate_expected": 0.4604414924789998,
+            "danger_rate_expected": 0.011330337956632155,
+            "rmse_m": 0.6574913463562267,
+            "xy_rmse_m": 0.6511451213983634,
+            "z_rmse_m": 0.09113123181672873,
+            "position_p50_p95_p99_max_m": [
+              0.07867111410733059,
+              0.21464933959667284,
+              0.39030166538474803,
+              8.463430977114632
+            ],
+            "angle_p50_p95_p99_max_deg": [
+              0.3143576825926618,
+              1.0228184892515813,
+              2.6086289271393643,
+              10.069056231311059
+            ],
+            "runs": {
+              "missing": {
+                "max_consecutive_epochs": 898,
+                "max_first_last_span_s": 122.99973287
+              },
+              "danger": {
+                "max_consecutive_epochs": 14,
+                "max_first_last_span_s": 1.699562192
+              },
+              "not_correct": {
+                "max_consecutive_epochs": 1002,
+                "max_first_last_span_s": 134.799947299
+              }
+            },
+            "rejected_native_correct": 657,
+            "rejected_native_danger": 168
+          },
+          "MULTI_LOOSE": {
+            "expected": 5119,
+            "matched": 3206,
+            "correct": 2657,
+            "danger": 119,
+            "missing": 1913,
+            "intermediate": 430,
+            "coverage": 0.6262941980855636,
+            "correct_rate_expected": 0.5190466888064075,
+            "danger_rate_expected": 0.023246727876538385,
+            "rmse_m": 0.996717302033712,
+            "xy_rmse_m": 0.9895131745725488,
+            "z_rmse_m": 0.11962047283269772,
+            "position_p50_p95_p99_max_m": [
+              0.08023883228561206,
+              0.2653349104253667,
+              6.950556581969762,
+              8.491653957109538
+            ],
+            "angle_p50_p95_p99_max_deg": [
+              0.32383489294585455,
+              1.8989207935928614,
+              8.800887557280006,
+              10.940883805500377
+            ],
+            "runs": {
+              "missing": {
+                "max_consecutive_epochs": 894,
+                "max_first_last_span_s": 122.599595927
+              },
+              "danger": {
+                "max_consecutive_epochs": 38,
+                "max_first_last_span_s": 4.399688193
+              },
+              "not_correct": {
+                "max_consecutive_epochs": 1001,
+                "max_first_last_span_s": 134.699611911
+              }
+            },
+            "rejected_native_correct": 357,
+            "rejected_native_danger": 107
+          }
+        },
+        "decision_count": 3751,
+        "decision_sha256": "3c0eb69287136ddc3f8282170c48088d9aace08eb0ad40f7e24e27f1a8257911",
+        "source_receipt_sha256": "85dcf0e13d06b1e8633f366feff6829c913017c8f136a42959d8d0e3e487e9df",
+        "score_sha256": "149210429287a959d5cf5e0ead0aff595cf0114b179f3bdf531640b821e97a04",
+        "qualification": "no state feedback or synthetic poses, relative native vs causal LIO displacement over fixed horizons; past native poses can themselves be wrong, not an absolute integrity proof; no production thresholds chosen",
+        "formal_accuracy": false,
+        "promotion": false,
+        "rank_allowed": false
+      },
+      "native_receipt_extract": null
+    },
+    {
+      "artifact_id": 18202234720,
+      "name": "pm-e06-b2-e5-f3-diagnostic-D03",
+      "archive_sha256": "2aa910f915304f20900f46527faeed087d90424da38ec8a73de31900100d7a30",
+      "file_hashes": {
+        "decisions.csv": "703f3a0b21ebaecb925d50b8d3a0251a0bf26146db222148e9515755dcdfd451",
+        "result.json": "60b690baa9b17c761583abf8bc6b42664b8e8875501107b63686f34cc417092a"
+      },
+      "result": {
+        "stage": "E06-B2-E5-F3",
+        "dataset": "D03",
+        "profiles": {
+          "SHORT": [
+            [
+              500000000,
+              0.15,
+              3.0
+            ]
+          ],
+          "MULTI": [
+            [
+              500000000,
+              0.15,
+              3.0
+            ],
+            [
+              1500000000,
+              0.3,
+              6.0
+            ]
+          ],
+          "MULTI_LOOSE": [
+            [
+              500000000,
+              0.3,
+              6.0
+            ],
+            [
+              1500000000,
+              0.6,
+              12.0
+            ]
+          ]
+        },
+        "lookback_tolerance_ns": 300000000,
+        "metrics": {
+          "NATIVE": {
+            "expected": 2009,
+            "matched": 1841,
+            "correct": 372,
+            "danger": 1431,
+            "missing": 168,
+            "intermediate": 38,
+            "coverage": 0.9163763066202091,
+            "correct_rate_expected": 0.18516674962667995,
+            "danger_rate_expected": 0.7122946739671479,
+            "rmse_m": 2.9666579809573803,
+            "xy_rmse_m": 2.9665876895753707,
+            "z_rmse_m": 0.02042194990651533,
+            "position_p50_p95_p99_max_m": [
+              2.3807705831534913,
+              4.714378910851574,
+              4.891163130730636,
+              5.366479269623594
+            ],
+            "angle_p50_p95_p99_max_deg": [
+              1.5117843694165793,
+              4.810793138736552,
+              23.333200207544557,
+              39.14200446036573
+            ],
+            "runs": {
+              "missing": {
+                "max_consecutive_epochs": 1,
+                "max_first_last_span_s": 0.0
+              },
+              "danger": {
+                "max_consecutive_epochs": 105,
+                "max_first_last_span_s": 5.199218707
+              },
+              "not_correct": {
+                "max_consecutive_epochs": 346,
+                "max_first_last_span_s": 17.40048806
+              }
+            },
+            "rejected_native_correct": 0,
+            "rejected_native_danger": 0
+          },
+          "SHORT": {
+            "expected": 2009,
+            "matched": 585,
+            "correct": 271,
+            "danger": 309,
+            "missing": 1424,
+            "intermediate": 5,
+            "coverage": 0.29118964659034346,
+            "correct_rate_expected": 0.13489298158287705,
+            "danger_rate_expected": 0.15380786460925833,
+            "rmse_m": 2.571860399230542,
+            "xy_rmse_m": 2.571778384930209,
+            "z_rmse_m": 0.02053903444778525,
+            "position_p50_p95_p99_max_m": [
+              2.137012945500925,
+              4.711282053979148,
+              4.751199941497006,
+              4.810008437094404
+            ],
+            "angle_p50_p95_p99_max_deg": [
+              1.373306633961468,
+              2.1255414491486087,
+              3.1634615991720607,
+              4.737849424355847
+            ],
+            "runs": {
+              "missing": {
+                "max_consecutive_epochs": 98,
+                "max_first_last_span_s": 4.849291728
+              },
+              "danger": {
+                "max_consecutive_epochs": 16,
+                "max_first_last_span_s": 0.750807014
+              },
+              "not_correct": {
+                "max_consecutive_epochs": 361,
+                "max_first_last_span_s": 18.150360937
+              }
+            },
+            "rejected_native_correct": 101,
+            "rejected_native_danger": 1122
+          },
+          "MULTI": {
+            "expected": 2009,
+            "matched": 321,
+            "correct": 165,
+            "danger": 154,
+            "missing": 1688,
+            "intermediate": 2,
+            "coverage": 0.15978098556495768,
+            "correct_rate_expected": 0.0821304131408661,
+            "danger_rate_expected": 0.07665505226480836,
+            "rmse_m": 2.559995453931612,
+            "xy_rmse_m": 2.559917197644798,
+            "z_rmse_m": 0.02001662691172114,
+            "position_p50_p95_p99_max_m": [
+              0.05185846076479356,
+              4.714608269790647,
+              4.7515707473038,
+              4.810008437094404
+            ],
+            "angle_p50_p95_p99_max_deg": [
+              1.335831934763178,
+              2.1258898304347142,
+              3.1648222245308024,
+              3.7931227260147597
+            ],
+            "runs": {
+              "missing": {
+                "max_consecutive_epochs": 104,
+                "max_first_last_span_s": 5.149118639
+              },
+              "danger": {
+                "max_consecutive_epochs": 7,
+                "max_first_last_span_s": 0.299943614
+              },
+              "not_correct": {
+                "max_consecutive_epochs": 376,
+                "max_first_last_span_s": 18.90138139
+              }
+            },
+            "rejected_native_correct": 207,
+            "rejected_native_danger": 1277
+          },
+          "MULTI_LOOSE": {
+            "expected": 2009,
+            "matched": 541,
+            "correct": 185,
+            "danger": 342,
+            "missing": 1468,
+            "intermediate": 14,
+            "coverage": 0.2692882030861125,
+            "correct_rate_expected": 0.09208561473369836,
+            "danger_rate_expected": 0.17023394723743157,
+            "rmse_m": 2.929370852127895,
+            "xy_rmse_m": 2.9293038705014123,
+            "z_rmse_m": 0.019809683539988385,
+            "position_p50_p95_p99_max_m": [
+              2.2668665678640902,
+              4.720943714628497,
+              4.798728130371154,
+              4.9095987740578995
+            ],
+            "angle_p50_p95_p99_max_deg": [
+              1.3901121207726026,
+              2.7077286506489826,
+              4.231253747942322,
+              6.948420771427883
+            ],
+            "runs": {
+              "missing": {
+                "max_consecutive_epochs": 87,
+                "max_first_last_span_s": 4.299198936
+              },
+              "danger": {
+                "max_consecutive_epochs": 18,
+                "max_first_last_span_s": 0.84981884
+              },
+              "not_correct": {
+                "max_consecutive_epochs": 376,
+                "max_first_last_span_s": 18.90138139
+              }
+            },
+            "rejected_native_correct": 187,
+            "rejected_native_danger": 1089
+          }
+        },
+        "decision_count": 1859,
+        "decision_sha256": "703f3a0b21ebaecb925d50b8d3a0251a0bf26146db222148e9515755dcdfd451",
+        "source_receipt_sha256": "a7740320934098859604748d741dd5aa530f3040bb04e706eedfdc982b425748",
+        "score_sha256": "9f80c0badcc64d08014841b695e9f91b2a2637df8314d9a1b4abcaada593eb34",
+        "qualification": "no state feedback or synthetic poses, relative native vs causal LIO displacement over fixed horizons; past native poses can themselves be wrong, not an absolute integrity proof; no production thresholds chosen",
+        "formal_accuracy": false,
+        "promotion": false,
+        "rank_allowed": false
+      },
+      "native_receipt_extract": null
+    }
+  ],
+  "formal_accuracy": false,
+  "promotion": false,
+  "rank_allowed": false
+}
