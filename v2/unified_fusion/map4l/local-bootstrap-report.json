@@ -1,0 +1,45 @@
+{
+  "bootstrap_qualified": true,
+  "compatible_hypotheses": 2,
+  "source_ns": 1772094303784631967,
+  "model": {
+    "policy": "K12-MS-guard",
+    "base_valid": 281348,
+    "fine_valid": 368106,
+    "selected_map_model": {
+      "k12_valid": 281348,
+      "k6_valid": 368106,
+      "k6_only": 198975,
+      "valid": 480323,
+      "points": 1235821
+    }
+  },
+  "diagnostic_only": true,
+  "formal_accuracy": false,
+  "checks": [
+    {
+      "frame": "reference_as_imu",
+      "match": "accepted",
+      "fraction": 0.40844463593278757,
+      "plane_rms_m": 0.04874980817362366,
+      "split_pass": true,
+      "temporal_reasons": [
+        "accepted",
+        "accepted",
+        "accepted"
+      ]
+    },
+    {
+      "frame": "reference_as_lidar",
+      "match": "accepted",
+      "fraction": 0.40844463593278757,
+      "plane_rms_m": 0.04741921684366967,
+      "split_pass": true,
+      "temporal_reasons": [
+        "accepted",
+        "accepted",
+        "accepted"
+      ]
+    }
+  ]
+}
