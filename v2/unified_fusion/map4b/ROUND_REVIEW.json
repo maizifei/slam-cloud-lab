@@ -1,0 +1,502 @@
+{
+  "stage": "Map-3-G / Map-4-A1",
+  "run": 52640942299,
+  "all_seven_jobs_success": true,
+  "archives_verified": true,
+  "formal_accuracy": false,
+  "promotion": false,
+  "map3-G1-recovered-balanced-26-score": {
+    "evaluation_integrity_pass": true,
+    "actual_graph_factors": {
+      "LioAbsolute": 5864,
+      "GNSS_fixed": 1117,
+      "MapAbsolute": 438
+    },
+    "gap_map_factors": 430,
+    "control_graph_factors": {
+      "LioAbsolute": 5864,
+      "GNSS_fixed": 1117,
+      "MapAbsolute": 468
+    },
+    "control_gap_map_factors": 430,
+    "original_all_scan_coverage_screen_pass": false,
+    "attempted_publish_fraction": 0.9379014989293362,
+    "anchor_consistency": {
+      "same_measured_anchor_and_source_epoch": true,
+      "each_native_binding_exact": true,
+      "identical_input_fingerprint": true,
+      "local_capture_relation_max_abs": 4.440892098500626e-16,
+      "old_mixed_matrix_abs_max": 1.1796748479307728e-05,
+      "old_mixed_matrix_gate_pass": false,
+      "translation_delta_m": 1.3352254144126701e-05,
+      "rotation_delta_deg": 0.0005418693560781992,
+      "capture_position_delta_m": 1.3342554469807494e-05,
+      "physical_repeatability_pass": true,
+      "position_limit_m": 0.001,
+      "rotation_limit_deg": 0.01,
+      "independent_fixed_map_gauges": true,
+      "query_alignment": false,
+      "not_accuracy": true
+    },
+    "archive_recovery": {
+      "stage": "Map-3-F1-R1",
+      "original_run": 52635278552,
+      "original_artifact_id": 18194510954,
+      "original_job_failed": true,
+      "old_matrix_gate_failed": true,
+      "original_all_scan_coverage_screen_pass": false,
+      "exact_archive_and_source_CDR": true,
+      "all_raw_run_files_unchanged": true,
+      "native_replay_repeated": false,
+      "original_map_factor_count": 438,
+      "original_gap_map_factor_count": 430,
+      "integrity_reaudit_only": true,
+      "formal_accuracy_admission": false,
+      "promotion": false
+    },
+    "sparse_xyz_rmse_m": 0.13044603074475575,
+    "same_geometry_xyz_rmse_m": 0.13046657783375726,
+    "attempted": 467,
+    "all_scans": 562,
+    "max_map_interval_s": 40.759976387023926,
+    "same_geometry_trajectory_difference": {
+      "n": 11909,
+      "rms": 0.002052977612674471,
+      "p95": 0.004212915029967848,
+      "max": 0.019990095650313285
+    }
+  },
+  "map3-G3-normal-priority-26-watchdog-score": {
+    "evaluation_integrity_pass": true,
+    "actual_graph_factors": {
+      "LioAbsolute": 5864,
+      "GNSS_fixed": 1117,
+      "MapAbsolute": 450
+    },
+    "gap_map_factors": 435,
+    "control_graph_factors": {
+      "LioAbsolute": 5864,
+      "GNSS_fixed": 1117,
+      "MapAbsolute": 543
+    },
+    "control_gap_map_factors": 435,
+    "original_all_scan_coverage_screen_pass": true,
+    "attempted_publish_fraction": 0.9635974304068522,
+    "anchor_consistency": {
+      "same_measured_anchor_and_source_epoch": true,
+      "each_native_binding_exact": true,
+      "identical_input_fingerprint": true,
+      "local_capture_relation_max_abs": 3.3306690738754696e-16,
+      "old_mixed_matrix_abs_max": 4.312907012082867e-08,
+      "old_mixed_matrix_gate_pass": true,
+      "translation_delta_m": 4.8181229277810677e-08,
+      "rotation_delta_deg": 7.969486767082295e-07,
+      "capture_position_delta_m": 4.8193266771887075e-08,
+      "physical_repeatability_pass": true,
+      "position_limit_m": 0.001,
+      "rotation_limit_deg": 0.01,
+      "independent_fixed_map_gauges": true,
+      "query_alignment": false,
+      "not_accuracy": true
+    },
+    "archive_recovery": null,
+    "sparse_xyz_rmse_m": 0.13270331402893515,
+    "same_geometry_xyz_rmse_m": 0.13260539112875414,
+    "attempted": 467,
+    "all_scans": 562,
+    "max_map_interval_s": 17.334309101104736,
+    "same_geometry_trajectory_difference": {
+      "n": 11910,
+      "rms": 0.0026092397466345963,
+      "p95": 0.004506144631996021,
+      "max": 0.039765393300571515
+    }
+  },
+  "synthetic_observability": {
+    "stage": "Map-3-G4-synthetic-scheduler-fault-observability",
+    "synthetic_only": true,
+    "archive_trace_decisions_reproduced": true,
+    "geometric_float_tolerance": 1e-08,
+    "cross_geometry_attempt_and_reason_equal": true,
+    "synthetic_fault_start_ns": 1764590406213886022,
+    "results": {
+      "baseline": {
+        "all": {
+          "n": 562,
+          "attempts": 467,
+          "skips": 95,
+          "reasons": {
+            "recovery_hold": 4,
+            "healthy_skip": 95,
+            "healthy_watchdog": 10,
+            "motion_inconsistent": 1,
+            "stale_fix": 452
+          }
+        },
+        "onset_0_4s": {
+          "n": 4,
+          "attempts": 0,
+          "skips": 4,
+          "reasons": {
+            "healthy_skip": 4
+          }
+        },
+        "sustained_4_20s": {
+          "n": 16,
+          "attempts": 2,
+          "skips": 14,
+          "reasons": {
+            "healthy_skip": 14,
+            "healthy_watchdog": 2
+          }
+        },
+        "changed_decisions": 0
+      },
+      "constant-east-5m": {
+        "all": {
+          "n": 562,
+          "attempts": 467,
+          "skips": 95,
+          "reasons": {
+            "recovery_hold": 4,
+            "healthy_skip": 95,
+            "healthy_watchdog": 10,
+            "motion_inconsistent": 1,
+            "stale_fix": 452
+          }
+        },
+        "onset_0_4s": {
+          "n": 4,
+          "attempts": 0,
+          "skips": 4,
+          "reasons": {
+            "healthy_skip": 4
+          }
+        },
+        "sustained_4_20s": {
+          "n": 16,
+          "attempts": 2,
+          "skips": 14,
+          "reasons": {
+            "healthy_skip": 14,
+            "healthy_watchdog": 2
+          }
+        },
+        "changed_decisions": 0
+      },
+      "step-east-3m": {
+        "all": {
+          "n": 562,
+          "attempts": 469,
+          "skips": 93,
+          "reasons": {
+            "recovery_hold": 4,
+            "healthy_skip": 93,
+            "healthy_watchdog": 8,
+            "motion_inconsistent": 5,
+            "stale_fix": 452
+          }
+        },
+        "onset_0_4s": {
+          "n": 4,
+          "attempts": 2,
+          "skips": 2,
+          "reasons": {
+            "motion_inconsistent": 2,
+            "healthy_skip": 2
+          }
+        },
+        "sustained_4_20s": {
+          "n": 16,
+          "attempts": 1,
+          "skips": 15,
+          "reasons": {
+            "healthy_skip": 15,
+            "healthy_watchdog": 1
+          }
+        },
+        "changed_decisions": 16
+      },
+      "slow-ramp-east-0.1mps": {
+        "all": {
+          "n": 562,
+          "attempts": 468,
+          "skips": 94,
+          "reasons": {
+            "recovery_hold": 4,
+            "healthy_skip": 94,
+            "healthy_watchdog": 9,
+            "motion_inconsistent": 3,
+            "stale_fix": 452
+          }
+        },
+        "onset_0_4s": {
+          "n": 4,
+          "attempts": 0,
+          "skips": 4,
+          "reasons": {
+            "healthy_skip": 4
+          }
+        },
+        "sustained_4_20s": {
+          "n": 16,
+          "attempts": 2,
+          "skips": 14,
+          "reasons": {
+            "healthy_skip": 14,
+            "healthy_watchdog": 2
+          }
+        },
+        "changed_decisions": 9
+      },
+      "invalid-covariance": {
+        "all": {
+          "n": 562,
+          "attempts": 486,
+          "skips": 76,
+          "reasons": {
+            "recovery_hold": 6,
+            "healthy_skip": 76,
+            "healthy_watchdog": 7,
+            "invalid_fix": 20,
+            "motion_inconsistent": 1,
+            "stale_fix": 452
+          }
+        },
+        "onset_0_4s": {
+          "n": 4,
+          "attempts": 4,
+          "skips": 0,
+          "reasons": {
+            "invalid_fix": 4
+          }
+        },
+        "sustained_4_20s": {
+          "n": 16,
+          "attempts": 16,
+          "skips": 0,
+          "reasons": {
+            "invalid_fix": 16
+          }
+        },
+        "changed_decisions": 31
+      },
+      "missing-fixes": {
+        "all": {
+          "n": 562,
+          "attempts": 485,
+          "skips": 77,
+          "reasons": {
+            "recovery_hold": 6,
+            "healthy_skip": 77,
+            "healthy_watchdog": 7,
+            "stale_fix": 471,
+            "motion_inconsistent": 1
+          }
+        },
+        "onset_0_4s": {
+          "n": 4,
+          "attempts": 3,
+          "skips": 1,
+          "reasons": {
+            "healthy_skip": 1,
+            "stale_fix": 3
+          }
+        },
+        "sustained_4_20s": {
+          "n": 16,
+          "attempts": 16,
+          "skips": 0,
+          "reasons": {
+            "stale_fix": 16
+          }
+        },
+        "changed_decisions": 30
+      }
+    },
+    "graph_replayed": false,
+    "gnss_factor_filtering": false,
+    "real_failure_detection_rate_not_measured": true,
+    "no_query_truth": true,
+    "promotion": false
+  },
+  "D03": {
+    "source_interface": {
+      "source_input_counts": {
+        "/livox/imu": 21111,
+        "/livox/lidar": 2111
+      },
+      "native_lio_counts": {
+        "/livox/imu": 21111,
+        "/livox/lidar": 2111
+      },
+      "native_high_rate_stamp_gap": {
+        "n": 21012,
+        "nonincreasing": 0,
+        "max_ms": 6.545075,
+        "p95_ms": 5.884455,
+        "over_100ms": 0,
+        "over_500ms": 0
+      },
+      "original_imu_stamp_gap": {
+        "n": 21111,
+        "nonincreasing": 0,
+        "max_ms": 6.545075,
+        "p95_ms": 5.884471,
+        "over_100ms": 0,
+        "over_500ms": 0
+      },
+      "expected_query_epochs": 2029,
+      "causal_pose_available": 2029,
+      "missing_query_ns": [],
+      "causal_plan_reproduced": true,
+      "max_causal_pose_age_ms": 5.804504,
+      "source_stamp_and_native_receive_time_both_causal": true,
+      "strict_high_rate_stamps": true,
+      "native_pose_semantics": "T_world_imu; /lio/odom header from native state, no rewrite",
+      "native_child_frame_empty": true,
+      "extrinsic_policy": "native livox_360 nominal, dataset-specific survey pending",
+      "imu_unit_policy": "raw; native initial mean norm scaling, no adapter scale",
+      "gnss_in_qualified_catalog": false,
+      "gnss_for_first_map_only_hf_experiment_enabled": false,
+      "reference_or_seed_pose_used": false,
+      "independent_map_frame_binding_not_yet_admitted": true,
+      "missing_cloud_deskew_output_for_HF": true,
+      "adapter_frame_and_covariance_pending": true,
+      "absolute_accuracy_not_admitted": true
+    },
+    "map_points": 336870,
+    "map_models": {
+      "balanced-26": {
+        "k12_valid": 12839,
+        "k6_valid": 28628,
+        "k6_only": 20359,
+        "valid": 33198,
+        "points": 87371
+      },
+      "normal-priority-26": {
+        "k12_valid": 24149,
+        "k6_valid": 34562,
+        "k6_only": 19122,
+        "valid": 43271,
+        "points": 87371
+      },
+      "balanced-52": {
+        "k12_valid": 18606,
+        "k6_valid": 47151,
+        "k6_only": 36119,
+        "valid": 54725,
+        "points": 175251
+      },
+      "normal-priority-52": {
+        "k12_valid": 31263,
+        "k6_valid": 51100,
+        "k6_only": 33752,
+        "valid": 65015,
+        "points": 175251
+      }
+    },
+    "full_model": {
+      "k12_valid": 33154,
+      "k6_valid": 59763,
+      "k6_only": 44003,
+      "valid": 77157,
+      "points": 336870
+    },
+    "all_candidate_maps_match_local": true
+  },
+  "D04": {
+    "source_interface": {
+      "source_input_counts": {
+        "/livox/imu": 136422,
+        "/livox/lidar": 5225,
+        "/livox/points": 5147
+      },
+      "native_lio_counts": {
+        "/livox/imu": 136422,
+        "/livox/lidar": 5225
+      },
+      "native_high_rate_stamp_gap": {
+        "n": 136170,
+        "nonincreasing": 0,
+        "max_ms": 914.056307,
+        "p95_ms": 6.361760599999999,
+        "over_100ms": 2,
+        "over_500ms": 2
+      },
+      "original_imu_stamp_gap": {
+        "n": 136422,
+        "nonincreasing": 0,
+        "max_ms": 889.895729,
+        "p95_ms": 6.361733,
+        "over_100ms": 2,
+        "over_500ms": 2
+      },
+      "expected_query_epochs": 5119,
+      "causal_pose_available": 5112,
+      "missing_query_ns": [
+        1694532933800524325,
+        1694532933900461125,
+        1694532934000628118,
+        1694532934100531475,
+        1694532934200459109,
+        1694533206199771401,
+        1694533206300266820
+      ],
+      "causal_plan_reproduced": true,
+      "max_causal_pose_age_ms": 93.255529,
+      "source_stamp_and_native_receive_time_both_causal": true,
+      "strict_high_rate_stamps": true,
+      "native_pose_semantics": "T_world_imu; /lio/odom header from native state, no rewrite",
+      "native_child_frame_empty": true,
+      "extrinsic_policy": "native livox_360 nominal, dataset-specific survey pending",
+      "imu_unit_policy": "raw; native initial mean norm scaling, no adapter scale",
+      "gnss_in_qualified_catalog": false,
+      "gnss_for_first_map_only_hf_experiment_enabled": false,
+      "reference_or_seed_pose_used": false,
+      "independent_map_frame_binding_not_yet_admitted": true,
+      "missing_cloud_deskew_output_for_HF": true,
+      "adapter_frame_and_covariance_pending": true,
+      "absolute_accuracy_not_admitted": true
+    },
+    "map_points": 1981707,
+    "map_models": {
+      "balanced-26": {
+        "k12_valid": 386,
+        "k6_valid": 95562,
+        "k6_only": 95391,
+        "valid": 95777,
+        "points": 513976
+      },
+      "normal-priority-26": {
+        "k12_valid": 771,
+        "k6_valid": 119280,
+        "k6_only": 118827,
+        "valid": 119598,
+        "points": 513976
+      },
+      "balanced-52": {
+        "k12_valid": 69282,
+        "k6_valid": 396443,
+        "k6_only": 348767,
+        "valid": 418049,
+        "points": 1030947
+      },
+      "normal-priority-52": {
+        "k12_valid": 101997,
+        "k6_valid": 432695,
+        "k6_only": 355408,
+        "valid": 457405,
+        "points": 1030947
+      }
+    },
+    "full_model": {
+      "k12_valid": 542413,
+      "k6_valid": 736121,
+      "k6_only": 276269,
+      "valid": 818682,
+      "points": 1981707
+    },
+    "all_candidate_maps_match_local": true
+  }
+}
