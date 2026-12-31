@@ -1,0 +1,498 @@
+name: V2 Unified Map-4R · cross-dataset transfer and independent scenario intake
+'on':
+  push:
+    branches:
+    - feature/v2-unified-fusion-baseline
+    paths:
+    - .github/workflows/v2-unified-map-4-r.yml
+  workflow_dispatch: {}
+permissions:
+  actions: read
+  contents: read
+env:
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  DEBIAN_FRONTEND: noninteractive
+  ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+  CMAKE_BUILD_PARALLEL_LEVEL: '2'
+jobs:
+  q-closeout:
+    name: Map-4R · Q exact factor and negative-gate closeout
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4Q-D07-robust-pair
+        path: pair
+        run-id: '52943431551'
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4Q-D07-nominal-score
+        path: nominal
+        run-id: '52943431551'
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4Q-D07-IMU-sanity
+        path: imu
+        run-id: '52943431551'
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4Q-D04-recovery-score
+        path: d04
+        run-id: '52943431551'
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4Q-D07-P-closeout
+        path: prior
+        run-id: '52943431551'
+        github-token: ${{ github.token }}
+    - name: Verify immutable artifact IDs, metadata and exact extracted trees
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        python3 v2/unified_fusion/map4r/verify.py evidence/locks map4Q-D07-robust-pair=pair map4Q-D07-nominal-score=nominal map4Q-D07-IMU-sanity=imu map4Q-D04-recovery-score=d04 map4Q-D07-P-closeout=prior'
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - name: Execute Q exact factor and negative-gate closeout
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        python3 v2/unified_fusion/map4r/closeout.py pair nominal imu d04 prior evidence'
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4R-q-closeout
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+  d07-schedule-score:
+    name: Map-4R · D07 common-epoch outage and recovery diagnostics
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Bounded numerical dependencies (same pinned NumPy/SciPy)
+      timeout-minutes: 16
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        bash v2/unified_fusion/map4p/numerics.sh 2>&1 | tee evidence/numerics.log'
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4M-D07-H-full-repeat
+        path: H
+        run-id: '52902348465'
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4P-D07-live-candidate
+        path: full
+        run-id: '52924371686'
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4Q-D07-blackout
+        path: blackout
+        run-id: '52943431551'
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4Q-D07-adaptive
+        path: adaptive
+        run-id: '52943431551'
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4K-D07-map-only
+        path: map
+        run-id: '52859259224'
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4I-D07-map
+        path: reference
+        run-id: '52768876972'
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4K-D07-native-shadow-input
+        path: native
+        run-id: '52859259224'
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4Q-D07-robust-pair
+        path: pair
+        run-id: '52943431551'
+        github-token: ${{ github.token }}
+    - name: Verify immutable artifact IDs, metadata and exact extracted trees
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        python3 v2/unified_fusion/map4r/verify.py evidence/locks map4M-D07-H-full-repeat=H map4P-D07-live-candidate=full map4Q-D07-blackout=blackout map4Q-D07-adaptive=adaptive map4K-D07-map-only=map map4I-D07-map=reference
+        map4K-D07-native-shadow-input=native map4Q-D07-robust-pair=pair'
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - name: Execute D07 common-epoch outage and recovery diagnostics
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        python3 -u v2/unified_fusion/map4r/schedule_score.py H full blackout adaptive map reference native pair evidence 2>&1 | tee evidence/score.log'
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4R-d07-schedule-score
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+  rtk-full:
+    name: Map-4R · Construction full all 562 archived scan epochs, shadow only
+    runs-on: ubuntu-24.04
+    timeout-minutes: 95
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Bounded numerical dependencies (same pinned NumPy/SciPy)
+      timeout-minutes: 16
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        bash v2/unified_fusion/map4p/numerics.sh 2>&1 | tee evidence/numerics.log'
+    - uses: actions/download-artifact@v4
+      with:
+        name: map2-B1-input-live
+        path: input
+        run-id: '52500694524'
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map3-C1-tiles-100-evidence
+        path: baseline
+        run-id: '52552726441'
+        github-token: ${{ github.token }}
+    - name: Verify immutable artifact IDs, metadata and exact extracted trees
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        python3 v2/unified_fusion/map4r/verify.py evidence/locks map2-B1-input-live=input map3-C1-tiles-100-evidence=baseline'
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - name: Execute Construction full all 562 archived scan epochs, shadow only
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        python3 -u v2/unified_fusion/map4r/rtk_shadow.py input baseline scratch full full 2>&1 | tee evidence/shadow.log
+
+        cp scratch/report.json scratch/rows.json evidence/
+
+        cp scratch/model/report.json evidence/model-report.json'
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4R-rtk-full
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+  rtk-n26:
+    name: Map-4R · Construction normal-priority-26 all 562 archived scan epochs, shadow only
+    runs-on: ubuntu-24.04
+    timeout-minutes: 95
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Bounded numerical dependencies (same pinned NumPy/SciPy)
+      timeout-minutes: 16
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        bash v2/unified_fusion/map4p/numerics.sh 2>&1 | tee evidence/numerics.log'
+    - uses: actions/download-artifact@v4
+      with:
+        name: map2-B1-input-live
+        path: input
+        run-id: '52500694524'
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map3-F4-normal-priority-26-evidence
+        path: baseline
+        run-id: '52635278552'
+        github-token: ${{ github.token }}
+    - name: Verify immutable artifact IDs, metadata and exact extracted trees
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        python3 v2/unified_fusion/map4r/verify.py evidence/locks map2-B1-input-live=input map3-F4-normal-priority-26-evidence=baseline'
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - name: Execute Construction normal-priority-26 all 562 archived scan epochs, shadow only
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        python3 -u v2/unified_fusion/map4r/rtk_shadow.py input baseline scratch normal-priority-26 full 2>&1 | tee evidence/shadow.log
+
+        cp scratch/report.json scratch/rows.json evidence/
+
+        cp scratch/model/report.json evidence/model-report.json'
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4R-rtk-n26
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+  mag-gnss-motion:
+    name: Map-4R · MAG4D GNSS motion consistency and historical admissions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Bounded numerical dependencies (same pinned NumPy/SciPy)
+      timeout-minutes: 16
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        bash v2/unified_fusion/map4p/numerics.sh 2>&1 | tee evidence/numerics.log'
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4I-D07-query
+        path: query
+        run-id: '52768876972'
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4I-D07-join
+        path: join
+        run-id: '52768876972'
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: mag4d-m8c2-r1-circle
+        path: circle
+        run-id: '51741111743'
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: mag4d-m8c2-r1-campus
+        path: campus
+        run-id: '51741111743'
+        github-token: ${{ github.token }}
+    - name: Verify immutable artifact IDs, metadata and exact extracted trees
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        python3 v2/unified_fusion/map4r/verify.py evidence/locks map4I-D07-query=query map4I-D07-join=join mag4d-m8c2-r1-circle=circle mag4d-m8c2-r1-campus=campus'
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - name: Execute MAG4D GNSS motion consistency and historical admissions
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        python3 -u v2/unified_fusion/map4r/gnss_motion.py query join circle campus evidence 2>&1 | tee evidence/motion.log'
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4R-mag-gnss-motion
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+  d04-gloc-input:
+    name: Map-4R · D04 reference-free GLoc handoff integrity
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Bounded numerical dependencies (same pinned NumPy/SciPy)
+      timeout-minutes: 16
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        bash v2/unified_fusion/map4p/numerics.sh 2>&1 | tee evidence/numerics.log'
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4Q-D04-GLoc-input
+        path: package
+        run-id: '52943431551'
+        github-token: ${{ github.token }}
+    - name: Verify immutable artifact IDs, metadata and exact extracted trees
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        python3 v2/unified_fusion/map4r/verify.py evidence/locks map4Q-D04-GLoc-input=package'
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - name: Execute D04 reference-free GLoc handoff integrity
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        python3 v2/unified_fusion/map4r/gloc_input.py package evidence'
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4R-d04-gloc-input
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+  stadtgarten-seq1:
+    name: Map-4R · stadtgarten_seq1 frozen source metadata only
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Bounded numerical dependencies (same pinned NumPy/SciPy)
+      timeout-minutes: 16
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        bash v2/unified_fusion/map4p/numerics.sh 2>&1 | tee evidence/numerics.log'
+    - name: Execute stadtgarten_seq1 frozen source metadata only
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        python3 -u v2/unified_fusion/map4r/stadtgarten.py source stadtgarten_seq1 evidence 2>&1 | tee evidence/metadata.log'
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4R-stadtgarten-seq1
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+  stadtgarten-seq2:
+    name: Map-4R · stadtgarten_seq2 frozen source metadata only
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Bounded numerical dependencies (same pinned NumPy/SciPy)
+      timeout-minutes: 16
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        bash v2/unified_fusion/map4p/numerics.sh 2>&1 | tee evidence/numerics.log'
+    - name: Execute stadtgarten_seq2 frozen source metadata only
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        python3 -u v2/unified_fusion/map4r/stadtgarten.py source stadtgarten_seq2 evidence 2>&1 | tee evidence/metadata.log'
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4R-stadtgarten-seq2
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+  stadtgarten-control:
+    name: Map-4R · Stadtgarten independent survey control geometry
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Bounded numerical dependencies (same pinned NumPy/SciPy)
+      timeout-minutes: 16
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        bash v2/unified_fusion/map4p/numerics.sh 2>&1 | tee evidence/numerics.log'
+    - name: Execute Stadtgarten independent survey control geometry
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        python3 -u v2/unified_fusion/map4r/stadtgarten.py survey evidence 2>&1 | tee evidence/survey.log'
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4R-stadtgarten-control
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+  stadtgarten-intake:
+    name: Map-4R · Stadtgarten source qualification disposition
+    needs:
+    - stadtgarten-seq1
+    - stadtgarten-seq2
+    - stadtgarten-control
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4R-stadtgarten-seq1
+        path: stadtgarten-seq1
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4R-stadtgarten-seq2
+        path: stadtgarten-seq2
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4R-stadtgarten-control
+        path: stadtgarten-control
+    - name: Read three isolated intake receipts
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        python3 v2/unified_fusion/map4r/intake.py stadtgarten-seq1 stadtgarten-seq2 stadtgarten-control evidence'
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4R-stadtgarten-intake
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error

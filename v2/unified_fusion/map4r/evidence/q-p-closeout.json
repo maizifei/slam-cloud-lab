@@ -1,0 +1,174 @@
+{
+  "stage": "Map-4P-D07-live-radius-pair",
+  "arms": {
+    "control": {
+      "pair": {
+        "stage": "Map-4M-HM-mechanism-pair",
+        "same_shared_tape": true,
+        "same_IMU_LIO_CDR_receipts": true,
+        "same_actual_IMU_LIO_callbacks": true,
+        "unchanged_binary": true,
+        "H_lio_buffered": 8212,
+        "M_lio_buffered": 8212,
+        "H_strict_gate": true,
+        "M_strict_gate": true,
+        "identical_buffered_LIO_source_epochs": true,
+        "pre_state_only_factor_set_difference": 0,
+        "H_rejected": [],
+        "M_rejected": [],
+        "map_factors": 273,
+        "GNSS_factors": 0,
+        "post_anchor_relative_common_samples": 14568,
+        "relative_trajectory_difference_rms_m": 0.4241751559154441,
+        "relative_trajectory_difference_max_m": 0.8089580714581426,
+        "map_coverage": 0.37551581843191195,
+        "max_map_outage_s": 51.999858141,
+        "H_hf_gap_s": 0.05085134506225586,
+        "M_hf_gap_s": 0.05088210105895996,
+        "mechanism_pair_pass": true,
+        "formal_accuracy": false,
+        "promotion": false
+      },
+      "map_factors": 273,
+      "published_count": 273,
+      "extra_actual_map_factors": 0,
+      "producer_dispositions": {
+        "published": 273,
+        "geometry_reject": 454
+      },
+      "actual_graph_coverage": 0.37551581843191195,
+      "coverage_screen_pass": false,
+      "graph_outage_s": 51.999858141,
+      "compute_ms": {
+        "n": 727,
+        "p50": 32.612433,
+        "p95": 56.783359599999976,
+        "max": 74.209427
+      },
+      "source_age_ms": {
+        "n": 727,
+        "p50": 165.887189,
+        "p95": 229.764074,
+        "max": 249.91974
+      },
+      "map_event_counts": {
+        "submit": 273
+      },
+      "matcher": {
+        "mode": "control",
+        "chosen": null,
+        "attempts": 727,
+        "extra_attempts": 0,
+        "extra_geometry_accepted": 0,
+        "extra_published": 0,
+        "extra_deadline": 0,
+        "extra_compute_p95_ms": null,
+        "extra_dispositions": {},
+        "original_guard_dispositions": {
+          "accepted": 273,
+          "support": 390,
+          "split_reject": 55,
+          "rank": 7,
+          "not_converged": 2
+        },
+        "guard_and_deadline_unchanged": true,
+        "formal_accuracy": false,
+        "promotion": false
+      },
+      "strict_gate": true
+    },
+    "candidate": {
+      "pair": {
+        "stage": "Map-4M-HM-mechanism-pair",
+        "same_shared_tape": true,
+        "same_IMU_LIO_CDR_receipts": true,
+        "same_actual_IMU_LIO_callbacks": true,
+        "unchanged_binary": true,
+        "H_lio_buffered": 8212,
+        "M_lio_buffered": 8212,
+        "H_strict_gate": true,
+        "M_strict_gate": true,
+        "identical_buffered_LIO_source_epochs": true,
+        "pre_state_only_factor_set_difference": 0,
+        "H_rejected": [],
+        "M_rejected": [],
+        "map_factors": 620,
+        "GNSS_factors": 0,
+        "post_anchor_relative_common_samples": 14568,
+        "relative_trajectory_difference_rms_m": 0.420524936250333,
+        "relative_trajectory_difference_max_m": 0.8022628225298812,
+        "map_coverage": 0.8528198074277854,
+        "max_map_outage_s": 5.000064135,
+        "H_hf_gap_s": 0.05085134506225586,
+        "M_hf_gap_s": 0.05088210105895996,
+        "mechanism_pair_pass": true,
+        "formal_accuracy": false,
+        "promotion": false
+      },
+      "map_factors": 620,
+      "published_count": 620,
+      "extra_actual_map_factors": 348,
+      "producer_dispositions": {
+        "published": 620,
+        "geometry_reject": 107
+      },
+      "actual_graph_coverage": 0.8528198074277854,
+      "coverage_screen_pass": true,
+      "graph_outage_s": 5.000064135,
+      "compute_ms": {
+        "n": 727,
+        "p50": 64.764635,
+        "p95": 91.9440237,
+        "max": 107.509144
+      },
+      "source_age_ms": {
+        "n": 727,
+        "p50": 195.78106,
+        "p95": 259.65755469999993,
+        "max": 280.378526
+      },
+      "map_event_counts": {
+        "submit": 620
+      },
+      "matcher": {
+        "mode": "candidate",
+        "chosen": "r30_45",
+        "attempts": 727,
+        "extra_attempts": 393,
+        "extra_geometry_accepted": 348,
+        "extra_published": 348,
+        "extra_deadline": 0,
+        "extra_compute_p95_ms": 52.908018,
+        "extra_dispositions": {
+          "published": 348,
+          "geometry_reject": 45
+        },
+        "original_guard_dispositions": {
+          "accepted": 272,
+          "support": 393,
+          "split_reject": 58,
+          "not_converged": 1,
+          "rank": 3
+        },
+        "guard_and_deadline_unchanged": true,
+        "formal_accuracy": false,
+        "promotion": false
+      },
+      "strict_gate": true
+    }
+  },
+  "selected_candidate": "r30_45",
+  "admitted_set": {
+    "intersection": 268,
+    "control_only": 5,
+    "candidate_only": 352,
+    "jaccard": 0.4288
+  },
+  "diagnostic_live_coverage_gate_pass": true,
+  "actual_candidate_extra_factors": 348,
+  "same_byte_exact_M_tape": true,
+  "strict_timing_and_graph_accounting": true,
+  "no_accuracy_claim": true,
+  "formal_accuracy": false,
+  "promotion": false
+}
