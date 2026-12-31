@@ -1,0 +1,140 @@
+{
+  "stage": "Map-4U-GNSS-recovery-diagnosis",
+  "summary": {
+    "lio_received": 8628,
+    "lio_submitted": 8624,
+    "gnss_submitted": 3198,
+    "global_samples": 16787,
+    "heading_locked": true,
+    "gnss_seen": 3540,
+    "gnss_rejected": 0,
+    "gnss_waiting": 8,
+    "gnss_admitted": 3532,
+    "gnss_matched": 3524,
+    "strict_rejected": 0,
+    "gnss_nonmonotonic": 0,
+    "gnss_queue_drop": 0,
+    "gnss_pending_at_shutdown": 0,
+    "lio_pending_at_shutdown": 1
+  },
+  "actual_postlock_factor_count": 3198,
+  "prelock_matched_not_submitted": 326,
+  "admitted_not_matched_or_pending": 8,
+  "max_step": {
+    "epoch_ns": 1762269943323510170,
+    "G_m": 1.366551278797364,
+    "H_m": 0.059081456016591045,
+    "G_horizontal_m": 1.366049811434909,
+    "nearest_factors": [
+      {
+        "source_ns": 1762269943200000000,
+        "process_ns": 1762269943283509300,
+        "innovation_m": 1.6228000451911495,
+        "sigma_m": [
+          0.19999999999999998,
+          0.19999999999999998,
+          0.3
+        ]
+      },
+      {
+        "source_ns": 1762269943300000000,
+        "process_ns": 1762269943383411400,
+        "innovation_m": 1.6327388690160418,
+        "sigma_m": [
+          0.19999999999999998,
+          0.19999999999999998,
+          0.3
+        ]
+      },
+      {
+        "source_ns": 1762269943400000100,
+        "process_ns": 1762269943484779800,
+        "innovation_m": 0.3273726780758733,
+        "sigma_m": [
+          0.19999999999999998,
+          0.19999999999999998,
+          0.3
+        ]
+      },
+      {
+        "source_ns": 1762269943500000000,
+        "process_ns": 1762269943584782400,
+        "innovation_m": 0.20998148956365703,
+        "sigma_m": [
+          0.19999999999999998,
+          0.19999999999999998,
+          0.3
+        ]
+      },
+      {
+        "source_ns": 1762269943599999900,
+        "process_ns": 1762269943684780400,
+        "innovation_m": 0.12310458261119438,
+        "sigma_m": [
+          0.19999999999999998,
+          0.19999999999999998,
+          0.3
+        ]
+      },
+      {
+        "source_ns": 1762269943700000000,
+        "process_ns": 1762269943784778800,
+        "innovation_m": 0.06999802829134102,
+        "sigma_m": [
+          0.19999999999999998,
+          0.19999999999999998,
+          0.3
+        ]
+      },
+      {
+        "source_ns": 1762269943800000000,
+        "process_ns": 1762269943884687200,
+        "innovation_m": 0.0693779334913009,
+        "sigma_m": [
+          0.19999999999999998,
+          0.19999999999999998,
+          0.3
+        ]
+      }
+    ]
+  },
+  "recovery_windows": [
+    {
+      "gap_s": 141.6,
+      "before_ns": 1762269525800000000,
+      "return_ns": 1762269667400000000,
+      "first_factor_ns": 1762269667599999900,
+      "max_G_step_m": 0.08021644977815615,
+      "max_step_epoch_ns": 1762269668757917643,
+      "same_epoch_H_step_m": 0.0804648220839289,
+      "first_5s_factors": 48,
+      "first_innovation_m": 0.169198204762731
+    },
+    {
+      "gap_s": 192.0,
+      "before_ns": 1762269751000000000,
+      "return_ns": 1762269943000000000,
+      "first_factor_ns": 1762269943200000000,
+      "max_G_step_m": 1.366551278797364,
+      "max_step_epoch_ns": 1762269943323510170,
+      "same_epoch_H_step_m": 0.059081456016591045,
+      "first_5s_factors": 49,
+      "first_innovation_m": 1.6228000451911495
+    },
+    {
+      "gap_s": 7.5,
+      "before_ns": 1762269990000000000,
+      "return_ns": 1762269997500000000,
+      "first_factor_ns": 1762269997700000000,
+      "max_G_step_m": 0.06746079815731706,
+      "max_step_epoch_ns": 1762269999248228312,
+      "same_epoch_H_step_m": 0.06865344064751525,
+      "first_5s_factors": 49,
+      "first_innovation_m": 0.23686893306701046
+    }
+  ],
+  "no_causal_claim_from_timestamp_alone": true,
+  "query_truth_read": false,
+  "formal_accuracy": false,
+  "promotion": false
+}
