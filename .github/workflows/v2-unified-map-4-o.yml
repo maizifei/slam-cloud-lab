@@ -1,0 +1,660 @@
+name: V2 Unified Map-4O · physical-scale map normals and cross-sequence screen
+'on':
+  push:
+    branches:
+    - feature/v2-unified-fusion-baseline
+    paths:
+    - .github/workflows/v2-unified-map-4-o.yml
+  workflow_dispatch: {}
+permissions:
+  actions: read
+  contents: read
+env:
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  DEBIAN_FRONTEND: noninteractive
+jobs:
+  closeout:
+    name: Map-4O · independently re-audit Map-4N negative density and actual factor receipts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Numerical dependencies
+      run: sudo apt-get -qq update && sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy python3-yaml
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4N-D07-density-summary
+        path: inputs/density-summary
+        run-id: 52910698631
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4N-D07-feedback-pair
+        path: inputs/feedback-pair
+        run-id: 52910698631
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4N-D07-M-shared
+        path: inputs/shared
+        run-id: 52910698631
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4N-D07-feedback-ack-then-hf
+        path: inputs/ack-then-hf
+        run-id: 52910698631
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4N-D07-feedback-hf-always
+        path: inputs/hf-always
+        run-id: 52910698631
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4N-D07-oracle-v05
+        path: inputs/oracle-v05
+        run-id: 52910698631
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4N-D07-oracle-raw
+        path: inputs/oracle-raw
+        run-id: 52910698631
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4N-D07-causal-warmup-v05
+        path: inputs/causal-warmup-v05
+        run-id: 52910698631
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4N-D07-causal-warmup-raw
+        path: inputs/causal-warmup-raw
+        run-id: 52910698631
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4N-D07-causal-full-v05
+        path: inputs/causal-full-v05
+        run-id: 52910698631
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4N-D07-causal-full-raw
+        path: inputs/causal-full-raw
+        run-id: 52910698631
+        github-token: ${{ github.token }}
+    - name: Verify exact artifact metadata and member tree
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 v2/unified_fusion/map4o/verify.py evidence/locks map4N-D07-density-summary=inputs/density-summary map4N-D07-feedback-pair=inputs/feedback-pair map4N-D07-M-shared=inputs/shared map4N-D07-feedback-ack-then-hf=inputs/ack-then-hf map4N-D07-feedback-hf-always=inputs/hf-always map4N-D07-oracle-v05=inputs/oracle-v05 map4N-D07-oracle-raw=inputs/oracle-raw map4N-D07-causal-warmup-v05=inputs/causal-warmup-v05 map4N-D07-causal-warmup-raw=inputs/causal-warmup-raw map4N-D07-causal-full-v05=inputs/causal-full-v05 map4N-D07-causal-full-raw=inputs/causal-full-raw
+    - name: Run closeout
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 -u v2/unified_fusion/map4o/closeout.py inputs evidence 2>&1 | tee evidence/run.log
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4O-N-closeout
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+  scale:
+    name: Map-4O · D07 map-only fixed-K physical radius diagnosis
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Numerical dependencies
+      run: sudo apt-get -qq update && sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy python3-yaml
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4K-D07-map-only
+        path: v10
+        run-id: 52859259224
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4N-D07-map-v05
+        path: v05
+        run-id: 52910698631
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4N-D07-map-raw
+        path: raw
+        run-id: 52910698631
+        github-token: ${{ github.token }}
+    - name: Verify exact artifact metadata and member tree
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 v2/unified_fusion/map4o/verify.py evidence/locks map4K-D07-map-only=v10 map4N-D07-map-v05=v05 map4N-D07-map-raw=raw
+    - name: Run scale
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 -u v2/unified_fusion/map4o/normal_model.py scale v10/map.pcd v05/map.pcd raw/map.pcd evidence 2>&1 | tee evidence/run.log
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4O-D07-neighborhood-scale
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+  build_d07:
+    name: Map-4O · D07 map-only normal extension
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Numerical dependencies
+      run: sudo apt-get -qq update && sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy python3-yaml
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4K-D07-map-only
+        path: asset
+        run-id: 52859259224
+        github-token: ${{ github.token }}
+    - name: Verify exact artifact metadata and member tree
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 v2/unified_fusion/map4o/verify.py evidence/locks map4K-D07-map-only=asset
+    - name: Run build_d07
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 -u v2/unified_fusion/map4o/normal_model.py build asset/map.pcd evidence/model 2>&1 | tee evidence/run.log
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4O-D07-model
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+  build_d03:
+    name: Map-4O · D03 map-only normal extension
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Numerical dependencies
+      run: sudo apt-get -qq update && sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy python3-yaml
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4-A1-D03-intake
+        path: asset
+        run-id: 52640942299
+        github-token: ${{ github.token }}
+    - name: Verify exact artifact metadata and member tree
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 v2/unified_fusion/map4o/verify.py evidence/locks map4-A1-D03-intake=asset
+    - name: Run build_d03
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 -u v2/unified_fusion/map4o/normal_model.py build asset/normal-priority-26.pcd evidence/model 2>&1 | tee evidence/run.log
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4O-D03-model
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+  build_d04:
+    name: Map-4O · D04 map-only normal extension
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Numerical dependencies
+      run: sudo apt-get -qq update && sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy python3-yaml
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4-A1-D04-intake
+        path: asset
+        run-id: 52640942299
+        github-token: ${{ github.token }}
+    - name: Verify exact artifact metadata and member tree
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 v2/unified_fusion/map4o/verify.py evidence/locks map4-A1-D04-intake=asset
+    - name: Run build_d04
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 -u v2/unified_fusion/map4o/normal_model.py build asset/normal-priority-52.pcd evidence/model 2>&1 | tee evidence/run.log
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4O-D04-model
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+  oracle:
+    name: Map-4O · D07 reference-isolated both-frame oracle
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Numerical dependencies
+      run: sudo apt-get -qq update && sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy python3-yaml
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4K-D07-native-shadow-input
+        path: native
+        run-id: 52859259224
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4K-D07-native-H-input
+        path: hinput
+        run-id: 52859259224
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4K-D07-map-only
+        path: asset
+        run-id: 52859259224
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4I-D07-map
+        path: reference
+        run-id: 52768876972
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4L-D07-geometry-oracle
+        path: old
+        run-id: 52866363852
+        github-token: ${{ github.token }}
+    - name: Verify exact artifact metadata and member tree
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 v2/unified_fusion/map4o/verify.py evidence/locks map4K-D07-native-shadow-input=native map4K-D07-native-H-input=hinput map4K-D07-map-only=asset map4I-D07-map=reference map4L-D07-geometry-oracle=old
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4O-D07-model
+        path: model
+    - name: Run oracle
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 -u v2/unified_fusion/map4o/radius_eval.py oracle native hinput asset reference old model/model evidence 2>&1 | tee evidence/run.log
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4O-D07-oracle
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+    needs:
+    - build_d07
+  causal_warmup:
+    name: Map-4O · D07 actual seed history · warmup
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Numerical dependencies
+      run: sudo apt-get -qq update && sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy python3-yaml
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4K-D07-native-shadow-input
+        path: native
+        run-id: 52859259224
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4K-D07-map-only
+        path: asset
+        run-id: 52859259224
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4L-D07-M-live
+        path: prior
+        run-id: 52866363852
+        github-token: ${{ github.token }}
+    - name: Verify exact artifact metadata and member tree
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 v2/unified_fusion/map4o/verify.py evidence/locks map4K-D07-native-shadow-input=native map4K-D07-map-only=asset map4L-D07-M-live=prior
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4O-D07-model
+        path: model
+    - name: Run causal_warmup
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 -u v2/unified_fusion/map4o/radius_eval.py causal warmup native asset/map.pcd prior model/model evidence 2>&1 | tee evidence/run.log
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4O-warmup-causal
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+    needs:
+    - build_d07
+  causal_ack:
+    name: Map-4O · D07 actual seed history · ack
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Numerical dependencies
+      run: sudo apt-get -qq update && sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy python3-yaml
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4K-D07-native-shadow-input
+        path: native
+        run-id: 52859259224
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4K-D07-map-only
+        path: asset
+        run-id: 52859259224
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4N-D07-feedback-ack-then-hf
+        path: prior
+        run-id: 52910698631
+        github-token: ${{ github.token }}
+    - name: Verify exact artifact metadata and member tree
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 v2/unified_fusion/map4o/verify.py evidence/locks map4K-D07-native-shadow-input=native map4K-D07-map-only=asset map4N-D07-feedback-ack-then-hf=prior
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4O-D07-model
+        path: model
+    - name: Run causal_ack
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 -u v2/unified_fusion/map4o/radius_eval.py causal ack native asset/map.pcd prior model/model evidence 2>&1 | tee evidence/run.log
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4O-ack-causal
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+    needs:
+    - build_d07
+  causal_hf:
+    name: Map-4O · D07 actual seed history · hf
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Numerical dependencies
+      run: sudo apt-get -qq update && sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy python3-yaml
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4K-D07-native-shadow-input
+        path: native
+        run-id: 52859259224
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4K-D07-map-only
+        path: asset
+        run-id: 52859259224
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4N-D07-feedback-hf-always
+        path: prior
+        run-id: 52910698631
+        github-token: ${{ github.token }}
+    - name: Verify exact artifact metadata and member tree
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 v2/unified_fusion/map4o/verify.py evidence/locks map4K-D07-native-shadow-input=native map4K-D07-map-only=asset map4N-D07-feedback-hf-always=prior
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4O-D07-model
+        path: model
+    - name: Run causal_hf
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 -u v2/unified_fusion/map4o/radius_eval.py causal hf native asset/map.pcd prior model/model evidence 2>&1 | tee evidence/run.log
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4O-hf-causal
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+    needs:
+    - build_d07
+  causal_d03:
+    name: Map-4O · D03 actual seed history · D03
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Numerical dependencies
+      run: sudo apt-get -qq update && sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy python3-yaml
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4-B1-D03
+        path: native
+        run-id: 52706549772
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4-A1-D03-intake
+        path: asset
+        run-id: 52640942299
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4K-D03-full-rate-live-evidence
+        path: prior
+        run-id: 52859259224
+        github-token: ${{ github.token }}
+    - name: Verify exact artifact metadata and member tree
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 v2/unified_fusion/map4o/verify.py evidence/locks map4-B1-D03=native map4-A1-D03-intake=asset map4K-D03-full-rate-live-evidence=prior
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4O-D03-model
+        path: model
+    - name: Run causal_d03
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 -u v2/unified_fusion/map4o/radius_eval.py causal D03 native asset/normal-priority-26.pcd prior model/model evidence 2>&1 | tee evidence/run.log
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4O-D03-causal
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+    needs:
+    - build_d03
+  causal_d04:
+    name: Map-4O · D04 actual seed history · D04
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Numerical dependencies
+      run: sudo apt-get -qq update && sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy python3-yaml
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4-B1-D04-R1-native
+        path: native
+        run-id: 52715480182
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4-A1-D04-intake
+        path: asset
+        run-id: 52640942299
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4I-D04-ack-then-hf-live-evidence
+        path: prior
+        run-id: 52768876972
+        github-token: ${{ github.token }}
+    - name: Verify exact artifact metadata and member tree
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 v2/unified_fusion/map4o/verify.py evidence/locks map4-B1-D04-R1-native=native map4-A1-D04-intake=asset map4I-D04-ack-then-hf-live-evidence=prior
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4O-D04-model
+        path: model
+    - name: Run causal_d04
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 -u v2/unified_fusion/map4o/radius_eval.py causal D04 native asset/normal-priority-52.pcd prior model/model evidence 2>&1 | tee evidence/run.log
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4O-D04-causal
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+    needs:
+    - build_d04
+  summary:
+    name: Map-4O · paired candidate screen (no promotion)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Numerical dependencies
+      run: sudo apt-get -qq update && sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy python3-yaml
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4O-D07-oracle
+        path: inputs/oracle
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4O-warmup-causal
+        path: inputs/warmup
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4O-ack-causal
+        path: inputs/ack
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4O-hf-causal
+        path: inputs/hf
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4O-D03-causal
+        path: inputs/D03
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4O-D04-causal
+        path: inputs/D04
+    - name: Run summary
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 -u v2/unified_fusion/map4o/summary.py inputs evidence 2>&1 | tee evidence/run.log
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4O-candidate-screen
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+    needs:
+    - oracle
+    - causal_warmup
+    - causal_ack
+    - causal_hf
+    - causal_d03
+    - causal_d04
+    - closeout
+    - scale
