@@ -1,0 +1,257 @@
+{
+  "schema_version": 1,
+  "experiment_id": "DS-7-reviewed-plan",
+  "evidence_scope": "archived DS6, not a live or future admission claim",
+  "cases": [
+    {
+      "dataset": "rtk-slam",
+      "sequence": "construction_seq2",
+      "track": "lio_gnss_hf",
+      "operation": "frozen_native_replay",
+      "registry_track_status": "frozen_reproduced_strict",
+      "runtime_admission": false,
+      "formal_accuracy_promotion": false,
+      "reference_evaluator_only": true,
+      "execution_authorized": false,
+      "workflow": ".github/workflows/dataset-ds6-native.yml",
+      "job": "native",
+      "selector": {
+        "dataset": "rtk-slam",
+        "sequence": "construction_seq2"
+      },
+      "evidence_status": "verified_frozen_replay",
+      "contract_key": "d96c515f6afa0a2486c1e9dc0697ce7ec1af1c6fa1a5c09bd4a27f36f7d02138",
+      "reference_scope": "official causal sparse control-point score",
+      "profile": "lio-gnss-hf-legacy-c00",
+      "transport": "native-10hz",
+      "acceptance": "repeat exact frozen replay/evaluator gates; dataset-local scope only"
+    },
+    {
+      "dataset": "msn-de",
+      "sequence": "07_1128_outdoor_campus",
+      "track": "lio_gnss_hf",
+      "operation": "frozen_native_replay",
+      "registry_track_status": "frozen_reproduced_strict",
+      "runtime_admission": false,
+      "formal_accuracy_promotion": false,
+      "reference_evaluator_only": true,
+      "execution_authorized": false,
+      "workflow": ".github/workflows/dataset-ds6-native.yml",
+      "job": "native",
+      "selector": {
+        "dataset": "msn-de",
+        "sequence": "07_1128_outdoor_campus"
+      },
+      "evidence_status": "verified_frozen_replay",
+      "contract_key": "319acd171ef64b7e4bd79fe96e465f3a1fe90318bca1f08d3232ee3179857e93",
+      "reference_scope": "Conditional ENU antenna reference; RTK-only translation; not independent ground truth",
+      "profile": "lio-gnss-hf-legacy-c00",
+      "transport": "native-1hz",
+      "acceptance": "repeat exact frozen replay/evaluator gates; dataset-local scope only"
+    },
+    {
+      "dataset": "mag4d",
+      "sequence": "circle_day_fwd_rev_02",
+      "track": "online_map",
+      "operation": "geometry_smoke",
+      "registry_track_status": null,
+      "runtime_admission": false,
+      "formal_accuracy_promotion": false,
+      "reference_evaluator_only": true,
+      "execution_authorized": false,
+      "workflow": ".github/workflows/dataset-ds6-assets.yml",
+      "job": "asset-geometry",
+      "selector": {
+        "mode": "d07"
+      },
+      "map_session": "circle_day_fwd_rev_06",
+      "evidence_status": "verified_geometry_consumer",
+      "query_count": 32,
+      "acceptance": "finite sampled XYZ and locked hashes; no registration or localization algorithm"
+    },
+    {
+      "dataset": "jeplo",
+      "sequence": "EIL_Mask2",
+      "track": "global_relocalization",
+      "operation": "geometry_smoke",
+      "registry_track_status": "diagnostic_only",
+      "runtime_admission": false,
+      "formal_accuracy_promotion": false,
+      "reference_evaluator_only": true,
+      "execution_authorized": false,
+      "workflow": ".github/workflows/dataset-ds6-assets.yml",
+      "job": "asset-geometry",
+      "selector": {
+        "mode": "jeplo"
+      },
+      "map_session": "EIL_Mask1",
+      "evidence_status": "verified_geometry_consumer",
+      "query_count": 24,
+      "acceptance": "finite sampled XYZ and locked hashes; no registration or localization algorithm"
+    },
+    {
+      "dataset": "koide",
+      "sequence": "outdoor_kidnap_a",
+      "track": "global_relocalization",
+      "operation": "geometry_smoke",
+      "registry_track_status": "diagnostic_only",
+      "runtime_admission": false,
+      "formal_accuracy_promotion": false,
+      "reference_evaluator_only": true,
+      "execution_authorized": false,
+      "workflow": ".github/workflows/dataset-ds6-assets.yml",
+      "job": "asset-geometry",
+      "selector": {
+        "mode": "koide-outdoor"
+      },
+      "map_session": "outdoor_map",
+      "evidence_status": "verified_geometry_consumer",
+      "query_count": 24,
+      "acceptance": "finite sampled XYZ and locked hashes; no registration or localization algorithm"
+    },
+    {
+      "dataset": "koide",
+      "sequence": "indoor_kidnap_02",
+      "track": "global_relocalization",
+      "operation": "geometry_smoke",
+      "registry_track_status": "diagnostic_only",
+      "runtime_admission": false,
+      "formal_accuracy_promotion": false,
+      "reference_evaluator_only": true,
+      "execution_authorized": false,
+      "workflow": ".github/workflows/dataset-ds6-assets.yml",
+      "job": "asset-geometry",
+      "selector": {
+        "mode": "koide-indoor"
+      },
+      "map_session": "indoor_map",
+      "evidence_status": "verified_geometry_consumer",
+      "query_count": 24,
+      "acceptance": "finite sampled XYZ and locked hashes; no registration or localization algorithm"
+    },
+    {
+      "dataset": "mag4d",
+      "sequence": "campus_day_fwd_01",
+      "track": "lio_gnss_hf",
+      "operation": "candidate_prepare",
+      "registry_track_status": "branch_execution_diagnostic",
+      "runtime_admission": false,
+      "formal_accuracy_promotion": false,
+      "reference_evaluator_only": true,
+      "execution_authorized": false,
+      "workflow": ".github/workflows/dataset-ds6-gnss-candidates.yml",
+      "job": "mag4d-gnss",
+      "selector": {
+        "sequence": "campus_day_fwd_01"
+      },
+      "evidence_status": "verified_candidate_bundle",
+      "acceptance": "repeat candidate-only source/IMU/LiDAR/GNSS preparation; no formal RTK or HF admission"
+    },
+    {
+      "dataset": "mag4d",
+      "sequence": "circle_day_fwd_rev_06",
+      "track": "lio_gnss_hf",
+      "operation": "candidate_prepare",
+      "registry_track_status": "branch_execution_diagnostic",
+      "runtime_admission": false,
+      "formal_accuracy_promotion": false,
+      "reference_evaluator_only": true,
+      "execution_authorized": false,
+      "workflow": ".github/workflows/dataset-ds6-gnss-candidates.yml",
+      "job": "mag4d-gnss",
+      "selector": {
+        "sequence": "circle_day_fwd_rev_06"
+      },
+      "evidence_status": "verified_candidate_bundle",
+      "acceptance": "repeat candidate-only source/IMU/LiDAR/GNSS preparation; no formal RTK or HF admission"
+    },
+    {
+      "dataset": "fpv2",
+      "sequence": "ugv_transition00",
+      "track": "lio_gnss_hf",
+      "operation": "candidate_retry",
+      "registry_track_status": "diagnostic_only",
+      "runtime_admission": false,
+      "formal_accuracy_promotion": false,
+      "reference_evaluator_only": true,
+      "execution_authorized": false,
+      "workflow": ".github/workflows/dataset-ds6-fpv2-gnss-r1.yml",
+      "job": "fpv2-gnss-r1",
+      "selector": {},
+      "evidence_status": "qualification_failed",
+      "prior_source_verified": true,
+      "retry_requires_review": true,
+      "acceptance": "explicit qualification retry only; failed predecessor is not admitted"
+    }
+  ],
+  "workflow_groups": [
+    {
+      "workflow": ".github/workflows/dataset-ds6-native.yml",
+      "requested_cases": [
+        "rtk-slam/construction_seq2",
+        "msn-de/07_1128_outdoor_campus"
+      ],
+      "fixed_workflow_cases": [
+        "rtk-slam/construction_seq2",
+        "msn-de/07_1128_outdoor_campus"
+      ],
+      "all_fixed_cases_requested": true,
+      "per_case_dispatch_inputs": false,
+      "dispatch_requires_operator_review": true,
+      "includes_failed_ds6_fp_v2_route": false
+    },
+    {
+      "workflow": ".github/workflows/dataset-ds6-assets.yml",
+      "requested_cases": [
+        "mag4d/circle_day_fwd_rev_02",
+        "jeplo/EIL_Mask2",
+        "koide/outdoor_kidnap_a",
+        "koide/indoor_kidnap_02"
+      ],
+      "fixed_workflow_cases": [
+        "mag4d/circle_day_fwd_rev_02",
+        "jeplo/EIL_Mask2",
+        "koide/outdoor_kidnap_a",
+        "koide/indoor_kidnap_02"
+      ],
+      "all_fixed_cases_requested": true,
+      "per_case_dispatch_inputs": false,
+      "dispatch_requires_operator_review": true,
+      "includes_failed_ds6_fp_v2_route": false
+    },
+    {
+      "workflow": ".github/workflows/dataset-ds6-gnss-candidates.yml",
+      "requested_cases": [
+        "mag4d/campus_day_fwd_01",
+        "mag4d/circle_day_fwd_rev_06"
+      ],
+      "fixed_workflow_cases": [
+        "mag4d/campus_day_fwd_01",
+        "mag4d/circle_day_fwd_rev_06",
+        "fpv2/ugv_transition00"
+      ],
+      "all_fixed_cases_requested": false,
+      "per_case_dispatch_inputs": false,
+      "dispatch_requires_operator_review": true,
+      "includes_failed_ds6_fp_v2_route": true
+    },
+    {
+      "workflow": ".github/workflows/dataset-ds6-fpv2-gnss-r1.yml",
+      "requested_cases": [
+        "fpv2/ugv_transition00"
+      ],
+      "fixed_workflow_cases": [
+        "fpv2/ugv_transition00"
+      ],
+      "all_fixed_cases_requested": true,
+      "per_case_dispatch_inputs": false,
+      "dispatch_requires_operator_review": true,
+      "includes_failed_ds6_fp_v2_route": false
+    }
+  ],
+  "dispatch_performed": false,
+  "execution_authorized": false,
+  "generic_execution": false,
+  "promotion": false,
+  "notes": "Offline plan only. Workflow/job selectors describe fixed reviewed routes; they are not dispatch inputs or permission to launch a subset."
+}

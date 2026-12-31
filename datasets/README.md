@@ -88,3 +88,14 @@ python -m datasets.benchmark plan --request datasets/requests/DS-7-benchmark-rev
 
 [DS7.md](DS7.md) explains numerical results, evidence boundaries and the next tranche. [preparation/DS6/lock.json](preparation/DS6/lock.json) archives compact outcomes from the actual DS6 workflows, including the failed FPV2 qualification. The planner resolves canonical IDs and identifies only explicit reviewed recipes; it does not dispatch jobs or change generic execution/admission policy. Existing fixed-scope workflows have no per-case dispatch inputs.
 
+
+
+## DS7 actual outcomes / DS8 request-selected execution
+
+```bash
+python -m datasets.preparation_ds7 verify
+python -m datasets.dispatch plan --request datasets/requests/DS-8-dispatch.json --out /tmp/ds8-plan.json
+```
+
+DS8 provides a bounded, reviewed matrix executor. The committed request selects any subset of five verified native replay routes or four sampled geometry consumers; it does not authorize arbitrary registered sequences, candidate fusion, or geometry registration accuracy. The original `benchmark.py` remains the historical DS7 plan-only interface. The committed workflow request triggers actual matrix execution, while running the local plan CLI does not launch jobs. See [DS8.md](DS8.md) and the fillable [dataset onboarding template](templates/DATASET-ONBOARDING.md).
+

@@ -1,0 +1,197 @@
+{
+  "schema_version": 1,
+  "source_runs": {
+    "native": 52858001935,
+    "geometry": 52858001970,
+    "candidate": 52858001881,
+    "evidence": 52858001888
+  },
+  "native": [
+    {
+      "dataset": "rtk-slam",
+      "sequence": "construction_seq2",
+      "status": "verified_frozen_replay",
+      "contract_key": "d96c515f6afa0a2486c1e9dc0697ce7ec1af1c6fa1a5c09bd4a27f36f7d02138",
+      "scope": "official causal sparse control-point score",
+      "replay_pass": true,
+      "runtime_admission": false,
+      "algorithm_revision": "042ed37914c387ba1b189786db3a2f1afbf44b94",
+      "gnss_buffered": 1105,
+      "lio_buffered": 5863,
+      "prepared_db_bytes_match": false,
+      "evaluator_metrics": {
+        "checkpoint_ids": [
+          "GPS0004",
+          "GPS0003",
+          "MS0011",
+          "MS0010",
+          "MS0009",
+          "MS0008",
+          "MS0007",
+          "MS0006",
+          "MS0005",
+          "MS0004",
+          "MS0003",
+          "MS0002",
+          "MS0001",
+          "CP0002",
+          "CP0001",
+          "GPS0002"
+        ],
+        "matched": 16,
+        "rmse_3d": 0.1393013969006968,
+        "rmse_3d_rel": 0.06321510453768252,
+        "total_checkpoints": 16,
+        "trajectory_end": 1764590967.011438,
+        "trajectory_samples": 11446,
+        "trajectory_start": 1764590392.120239
+      },
+      "receipt_artifact": 18285769971
+    },
+    {
+      "dataset": "msn-de",
+      "sequence": "07_1128_outdoor_campus",
+      "status": "verified_frozen_replay",
+      "contract_key": "319acd171ef64b7e4bd79fe96e465f3a1fe90318bca1f08d3232ee3179857e93",
+      "scope": "Conditional ENU antenna reference; RTK-only translation; not independent ground truth",
+      "replay_pass": true,
+      "runtime_admission": false,
+      "algorithm_revision": "042ed37914c387ba1b189786db3a2f1afbf44b94",
+      "gnss_buffered": 281,
+      "lio_buffered": 5902,
+      "prepared_db_bytes_match": true,
+      "evaluator_metrics": {
+        "reference": {
+          "n": 560,
+          "p95_3d": 3.688663495755707,
+          "rmse_3d": 1.8174943834363662,
+          "rmse_xy": 1.7204834348611633,
+          "rmse_z": 0.5858520156072436
+        },
+        "fixed_reference": {
+          "n": 326,
+          "p95_3d": 0.7686907264251865,
+          "rmse_3d": 0.7335466345452087,
+          "rmse_xy": 0.7284387838418656,
+          "rmse_z": 0.08641529521783763
+        }
+      },
+      "receipt_artifact": 18287232428
+    }
+  ],
+  "geometry": [
+    {
+      "dataset": "mag4d",
+      "sequence": "circle_day_fwd_rev_02",
+      "mode": "d07",
+      "map_session": "circle_day_fwd_rev_06",
+      "query_count": 32,
+      "labeled_or_hypothesis_count": 32,
+      "map_points": 1804373,
+      "query_points": 639744,
+      "scope": "frozen sampled geometry and evaluator hypotheses; not full raw query or verified frame",
+      "status": "verified_geometry_consumer",
+      "runtime_admission": false,
+      "receipt_artifact": 18284253072
+    },
+    {
+      "dataset": "jeplo",
+      "sequence": "EIL_Mask2",
+      "mode": "jeplo",
+      "map_session": "EIL_Mask1",
+      "query_count": 24,
+      "labeled_or_hypothesis_count": 17,
+      "map_points": 55522,
+      "query_points": 115681,
+      "scope": "frozen single-scan geometry; registration-derived or unverified frame, no formal accuracy",
+      "status": "verified_geometry_consumer",
+      "runtime_admission": false,
+      "receipt_artifact": 18284849513
+    },
+    {
+      "dataset": "koide",
+      "sequence": "outdoor_kidnap_a",
+      "mode": "koide-outdoor",
+      "map_session": "outdoor_map",
+      "query_count": 24,
+      "labeled_or_hypothesis_count": 23,
+      "map_points": 1981707,
+      "query_points": 215533,
+      "scope": "frozen single-scan geometry; registration-derived or unverified frame, no formal accuracy",
+      "status": "verified_geometry_consumer",
+      "runtime_admission": false,
+      "receipt_artifact": 18285825499
+    },
+    {
+      "dataset": "koide",
+      "sequence": "indoor_kidnap_02",
+      "mode": "koide-indoor",
+      "map_session": "indoor_map",
+      "query_count": 24,
+      "labeled_or_hypothesis_count": 23,
+      "map_points": 429894,
+      "query_points": 3301372,
+      "scope": "frozen single-scan geometry; registration-derived or unverified frame, no formal accuracy",
+      "status": "verified_geometry_consumer",
+      "runtime_admission": false,
+      "receipt_artifact": 18285357351
+    }
+  ],
+  "candidate": [
+    {
+      "dataset": "mag4d",
+      "sequence": "campus_day_fwd_01",
+      "status": "verified_candidate_bundle",
+      "source_verified": true,
+      "data_preparation_pass": true,
+      "runtime_admission": false,
+      "topic_counts": {
+        "/livox/lidar": 12039,
+        "/livox/imu": 240805,
+        "/ublox_gps_node/fix": 1204
+      },
+      "valid_gnss": 1203,
+      "contract_key": "051ca73f75ea04c43143678ab2d2503ff5a90ad98f4cfd0b809bf9a71b3bf1d0",
+      "scope": "candidate LiDAR/IMU/raw GNSS bundle",
+      "raw_gnss_rtk": false,
+      "receipt_artifact": 18285046877
+    },
+    {
+      "dataset": "mag4d",
+      "sequence": "circle_day_fwd_rev_06",
+      "status": "verified_candidate_bundle",
+      "source_verified": true,
+      "data_preparation_pass": true,
+      "runtime_admission": false,
+      "topic_counts": {
+        "/livox/lidar": 7631,
+        "/livox/imu": 152603,
+        "/ublox_gps_node/fix": 1288
+      },
+      "valid_gnss": 224,
+      "contract_key": "a1138d716f6675f1ba4216aa7486289e2fc99fdf13378457a006fcf374d6efbe",
+      "scope": "candidate LiDAR/IMU/raw GNSS bundle",
+      "raw_gnss_rtk": false,
+      "receipt_artifact": 18285422695
+    },
+    {
+      "dataset": "fpv2",
+      "sequence": "ugv_transition00",
+      "status": "qualification_failed",
+      "source_verified": true,
+      "data_preparation_pass": false,
+      "runtime_admission": false,
+      "receipt_artifact": 18285877635,
+      "failure": "historical first/last GNSS transport timestamp coverage mismatch",
+      "fixed_candidate_counts": {
+        "left": 159,
+        "right": 209
+      }
+    }
+  ],
+  "completed_jobs": 12,
+  "passed_jobs": 11,
+  "failed_jobs": 1,
+  "generic_execution": false,
+  "promotion": false
+}

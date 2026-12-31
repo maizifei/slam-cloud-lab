@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "experiment": "DS6-D-FPV2-R1",
+  "dataset": "fpv2",
+  "sequence": "ugv_transition00",
+  "snapshot": "e2d34052d1635bdd85e3ab56ee057765920c01b7",
+  "source_verified": true,
+  "data_preparation_pass": true,
+  "generic_execution": false,
+  "promotion": false,
+  "runtime_admission": false,
+  "algorithm_build": false,
+  "formal_accuracy": false,
+  "gnss_lever_arm_verified": false,
+  "reference_frame_verified": false,
+  "source_evidence": "fresh_cold_decode",
+  "reconciliation_lock_sha256": "13ebafe1eddb28a714d4627166c9b7103afd1919e8b69835b810555ffbd57619",
+  "native_bag": {
+    "path": "ugv_transition00.bag",
+    "bytes": 42657427199,
+    "sha256": "779562c867b1426cc7953dd47baef49c258b10d9b78a2c11979437d6817eee0f"
+  },
+  "source_lock": {
+    "path": "sensor_data/ugv_transition00.7z",
+    "bytes": 14779194746,
+    "sha256": "27e74353bf65e61da3843bb2712aa4b852893dbe8d471ea63bcbaf1a22c6887f",
+    "md5": "4f767b54529a45b63ce30a89c0fbcd39"
+  },
+  "decoded_counts": {
+    "/3dm_ins/gnss_left/fix": 984,
+    "/3dm_ins/nav/dual_antenna_status": 14910,
+    "/3dm_ins/nav/aiding_summary": 14910,
+    "/3dm_ins/gnss_right/fix": 984,
+    "/3dm_ins/nav/heading": 14910,
+    "/3dm_ins/nav/status": 14910,
+    "/3dm_ins/gnss_right/fix_info": 984,
+    "/3dm_ins/nav/odom": 14910,
+    "/3dm_ins/gnss_left/fix_info": 984
+  },
+  "candidate_summary": {
+    "left": {
+      "association_clock": "record",
+      "quality_time_semantics_verified": false,
+      "total": 984,
+      "matched_quality": {
+        "5": 533,
+        "6": 159,
+        "0": 92,
+        "4": 200
+      },
+      "fixed_candidate_count": 159,
+      "max_fixed_gap_s": 5.994713568,
+      "match_max_ns": 9147598
+    },
+    "right": {
+      "association_clock": "record",
+      "quality_time_semantics_verified": false,
+      "total": 984,
+      "matched_quality": {
+        "6": 209,
+        "5": 519,
+        "0": 53,
+        "4": 203
+      },
+      "fixed_candidate_count": 209,
+      "max_fixed_gap_s": 1.989370565,
+      "match_max_ns": 5196783
+    }
+  },
+  "quality_history_run": 51589994412,
+  "transport_history_run": 51599726428,
+  "gnss_transport": {
+    "left": {
+      "accepted": 159,
+      "covariance_spd": true,
+      "transport_sha256": "6ddfb97b3852de1fe3a4eb43980bbe10a9f06036ada9697323346031660583d2",
+      "historical_sha256": "6ddfb97b3852de1fe3a4eb43980bbe10a9f06036ada9697323346031660583d2",
+      "historical_byte_parity": true,
+      "first_stamp_ns": "1686615003595341835",
+      "last_stamp_ns": "1686615093101006291",
+      "exact_original_endpoint_parity": true
+    },
+    "right": {
+      "accepted": 209,
+      "covariance_spd": true,
+      "transport_sha256": "8db5b168e9d0824744945980657460e06e70faa1d863bf9f0976a56b070b06d6",
+      "historical_sha256": "8db5b168e9d0824744945980657460e06e70faa1d863bf9f0976a56b070b06d6",
+      "historical_byte_parity": true,
+      "first_stamp_ns": "1686614989172754539",
+      "last_stamp_ns": "1686615095188746880",
+      "exact_original_endpoint_parity": true
+    }
+  },
+  "historical_fixture_pass": false,
+  "scope": "GNSS-only candidate preflight; no actual LiDAR/IMU conversion in this case",
+  "quality_time_semantics_verified": false,
+  "hardware_sync_verified": false,
+  "selected_side_candidate": "right",
+  "raw_positions_exported": false
+}

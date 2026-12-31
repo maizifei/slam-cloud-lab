@@ -60,3 +60,11 @@ No main merge in DS-0/DS-1. This phase consumes no raw cloud datasets or OAuth s
 - Archive eleven compact Artifact ZIP identities (37 members) and verify them offline with `python -m datasets.preparation_ds6 verify`. No raw sensor or truth payload committed.
 - DS7: explicit new native compatibility cases (not frozen historical parity), isolated FPV2 coverage repair/retry, unified reviewed benchmark plan, independent archive and baseline regression. i2Nav historical recovery blocked by conversion receipt mismatch and unavailable expired artifact; retain strict B2 gate rather than permit an unreviewed route. Do not merge main or change original baseline.
 
+
+
+## DS-7 closeout / DS-8 request-selected execution
+- DS7 four workflows: 8/8 jobs passed. Three additional RTK/MSN native compatibility replays passed actual source/consumer/callback/association/evaluator gates. FPV2 R1 exact timestamp endpoints and transport payload byte parity passed fresh cold decode; GNSS-only candidate, not full fusion admission.
+- Archive seven compact ZIP hashes and 46 members under preparation/DS7; combined verifier reports five verified native replay routes and four verified geometry consumers. Historical DS6 failure stays archived.
+- DS8 explicit committed request creates separate native and geometry matrices, per-job rechecks before heavy work, original adapters and evaluation scopes, no generic execution. First smoke selects MSN campus06 and D07 / Koide indoor only. Onboarding template records source, sensor/reference semantics, roles, physical qualification, acceptance and evidence.
+- Independent i2Nav Building00 cold compatibility is a new reviewed scope, not historical B2 recovery. Original DS4 compact conversion is byte locked; compare fresh metadata except measured elapsed_s, exact DS4 source and five B2 core payload hashes. Full original runtime/evaluator gates required. Historical B2 conversion unavailable, no historical full byte parity or promotion. [DS8.md](DS8.md).
+
