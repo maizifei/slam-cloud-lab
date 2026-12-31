@@ -1,0 +1,134 @@
+{
+  "stage": "Map-4S-Construction-paired-ablation-receipt",
+  "arms": {
+    "LIO": {
+      "all": {
+        "n": 16,
+        "xyz_rmse_m": 0.1337420684373364,
+        "horizontal_rmse_m": 0.07536800363983964,
+        "vertical_rmse_m": 0.11048350509122298
+      },
+      "source_gnss_gap": {
+        "n": 13,
+        "xyz_rmse_m": 0.14447825171924392,
+        "horizontal_rmse_m": 0.0808895395923369,
+        "vertical_rmse_m": 0.11971151826114713
+      }
+    },
+    "H": {
+      "all": {
+        "n": 16,
+        "xyz_rmse_m": 0.7958535682520238,
+        "horizontal_rmse_m": 0.7120254549745922,
+        "vertical_rmse_m": 0.3555315085441847
+      },
+      "source_gnss_gap": {
+        "n": 13,
+        "xyz_rmse_m": 0.7229443865461418,
+        "horizontal_rmse_m": 0.6209673658266375,
+        "vertical_rmse_m": 0.37020010348040727
+      }
+    },
+    "G_native": {
+      "all": {
+        "n": 16,
+        "xyz_rmse_m": 0.5928023897021166,
+        "horizontal_rmse_m": 0.5004695936028646,
+        "vertical_rmse_m": 0.3177182070884886
+      },
+      "source_gnss_gap": {
+        "n": 13,
+        "xyz_rmse_m": 0.6563990669127365,
+        "horizontal_rmse_m": 0.5550731225939313,
+        "vertical_rmse_m": 0.3503620464858226
+      }
+    },
+    "G_anchor": {
+      "all": {
+        "n": 16,
+        "xyz_rmse_m": 0.6134958829153935,
+        "horizontal_rmse_m": 0.5018600983720474,
+        "vertical_rmse_m": 0.35286490334990406
+      },
+      "source_gnss_gap": {
+        "n": 13,
+        "xyz_rmse_m": 0.6794154810492693,
+        "horizontal_rmse_m": 0.5566222849202489,
+        "vertical_rmse_m": 0.38958571305884826
+      }
+    },
+    "M_live_K12": {
+      "all": {
+        "n": 16,
+        "xyz_rmse_m": 0.1334745349827116,
+        "horizontal_rmse_m": 0.059845516640420766,
+        "vertical_rmse_m": 0.11930618436146648
+      },
+      "source_gnss_gap": {
+        "n": 13,
+        "xyz_rmse_m": 0.14391722322952055,
+        "horizontal_rmse_m": 0.06029284597596014,
+        "vertical_rmse_m": 0.130678765934695
+      }
+    },
+    "M_recorded": {
+      "all": {
+        "n": 16,
+        "xyz_rmse_m": 0.13018754418074496,
+        "horizontal_rmse_m": 0.052271520147903865,
+        "vertical_rmse_m": 0.11923290167248594
+      },
+      "source_gnss_gap": {
+        "n": 13,
+        "xyz_rmse_m": 0.14037518170274552,
+        "horizontal_rmse_m": 0.05212259540776012,
+        "vertical_rmse_m": 0.1303396589148436
+      }
+    },
+    "F_full": {
+      "all": {
+        "n": 16,
+        "xyz_rmse_m": 0.12975687885186843,
+        "horizontal_rmse_m": 0.04783652264782783,
+        "vertical_rmse_m": 0.12061722393730638
+      },
+      "source_gnss_gap": {
+        "n": 13,
+        "xyz_rmse_m": 0.13833342962736314,
+        "horizontal_rmse_m": 0.05148806442598884,
+        "vertical_rmse_m": 0.12839438061743144
+      }
+    },
+    "F_light26": {
+      "all": {
+        "n": 16,
+        "xyz_rmse_m": 0.13260539112875414,
+        "horizontal_rmse_m": 0.04850184559470538,
+        "vertical_rmse_m": 0.12341701961365471
+      },
+      "source_gnss_gap": {
+        "n": 13,
+        "xyz_rmse_m": 0.14153265950812915,
+        "horizontal_rmse_m": 0.05227107261613305,
+        "vertical_rmse_m": 0.13152653220929597
+      }
+    }
+  },
+  "full_actual_factors": {
+    "LioAbsolute": 5864,
+    "GNSS_fixed": 1117,
+    "MapAbsolute": 547
+  },
+  "light_actual_factors": {
+    "LioAbsolute": 5864,
+    "GNSS_fixed": 1117,
+    "MapAbsolute": 543
+  },
+  "same_16_controls": true,
+  "same_13_gap_controls": true,
+  "archive_reduction_only": true,
+  "not_continuous_truth": true,
+  "not_all_arms_identical_start_protocol": true,
+  "formal_accuracy": false,
+  "promotion": false
+}

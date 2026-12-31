@@ -1,0 +1,1022 @@
+name: V2 Unified Map-4S · Stadtgarten full source/query replay and map georeference
+'on':
+  push:
+    branches:
+    - feature/v2-unified-fusion-baseline
+    paths:
+    - .github/workflows/v2-unified-map-4-s.yml
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  actions: read
+env:
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  DEBIAN_FRONTEND: noninteractive
+  CMAKE_BUILD_PARALLEL_LEVEL: '2'
+jobs:
+  seq1-native:
+    name: Map-4S · stadtgarten_seq1 full original-speed isolated LIO source
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb
+    timeout-minutes: 330
+    defaults:
+      run:
+        shell: bash
+    env:
+      CMAKE_BUILD_PARALLEL_LEVEL: '2'
+      MAKEFLAGS: -j2
+      SEQUENCE: stadtgarten_seq1
+      DATASET: rtk-slam
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        ref: 78fd3702bfae619f37629aa3558969e0f99ea401
+        persist-credentials: false
+    - name: Verify ROS2 environment
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        source /opt/ros/jazzy/setup.bash
+
+        { cat /etc/os-release; nproc; free -h; df -h .; ros2 doctor --report; } 2>&1 | tee evidence/ros-environment.txt
+
+        '
+    - name: Install signed package dependencies
+      run: 'set -eo pipefail
+
+        apt-get update 2>&1 | tee evidence/apt-update.txt
+
+        apt-get install -y --no-install-recommends build-essential pkg-config cmake git libeigen3-dev libboost-all-dev libtbb-dev libpcl-dev libgoogle-glog-dev libgflags-dev libyaml-cpp-dev python3-colcon-common-extensions
+        python3-numpy python3-yaml curl zstd ros-jazzy-pcl-conversions ros-jazzy-tf2-eigen ros-jazzy-urdf ros-jazzy-kdl-parser ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-rosidl-default-generators
+        ros-jazzy-visualization-msgs 2>&1 | tee evidence/dependencies.txt
+
+        df -h . | tee evidence/disk-after-deps.txt
+
+        '
+    - name: Fetch pinned algorithm sources
+      if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+      run: "set -eo pipefail\nmkdir -p deps ws/src\ngit clone --branch 4.3.0 --depth 1 https://github.com/borglab/gtsam.git deps/gtsam\ngit clone --depth 1 https://github.com/Livox-SDK/Livox-SDK2.git deps/livox-sdk2\n\
+        git clone --depth 1 https://github.com/Livox-SDK/livox_ros_driver2.git ws/src/livox_ros_driver2\ngit clone https://github.com/leggedrobotics/holistic_fusion.git ws/src/hf\ngit -C ws/src/hf checkout\
+        \ 6e2b3a8841d022552f83cfa90149ff2044645723\ngit clone --branch ros2 https://github.com/Liansheng-Wang/Super-LIO.git ws/src/super-lio\ngit -C ws/src/super-lio checkout c13c5de2b7c714f1a7242fb9867d41a9ead53c74\n\
+        # C3 uses the exact GTSAM Result interface and compares against C2.\n# Freeze mutable shallow clones to the hashes observed in C2.\npin() {\n  local dir=\"$1\" sha=\"$2\"\n  if [[ \"$(git -C \"\
+        $dir\" rev-parse HEAD)\" != \"$sha\" ]]; then\n    git -C \"$dir\" fetch --depth 1 origin \"$sha\"\n    git -C \"$dir\" checkout --detach \"$sha\"\n  fi\n  test \"$(git -C \"$dir\" rev-parse HEAD)\"\
+        \ = \"$sha\"\n}\npin deps/gtsam 71a25ca36c084cbad1f872e812d6d97fbadfdb05\npin deps/livox-sdk2 c0796f04c143143899c87a773d9f6b7136453c0b\npin ws/src/livox_ros_driver2 21445540f0d100dc86a7e6df312dd70bbdb4afdf\n\
+        for d in deps/* ws/src/*; do echo \"$d $(git -C \"$d\" rev-parse HEAD)\"; done | tee evidence/source-revisions.txt\npython3 scripts/instrument_hf.py ws/src/hf\npython3 scripts/patch_alignment.py\
+        \ ws/src/hf\npython3 scripts/patch_c3_lifecycle.py ws/src/hf\npython3 scripts/patch_c3b_between.py ws/src/hf\npython3 scripts/patch_gravity.py ws/src/super-lio\ngit -C ws/src/hf diff > evidence/hf-diagnostic-instrumentation.patch\n\
+        git -C ws/src/super-lio diff > evidence/super-lio-gravity-experiment.patch\ncat scripts/experiment_stage.txt | tee evidence/experiment_stage.txt\n"
+    - name: Compute cache fingerprints
+      id: fingerprints
+      if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+      run: "set -eo pipefail\nmkdir -p cache\n# Cache only installed files; key by actual upstream revisions, ABI and build recipe.\nabi=$( { uname -m; c++ --version; dpkg-query -W -f='${Package}=${Version}\\\
+        n' | sort; } | sha256sum | cut -d' ' -f1 )\nnative=$( { echo native-v1; echo \"$abi\"; git -C deps/gtsam rev-parse HEAD; git -C deps/livox-sdk2 rev-parse HEAD; sed -n '/^          cmake -S deps\\\
+        /gtsam /p; /^          cmake -S deps\\/livox-sdk2 /p' .github/workflows/jazzy-build.yml; } | sha256sum | cut -d' ' -f1 )\nros=$( { echo run14-ros-v1; echo \"$native\"; cat evidence/source-revisions.txt;\
+        \ sha256sum scripts/instrument_hf.py scripts/patch_alignment.py scripts/patch_c3_lifecycle.py scripts/patch_c3b_between.py scripts/patch_gravity.py; find adapter/rtk_hf_adapter -type f -print0 |\
+        \ sort -z | xargs -0 sha256sum; sed -n '/^          colcon build /p' .github/workflows/run14a.yml; } | sha256sum | cut -d' ' -f1 )\n# Run9 observed fingerprint omitted git index records; use only\
+        \ as a core underlay and ALWAYS rebuild adapter.\nlegacy_ros=$( { echo ros-v2; echo \"$native\"; cat evidence/source-revisions.txt; sha256sum scripts/instrument_hf.py scripts/patch_alignment.py\
+        \ scripts/patch_c3_lifecycle.py scripts/patch_c3b_between.py scripts/patch_gravity.py; sed -n '/^          colcon build /p' .github/workflows/run14a.yml; } | sha256sum | cut -d' ' -f1 )\ndata=$(\
+        \ { echo data-v1; git -C ws/src/livox_ros_driver2 rev-parse HEAD; sha256sum scripts/convert_bag.py; echo f2921a58caf5a87c1f4f73b48c6f2a5e35f92924; echo 9e808703a57d7be6afa6a37abb8f5d65c6566f71f4864cd4c24cb01f6ab82af5;\
+        \ } | sha256sum | cut -d' ' -f1 )\ncompatible_ros=\"$legacy_ros\"\nif [[ \"$legacy_ros\" == b1e46e0a022e169210ba9b02114342e91b5b9cd0de37a0bbcf4d95d4db73e696 ]]; then\n  compatible_ros=b3a87ababbc209c1a39c7e66dc14ba8366dfdb1321129283ced44ccd4f15b131\n\
+        fi\n{ echo \"native=$native\"; echo \"ros=$ros\"; echo \"legacy_ros=$legacy_ros\"; echo \"compatible_ros=$compatible_ros\"; echo \"data=$data\"; echo \"stage=$(cat scripts/experiment_stage.txt)\"\
+        ; } | tee -a \"$GITHUB_OUTPUT\" evidence/cache-fingerprints.txt\n"
+    - name: Restore native cache
+      id: native_cache
+      if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+      uses: actions/cache/restore@v4
+      with:
+        path: cache/native.tar.zst
+        key: jazzy-native-${{ steps.fingerprints.outputs.native }}
+    - name: Restore native installation
+      if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && steps.native_cache.outputs.cache-hit == 'true'
+      run: 'set -eo pipefail
+
+        tar -C / -I zstd -xf cache/native.tar.zst
+
+        ldconfig
+
+        echo "Native build cache hit" | tee evidence/native-cache.txt
+
+        '
+    - name: Build GTSAM and Livox SDK
+      id: native_build
+      if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && steps.native_cache.outputs.cache-hit != 'true'
+      run: 'set -eo pipefail
+
+        cmake -S deps/gtsam -B deps/gtsam/build -DCMAKE_BUILD_TYPE=Release -DGTSAM_BUILD_TESTS=OFF -DGTSAM_BUILD_EXAMPLES_ALWAYS=OFF -DGTSAM_ALLOW_DEPRECATED_SINCE_V43=OFF -DGTSAM_BUILD_WITH_MARCH_NATIVE=OFF
+        -DGTSAM_POSE3_EXPMAP=ON -DGTSAM_ROT3_EXPMAP=ON -DGTSAM_USE_QUATERNIONS=ON -DGTSAM_USE_SYSTEM_EIGEN=ON 2>&1 | tee evidence/gtsam-configure.txt
+
+        cmake --build deps/gtsam/build --parallel 2 2>&1 | tee evidence/gtsam-build.txt
+
+        cmake --install deps/gtsam/build
+
+        cmake -S deps/livox-sdk2 -B deps/livox-sdk2/build -DCMAKE_BUILD_TYPE=Release
+
+        cmake --build deps/livox-sdk2/build --parallel 2
+
+        cmake --install deps/livox-sdk2/build
+
+        ldconfig
+
+        '
+    - name: Package native installation for cache
+      id: native_pack
+      if: steps.native_build.outcome == 'success'
+      continue-on-error: true
+      run: 'set -eo pipefail
+
+        # CMake install manifests may lack a final newline.
+
+        for f in deps/gtsam/build/install_manifest.txt deps/livox-sdk2/build/install_manifest.txt; do cat "$f"; echo; done | sed ''/^$/d'' | sort -u > cache/native-manifest.txt
+
+        if grep -qv ''^/usr/local/'' cache/native-manifest.txt; then echo "::error::Unexpected native install prefix"; exit 1; fi
+
+        sed ''s|^/||'' cache/native-manifest.txt > cache/native-relative.txt
+
+        tar -C / --no-recursion -I ''zstd -3 -T2'' -cf "$PWD/cache/native.tar.zst" -T "$PWD/cache/native-relative.txt"
+
+        if [ "$(stat -c%s cache/native.tar.zst)" -le 1073741824 ]; then echo "save=true" >> "$GITHUB_OUTPUT"; else echo "::warning::Native cache exceeds 1 GiB budget"; fi
+
+        '
+    - name: Save native cache immediately
+      if: steps.native_pack.outputs.save == 'true'
+      continue-on-error: true
+      uses: actions/cache/save@v4
+      with:
+        path: cache/native.tar.zst
+        key: jazzy-native-${{ steps.fingerprints.outputs.native }}
+    - name: Restore ros cache
+      id: ros_cache
+      if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+      uses: actions/cache/restore@v4
+      with:
+        path: cache/ros.tar.zst
+        key: jazzy-ros-${{ steps.fingerprints.outputs.ros }}
+    - name: Restore ROS workspace installation
+      if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && steps.ros_cache.outputs.cache-hit == 'true'
+      run: 'set -eo pipefail
+
+        tar -I zstd -xf cache/ros.tar.zst
+
+        echo "ROS workspace cache hit" | tee evidence/ros-cache.txt
+
+        '
+    - name: Build HF and Super-LIO ROS2 packages
+      id: ros_build
+      if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && steps.ros_cache.outputs.cache-hit != 'true'
+      run: 'set -eo pipefail
+
+        source /opt/ros/jazzy/setup.bash
+
+        cp ws/src/livox_ros_driver2/package_ROS2.xml ws/src/livox_ros_driver2/package.xml
+
+        cp -r ws/src/livox_ros_driver2/launch_ROS2 ws/src/livox_ros_driver2/launch
+
+        cp -r adapter/rtk_hf_adapter ws/src/rtk_hf_adapter
+
+        cd ws
+
+        colcon list --base-paths src/hf/holistic_fusion src/hf/ros2 src/super-lio/src src/livox_ros_driver2 src/rtk_hf_adapter | tee ../evidence/packages.txt
+
+        colcon build --base-paths src/hf/holistic_fusion src/hf/ros2 src/super-lio/src src/livox_ros_driver2 src/rtk_hf_adapter --executor sequential --packages-up-to smb_estimator_graph_ros2 super_lio
+        rtk_hf_adapter --cmake-args -DCMAKE_BUILD_TYPE=Release -DROS_EDITION=ROS2 -DDISTRO_ROS=jazzy -DBUILD_TESTING=OFF 2>&1 | tee ../evidence/colcon-build.txt
+
+        '
+    - name: Package ROS workspace for cache
+      id: ros_pack
+      if: steps.ros_build.outcome == 'success'
+      continue-on-error: true
+      run: 'set -eo pipefail
+
+        tar -I ''zstd -3 -T2'' -cf cache/ros.tar.zst ws/install
+
+        if [ "$(stat -c%s cache/ros.tar.zst)" -le 1073741824 ]; then echo "save=true" >> "$GITHUB_OUTPUT"; else echo "::warning::ROS cache exceeds 1 GiB budget"; fi
+
+        '
+    - name: Validate ROS workspace installation
+      if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+      run: 'set -eo pipefail
+
+        source /opt/ros/jazzy/setup.bash
+
+        source ws/install/setup.bash
+
+        ros2 pkg executables super_lio | tee evidence/super-lio-executables.txt
+
+        ros2 run rtk_hf_adapter rtk_hf_estimator --self-test | tee evidence/adapter-self-test.txt
+
+        df -h . | tee evidence/disk-after-build.txt
+
+        '
+    - name: Save ros cache immediately
+      if: steps.ros_pack.outputs.save == 'true'
+      continue-on-error: true
+      uses: actions/cache/save@v4
+      with:
+        path: cache/ros.tar.zst
+        key: jazzy-ros-${{ steps.fingerprints.outputs.ros }}
+    - name: Release build scratch
+      run: 'set -eo pipefail
+
+        rm -rf cache deps ws/build ws/log
+
+        apt-get clean
+
+        df -h .
+
+        '
+    - uses: actions/checkout@v4
+      with:
+        ref: ${{ github.sha }}
+        path: benchmark-control
+        persist-credentials: false
+    - name: Prepare isolated diagnostic build directory
+      run: 'set -eo pipefail
+
+        mkdir -p evidence/v2-map-split-a2a
+
+        git config --global --add safe.directory "$(pwd -P)"
+
+        test "$(git rev-parse HEAD)" = 78fd3702bfae619f37629aa3558969e0f99ea401'
+    - name: Compile isolated diagnostic binary from frozen gravity-patched source
+      run: 'set -eo pipefail
+
+        source /opt/ros/jazzy/setup.bash
+
+        source ws/install/setup.bash
+
+        python3 benchmark-control/v2/map/patch_support.py ws/src/super-lio 2>&1 | tee evidence/v2-map-split-a2a/patch-preflight.log
+
+        git -C ws/src/super-lio diff -- src/super_lio/src/ros/ROSWrapper.cpp src/super_lio/src/lio/super_lio.cpp src/super_lio/src/lio/super_lio_reloc.cpp > evidence/v2-map-split-a2a/map-startup-diag.patch
+
+        colcon --log-base map-diag-log build --base-paths ws/src/super-lio/src --build-base map-diag-build --install-base map-diag-install --packages-select super_lio --executor sequential --cmake-args
+        -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF 2>&1 | tee evidence/v2-map-split-a2a/diagnostic-build.log
+
+        test -x map-diag-install/super_lio/lib/super_lio/super_lio_node
+
+        sha256sum map-diag-install/super_lio/lib/super_lio/super_lio_node ws/src/super-lio/src/super_lio/src/ros/ROSWrapper.cpp ws/src/super-lio/src/super_lio/src/lio/super_lio.cpp > evidence/v2-map-split-a2a/diagnostic-binary-sha256.txt
+
+        { lscpu; cat /proc/cpuinfo | head -40 || true; } > evidence/v2-map-split-a2a/cpu-environment.txt
+
+        rm -rf map-diag-build map-diag-log
+
+        df -h .
+
+        '
+    - uses: actions/download-artifact@v4
+      with:
+        name: c3-a1-q-stadtgarten_seq1
+        path: qualified
+        run-id: '51227683061'
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4R-stadtgarten-intake
+        path: intake
+        run-id: '52949292574'
+        github-token: ${{ github.token }}
+    - name: Verify immutable archived artifact metadata and extracted trees
+      run: 'set -eo pipefail
+
+        mkdir -p evidence/locks
+
+        python3 benchmark-control/v2/unified_fusion/map4s/verify.py evidence/locks c3-a1-q-stadtgarten_seq1=qualified map4R-stadtgarten-intake=intake'
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - name: Install data decoder dependencies and apply previous qualified conversion contract
+      run: 'set -eo pipefail
+
+        apt-get install -y --no-install-recommends python3-scipy ros-jazzy-rosbag2-py ros-jazzy-ros2bag
+
+        python3 benchmark-control/v2/unified_fusion/map4s/contracts.py "$SEQUENCE" qualified intake benchmark-control
+
+        df -h .'
+    - uses: actions/checkout@v4
+      with:
+        ref: 042ed37914c387ba1b189786db3a2f1afbf44b94
+        path: dataset-work
+        persist-credentials: false
+    - name: Cold raw source acquisition and exact SHA256 normalization
+      run: 'set -eo pipefail
+
+        git config --global --add safe.directory "$(pwd -P)"
+
+        test "$(git rev-parse HEAD)" = 042ed37914c387ba1b189786db3a2f1afbf44b94
+
+        rm -rf config adapter
+
+        bash ../benchmark-control/v2/data/setup_rtk.sh
+
+        python3 ../benchmark-control/v2/data/cli.py acquire --dataset rtk-slam --sequence "$SEQUENCE"
+
+        source /opt/ros/jazzy/setup.bash
+
+        source msg_ws/install/setup.bash
+
+        python3 ../benchmark-control/v2/data/cli.py normalize --dataset rtk-slam --sequence "$SEQUENCE"
+
+        python3 ../benchmark-control/v2/data/cli.py verify --dataset rtk-slam --sequence "$SEQUENCE"
+
+        df -h .'
+      working-directory: dataset-work
+    - name: Publish and restore verified data-only CAS; exact source/header receipts
+      run: 'set -eo pipefail
+
+        python3 benchmark-control/v2/runner/native.py publish --dataset rtk-slam --sequence "$SEQUENCE" --out evidence/cas
+
+        python3 benchmark-control/v2/runner/native.py restore --dataset rtk-slam --sequence "$SEQUENCE" --out evidence/cas
+
+        cp -r dataset-work/data-evidence evidence/data-evidence
+
+        rm -rf dataset-work
+
+        source /opt/ros/jazzy/setup.bash
+
+        source ws/install/setup.bash
+
+        python3 -u benchmark-control/v2/unified_fusion/map4s/capture.py prepare "$SEQUENCE" qualified evidence/tape tape runner-input runner-store
+
+        df -h .'
+    - name: One-times replay in separate mapping-only UID with no query reference
+      run: "set -eo pipefail\nuseradd --system --create-home --shell /bin/bash map-bench\ntest \"$(id -u map-bench)\" != 0\ntest \"$(id -u map-bench)\" != \"$(stat -c %u .)\"\nmkdir -p runtime split-private\n\
+        cp benchmark-control/v2/unified_fusion/map4s/replay.sh runtime/\ncp benchmark-control/v2/map/{capture_support,capture_split}.py runtime/\ncp benchmark-control/v2/runner/graph_barrier.py runtime/\n\
+        cp evidence/tape/{mapping.yaml,sensor_qos.yaml} runtime/\nchmod 0555 runtime; chmod 0444 runtime/*\nchown root:root runner-store tape benchmark-control qualified intake; chmod 0700 runner-store\
+        \ tape benchmark-control qualified intake\nchown map-bench:map-bench split-private\nfor d in runner-store tape benchmark-control qualified intake; do ! runuser -u map-bench -- test -x \"$(realpath\
+        \ \"$d\")\" || exit 2; done\nrunuser -u map-bench -- test ! -w \"$(realpath runner-input/sensors)\"\nrunuser -u map-bench -- test -r \"$(realpath runner-input/sensors/metadata.yaml)\"\ntest ! -e\
+        \ runner-input/reference\ntest ! -e ws/src/super-lio/src/super_lio/run14c-map/map.pcd\nrunuser -u map-bench -- env -i HOME=/home/map-bench USER=map-bench LOGNAME=map-bench PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\
+        \ PYTHONUNBUFFERED=1 bash -c '\n  set -eo pipefail\n  source /opt/ros/jazzy/setup.bash\n  source ws/install/setup.bash\n  source map-diag-install/local_setup.bash\n  bash runtime/replay.sh split-private\
+        \ runtime runner-input/sensors\n'\necho 'Replay UID isolated from all private source/reference paths; GNSS excluded from bag topic playback' > evidence/isolation.txt"
+    - name: Qualify exact complete sensor delivery and deskewed pose tape
+      run: 'set -eo pipefail
+
+        sha256sum -c evidence/v2-map-split-a2a/diagnostic-binary-sha256.txt
+
+        python3 -u benchmark-control/v2/unified_fusion/map4s/capture.py qualify "$SEQUENCE" evidence/tape tape split-private runner-input
+
+        cp evidence/tape/report.json evidence/report.json'
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4S-seq1-native-diagnostic
+        path: 'evidence/
+
+          split-private/*.log
+
+          split-private/*.stamps
+
+          split-private/qualification.json
+
+          split-private/local.txt
+
+          split-private/dense/packets.txt'
+        retention-days: 90
+        if-no-files-found: warn
+        compression-level: 3
+    - uses: actions/upload-artifact@v4
+      if: success()
+      with:
+        name: map4S-seq1-native-tape
+        path: tape/
+        retention-days: 90
+        if-no-files-found: warn
+        compression-level: 3
+  seq2-native:
+    name: Map-4S · stadtgarten_seq2 full original-speed isolated LIO source
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb
+    timeout-minutes: 330
+    defaults:
+      run:
+        shell: bash
+    env:
+      CMAKE_BUILD_PARALLEL_LEVEL: '2'
+      MAKEFLAGS: -j2
+      SEQUENCE: stadtgarten_seq2
+      DATASET: rtk-slam
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        ref: 78fd3702bfae619f37629aa3558969e0f99ea401
+        persist-credentials: false
+    - name: Verify ROS2 environment
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        source /opt/ros/jazzy/setup.bash
+
+        { cat /etc/os-release; nproc; free -h; df -h .; ros2 doctor --report; } 2>&1 | tee evidence/ros-environment.txt
+
+        '
+    - name: Install signed package dependencies
+      run: 'set -eo pipefail
+
+        apt-get update 2>&1 | tee evidence/apt-update.txt
+
+        apt-get install -y --no-install-recommends build-essential pkg-config cmake git libeigen3-dev libboost-all-dev libtbb-dev libpcl-dev libgoogle-glog-dev libgflags-dev libyaml-cpp-dev python3-colcon-common-extensions
+        python3-numpy python3-yaml curl zstd ros-jazzy-pcl-conversions ros-jazzy-tf2-eigen ros-jazzy-urdf ros-jazzy-kdl-parser ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-rosidl-default-generators
+        ros-jazzy-visualization-msgs 2>&1 | tee evidence/dependencies.txt
+
+        df -h . | tee evidence/disk-after-deps.txt
+
+        '
+    - name: Fetch pinned algorithm sources
+      if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+      run: "set -eo pipefail\nmkdir -p deps ws/src\ngit clone --branch 4.3.0 --depth 1 https://github.com/borglab/gtsam.git deps/gtsam\ngit clone --depth 1 https://github.com/Livox-SDK/Livox-SDK2.git deps/livox-sdk2\n\
+        git clone --depth 1 https://github.com/Livox-SDK/livox_ros_driver2.git ws/src/livox_ros_driver2\ngit clone https://github.com/leggedrobotics/holistic_fusion.git ws/src/hf\ngit -C ws/src/hf checkout\
+        \ 6e2b3a8841d022552f83cfa90149ff2044645723\ngit clone --branch ros2 https://github.com/Liansheng-Wang/Super-LIO.git ws/src/super-lio\ngit -C ws/src/super-lio checkout c13c5de2b7c714f1a7242fb9867d41a9ead53c74\n\
+        # C3 uses the exact GTSAM Result interface and compares against C2.\n# Freeze mutable shallow clones to the hashes observed in C2.\npin() {\n  local dir=\"$1\" sha=\"$2\"\n  if [[ \"$(git -C \"\
+        $dir\" rev-parse HEAD)\" != \"$sha\" ]]; then\n    git -C \"$dir\" fetch --depth 1 origin \"$sha\"\n    git -C \"$dir\" checkout --detach \"$sha\"\n  fi\n  test \"$(git -C \"$dir\" rev-parse HEAD)\"\
+        \ = \"$sha\"\n}\npin deps/gtsam 71a25ca36c084cbad1f872e812d6d97fbadfdb05\npin deps/livox-sdk2 c0796f04c143143899c87a773d9f6b7136453c0b\npin ws/src/livox_ros_driver2 21445540f0d100dc86a7e6df312dd70bbdb4afdf\n\
+        for d in deps/* ws/src/*; do echo \"$d $(git -C \"$d\" rev-parse HEAD)\"; done | tee evidence/source-revisions.txt\npython3 scripts/instrument_hf.py ws/src/hf\npython3 scripts/patch_alignment.py\
+        \ ws/src/hf\npython3 scripts/patch_c3_lifecycle.py ws/src/hf\npython3 scripts/patch_c3b_between.py ws/src/hf\npython3 scripts/patch_gravity.py ws/src/super-lio\ngit -C ws/src/hf diff > evidence/hf-diagnostic-instrumentation.patch\n\
+        git -C ws/src/super-lio diff > evidence/super-lio-gravity-experiment.patch\ncat scripts/experiment_stage.txt | tee evidence/experiment_stage.txt\n"
+    - name: Compute cache fingerprints
+      id: fingerprints
+      if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+      run: "set -eo pipefail\nmkdir -p cache\n# Cache only installed files; key by actual upstream revisions, ABI and build recipe.\nabi=$( { uname -m; c++ --version; dpkg-query -W -f='${Package}=${Version}\\\
+        n' | sort; } | sha256sum | cut -d' ' -f1 )\nnative=$( { echo native-v1; echo \"$abi\"; git -C deps/gtsam rev-parse HEAD; git -C deps/livox-sdk2 rev-parse HEAD; sed -n '/^          cmake -S deps\\\
+        /gtsam /p; /^          cmake -S deps\\/livox-sdk2 /p' .github/workflows/jazzy-build.yml; } | sha256sum | cut -d' ' -f1 )\nros=$( { echo run14-ros-v1; echo \"$native\"; cat evidence/source-revisions.txt;\
+        \ sha256sum scripts/instrument_hf.py scripts/patch_alignment.py scripts/patch_c3_lifecycle.py scripts/patch_c3b_between.py scripts/patch_gravity.py; find adapter/rtk_hf_adapter -type f -print0 |\
+        \ sort -z | xargs -0 sha256sum; sed -n '/^          colcon build /p' .github/workflows/run14a.yml; } | sha256sum | cut -d' ' -f1 )\n# Run9 observed fingerprint omitted git index records; use only\
+        \ as a core underlay and ALWAYS rebuild adapter.\nlegacy_ros=$( { echo ros-v2; echo \"$native\"; cat evidence/source-revisions.txt; sha256sum scripts/instrument_hf.py scripts/patch_alignment.py\
+        \ scripts/patch_c3_lifecycle.py scripts/patch_c3b_between.py scripts/patch_gravity.py; sed -n '/^          colcon build /p' .github/workflows/run14a.yml; } | sha256sum | cut -d' ' -f1 )\ndata=$(\
+        \ { echo data-v1; git -C ws/src/livox_ros_driver2 rev-parse HEAD; sha256sum scripts/convert_bag.py; echo f2921a58caf5a87c1f4f73b48c6f2a5e35f92924; echo 9e808703a57d7be6afa6a37abb8f5d65c6566f71f4864cd4c24cb01f6ab82af5;\
+        \ } | sha256sum | cut -d' ' -f1 )\ncompatible_ros=\"$legacy_ros\"\nif [[ \"$legacy_ros\" == b1e46e0a022e169210ba9b02114342e91b5b9cd0de37a0bbcf4d95d4db73e696 ]]; then\n  compatible_ros=b3a87ababbc209c1a39c7e66dc14ba8366dfdb1321129283ced44ccd4f15b131\n\
+        fi\n{ echo \"native=$native\"; echo \"ros=$ros\"; echo \"legacy_ros=$legacy_ros\"; echo \"compatible_ros=$compatible_ros\"; echo \"data=$data\"; echo \"stage=$(cat scripts/experiment_stage.txt)\"\
+        ; } | tee -a \"$GITHUB_OUTPUT\" evidence/cache-fingerprints.txt\n"
+    - name: Restore native cache
+      id: native_cache
+      if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+      uses: actions/cache/restore@v4
+      with:
+        path: cache/native.tar.zst
+        key: jazzy-native-${{ steps.fingerprints.outputs.native }}
+    - name: Restore native installation
+      if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && steps.native_cache.outputs.cache-hit == 'true'
+      run: 'set -eo pipefail
+
+        tar -C / -I zstd -xf cache/native.tar.zst
+
+        ldconfig
+
+        echo "Native build cache hit" | tee evidence/native-cache.txt
+
+        '
+    - name: Build GTSAM and Livox SDK
+      id: native_build
+      if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && steps.native_cache.outputs.cache-hit != 'true'
+      run: 'set -eo pipefail
+
+        cmake -S deps/gtsam -B deps/gtsam/build -DCMAKE_BUILD_TYPE=Release -DGTSAM_BUILD_TESTS=OFF -DGTSAM_BUILD_EXAMPLES_ALWAYS=OFF -DGTSAM_ALLOW_DEPRECATED_SINCE_V43=OFF -DGTSAM_BUILD_WITH_MARCH_NATIVE=OFF
+        -DGTSAM_POSE3_EXPMAP=ON -DGTSAM_ROT3_EXPMAP=ON -DGTSAM_USE_QUATERNIONS=ON -DGTSAM_USE_SYSTEM_EIGEN=ON 2>&1 | tee evidence/gtsam-configure.txt
+
+        cmake --build deps/gtsam/build --parallel 2 2>&1 | tee evidence/gtsam-build.txt
+
+        cmake --install deps/gtsam/build
+
+        cmake -S deps/livox-sdk2 -B deps/livox-sdk2/build -DCMAKE_BUILD_TYPE=Release
+
+        cmake --build deps/livox-sdk2/build --parallel 2
+
+        cmake --install deps/livox-sdk2/build
+
+        ldconfig
+
+        '
+    - name: Package native installation for cache
+      id: native_pack
+      if: steps.native_build.outcome == 'success'
+      continue-on-error: true
+      run: 'set -eo pipefail
+
+        # CMake install manifests may lack a final newline.
+
+        for f in deps/gtsam/build/install_manifest.txt deps/livox-sdk2/build/install_manifest.txt; do cat "$f"; echo; done | sed ''/^$/d'' | sort -u > cache/native-manifest.txt
+
+        if grep -qv ''^/usr/local/'' cache/native-manifest.txt; then echo "::error::Unexpected native install prefix"; exit 1; fi
+
+        sed ''s|^/||'' cache/native-manifest.txt > cache/native-relative.txt
+
+        tar -C / --no-recursion -I ''zstd -3 -T2'' -cf "$PWD/cache/native.tar.zst" -T "$PWD/cache/native-relative.txt"
+
+        if [ "$(stat -c%s cache/native.tar.zst)" -le 1073741824 ]; then echo "save=true" >> "$GITHUB_OUTPUT"; else echo "::warning::Native cache exceeds 1 GiB budget"; fi
+
+        '
+    - name: Save native cache immediately
+      if: steps.native_pack.outputs.save == 'true'
+      continue-on-error: true
+      uses: actions/cache/save@v4
+      with:
+        path: cache/native.tar.zst
+        key: jazzy-native-${{ steps.fingerprints.outputs.native }}
+    - name: Restore ros cache
+      id: ros_cache
+      if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+      uses: actions/cache/restore@v4
+      with:
+        path: cache/ros.tar.zst
+        key: jazzy-ros-${{ steps.fingerprints.outputs.ros }}
+    - name: Restore ROS workspace installation
+      if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && steps.ros_cache.outputs.cache-hit == 'true'
+      run: 'set -eo pipefail
+
+        tar -I zstd -xf cache/ros.tar.zst
+
+        echo "ROS workspace cache hit" | tee evidence/ros-cache.txt
+
+        '
+    - name: Build HF and Super-LIO ROS2 packages
+      id: ros_build
+      if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && steps.ros_cache.outputs.cache-hit != 'true'
+      run: 'set -eo pipefail
+
+        source /opt/ros/jazzy/setup.bash
+
+        cp ws/src/livox_ros_driver2/package_ROS2.xml ws/src/livox_ros_driver2/package.xml
+
+        cp -r ws/src/livox_ros_driver2/launch_ROS2 ws/src/livox_ros_driver2/launch
+
+        cp -r adapter/rtk_hf_adapter ws/src/rtk_hf_adapter
+
+        cd ws
+
+        colcon list --base-paths src/hf/holistic_fusion src/hf/ros2 src/super-lio/src src/livox_ros_driver2 src/rtk_hf_adapter | tee ../evidence/packages.txt
+
+        colcon build --base-paths src/hf/holistic_fusion src/hf/ros2 src/super-lio/src src/livox_ros_driver2 src/rtk_hf_adapter --executor sequential --packages-up-to smb_estimator_graph_ros2 super_lio
+        rtk_hf_adapter --cmake-args -DCMAKE_BUILD_TYPE=Release -DROS_EDITION=ROS2 -DDISTRO_ROS=jazzy -DBUILD_TESTING=OFF 2>&1 | tee ../evidence/colcon-build.txt
+
+        '
+    - name: Package ROS workspace for cache
+      id: ros_pack
+      if: steps.ros_build.outcome == 'success'
+      continue-on-error: true
+      run: 'set -eo pipefail
+
+        tar -I ''zstd -3 -T2'' -cf cache/ros.tar.zst ws/install
+
+        if [ "$(stat -c%s cache/ros.tar.zst)" -le 1073741824 ]; then echo "save=true" >> "$GITHUB_OUTPUT"; else echo "::warning::ROS cache exceeds 1 GiB budget"; fi
+
+        '
+    - name: Validate ROS workspace installation
+      if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+      run: 'set -eo pipefail
+
+        source /opt/ros/jazzy/setup.bash
+
+        source ws/install/setup.bash
+
+        ros2 pkg executables super_lio | tee evidence/super-lio-executables.txt
+
+        ros2 run rtk_hf_adapter rtk_hf_estimator --self-test | tee evidence/adapter-self-test.txt
+
+        df -h . | tee evidence/disk-after-build.txt
+
+        '
+    - name: Save ros cache immediately
+      if: steps.ros_pack.outputs.save == 'true'
+      continue-on-error: true
+      uses: actions/cache/save@v4
+      with:
+        path: cache/ros.tar.zst
+        key: jazzy-ros-${{ steps.fingerprints.outputs.ros }}
+    - name: Release build scratch
+      run: 'set -eo pipefail
+
+        rm -rf cache deps ws/build ws/log
+
+        apt-get clean
+
+        df -h .
+
+        '
+    - uses: actions/checkout@v4
+      with:
+        ref: ${{ github.sha }}
+        path: benchmark-control
+        persist-credentials: false
+    - name: Prepare isolated diagnostic build directory
+      run: 'set -eo pipefail
+
+        mkdir -p evidence/v2-map-split-a2a
+
+        git config --global --add safe.directory "$(pwd -P)"
+
+        test "$(git rev-parse HEAD)" = 78fd3702bfae619f37629aa3558969e0f99ea401'
+    - name: Compile isolated diagnostic binary from frozen gravity-patched source
+      run: 'set -eo pipefail
+
+        source /opt/ros/jazzy/setup.bash
+
+        source ws/install/setup.bash
+
+        python3 benchmark-control/v2/map/patch_support.py ws/src/super-lio 2>&1 | tee evidence/v2-map-split-a2a/patch-preflight.log
+
+        git -C ws/src/super-lio diff -- src/super_lio/src/ros/ROSWrapper.cpp src/super_lio/src/lio/super_lio.cpp src/super_lio/src/lio/super_lio_reloc.cpp > evidence/v2-map-split-a2a/map-startup-diag.patch
+
+        colcon --log-base map-diag-log build --base-paths ws/src/super-lio/src --build-base map-diag-build --install-base map-diag-install --packages-select super_lio --executor sequential --cmake-args
+        -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF 2>&1 | tee evidence/v2-map-split-a2a/diagnostic-build.log
+
+        test -x map-diag-install/super_lio/lib/super_lio/super_lio_node
+
+        sha256sum map-diag-install/super_lio/lib/super_lio/super_lio_node ws/src/super-lio/src/super_lio/src/ros/ROSWrapper.cpp ws/src/super-lio/src/super_lio/src/lio/super_lio.cpp > evidence/v2-map-split-a2a/diagnostic-binary-sha256.txt
+
+        { lscpu; cat /proc/cpuinfo | head -40 || true; } > evidence/v2-map-split-a2a/cpu-environment.txt
+
+        rm -rf map-diag-build map-diag-log
+
+        df -h .
+
+        '
+    - uses: actions/download-artifact@v4
+      with:
+        name: c3-a1-q-stadtgarten_seq2
+        path: qualified
+        run-id: '51227683061'
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4R-stadtgarten-intake
+        path: intake
+        run-id: '52949292574'
+        github-token: ${{ github.token }}
+    - name: Verify immutable archived artifact metadata and extracted trees
+      run: 'set -eo pipefail
+
+        mkdir -p evidence/locks
+
+        python3 benchmark-control/v2/unified_fusion/map4s/verify.py evidence/locks c3-a1-q-stadtgarten_seq2=qualified map4R-stadtgarten-intake=intake'
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - name: Install data decoder dependencies and apply previous qualified conversion contract
+      run: 'set -eo pipefail
+
+        apt-get install -y --no-install-recommends python3-scipy ros-jazzy-rosbag2-py ros-jazzy-ros2bag
+
+        python3 benchmark-control/v2/unified_fusion/map4s/contracts.py "$SEQUENCE" qualified intake benchmark-control
+
+        df -h .'
+    - uses: actions/checkout@v4
+      with:
+        ref: 042ed37914c387ba1b189786db3a2f1afbf44b94
+        path: dataset-work
+        persist-credentials: false
+    - name: Cold raw source acquisition and exact SHA256 normalization
+      run: 'set -eo pipefail
+
+        git config --global --add safe.directory "$(pwd -P)"
+
+        test "$(git rev-parse HEAD)" = 042ed37914c387ba1b189786db3a2f1afbf44b94
+
+        rm -rf config adapter
+
+        bash ../benchmark-control/v2/data/setup_rtk.sh
+
+        python3 ../benchmark-control/v2/data/cli.py acquire --dataset rtk-slam --sequence "$SEQUENCE"
+
+        source /opt/ros/jazzy/setup.bash
+
+        source msg_ws/install/setup.bash
+
+        python3 ../benchmark-control/v2/data/cli.py normalize --dataset rtk-slam --sequence "$SEQUENCE"
+
+        python3 ../benchmark-control/v2/data/cli.py verify --dataset rtk-slam --sequence "$SEQUENCE"
+
+        df -h .'
+      working-directory: dataset-work
+    - name: Publish and restore verified data-only CAS; exact source/header receipts
+      run: 'set -eo pipefail
+
+        python3 benchmark-control/v2/runner/native.py publish --dataset rtk-slam --sequence "$SEQUENCE" --out evidence/cas
+
+        python3 benchmark-control/v2/runner/native.py restore --dataset rtk-slam --sequence "$SEQUENCE" --out evidence/cas
+
+        cp -r dataset-work/data-evidence evidence/data-evidence
+
+        rm -rf dataset-work
+
+        source /opt/ros/jazzy/setup.bash
+
+        source ws/install/setup.bash
+
+        python3 -u benchmark-control/v2/unified_fusion/map4s/capture.py prepare "$SEQUENCE" qualified evidence/tape tape runner-input runner-store
+
+        df -h .'
+    - name: One-times replay in separate mapping-only UID with no query reference
+      run: "set -eo pipefail\nuseradd --system --create-home --shell /bin/bash map-bench\ntest \"$(id -u map-bench)\" != 0\ntest \"$(id -u map-bench)\" != \"$(stat -c %u .)\"\nmkdir -p runtime split-private\n\
+        cp benchmark-control/v2/unified_fusion/map4s/replay.sh runtime/\ncp benchmark-control/v2/map/{capture_support,capture_split}.py runtime/\ncp benchmark-control/v2/runner/graph_barrier.py runtime/\n\
+        cp evidence/tape/{mapping.yaml,sensor_qos.yaml} runtime/\nchmod 0555 runtime; chmod 0444 runtime/*\nchown root:root runner-store tape benchmark-control qualified intake; chmod 0700 runner-store\
+        \ tape benchmark-control qualified intake\nchown map-bench:map-bench split-private\nfor d in runner-store tape benchmark-control qualified intake; do ! runuser -u map-bench -- test -x \"$(realpath\
+        \ \"$d\")\" || exit 2; done\nrunuser -u map-bench -- test ! -w \"$(realpath runner-input/sensors)\"\nrunuser -u map-bench -- test -r \"$(realpath runner-input/sensors/metadata.yaml)\"\ntest ! -e\
+        \ runner-input/reference\ntest ! -e ws/src/super-lio/src/super_lio/run14c-map/map.pcd\nrunuser -u map-bench -- env -i HOME=/home/map-bench USER=map-bench LOGNAME=map-bench PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\
+        \ PYTHONUNBUFFERED=1 bash -c '\n  set -eo pipefail\n  source /opt/ros/jazzy/setup.bash\n  source ws/install/setup.bash\n  source map-diag-install/local_setup.bash\n  bash runtime/replay.sh split-private\
+        \ runtime runner-input/sensors\n'\necho 'Replay UID isolated from all private source/reference paths; GNSS excluded from bag topic playback' > evidence/isolation.txt"
+    - name: Qualify exact complete sensor delivery and deskewed pose tape
+      run: 'set -eo pipefail
+
+        sha256sum -c evidence/v2-map-split-a2a/diagnostic-binary-sha256.txt
+
+        python3 -u benchmark-control/v2/unified_fusion/map4s/capture.py qualify "$SEQUENCE" evidence/tape tape split-private runner-input
+
+        cp evidence/tape/report.json evidence/report.json'
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4S-seq2-native-diagnostic
+        path: 'evidence/
+
+          split-private/*.log
+
+          split-private/*.stamps
+
+          split-private/qualification.json
+
+          split-private/local.txt
+
+          split-private/dense/packets.txt'
+        retention-days: 90
+        if-no-files-found: warn
+        compression-level: 3
+    - uses: actions/upload-artifact@v4
+      if: success()
+      with:
+        name: map4S-seq2-native-tape
+        path: tape/
+        retention-days: 90
+        if-no-files-found: warn
+        compression-level: 3
+  construction:
+    name: Map-4S · Construction verified archived 5-arm paired sparse score
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - uses: actions/download-artifact@v4
+      with:
+        name: map3-C2-tiles-100-score
+        path: full
+        run-id: '52552726441'
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map3-F5-normal-priority-26-score
+        path: light
+        run-id: '52635278552'
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4R-rtk-full
+        path: rfull
+        run-id: '52949292574'
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4R-rtk-n26
+        path: rlight
+        run-id: '52949292574'
+        github-token: ${{ github.token }}
+    - name: Verify immutable archived artifact metadata and extracted trees
+      run: 'set -eo pipefail
+
+        mkdir -p evidence/locks
+
+        python3 v2/unified_fusion/map4s/verify.py evidence/locks map3-C2-tiles-100-score=full map3-F5-normal-priority-26-score=light map4R-rtk-full=rfull map4R-rtk-n26=rlight'
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - name: Construction verified archived 5-arm paired sparse score
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        python3 v2/unified_fusion/map4s/construction.py full light rfull rlight evidence'
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4S-construction
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: warn
+        compression-level: 3
+  seq1-gnss:
+    name: Map-4S · Stadtgarten stadtgarten_seq1 fixed-receiver timeline (measurement only)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Bounded numerical dependencies (same pinned NumPy/SciPy)
+      timeout-minutes: 16
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        bash v2/unified_fusion/map4p/numerics.sh 2>&1 | tee evidence/numerics.log'
+    - uses: actions/download-artifact@v4
+      with:
+        name: c3-a1-q-stadtgarten_seq1
+        path: q
+        run-id: '51227683061'
+        github-token: ${{ github.token }}
+    - name: Verify immutable archived artifact metadata and extracted trees
+      run: 'set -eo pipefail
+
+        mkdir -p evidence/locks
+
+        python3 v2/unified_fusion/map4s/verify.py evidence/locks c3-a1-q-stadtgarten_seq1=q'
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - name: Stadtgarten stadtgarten_seq1 fixed-receiver timeline (measurement only)
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        curl -fsSL --retry 3 --max-time 90 https://raw.githubusercontent.com/Willyzw/rtk-slam-eval/f2921a58caf5a87c1f4f73b48c6f2a5e35f92924/data/stadtgarten_seq1/rtk.txt -o sidecar.txt
+
+        python3 v2/unified_fusion/map4s/sidecar_audit.py stadtgarten_seq1 sidecar.txt q evidence'
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4S-seq1-gnss
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: warn
+        compression-level: 3
+  seq2-gnss:
+    name: Map-4S · Stadtgarten stadtgarten_seq2 fixed-receiver timeline (measurement only)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Bounded numerical dependencies (same pinned NumPy/SciPy)
+      timeout-minutes: 16
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        bash v2/unified_fusion/map4p/numerics.sh 2>&1 | tee evidence/numerics.log'
+    - uses: actions/download-artifact@v4
+      with:
+        name: c3-a1-q-stadtgarten_seq2
+        path: q
+        run-id: '51227683061'
+        github-token: ${{ github.token }}
+    - name: Verify immutable archived artifact metadata and extracted trees
+      run: 'set -eo pipefail
+
+        mkdir -p evidence/locks
+
+        python3 v2/unified_fusion/map4s/verify.py evidence/locks c3-a1-q-stadtgarten_seq2=q'
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - name: Stadtgarten stadtgarten_seq2 fixed-receiver timeline (measurement only)
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        curl -fsSL --retry 3 --max-time 90 https://raw.githubusercontent.com/Willyzw/rtk-slam-eval/f2921a58caf5a87c1f4f73b48c6f2a5e35f92924/data/stadtgarten_seq2/rtk.txt -o sidecar.txt
+
+        python3 v2/unified_fusion/map4s/sidecar_audit.py stadtgarten_seq2 sidecar.txt q evidence'
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4S-seq2-gnss
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: warn
+        compression-level: 3
+  source-map:
+    name: Map-4S · Independent source-only prior map from all acquired source packets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Bounded numerical dependencies (same pinned NumPy/SciPy)
+      timeout-minutes: 16
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        bash v2/unified_fusion/map4p/numerics.sh 2>&1 | tee evidence/numerics.log'
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4S-seq1-native-tape
+        path: source
+    - name: Independent source-only prior map from all acquired source packets
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        python3 -u v2/unified_fusion/map4s/geom_assets.py source evidence 2>&1 | tee evidence/map.log'
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4S-source-map
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: warn
+        compression-level: 3
+    needs:
+    - seq1-native
+  source-georef:
+    name: Map-4S · Source-only GNSS and disjoint survey calibration screen
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Bounded numerical dependencies (same pinned NumPy/SciPy)
+      timeout-minutes: 16
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        bash v2/unified_fusion/map4p/numerics.sh 2>&1 | tee evidence/numerics.log'
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4R-stadtgarten-intake
+        path: intake
+        run-id: '52949292574'
+        github-token: ${{ github.token }}
+    - name: Verify immutable archived artifact metadata and extracted trees
+      run: 'set -eo pipefail
+
+        mkdir -p evidence/locks
+
+        python3 v2/unified_fusion/map4s/verify.py evidence/locks map4R-stadtgarten-intake=intake'
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4S-seq1-native-tape
+        path: source
+    - name: Source-only GNSS and disjoint survey calibration screen
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        curl -fsSL --retry 3 --max-time 90 https://raw.githubusercontent.com/Willyzw/rtk-slam-eval/f2921a58caf5a87c1f4f73b48c6f2a5e35f92924/ground_truth/stadtgarten_seq1.csv -o source_control.csv
+
+        python3 -u v2/unified_fusion/map4s/georef.py source intake source_control.csv evidence 2>&1 | tee evidence/georef.log'
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4S-source-georef
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: warn
+        compression-level: 3
+    needs:
+    - seq1-native
+  query-overlap:
+    name: Map-4S · Independent query seed and unchanged map guard overlap diagnostic
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Bounded numerical dependencies (same pinned NumPy/SciPy)
+      timeout-minutes: 16
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        bash v2/unified_fusion/map4p/numerics.sh 2>&1 | tee evidence/numerics.log'
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4S-seq2-native-tape
+        path: query
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4S-source-map
+        path: map
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4S-source-georef
+        path: georef
+    - name: Independent query seed and unchanged map guard overlap diagnostic
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        python3 -u v2/unified_fusion/map4s/overlap.py query map georef evidence 2>&1 | tee evidence/overlap.log'
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4S-query-overlap
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: warn
+        compression-level: 3
+    needs:
+    - seq2-native
+    - source-map
+    - source-georef
