@@ -1,0 +1,567 @@
+{
+  "stage": "Map-4S-closeout",
+  "run_id": 52954652269,
+  "job_success_count": 6,
+  "job_failure_count": 2,
+  "source": {
+    "sequence": "stadtgarten_seq1",
+    "role": "source_only_map",
+    "source_qualification_pass": true,
+    "delivery": {
+      "imu": {
+        "exact_ordered_match": true,
+        "count": 320460,
+        "sha256": "ac0647f22034e17f7da9e2b32590f3d181470919ea0e7d24841a69a1b315a381"
+      },
+      "lidar": {
+        "exact_ordered_match": true,
+        "count": 15795,
+        "sha256": "f6e627ac494ad4718c657d2f2c47fedd62e6e1357202d8efa390213423bcab48"
+      }
+    },
+    "local_count": 15781,
+    "dense_count": 1579,
+    "duration_s": 1601.385993958,
+    "source_duration_s": 1602.301628416,
+    "max_local_gap_s": 0.463970661,
+    "max_packet_gap_s": 1.339525461,
+    "max_local_step_m": 0.19015803672282652,
+    "gnss_replayed": false,
+    "HF_run": false,
+    "promotion": false
+  },
+  "query": {
+    "sequence": "stadtgarten_seq2",
+    "role": "query_only",
+    "source_qualification_pass": true,
+    "delivery": {
+      "imu": {
+        "exact_ordered_match": true,
+        "count": 175191,
+        "sha256": "78625c3c5a244f447f8b38bb6804375f0b4ad3fdd421513179fdeb976b58b666"
+      },
+      "lidar": {
+        "exact_ordered_match": true,
+        "count": 8643,
+        "sha256": "d506989abdfc15cbe57a94ecab28290a685e7b8be7277273a9e8cdc820a99829"
+      }
+    },
+    "local_count": 8628,
+    "dense_count": 863,
+    "duration_s": 875.127336263,
+    "source_duration_s": 875.953064448,
+    "max_local_gap_s": 0.134249449,
+    "max_packet_gap_s": 1.035923243,
+    "max_local_step_m": 0.21473282499139673,
+    "gnss_replayed": false,
+    "HF_run": false,
+    "promotion": false
+  },
+  "source_map": {
+    "stage": "Map-4S-Stadtgarten-source-map",
+    "source_sequence": "stadtgarten_seq1",
+    "query_sequence_reserved": "stadtgarten_seq2",
+    "source_manifest_sha256": "73ae542f450ecb272a881793ff42950a7adc2b75a9524ea24cf743d25a3bbdcd",
+    "source_local_sha256": "22f7c7cd2fcaf6fe4a4fb3ee3bb66fb33759e64b08256a038f524bad6918d0ed",
+    "map_id": "rtk_slam_stadtgarten_seq1_dense_voxel_v1",
+    "map_sha256": "3276c5edfef90e848a5dad2d1600788ec26885447baf078f6f16f0582c6de99c",
+    "point_count": 809441,
+    "raw_points": 3890209,
+    "scan_count": 1579,
+    "voxel_m": 0.25,
+    "span_m": [
+      271.62177094847806,
+      295.64999883748237,
+      41.335279688663334
+    ],
+    "frame": "source_LIO_world",
+    "uses_query_data": false,
+    "uses_gnss_in_mapping": false,
+    "uses_survey_in_mapping": false,
+    "no_loop_closure": true,
+    "geometry_candidate_only": true,
+    "promotion": false
+  },
+  "source_georef": {
+    "stage": "Map-4S-Stadtgarten-source-georef",
+    "source_manifest_sha256": "73ae542f450ecb272a881793ff42950a7adc2b75a9524ea24cf743d25a3bbdcd",
+    "source_seq": "stadtgarten_seq1",
+    "GNSS_ENU": {
+      "qualified": false,
+      "T_target_map": [
+        [
+          0.3563938836434123,
+          -0.9343358067106099,
+          0.0,
+          -0.08940592966066419
+        ],
+        [
+          0.9343358067106101,
+          0.3563938836434122,
+          0.0,
+          -0.08086328940281796
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -0.10385994234795315
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "horizontal_cross_cov_min_singular": 2370665.0671038087,
+      "train": {
+        "n": 5046,
+        "xyz_rmse_m": 0.25526413177667706,
+        "horizontal_rmse_m": 0.22278710667321028,
+        "vertical_rmse_m": 0.12460209497388217,
+        "max_m": 1.4375900257745375
+      },
+      "heldout": {
+        "n": 3365,
+        "xyz_rmse_m": 2.8429378829992302,
+        "horizontal_rmse_m": 2.825951663032481,
+        "vertical_rmse_m": 0.3103111419142143,
+        "max_m": 14.48408819846935
+      },
+      "fit_limit_m": 0.25,
+      "heldout_limit_m": 0.3,
+      "origin_lat_lon_ellipsoid_h": [
+        48.78199444,
+        9.172948422,
+        302.578
+      ],
+      "fixed_input_count": 8720,
+      "paired_fixed_count": 8411,
+      "source_temporal_policy": "first 60 percent accepted fixed epochs fit, last 40 percent held out",
+      "no_query_gnss": true,
+      "first_fixed_ns": 1762267490800000000,
+      "last_fixed_ns": 1762269092100000000
+    },
+    "survey_UTM": {
+      "qualified": false,
+      "T_target_map": [
+        [
+          0.36026639460049925,
+          -0.9328494653059289,
+          0.0,
+          512705.05914694344
+        ],
+        [
+          0.9328494653059292,
+          0.3602663946004995,
+          0.0,
+          5403235.207051706
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          254.26575338928015
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "horizontal_cross_cov_min_singular": 12561.130763112344,
+      "train": {
+        "n": 18,
+        "xyz_rmse_m": 0.40728759907004086,
+        "horizontal_rmse_m": 0.32765155108266014,
+        "vertical_rmse_m": 0.24192488385729424,
+        "max_m": 0.9107823414880701
+      },
+      "heldout": {
+        "n": 18,
+        "xyz_rmse_m": 0.6056510549723653,
+        "horizontal_rmse_m": 0.5337738281478664,
+        "vertical_rmse_m": 0.28617949048370145,
+        "max_m": 1.1753279051552243
+      },
+      "fit_limit_m": 0.25,
+      "heldout_limit_m": 0.3,
+      "associated": 36,
+      "fit_ids": [
+        "4000",
+        "TS001",
+        "TS003",
+        "TS005",
+        "TS007",
+        "4002",
+        "4207",
+        "TS009",
+        "TS011",
+        "TS013",
+        "TS015",
+        "4017",
+        "TS017",
+        "TS019",
+        "4202",
+        "TS021",
+        "TS023",
+        "4400"
+      ],
+      "heldout_ids": [
+        "4201",
+        "4206",
+        "TS002",
+        "TS004",
+        "TS006",
+        "4001",
+        "TS008",
+        "TS010",
+        "TS012",
+        "TS014",
+        "TS016",
+        "TS018",
+        "TS020",
+        "TS022",
+        "TS024",
+        "4013",
+        "4401",
+        "4300"
+      ],
+      "source_survey_only": true
+    },
+    "query_reference_read": false,
+    "query_pose_fit": false,
+    "georef_candidate_qualified": false,
+    "formal_accuracy": false,
+    "promotion": false
+  },
+  "query_overlap": {
+    "stage": "Map-4S-Stadtgarten-query-overlap",
+    "query_sequence": "stadtgarten_seq2",
+    "map_sha256": "3276c5edfef90e848a5dad2d1600788ec26885447baf078f6f16f0582c6de99c",
+    "query_manifest_sha256": "e3eb4e9de3383fa231048e64af5a6d44cd068b074998b6315cdcb78a200c3353",
+    "source_manifest_sha256": "73ae542f450ecb272a881793ff42950a7adc2b75a9524ea24cf743d25a3bbdcd",
+    "reference_absent": true,
+    "actual_HF_admission": false,
+    "formal_accuracy": false,
+    "promotion": false,
+    "source_georef_qualified": false,
+    "disposition": "source_GNSS_geo_not_qualified",
+    "map_attempts": 0
+  },
+  "construction": {
+    "stage": "Map-4S-Construction-paired-ablation-receipt",
+    "arms": {
+      "LIO": {
+        "all": {
+          "n": 16,
+          "xyz_rmse_m": 0.1337420684373364,
+          "horizontal_rmse_m": 0.07536800363983964,
+          "vertical_rmse_m": 0.11048350509122298
+        },
+        "source_gnss_gap": {
+          "n": 13,
+          "xyz_rmse_m": 0.14447825171924392,
+          "horizontal_rmse_m": 0.0808895395923369,
+          "vertical_rmse_m": 0.11971151826114713
+        }
+      },
+      "H": {
+        "all": {
+          "n": 16,
+          "xyz_rmse_m": 0.7958535682520238,
+          "horizontal_rmse_m": 0.7120254549745922,
+          "vertical_rmse_m": 0.3555315085441847
+        },
+        "source_gnss_gap": {
+          "n": 13,
+          "xyz_rmse_m": 0.7229443865461418,
+          "horizontal_rmse_m": 0.6209673658266375,
+          "vertical_rmse_m": 0.37020010348040727
+        }
+      },
+      "G_native": {
+        "all": {
+          "n": 16,
+          "xyz_rmse_m": 0.5928023897021166,
+          "horizontal_rmse_m": 0.5004695936028646,
+          "vertical_rmse_m": 0.3177182070884886
+        },
+        "source_gnss_gap": {
+          "n": 13,
+          "xyz_rmse_m": 0.6563990669127365,
+          "horizontal_rmse_m": 0.5550731225939313,
+          "vertical_rmse_m": 0.3503620464858226
+        }
+      },
+      "G_anchor": {
+        "all": {
+          "n": 16,
+          "xyz_rmse_m": 0.6134958829153935,
+          "horizontal_rmse_m": 0.5018600983720474,
+          "vertical_rmse_m": 0.35286490334990406
+        },
+        "source_gnss_gap": {
+          "n": 13,
+          "xyz_rmse_m": 0.6794154810492693,
+          "horizontal_rmse_m": 0.5566222849202489,
+          "vertical_rmse_m": 0.38958571305884826
+        }
+      },
+      "M_live_K12": {
+        "all": {
+          "n": 16,
+          "xyz_rmse_m": 0.1334745349827116,
+          "horizontal_rmse_m": 0.059845516640420766,
+          "vertical_rmse_m": 0.11930618436146648
+        },
+        "source_gnss_gap": {
+          "n": 13,
+          "xyz_rmse_m": 0.14391722322952055,
+          "horizontal_rmse_m": 0.06029284597596014,
+          "vertical_rmse_m": 0.130678765934695
+        }
+      },
+      "M_recorded": {
+        "all": {
+          "n": 16,
+          "xyz_rmse_m": 0.13018754418074496,
+          "horizontal_rmse_m": 0.052271520147903865,
+          "vertical_rmse_m": 0.11923290167248594
+        },
+        "source_gnss_gap": {
+          "n": 13,
+          "xyz_rmse_m": 0.14037518170274552,
+          "horizontal_rmse_m": 0.05212259540776012,
+          "vertical_rmse_m": 0.1303396589148436
+        }
+      },
+      "F_full": {
+        "all": {
+          "n": 16,
+          "xyz_rmse_m": 0.12975687885186843,
+          "horizontal_rmse_m": 0.04783652264782783,
+          "vertical_rmse_m": 0.12061722393730638
+        },
+        "source_gnss_gap": {
+          "n": 13,
+          "xyz_rmse_m": 0.13833342962736314,
+          "horizontal_rmse_m": 0.05148806442598884,
+          "vertical_rmse_m": 0.12839438061743144
+        }
+      },
+      "F_light26": {
+        "all": {
+          "n": 16,
+          "xyz_rmse_m": 0.13260539112875414,
+          "horizontal_rmse_m": 0.04850184559470538,
+          "vertical_rmse_m": 0.12341701961365471
+        },
+        "source_gnss_gap": {
+          "n": 13,
+          "xyz_rmse_m": 0.14153265950812915,
+          "horizontal_rmse_m": 0.05227107261613305,
+          "vertical_rmse_m": 0.13152653220929597
+        }
+      }
+    },
+    "full_actual_factors": {
+      "LioAbsolute": 5864,
+      "GNSS_fixed": 1117,
+      "MapAbsolute": 547
+    },
+    "light_actual_factors": {
+      "LioAbsolute": 5864,
+      "GNSS_fixed": 1117,
+      "MapAbsolute": 543
+    },
+    "same_16_controls": true,
+    "same_13_gap_controls": true,
+    "archive_reduction_only": true,
+    "not_continuous_truth": true,
+    "not_all_arms_identical_start_protocol": true,
+    "formal_accuracy": false,
+    "promotion": false
+  },
+  "failure_root_cause": "Map4S sidecar_audit.py line 10 compares numeric observation count with historical text-line count, which includes one comment header; both actual locked sidecars are intact. No large raw download retry necessary.",
+  "failed_artifacts": [
+    18324109151,
+    18325870894
+  ],
+  "local_corrected_timelines": {
+    "t1": {
+      "stage": "Map-4T-GNSS-timeline",
+      "sequence": "stadtgarten_seq1",
+      "sidecar_sha256": "ee6676b54c1cbc214bdc2f85c2384da1ae37dbd0173ae93dbdc3f788e0c9c39a",
+      "raw_lines": 16029,
+      "header_lines": 1,
+      "blank_lines": 0,
+      "observations": 16028,
+      "fixed": 8720,
+      "status_counts": {
+        "4": 8720,
+        "5": 2504,
+        "2": 3890,
+        "1": 914
+      },
+      "fixed_runs": [
+        {
+          "count": 2581,
+          "start_ns": 1762267490000000000,
+          "end_ns": 1762267748000000000,
+          "start_s": 0.0,
+          "duration_s": 258.0
+        },
+        {
+          "count": 454,
+          "start_ns": 1762267788400000000,
+          "end_ns": 1762267833700000000,
+          "start_s": 298.4,
+          "duration_s": 45.3
+        },
+        {
+          "count": 2252,
+          "start_ns": 1762267942800000000,
+          "end_ns": 1762268167900000000,
+          "start_s": 452.8,
+          "duration_s": 225.1
+        },
+        {
+          "count": 304,
+          "start_ns": 1762268175900000000,
+          "end_ns": 1762268206200000000,
+          "start_s": 685.9,
+          "duration_s": 30.3
+        },
+        {
+          "count": 147,
+          "start_ns": 1762268221400000000,
+          "end_ns": 1762268236000000000,
+          "start_s": 731.4,
+          "duration_s": 14.6
+        },
+        {
+          "count": 166,
+          "start_ns": 1762268487700000000,
+          "end_ns": 1762268504200000000,
+          "start_s": 997.7,
+          "duration_s": 16.5
+        },
+        {
+          "count": 459,
+          "start_ns": 1762268530500000000,
+          "end_ns": 1762268576300000000,
+          "start_s": 1040.5,
+          "duration_s": 45.8
+        },
+        {
+          "count": 15,
+          "start_ns": 1762268581500000000,
+          "end_ns": 1762268582900000000,
+          "start_s": 1091.5,
+          "duration_s": 1.4
+        },
+        {
+          "count": 399,
+          "start_ns": 1762268745800000000,
+          "end_ns": 1762268785600000000,
+          "start_s": 1255.8,
+          "duration_s": 39.8
+        },
+        {
+          "count": 3,
+          "start_ns": 1762268785800000000,
+          "end_ns": 1762268786000000000,
+          "start_s": 1295.8,
+          "duration_s": 0.2
+        },
+        {
+          "count": 117,
+          "start_ns": 1762268893300000000,
+          "end_ns": 1762268904900000000,
+          "start_s": 1403.3,
+          "duration_s": 11.6
+        },
+        {
+          "count": 1823,
+          "start_ns": 1762268910600000000,
+          "end_ns": 1762269092800000000,
+          "start_s": 1420.6,
+          "duration_s": 182.2
+        }
+      ],
+      "max_fixed_gap_s": 251.7,
+      "blt_std_not_covariance": true,
+      "measurement_only": true,
+      "actual_HF_admission": false,
+      "promotion": false
+    },
+    "t2": {
+      "stage": "Map-4T-GNSS-timeline",
+      "sequence": "stadtgarten_seq2",
+      "sidecar_sha256": "ba997030d205da0e38d18e6d2b1c5666fc69fe69d6fd5f681a52aa817526cc98",
+      "raw_lines": 8769,
+      "header_lines": 1,
+      "blank_lines": 0,
+      "observations": 8768,
+      "fixed": 3541,
+      "status_counts": {
+        "4": 3541,
+        "5": 2118,
+        "2": 2734,
+        "1": 375
+      },
+      "fixed_runs": [
+        {
+          "count": 1901,
+          "start_ns": 1762269335600000000,
+          "end_ns": 1762269525600000000,
+          "start_s": 0.0,
+          "duration_s": 190.0
+        },
+        {
+          "count": 1,
+          "start_ns": 1762269525800000000,
+          "end_ns": 1762269525800000000,
+          "start_s": 190.2,
+          "duration_s": 0.0
+        },
+        {
+          "count": 837,
+          "start_ns": 1762269667400000000,
+          "end_ns": 1762269751000000000,
+          "start_s": 331.8,
+          "duration_s": 83.6
+        },
+        {
+          "count": 471,
+          "start_ns": 1762269943000000000,
+          "end_ns": 1762269990000000000,
+          "start_s": 607.4,
+          "duration_s": 47.0
+        },
+        {
+          "count": 331,
+          "start_ns": 1762269997500000000,
+          "end_ns": 1762270030500000000,
+          "start_s": 661.9,
+          "duration_s": 33.0
+        }
+      ],
+      "max_fixed_gap_s": 192.0,
+      "blt_std_not_covariance": true,
+      "measurement_only": true,
+      "actual_HF_admission": false,
+      "promotion": false
+    }
+  },
+  "formal_accuracy": false,
+  "promotion": false,
+  "failed_job_ids": [
+    163952475726,
+    163952475841
+  ],
+  "actual_error": "File v2/unified_fusion/map4s/sidecar_audit.py, line 10, in main: t,v=sidecar(path);assert len(t)==s['sidecar_rows'];f=np.flatnonzero(v[:,3]==4) \u2014 AssertionError; process exit 1"
+}

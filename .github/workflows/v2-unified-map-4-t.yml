@@ -1,0 +1,482 @@
+name: V2 Unified Map-4T · Stadtgarten local geometry and real HF H/G controls
+'on':
+  push:
+    branches:
+    - feature/v2-unified-fusion-baseline
+    paths:
+    - .github/workflows/v2-unified-map-4-t.yml
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  actions: read
+env:
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  DEBIAN_FRONTEND: noninteractive
+  ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+  CMAKE_BUILD_PARALLEL_LEVEL: '2'
+jobs:
+  gnss_seq1:
+    name: Map-4T · Seq1 repaired GNSS receiver timeline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Pinned numerical dependencies
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        bash v2/unified_fusion/map4p/numerics.sh 2>&1 | tee evidence/numerics.log
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4S-seq1-native-tape
+        path: tape
+        run-id: 52954652269
+        github-token: ${{ github.token }}
+    - name: Verify archived artifact metadata and exact member trees
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 v2/unified_fusion/map4t/verify.py evidence/locks map4S-seq1-native-tape=tape
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - name: Exact line/header/observation accounting
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 -u v2/unified_fusion/map4t/diagnostics.py timeline stadtgarten_seq1 tape evidence 2>&1 | tee evidence/audit.log
+    - uses: actions/upload-artifact@v4
+      with:
+        name: map4T-seq1-GNSS-timeline
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+      if: always()
+  gnss_seq2:
+    name: Map-4T · Seq2 repaired GNSS receiver timeline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Pinned numerical dependencies
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        bash v2/unified_fusion/map4p/numerics.sh 2>&1 | tee evidence/numerics.log
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4S-seq2-native-tape
+        path: tape
+        run-id: 52954652269
+        github-token: ${{ github.token }}
+    - name: Verify archived artifact metadata and exact member trees
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 v2/unified_fusion/map4t/verify.py evidence/locks map4S-seq2-native-tape=tape
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - name: Exact line/header/observation accounting
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 -u v2/unified_fusion/map4t/diagnostics.py timeline stadtgarten_seq2 tape evidence 2>&1 | tee evidence/audit.log
+    - uses: actions/upload-artifact@v4
+      with:
+        name: map4T-seq2-GNSS-timeline
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+      if: always()
+  georef:
+    name: Map-4T · source-only residual localization and robust fit (global gate frozen)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Pinned numerical dependencies
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        bash v2/unified_fusion/map4p/numerics.sh 2>&1 | tee evidence/numerics.log
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4S-seq1-native-tape
+        path: source
+        run-id: 52954652269
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4S-source-georef
+        path: old
+        run-id: 52954652269
+        github-token: ${{ github.token }}
+    - name: Verify archived artifact metadata and exact member trees
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 v2/unified_fusion/map4t/verify.py evidence/locks map4S-seq1-native-tape=source map4S-source-georef=old
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - name: Fetch exact source survey and diagnose independent holdout
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        curl -fsSL --retry 3 --max-time 90 https://raw.githubusercontent.com/Willyzw/rtk-slam-eval/f2921a58caf5a87c1f4f73b48c6f2a5e35f92924/ground_truth/stadtgarten_seq1.csv -o source_control.csv
+        python3 -u v2/unified_fusion/map4t/diagnostics.py geo source old source_control.csv evidence 2>&1 | tee evidence/georef.log
+    - uses: actions/upload-artifact@v4
+      with:
+        name: map4T-source-georef-diagnosis
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+      if: always()
+  shadow:
+    name: Map-4T · independent 120s prefix submap / cross-session shadow matching
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Pinned numerical dependencies
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        bash v2/unified_fusion/map4p/numerics.sh 2>&1 | tee evidence/numerics.log
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4S-seq1-native-tape
+        path: source
+        run-id: 52954652269
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4S-seq2-native-tape
+        path: query
+        run-id: 52954652269
+        github-token: ${{ github.token }}
+    - name: Verify archived artifact metadata and exact member trees
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 v2/unified_fusion/map4t/verify.py evidence/locks map4S-seq1-native-tape=source map4S-seq2-native-tape=query
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - name: Local geometry shadow only; unchanged K12-MS guard
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 -u v2/unified_fusion/map4t/shadow.py source query evidence 2>&1 | tee evidence/shadow.log
+    - uses: actions/upload-artifact@v4
+      with:
+        name: map4T-prefix-geometry-shadow
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+      if: always()
+  prepare:
+    name: Map-4T · serialize native IMU/LIO once; H and G tape fork
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    container: ros:jazzy-ros-base@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb
+    defaults:
+      run:
+        shell: bash
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Install same Jazzy serialization and numerical dependencies
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        apt-get update
+        apt-get install -y --no-install-recommends python3-numpy python3-scipy python3-yaml ros-jazzy-rclpy ros-jazzy-rosbag2-py ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-nav-msgs ros-jazzy-sensor-msgs
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4S-seq2-native-tape
+        path: query
+        run-id: 52954652269
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map2-B1-H-evidence
+        path: template
+        run-id: 52500694524
+        github-token: ${{ github.token }}
+    - name: Verify archived artifact metadata and exact member trees
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 v2/unified_fusion/map4t/verify.py evidence/locks map4S-seq2-native-tape=query map2-B1-H-evidence=template
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - name: Serialize measured observations; verify shared CDR and bag rows
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        source /opt/ros/jazzy/setup.bash
+        python3 -u v2/unified_fusion/map4t/hg.py prepare query template evidence/tapes 2>&1 | tee evidence/prep.log
+    - uses: actions/upload-artifact@v4
+      with:
+        name: map4T-Seq2-HG-tapes
+        path: evidence/tapes/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+    - uses: actions/upload-artifact@v4
+      with:
+        name: map4T-Seq2-HG-preflight
+        path: evidence/tapes/prepare-report.json
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+    - uses: actions/upload-artifact@v4
+      with:
+        name: map4T-Seq2-prep-evidence
+        path: |-
+          evidence/
+          !evidence/tapes/**
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+      if: always()
+  h:
+    name: Map-4T · Stadtgarten Seq2 H full 1x HF replay (map OFF)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 80
+    container: ros:jazzy-ros-base@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb
+    defaults:
+      run:
+        shell: bash
+    env:
+      ROS_DOMAIN_ID: '77'
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        path: benchmark-control
+        persist-credentials: false
+    - name: Install same signed Jazzy runtime and numerical dependencies
+      run: |
+        set -eo pipefail
+        mkdir -p evidence
+        apt-get update
+        apt-get install -y --no-install-recommends build-essential pkg-config binutils cmake git libeigen3-dev libboost-all-dev libtbb-dev libpcl-dev libgoogle-glog-dev libgflags-dev libyaml-cpp-dev python3-colcon-common-extensions python3-numpy python3-scipy python3-yaml curl zstd ros-jazzy-pcl-conversions ros-jazzy-tf2-eigen ros-jazzy-urdf ros-jazzy-kdl-parser ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-rosidl-default-generators ros-jazzy-visualization-msgs ros-jazzy-rosbag2-transport ros-jazzy-ros2bag ros-jazzy-rclpy ros-jazzy-rosbag2-py
+    - name: Coherent Jazzy ABI and native timer smoke
+      run: |
+        set -eo pipefail
+        here="$(pwd)"
+        (cd benchmark-control && bash v2/map/p09b2r/ros_coherent.sh "$here/evidence/ros-abi")
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4-B3-diagnostic-anchor-runtime
+        path: candidate
+        run-id: 52715480182
+        github-token: ${{ github.token }}
+    - name: Verify signed adapter artifact
+      run: |-
+        set -eo pipefail
+        python3 benchmark-control/v2/unified_fusion/map4i/verify.py evidence/runtime-lock map4-B3-diagnostic-anchor-runtime=candidate
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - name: Restore candidate adapter with unchanged HF core and verify runtime
+      run: |
+        set -eo pipefail
+        u=benchmark-control/v2/unified_fusion
+        test -s candidate/map4f-anchor-delta.json
+        (cd candidate && sha256sum -c SHA256SUMS)
+        cmp candidate/map1c3b-source-delta.json "$u/map1c3b/LOCAL_DELTA.json"
+        tar -C / -I zstd -xf candidate/native.tar.zst
+        ldconfig
+        tar -I zstd -xf candidate/runtime.tar.zst
+        source /opt/ros/jazzy/setup.bash
+        source ws/install/setup.bash
+        source v2_unified_overlay/install/local_setup.bash
+        python3 "$u/p2b/binary_receipt.py" evidence/runtime-before
+        python3 "$u/p2b/verify_runtime_identity.py" evidence/runtime-before/runtime-binaries.json candidate/runtime-binaries.json
+        ros2 run rtk_hf_adapter rtk_hf_estimator --self-test | tee evidence/adapter-self-test.txt
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4T-Seq2-HG-tapes
+        path: tapes
+    - name: Select and verify exact arm from the shared serialization
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        source /opt/ros/jazzy/setup.bash
+        source ws/install/setup.bash
+        source v2_unified_overlay/install/local_setup.bash
+        cp tapes/prepare-report.json evidence/prepare-report.json
+        mv tapes/H evidence/arm
+        rm -rf tapes
+        python3 -c 'import sys; from pathlib import Path; sys.path.insert(0,'"'"'benchmark-control/v2/unified_fusion/map1c3b2'"'"'); import plan as p; a=p.read(Path('"'"'evidence/prepare-report.json'"'"')); q=p.read(Path('"'"'evidence/arm/input.json'"'"')); assert p.compact(q)==a['"'"'bags'"'"']['"'"'H'"'"'] and p.fingerprint(p.rows(Path('"'"'evidence/arm/bag'"'"')))==q and p.sha(Path('"'"'evidence/arm/core.yaml'"'"'))==a['"'"'core_sha256'"'"']'
+    - name: Run frozen HF with actual IMU/LIO; no map/anchor
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        source /opt/ros/jazzy/setup.bash
+        source ws/install/setup.bash
+        source v2_unified_overlay/install/local_setup.bash
+        python3 -u benchmark-control/v2/unified_fusion/map4t/hg.py replay evidence/arm 2>&1 | tee evidence/replay.log
+        python3 benchmark-control/v2/unified_fusion/p2b/binary_receipt.py evidence/runtime-after
+        python3 benchmark-control/v2/unified_fusion/p2b/verify_runtime_identity.py evidence/runtime-after/runtime-binaries.json candidate/runtime-binaries.json
+        python3 -u benchmark-control/v2/unified_fusion/map4t/hg.py audit evidence/arm evidence 2>&1 | tee evidence/audit.log
+    - uses: actions/upload-artifact@v4
+      with:
+        name: map4T-Seq2-H-runtime
+        path: |-
+          evidence/
+          !evidence/arm/bag/**
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+      if: always()
+    needs:
+    - prepare
+  g:
+    name: Map-4T · Stadtgarten Seq2 G-native full 1x HF replay (map OFF)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 80
+    container: ros:jazzy-ros-base@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb
+    defaults:
+      run:
+        shell: bash
+    env:
+      ROS_DOMAIN_ID: '77'
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        path: benchmark-control
+        persist-credentials: false
+    - name: Install same signed Jazzy runtime and numerical dependencies
+      run: |
+        set -eo pipefail
+        mkdir -p evidence
+        apt-get update
+        apt-get install -y --no-install-recommends build-essential pkg-config binutils cmake git libeigen3-dev libboost-all-dev libtbb-dev libpcl-dev libgoogle-glog-dev libgflags-dev libyaml-cpp-dev python3-colcon-common-extensions python3-numpy python3-scipy python3-yaml curl zstd ros-jazzy-pcl-conversions ros-jazzy-tf2-eigen ros-jazzy-urdf ros-jazzy-kdl-parser ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-rosidl-default-generators ros-jazzy-visualization-msgs ros-jazzy-rosbag2-transport ros-jazzy-ros2bag ros-jazzy-rclpy ros-jazzy-rosbag2-py
+    - name: Coherent Jazzy ABI and native timer smoke
+      run: |
+        set -eo pipefail
+        here="$(pwd)"
+        (cd benchmark-control && bash v2/map/p09b2r/ros_coherent.sh "$here/evidence/ros-abi")
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4-B3-diagnostic-anchor-runtime
+        path: candidate
+        run-id: 52715480182
+        github-token: ${{ github.token }}
+    - name: Verify signed adapter artifact
+      run: |-
+        set -eo pipefail
+        python3 benchmark-control/v2/unified_fusion/map4i/verify.py evidence/runtime-lock map4-B3-diagnostic-anchor-runtime=candidate
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - name: Restore candidate adapter with unchanged HF core and verify runtime
+      run: |
+        set -eo pipefail
+        u=benchmark-control/v2/unified_fusion
+        test -s candidate/map4f-anchor-delta.json
+        (cd candidate && sha256sum -c SHA256SUMS)
+        cmp candidate/map1c3b-source-delta.json "$u/map1c3b/LOCAL_DELTA.json"
+        tar -C / -I zstd -xf candidate/native.tar.zst
+        ldconfig
+        tar -I zstd -xf candidate/runtime.tar.zst
+        source /opt/ros/jazzy/setup.bash
+        source ws/install/setup.bash
+        source v2_unified_overlay/install/local_setup.bash
+        python3 "$u/p2b/binary_receipt.py" evidence/runtime-before
+        python3 "$u/p2b/verify_runtime_identity.py" evidence/runtime-before/runtime-binaries.json candidate/runtime-binaries.json
+        ros2 run rtk_hf_adapter rtk_hf_estimator --self-test | tee evidence/adapter-self-test.txt
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4T-Seq2-HG-tapes
+        path: tapes
+    - name: Select and verify exact arm from the shared serialization
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        source /opt/ros/jazzy/setup.bash
+        source ws/install/setup.bash
+        source v2_unified_overlay/install/local_setup.bash
+        cp tapes/prepare-report.json evidence/prepare-report.json
+        mv tapes/G-native evidence/arm
+        rm -rf tapes
+        python3 -c 'import sys; from pathlib import Path; sys.path.insert(0,'"'"'benchmark-control/v2/unified_fusion/map1c3b2'"'"'); import plan as p; a=p.read(Path('"'"'evidence/prepare-report.json'"'"')); q=p.read(Path('"'"'evidence/arm/input.json'"'"')); assert p.compact(q)==a['"'"'bags'"'"']['"'"'G-native'"'"'] and p.fingerprint(p.rows(Path('"'"'evidence/arm/bag'"'"')))==q and p.sha(Path('"'"'evidence/arm/core.yaml'"'"'))==a['"'"'core_sha256'"'"']'
+    - name: Run frozen HF with actual IMU/LIO; no map/anchor
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        source /opt/ros/jazzy/setup.bash
+        source ws/install/setup.bash
+        source v2_unified_overlay/install/local_setup.bash
+        python3 -u benchmark-control/v2/unified_fusion/map4t/hg.py replay evidence/arm 2>&1 | tee evidence/replay.log
+        python3 benchmark-control/v2/unified_fusion/p2b/binary_receipt.py evidence/runtime-after
+        python3 benchmark-control/v2/unified_fusion/p2b/verify_runtime_identity.py evidence/runtime-after/runtime-binaries.json candidate/runtime-binaries.json
+        python3 -u benchmark-control/v2/unified_fusion/map4t/hg.py audit evidence/arm evidence 2>&1 | tee evidence/audit.log
+    - uses: actions/upload-artifact@v4
+      with:
+        name: map4T-Seq2-G-native-runtime
+        path: |-
+          evidence/
+          !evidence/arm/bag/**
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+      if: always()
+    needs:
+    - prepare
+  paired:
+    name: Map-4T · paired H/G runtime receipts and no-map invariant
+    runs-on: ubuntu-24.04
+    needs:
+    - h
+    - g
+    if: always() && needs.h.result != 'skipped' && needs.g.result != 'skipped'
+    timeout-minutes: 25
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Pinned numerical dependencies
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        bash v2/unified_fusion/map4p/numerics.sh 2>&1 | tee evidence/numerics.log
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4T-Seq2-HG-preflight
+        path: prep
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4T-Seq2-H-runtime
+        path: h
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4T-Seq2-G-native-runtime
+        path: g
+    - name: Compare exact shared CDR fingerprints and actual factors
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 -u v2/unified_fusion/map4t/hg.py pair prep h g evidence 2>&1 | tee evidence/pair.log
+    - uses: actions/upload-artifact@v4
+      with:
+        name: map4T-Seq2-HG-paired
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+      if: always()
