@@ -1,0 +1,548 @@
+name: V2 Unified Map-4M · D07 independent graph audit and map density ablation
+'on':
+  push:
+    branches:
+    - feature/v2-unified-fusion-baseline
+    paths:
+    - .github/workflows/v2-unified-map-4-m.yml
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  actions: read
+env:
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  DEBIAN_FRONTEND: noninteractive
+  ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+  CMAKE_BUILD_PARALLEL_LEVEL: '2'
+jobs:
+  historical:
+    name: Map-4M · actual Map-4L H/M factor receipts and independent pairing
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Numerical dependencies
+      run: sudo apt-get -qq update && sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy python3-yaml
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4L-D07-shared-tape
+        path: shared
+        run-id: 52866363852
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4L-D07-H-full
+        path: full
+        run-id: 52866363852
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4L-D07-H-warmup
+        path: warm
+        run-id: 52866363852
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4L-D07-M-live
+        path: prior
+        run-id: 52866363852
+        github-token: ${{ github.token }}
+    - name: Verify immutable source artifact metadata and member tree
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 v2/unified_fusion/map4m/verify.py evidence/locks map4L-D07-shared-tape=shared map4L-D07-H-full=full map4L-D07-H-warmup=warm map4L-D07-M-live=prior
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - name: mechanism historical
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 -u v2/unified_fusion/map4m/mechanism.py historical shared full warm prior evidence 2>&1 | tee evidence/historical.log
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4M-D07-Map4L-closeout
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+  h_full:
+    name: Map-4M · D07 H-Full repeat 1x
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    container: ros:jazzy-ros-base@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb
+    defaults:
+      run:
+        shell: bash
+    env:
+      ROS_DOMAIN_ID: '77'
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        path: benchmark-control
+        persist-credentials: false
+    - name: Install same signed Jazzy runtime and numerical dependencies
+      run: |
+        set -eo pipefail
+        mkdir -p evidence
+        apt-get update
+        apt-get install -y --no-install-recommends build-essential pkg-config binutils cmake git libeigen3-dev libboost-all-dev libtbb-dev libpcl-dev libgoogle-glog-dev libgflags-dev libyaml-cpp-dev python3-colcon-common-extensions python3-numpy python3-scipy python3-yaml curl zstd ros-jazzy-pcl-conversions ros-jazzy-tf2-eigen ros-jazzy-urdf ros-jazzy-kdl-parser ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-rosidl-default-generators ros-jazzy-visualization-msgs ros-jazzy-rosbag2-transport ros-jazzy-ros2bag ros-jazzy-rclpy ros-jazzy-rosbag2-py
+    - name: Coherent Jazzy ABI and native timer smoke
+      run: |
+        set -eo pipefail
+        here="$(pwd)"
+        (cd benchmark-control && bash v2/map/p09b2r/ros_coherent.sh "$here/evidence/ros-abi")
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4-B3-diagnostic-anchor-runtime
+        path: candidate
+        run-id: 52715480182
+        github-token: ${{ github.token }}
+    - name: Verify signed adapter artifact
+      run: |-
+        set -eo pipefail
+        python3 benchmark-control/v2/unified_fusion/map4i/verify.py evidence/runtime-lock map4-B3-diagnostic-anchor-runtime=candidate
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - name: Restore candidate adapter with unchanged HF core and verify runtime
+      run: |
+        set -eo pipefail
+        u=benchmark-control/v2/unified_fusion
+        test -s candidate/map4f-anchor-delta.json
+        (cd candidate && sha256sum -c SHA256SUMS)
+        cmp candidate/map1c3b-source-delta.json "$u/map1c3b/LOCAL_DELTA.json"
+        tar -C / -I zstd -xf candidate/native.tar.zst
+        ldconfig
+        tar -I zstd -xf candidate/runtime.tar.zst
+        source /opt/ros/jazzy/setup.bash
+        source ws/install/setup.bash
+        source v2_unified_overlay/install/local_setup.bash
+        python3 "$u/p2b/binary_receipt.py" evidence/runtime-before
+        python3 "$u/p2b/verify_runtime_identity.py" evidence/runtime-before/runtime-binaries.json candidate/runtime-binaries.json
+        ros2 run rtk_hf_adapter rtk_hf_estimator --self-test | tee evidence/adapter-self-test.txt
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4L-D07-shared-tape
+        path: shared
+        run-id: 52866363852
+        github-token: ${{ github.token }}
+    - name: Verify immutable source artifact metadata and member tree
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 benchmark-control/v2/unified_fusion/map4m/verify.py evidence/locks map4L-D07-shared-tape=shared
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - name: Prepare exact shared-tape arm
+      run: |-
+        set -eo pipefail
+        source /opt/ros/jazzy/setup.bash
+        source ws/install/setup.bash
+        source v2_unified_overlay/install/local_setup.bash
+        python3 -u benchmark-control/v2/unified_fusion/map4l/h_tape.py select shared full evidence/arm 2>&1 | tee evidence/prep.log
+        rm -rf shared
+    - name: Replay 1x and audit graph / continuity
+      run: |-
+        set -eo pipefail
+        source /opt/ros/jazzy/setup.bash
+        source ws/install/setup.bash
+        source v2_unified_overlay/install/local_setup.bash
+        python3 -u benchmark-control/v2/unified_fusion/map4l/h_tape.py replay evidence/arm 2>&1 | tee evidence/replay.log
+        python3 benchmark-control/v2/unified_fusion/p2b/binary_receipt.py evidence/runtime-after
+        python3 benchmark-control/v2/unified_fusion/p2b/verify_runtime_identity.py evidence/runtime-after/runtime-binaries.json candidate/runtime-binaries.json
+        python3 -u benchmark-control/v2/unified_fusion/map4l/h_tape.py audit evidence/arm full 2>&1 | tee evidence/audit.log
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4M-D07-H-full-repeat
+        path: |-
+          evidence/
+          !evidence/arm/bag/**
+          !evidence/arm/map.pcd
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+  m_full:
+    name: Map-4M · D07 M-Full live same tape, unchanged graph
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    container: ros:jazzy-ros-base@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb
+    defaults:
+      run:
+        shell: bash
+    env:
+      ROS_DOMAIN_ID: '77'
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        path: benchmark-control
+        persist-credentials: false
+    - name: Install same signed Jazzy runtime and numerical dependencies
+      run: |
+        set -eo pipefail
+        mkdir -p evidence
+        apt-get update
+        apt-get install -y --no-install-recommends build-essential pkg-config binutils cmake git libeigen3-dev libboost-all-dev libtbb-dev libpcl-dev libgoogle-glog-dev libgflags-dev libyaml-cpp-dev python3-colcon-common-extensions python3-numpy python3-scipy python3-yaml curl zstd ros-jazzy-pcl-conversions ros-jazzy-tf2-eigen ros-jazzy-urdf ros-jazzy-kdl-parser ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-rosidl-default-generators ros-jazzy-visualization-msgs ros-jazzy-rosbag2-transport ros-jazzy-ros2bag ros-jazzy-rclpy ros-jazzy-rosbag2-py
+    - name: Coherent Jazzy ABI and native timer smoke
+      run: |
+        set -eo pipefail
+        here="$(pwd)"
+        (cd benchmark-control && bash v2/map/p09b2r/ros_coherent.sh "$here/evidence/ros-abi")
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4-B3-diagnostic-anchor-runtime
+        path: candidate
+        run-id: 52715480182
+        github-token: ${{ github.token }}
+    - name: Verify signed adapter artifact
+      run: |-
+        set -eo pipefail
+        python3 benchmark-control/v2/unified_fusion/map4i/verify.py evidence/runtime-lock map4-B3-diagnostic-anchor-runtime=candidate
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - name: Restore candidate adapter with unchanged HF core and verify runtime
+      run: |
+        set -eo pipefail
+        u=benchmark-control/v2/unified_fusion
+        test -s candidate/map4f-anchor-delta.json
+        (cd candidate && sha256sum -c SHA256SUMS)
+        cmp candidate/map1c3b-source-delta.json "$u/map1c3b/LOCAL_DELTA.json"
+        tar -C / -I zstd -xf candidate/native.tar.zst
+        ldconfig
+        tar -I zstd -xf candidate/runtime.tar.zst
+        source /opt/ros/jazzy/setup.bash
+        source ws/install/setup.bash
+        source v2_unified_overlay/install/local_setup.bash
+        python3 "$u/p2b/binary_receipt.py" evidence/runtime-before
+        python3 "$u/p2b/verify_runtime_identity.py" evidence/runtime-before/runtime-binaries.json candidate/runtime-binaries.json
+        ros2 run rtk_hf_adapter rtk_hf_estimator --self-test | tee evidence/adapter-self-test.txt
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4L-D07-shared-tape
+        path: shared
+        run-id: 52866363852
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4K-D07-native-shadow-input
+        path: native
+        run-id: 52859259224
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4K-D07-map-only
+        path: baseline
+        run-id: 52859259224
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4L-D07-known-bootstrap
+        path: bootstrap
+        run-id: 52866363852
+        github-token: ${{ github.token }}
+    - name: Verify immutable source artifact metadata and member tree
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 benchmark-control/v2/unified_fusion/map4m/verify.py evidence/locks map4L-D07-shared-tape=shared map4K-D07-native-shadow-input=native map4K-D07-map-only=baseline map4L-D07-known-bootstrap=bootstrap
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - name: Prepare exact shared-tape arm
+      run: |-
+        set -eo pipefail
+        source /opt/ros/jazzy/setup.bash
+        source ws/install/setup.bash
+        source v2_unified_overlay/install/local_setup.bash
+        python3 -u benchmark-control/v2/unified_fusion/map4m/m_full.py prepare shared native baseline bootstrap evidence/arm 2>&1 | tee evidence/prep.log
+        rm -rf shared
+    - name: Replay 1x and audit graph / continuity
+      run: |-
+        set -eo pipefail
+        source /opt/ros/jazzy/setup.bash
+        source ws/install/setup.bash
+        source v2_unified_overlay/install/local_setup.bash
+        python3 -u benchmark-control/v2/unified_fusion/map4m/m_full.py replay evidence/arm 2>&1 | tee evidence/replay.log
+        python3 benchmark-control/v2/unified_fusion/p2b/binary_receipt.py evidence/runtime-after
+        python3 benchmark-control/v2/unified_fusion/p2b/verify_runtime_identity.py evidence/runtime-after/runtime-binaries.json candidate/runtime-binaries.json
+        python3 -u benchmark-control/v2/unified_fusion/map4m/m_full.py audit evidence/arm 2>&1 | tee evidence/audit.log
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4M-D07-M-full
+        path: |-
+          evidence/
+          !evidence/arm/bag/**
+          !evidence/arm/map.pcd
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+  pair_full:
+    name: Map-4M · full-tape H/M pairing, strict gate separately observed
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    needs:
+    - h_full
+    - m_full
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Numerical dependencies
+      run: sudo apt-get -qq update && sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy python3-yaml
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4M-D07-H-full-repeat
+        path: H
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4M-D07-M-full
+        path: M
+    - name: mechanism pair
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 -u v2/unified_fusion/map4m/mechanism.py pair H M evidence 2>&1 | tee evidence/pair.log
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4M-D07-full-pair
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+  map_density:
+    name: Map-4M · source-map-only v05 and raw density assets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        path: mag-recipe
+        ref: 952f537ce5113e52831050d87b30f15d50e5c0fe
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4K-D07-map-only
+        path: baseline
+        run-id: 52859259224
+        github-token: ${{ github.token }}
+    - name: Verify immutable source artifact metadata and member tree
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 v2/unified_fusion/map4m/verify.py evidence/locks map4K-D07-map-only=baseline
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - name: Acquire exact PLY only; reproduce v10 and build v05/raw
+      run: |-
+        set -eo pipefail
+        sudo apt-get -qq update
+        sudo apt-get -y -qq --no-install-recommends install rclone python3-venv
+        python3 -m venv /tmp/map4m-map-env
+        /tmp/map4m-map-env/bin/pip install numpy scipy plyfile pyyaml
+        /tmp/map4m-map-env/bin/python v2/unified_fusion/map4m/dense_assets.py /tmp/map4m-private density | tee evidence/density.log
+        cp density/report.json density/verified-map-source-locks.json evidence/
+        for a in v05 raw; do (cd density/$a && sha256sum map.pcd map-report.json > SHA256SUMS); done
+      env:
+        RCLONE_SECRET: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4M-D07-density-assets-evidence
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+    - uses: actions/upload-artifact@v4
+      with:
+        name: map4M-D07-map-v05
+        path: density/v05/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+    - uses: actions/upload-artifact@v4
+      with:
+        name: map4M-D07-map-raw
+        path: density/raw/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+  oracle_density:
+    name: Map-4M · isolated oracle · ${{ matrix.representation }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    needs:
+    - map_density
+    strategy:
+      fail-fast: false
+      matrix:
+        representation:
+        - v05
+        - raw
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Numerical dependencies
+      run: sudo apt-get -qq update && sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy python3-yaml
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4K-D07-native-shadow-input
+        path: native
+        run-id: 52859259224
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4K-D07-native-H-input
+        path: hinput
+        run-id: 52859259224
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4I-D07-map
+        path: reference
+        run-id: 52768876972
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4L-D07-geometry-oracle
+        path: oracle-old
+        run-id: 52866363852
+        github-token: ${{ github.token }}
+    - name: Verify immutable source artifact metadata and member tree
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 v2/unified_fusion/map4m/verify.py evidence/locks map4K-D07-native-shadow-input=native map4K-D07-native-H-input=hinput map4I-D07-map=reference map4L-D07-geometry-oracle=oracle-old
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4M-D07-map-${{ matrix.representation }}
+        path: variant
+    - name: Verify current representation members
+      run: |-
+        set -eo pipefail
+        (cd variant && sha256sum -c SHA256SUMS)
+    - name: density_compare oracle
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 -u v2/unified_fusion/map4m/density_compare.py oracle native hinput variant reference oracle-old evidence 2>&1 | tee evidence/oracle.log
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4M-D07-oracle-${{ matrix.representation }}
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+  causal_density:
+    name: Map-4M · frozen actual causal seeds · ${{ matrix.representation }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    needs:
+    - map_density
+    strategy:
+      fail-fast: false
+      matrix:
+        representation:
+        - v05
+        - raw
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Numerical dependencies
+      run: sudo apt-get -qq update && sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy python3-yaml
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4K-D07-native-shadow-input
+        path: native
+        run-id: 52859259224
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4L-D07-M-live
+        path: prior
+        run-id: 52866363852
+        github-token: ${{ github.token }}
+    - name: Verify immutable source artifact metadata and member tree
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 v2/unified_fusion/map4m/verify.py evidence/locks map4K-D07-native-shadow-input=native map4L-D07-M-live=prior
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4M-D07-map-${{ matrix.representation }}
+        path: variant
+    - name: Verify current representation members
+      run: |-
+        set -eo pipefail
+        (cd variant && sha256sum -c SHA256SUMS)
+    - name: density_compare causal
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 -u v2/unified_fusion/map4m/density_compare.py causal native variant prior evidence 2>&1 | tee evidence/causal.log
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4M-D07-causal-${{ matrix.representation }}
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+  density_summary:
+    name: Map-4M · compare both representation ablations (nonpromoting)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    needs:
+    - oracle_density
+    - causal_density
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Numerical dependencies
+      run: sudo apt-get -qq update && sudo apt-get -y -qq --no-install-recommends install python3-numpy python3-scipy python3-yaml
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4M-D07-oracle-v05
+        path: oracle-v05
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4M-D07-oracle-raw
+        path: oracle-raw
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4M-D07-causal-v05
+        path: causal-v05
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4M-D07-causal-raw
+        path: causal-raw
+    - name: density_summary summary
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 -u v2/unified_fusion/map4m/density_summary.py . evidence 2>&1 | tee evidence/summary.log
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4M-D07-density-summary
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
