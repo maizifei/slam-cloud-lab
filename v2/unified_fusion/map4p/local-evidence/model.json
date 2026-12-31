@@ -1,0 +1,87 @@
+{
+  "stage": "Map-4O-physical-radius-model",
+  "map_sha256": "278b1f02e03b4f9c83c717baeaba6ce99d97a1bd3b7f6c9276bd17e0c8fb5f40",
+  "points": 1235821,
+  "baseline_model": {
+    "policy": "K12-MS-guard",
+    "base_valid": 281348,
+    "fine_valid": 368106,
+    "selected_map_model": {
+      "k12_valid": 281348,
+      "k6_valid": 368106,
+      "k6_only": 198975,
+      "valid": 480323,
+      "points": 1235821
+    }
+  },
+  "baseline_mask_sha256": "b639cd1bdf33453a7deb5d2022ca046caa020fd0f19563f04e2106b32852c314",
+  "original_invalid": 755498,
+  "radii_m": [
+    0.3,
+    0.45,
+    0.6
+  ],
+  "min_neighbors": 12,
+  "cap": 128,
+  "overflow_reject": true,
+  "original_normal_thresholds": {
+    "max_radius_m": 0.65,
+    "lambda1_min": 1e-06,
+    "lambda0_over_lambda1_max": 0.15
+  },
+  "cross_radius_max_angle_deg": 15,
+  "cross_radius_max_center_plane_delta_m": 0.05,
+  "counts": {
+    "0.3": {
+      "eligible": 137280,
+      "too_few": 81390,
+      "overflow": 0,
+      "enough": 674108,
+      "variance_reject": 0,
+      "eigenratio_reject": 536828
+    },
+    "0.45": {
+      "eligible": 211151,
+      "too_few": 30414,
+      "overflow": 113584,
+      "enough": 611500,
+      "variance_reject": 0,
+      "eigenratio_reject": 400349
+    },
+    "0.6": {
+      "eligible": 111498,
+      "too_few": 18472,
+      "overflow": 393066,
+      "enough": 343960,
+      "variance_reject": 0,
+      "eigenratio_reject": 232462
+    }
+  },
+  "candidates": {
+    "r30_45": {
+      "both_valid": 124093,
+      "normal_disagree": 404,
+      "center_plane_disagree": 4,
+      "added": 123685,
+      "new_valid": 604008,
+      "file": "r30_45.npz",
+      "sha256": "a6a13f728bccae67b63dfadb419a0ec84549b28c5d57d3e702f0e46aa4a82c52"
+    },
+    "r45_60": {
+      "both_valid": 86196,
+      "normal_disagree": 126,
+      "center_plane_disagree": 9,
+      "added": 86061,
+      "new_valid": 566384,
+      "file": "r45_60.npz",
+      "sha256": "d54712ae4f0cb0b5e5920ce701f2cabffcec34b16fe5576f273bb6029ae24b09"
+    }
+  },
+  "build_s": 33.32929362799999,
+  "same_correspondence_vertices": true,
+  "existing_normals_preserved": true,
+  "map_only": true,
+  "no_query_reference": true,
+  "formal_accuracy": false,
+  "promotion": false
+}

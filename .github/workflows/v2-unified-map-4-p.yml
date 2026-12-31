@@ -1,0 +1,828 @@
+name: V2 Unified Map-4P · D07 screen recovery, real HF replay and D04 support diagnosis
+'on':
+  push:
+    branches:
+    - feature/v2-unified-fusion-baseline
+    paths:
+    - .github/workflows/v2-unified-map-4-p.yml
+  workflow_dispatch: {}
+permissions:
+  actions: read
+  contents: read
+env:
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  DEBIAN_FRONTEND: noninteractive
+  ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+  CMAKE_BUILD_PARALLEL_LEVEL: '2'
+jobs:
+  build_d07:
+    name: Map-4P · recover interrupted D07 map-only build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Bounded numerical dependencies (same pinned NumPy/SciPy)
+      timeout-minutes: 16
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        bash v2/unified_fusion/map4p/numerics.sh 2>&1 | tee evidence/numerics.log
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4K-D07-map-only
+        path: asset
+        run-id: 52859259224
+        github-token: ${{ github.token }}
+    - name: Verify immutable historical artifact metadata and exact extracted trees
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 v2/unified_fusion/map4p/verify.py evidence/locks map4K-D07-map-only=asset
+    - name: Run build_d07
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 -u v2/unified_fusion/map4o/normal_model.py build asset/map.pcd evidence/model 2>&1 | tee evidence/build.log
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4P-D07-model
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+  oracle:
+    name: Map-4P · recover D07 isolated two-frame oracle
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Bounded numerical dependencies (same pinned NumPy/SciPy)
+      timeout-minutes: 16
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        bash v2/unified_fusion/map4p/numerics.sh 2>&1 | tee evidence/numerics.log
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4K-D07-native-shadow-input
+        path: native
+        run-id: 52859259224
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4K-D07-native-H-input
+        path: hinput
+        run-id: 52859259224
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4K-D07-map-only
+        path: asset
+        run-id: 52859259224
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4I-D07-map
+        path: reference
+        run-id: 52768876972
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4L-D07-geometry-oracle
+        path: old
+        run-id: 52866363852
+        github-token: ${{ github.token }}
+    - name: Verify immutable historical artifact metadata and exact extracted trees
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 v2/unified_fusion/map4p/verify.py evidence/locks map4K-D07-native-shadow-input=native map4K-D07-native-H-input=hinput map4K-D07-map-only=asset map4I-D07-map=reference map4L-D07-geometry-oracle=old
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4P-D07-model
+        path: model
+    - name: Run oracle
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 -u v2/unified_fusion/map4o/radius_eval.py oracle native hinput asset reference old model/model evidence 2>&1 | tee evidence/oracle.log
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4P-D07-oracle
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+    needs:
+    - build_d07
+  causal_warmup:
+    name: Map-4P · recover D07 actual warmup seed history
+    runs-on: ubuntu-24.04
+    timeout-minutes: 85
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Bounded numerical dependencies (same pinned NumPy/SciPy)
+      timeout-minutes: 16
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        bash v2/unified_fusion/map4p/numerics.sh 2>&1 | tee evidence/numerics.log
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4K-D07-native-shadow-input
+        path: native
+        run-id: 52859259224
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4K-D07-map-only
+        path: asset
+        run-id: 52859259224
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4L-D07-M-live
+        path: prior
+        run-id: 52866363852
+        github-token: ${{ github.token }}
+    - name: Verify immutable historical artifact metadata and exact extracted trees
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 v2/unified_fusion/map4p/verify.py evidence/locks map4K-D07-native-shadow-input=native map4K-D07-map-only=asset map4L-D07-M-live=prior
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4P-D07-model
+        path: model
+    - name: Run causal_warmup
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 -u v2/unified_fusion/map4o/radius_eval.py causal warmup native asset/map.pcd prior model/model evidence 2>&1 | tee evidence/causal.log
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4P-D07-warmup-causal
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+    needs:
+    - build_d07
+  causal_ack:
+    name: Map-4P · recover D07 actual ack seed history
+    runs-on: ubuntu-24.04
+    timeout-minutes: 85
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Bounded numerical dependencies (same pinned NumPy/SciPy)
+      timeout-minutes: 16
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        bash v2/unified_fusion/map4p/numerics.sh 2>&1 | tee evidence/numerics.log
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4K-D07-native-shadow-input
+        path: native
+        run-id: 52859259224
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4K-D07-map-only
+        path: asset
+        run-id: 52859259224
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4N-D07-feedback-ack-then-hf
+        path: prior
+        run-id: 52910698631
+        github-token: ${{ github.token }}
+    - name: Verify immutable historical artifact metadata and exact extracted trees
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 v2/unified_fusion/map4p/verify.py evidence/locks map4K-D07-native-shadow-input=native map4K-D07-map-only=asset map4N-D07-feedback-ack-then-hf=prior
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4P-D07-model
+        path: model
+    - name: Run causal_ack
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 -u v2/unified_fusion/map4o/radius_eval.py causal ack native asset/map.pcd prior model/model evidence 2>&1 | tee evidence/causal.log
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4P-D07-ack-causal
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+    needs:
+    - build_d07
+  causal_hf:
+    name: Map-4P · recover D07 actual hf seed history
+    runs-on: ubuntu-24.04
+    timeout-minutes: 85
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Bounded numerical dependencies (same pinned NumPy/SciPy)
+      timeout-minutes: 16
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        bash v2/unified_fusion/map4p/numerics.sh 2>&1 | tee evidence/numerics.log
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4K-D07-native-shadow-input
+        path: native
+        run-id: 52859259224
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4K-D07-map-only
+        path: asset
+        run-id: 52859259224
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4N-D07-feedback-hf-always
+        path: prior
+        run-id: 52910698631
+        github-token: ${{ github.token }}
+    - name: Verify immutable historical artifact metadata and exact extracted trees
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 v2/unified_fusion/map4p/verify.py evidence/locks map4K-D07-native-shadow-input=native map4K-D07-map-only=asset map4N-D07-feedback-hf-always=prior
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4P-D07-model
+        path: model
+    - name: Run causal_hf
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 -u v2/unified_fusion/map4o/radius_eval.py causal hf native asset/map.pcd prior model/model evidence 2>&1 | tee evidence/causal.log
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4P-D07-hf-causal
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+    needs:
+    - build_d07
+  screen:
+    name: Map-4P · complete interrupted Map-4O candidate screen
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Bounded numerical dependencies (same pinned NumPy/SciPy)
+      timeout-minutes: 16
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        bash v2/unified_fusion/map4p/numerics.sh 2>&1 | tee evidence/numerics.log
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4O-D03-causal
+        path: inputs/D03
+        run-id: 52917269223
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4O-D04-causal
+        path: inputs/D04
+        run-id: 52917269223
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4O-N-closeout
+        path: prior-closeout
+        run-id: 52917269223
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4O-D07-neighborhood-scale
+        path: prior-scale
+        run-id: 52917269223
+        github-token: ${{ github.token }}
+    - name: Verify immutable historical artifact metadata and exact extracted trees
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 v2/unified_fusion/map4p/verify.py evidence/locks map4O-D03-causal=inputs/D03 map4O-D04-causal=inputs/D04 map4O-N-closeout=prior-closeout map4O-D07-neighborhood-scale=prior-scale
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4P-D07-oracle
+        path: inputs/oracle
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4P-D07-warmup-causal
+        path: inputs/warmup
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4P-D07-ack-causal
+        path: inputs/ack
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4P-D07-hf-causal
+        path: inputs/hf
+    - name: Run screen
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 - <<'PYCODE'
+        import json
+        from pathlib import Path
+        r=json.load(open('prior-closeout/report.json'));s=json.load(open('prior-scale/report.json'))
+        assert r['density_negative_reproduced'] and r['byte_exact_shared_M'] and not r['promotion']
+        assert s['stage']=='Map-4O-map-only-neighborhood-scale' and s['query_data_absent'] and not s['promotion']
+        PYCODE
+        python3 -u v2/unified_fusion/map4o/summary.py inputs evidence 2>&1 | tee evidence/summary.log
+    - name: Export diagnostic selection
+      id: choice
+      run: |-
+        python3 - <<'PYCODE'
+        import json,os
+        r=json.load(open('evidence/report.json'));c=r['next_diagnostic_candidate'];assert c in (None,'r30_45','r45_60') and not r['promotion']
+        with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('candidate='+str(c or '')+'\n')
+        PYCODE
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4P-D07-screen
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+    needs:
+    - oracle
+    - causal_warmup
+    - causal_ack
+    - causal_hf
+    outputs:
+      candidate: ${{ steps.choice.outputs.candidate }}
+  d04_diagnose:
+    name: Map-4P · D04 minimum support vs true rank / overlap
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Bounded numerical dependencies (same pinned NumPy/SciPy)
+      timeout-minutes: 16
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        bash v2/unified_fusion/map4p/numerics.sh 2>&1 | tee evidence/numerics.log
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4-B1-D04-R1-native
+        path: native
+        run-id: 52715480182
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4-A1-D04-intake
+        path: asset
+        run-id: 52640942299
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4I-D04-ack-then-hf-live-evidence
+        path: prior
+        run-id: 52768876972
+        github-token: ${{ github.token }}
+    - name: Verify immutable historical artifact metadata and exact extracted trees
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 v2/unified_fusion/map4p/verify.py evidence/locks map4-B1-D04-R1-native=native map4-A1-D04-intake=asset map4I-D04-ack-then-hf-live-evidence=prior
+    - name: Run d04_diagnose
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 -u v2/unified_fusion/map4p/d04_rank.py diagnose native asset/normal-priority-52.pcd prior evidence 2>&1 | tee evidence/rank.log
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4P-D04-diagnose
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+  d04_shadow:
+    name: Map-4P · D04 nonadmitting MS rank counterfactual
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Bounded numerical dependencies (same pinned NumPy/SciPy)
+      timeout-minutes: 16
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        bash v2/unified_fusion/map4p/numerics.sh 2>&1 | tee evidence/numerics.log
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4-B1-D04-R1-native
+        path: native
+        run-id: 52715480182
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4-A1-D04-intake
+        path: asset
+        run-id: 52640942299
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4I-D04-ack-then-hf-live-evidence
+        path: prior
+        run-id: 52768876972
+        github-token: ${{ github.token }}
+    - name: Verify immutable historical artifact metadata and exact extracted trees
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 v2/unified_fusion/map4p/verify.py evidence/locks map4-B1-D04-R1-native=native map4-A1-D04-intake=asset map4I-D04-ack-then-hf-live-evidence=prior
+    - name: Run d04_shadow
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 -u v2/unified_fusion/map4p/d04_rank.py shadow native asset/normal-priority-52.pcd prior evidence 2>&1 | tee evidence/rank.log
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4P-D04-shadow
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+  d04_oracle_join:
+    name: Map-4P · D04 isolated historical oracle overlap comparison
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Bounded numerical dependencies (same pinned NumPy/SciPy)
+      timeout-minutes: 16
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        bash v2/unified_fusion/map4p/numerics.sh 2>&1 | tee evidence/numerics.log
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4-B4-D04-normal-priority-52-oracle
+        path: oracle52
+        run-id: 52751959923
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4-B4-D04-full-oracle
+        path: oraclefull
+        run-id: 52751959923
+        github-token: ${{ github.token }}
+    - name: Verify immutable historical artifact metadata and exact extracted trees
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 v2/unified_fusion/map4p/verify.py evidence/locks map4-B4-D04-normal-priority-52-oracle=oracle52 map4-B4-D04-full-oracle=oraclefull
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4P-D04-diagnose
+        path: rank
+    - name: Run d04_oracle_join
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 -u v2/unified_fusion/map4p/d04_oracle_join.py rank oracle52 oraclefull evidence 2>&1 | tee evidence/join.log
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4P-D04-oracle-join
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+    needs:
+    - d04_diagnose
+  live_control:
+    name: Map-4P · D07 full byte-exact 1x control with frozen HF
+    runs-on: ubuntu-24.04
+    timeout-minutes: 85
+    container: ros:jazzy-ros-base@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb
+    defaults:
+      run:
+        shell: bash
+    env:
+      ROS_DOMAIN_ID: '77'
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        path: benchmark-control
+        persist-credentials: false
+    - name: Install same signed Jazzy runtime and numerical dependencies
+      run: |
+        set -eo pipefail
+        mkdir -p evidence
+        for try in 1 2; do
+          if timeout -k 10s 150s apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 update && \
+             timeout -k 10s 420s apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 install -y --no-install-recommends build-essential pkg-config binutils cmake git libeigen3-dev libboost-all-dev libtbb-dev libpcl-dev libgoogle-glog-dev libgflags-dev libyaml-cpp-dev python3-colcon-common-extensions python3-numpy python3-scipy python3-yaml curl zstd ros-jazzy-pcl-conversions ros-jazzy-tf2-eigen ros-jazzy-urdf ros-jazzy-kdl-parser ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-rosidl-default-generators ros-jazzy-visualization-msgs ros-jazzy-rosbag2-transport ros-jazzy-ros2bag ros-jazzy-rclpy ros-jazzy-rosbag2-py; then exit 0; fi
+        done
+        exit 1
+      timeout-minutes: 20
+    - name: Coherent Jazzy ABI and native timer smoke
+      run: |
+        set -eo pipefail
+        here="$(pwd)"
+        (cd benchmark-control && bash v2/map/p09b2r/ros_coherent.sh "$here/evidence/ros-abi")
+      timeout-minutes: 15
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4-B3-diagnostic-anchor-runtime
+        path: candidate
+        run-id: 52715480182
+        github-token: ${{ github.token }}
+    - name: Verify signed adapter artifact
+      run: |-
+        set -eo pipefail
+        python3 benchmark-control/v2/unified_fusion/map4i/verify.py evidence/runtime-lock map4-B3-diagnostic-anchor-runtime=candidate
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - name: Restore candidate adapter with unchanged HF core and verify runtime
+      run: |
+        set -eo pipefail
+        u=benchmark-control/v2/unified_fusion
+        test -s candidate/map4f-anchor-delta.json
+        (cd candidate && sha256sum -c SHA256SUMS)
+        cmp candidate/map1c3b-source-delta.json "$u/map1c3b/LOCAL_DELTA.json"
+        tar -C / -I zstd -xf candidate/native.tar.zst
+        ldconfig
+        tar -I zstd -xf candidate/runtime.tar.zst
+        source /opt/ros/jazzy/setup.bash
+        source ws/install/setup.bash
+        source v2_unified_overlay/install/local_setup.bash
+        python3 "$u/p2b/binary_receipt.py" evidence/runtime-before
+        python3 "$u/p2b/verify_runtime_identity.py" evidence/runtime-before/runtime-binaries.json candidate/runtime-binaries.json
+        ros2 run rtk_hf_adapter rtk_hf_estimator --self-test | tee evidence/adapter-self-test.txt
+      timeout-minutes: 10
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4N-D07-M-shared
+        path: shared-M
+        run-id: 52910698631
+        github-token: ${{ github.token }}
+    - name: Verify immutable historical artifact metadata and exact extracted trees
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 benchmark-control/v2/unified_fusion/map4p/verify.py evidence/locks map4N-D07-M-shared=shared-M
+    - name: Select identical data bag and feedback
+      run: |-
+        set -eo pipefail
+        source /opt/ros/jazzy/setup.bash
+        source ws/install/setup.bash
+        source v2_unified_overlay/install/local_setup.bash
+        python3 -u benchmark-control/v2/unified_fusion/map4p/live_radius.py select shared-M evidence/arm 2>&1 | tee evidence/prep.log
+        rm -rf shared-M
+    - name: Replay real ROS 1x and actual HF factor audit
+      run: |-
+        set -eo pipefail
+        source /opt/ros/jazzy/setup.bash
+        source ws/install/setup.bash
+        source v2_unified_overlay/install/local_setup.bash
+        python3 -u benchmark-control/v2/unified_fusion/map4p/live_radius.py control evidence/arm 2>&1 | tee evidence/replay.log
+        python3 benchmark-control/v2/unified_fusion/p2b/binary_receipt.py evidence/runtime-after
+        python3 benchmark-control/v2/unified_fusion/p2b/verify_runtime_identity.py evidence/runtime-after/runtime-binaries.json candidate/runtime-binaries.json
+        python3 -u benchmark-control/v2/unified_fusion/map4p/live_radius.py audit evidence/arm 2>&1 | tee evidence/audit.log
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4P-D07-live-control
+        path: |-
+          evidence/
+          !evidence/arm/bag/**
+          !evidence/arm/map.pcd
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+  live_candidate:
+    name: Map-4P · D07 full byte-exact 1x candidate with frozen HF
+    runs-on: ubuntu-24.04
+    timeout-minutes: 85
+    container: ros:jazzy-ros-base@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb
+    defaults:
+      run:
+        shell: bash
+    env:
+      ROS_DOMAIN_ID: '77'
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        path: benchmark-control
+        persist-credentials: false
+    - name: Install same signed Jazzy runtime and numerical dependencies
+      run: |
+        set -eo pipefail
+        mkdir -p evidence
+        for try in 1 2; do
+          if timeout -k 10s 150s apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 update && \
+             timeout -k 10s 420s apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 install -y --no-install-recommends build-essential pkg-config binutils cmake git libeigen3-dev libboost-all-dev libtbb-dev libpcl-dev libgoogle-glog-dev libgflags-dev libyaml-cpp-dev python3-colcon-common-extensions python3-numpy python3-scipy python3-yaml curl zstd ros-jazzy-pcl-conversions ros-jazzy-tf2-eigen ros-jazzy-urdf ros-jazzy-kdl-parser ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-rosidl-default-generators ros-jazzy-visualization-msgs ros-jazzy-rosbag2-transport ros-jazzy-ros2bag ros-jazzy-rclpy ros-jazzy-rosbag2-py; then exit 0; fi
+        done
+        exit 1
+      timeout-minutes: 20
+    - name: Coherent Jazzy ABI and native timer smoke
+      run: |
+        set -eo pipefail
+        here="$(pwd)"
+        (cd benchmark-control && bash v2/map/p09b2r/ros_coherent.sh "$here/evidence/ros-abi")
+      timeout-minutes: 15
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4-B3-diagnostic-anchor-runtime
+        path: candidate
+        run-id: 52715480182
+        github-token: ${{ github.token }}
+    - name: Verify signed adapter artifact
+      run: |-
+        set -eo pipefail
+        python3 benchmark-control/v2/unified_fusion/map4i/verify.py evidence/runtime-lock map4-B3-diagnostic-anchor-runtime=candidate
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - name: Restore candidate adapter with unchanged HF core and verify runtime
+      run: |
+        set -eo pipefail
+        u=benchmark-control/v2/unified_fusion
+        test -s candidate/map4f-anchor-delta.json
+        (cd candidate && sha256sum -c SHA256SUMS)
+        cmp candidate/map1c3b-source-delta.json "$u/map1c3b/LOCAL_DELTA.json"
+        tar -C / -I zstd -xf candidate/native.tar.zst
+        ldconfig
+        tar -I zstd -xf candidate/runtime.tar.zst
+        source /opt/ros/jazzy/setup.bash
+        source ws/install/setup.bash
+        source v2_unified_overlay/install/local_setup.bash
+        python3 "$u/p2b/binary_receipt.py" evidence/runtime-before
+        python3 "$u/p2b/verify_runtime_identity.py" evidence/runtime-before/runtime-binaries.json candidate/runtime-binaries.json
+        ros2 run rtk_hf_adapter rtk_hf_estimator --self-test | tee evidence/adapter-self-test.txt
+      timeout-minutes: 10
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4N-D07-M-shared
+        path: shared-M
+        run-id: 52910698631
+        github-token: ${{ github.token }}
+    - name: Verify immutable historical artifact metadata and exact extracted trees
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 benchmark-control/v2/unified_fusion/map4p/verify.py evidence/locks map4N-D07-M-shared=shared-M
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4P-D07-model
+        path: model
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4P-D07-screen
+        path: screen
+    - name: Select identical data bag and feedback
+      run: |-
+        set -eo pipefail
+        source /opt/ros/jazzy/setup.bash
+        source ws/install/setup.bash
+        source v2_unified_overlay/install/local_setup.bash
+        python3 -u benchmark-control/v2/unified_fusion/map4p/live_radius.py select shared-M evidence/arm 2>&1 | tee evidence/prep.log
+        rm -rf shared-M
+    - name: Replay real ROS 1x and actual HF factor audit
+      run: |-
+        set -eo pipefail
+        source /opt/ros/jazzy/setup.bash
+        source ws/install/setup.bash
+        source v2_unified_overlay/install/local_setup.bash
+        python3 -u benchmark-control/v2/unified_fusion/map4p/live_radius.py candidate evidence/arm model/model screen 2>&1 | tee evidence/replay.log
+        python3 benchmark-control/v2/unified_fusion/p2b/binary_receipt.py evidence/runtime-after
+        python3 benchmark-control/v2/unified_fusion/p2b/verify_runtime_identity.py evidence/runtime-after/runtime-binaries.json candidate/runtime-binaries.json
+        python3 -u benchmark-control/v2/unified_fusion/map4p/live_radius.py audit evidence/arm 2>&1 | tee evidence/audit.log
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4P-D07-live-candidate
+        path: |-
+          evidence/
+          !evidence/arm/bag/**
+          !evidence/arm/map.pcd
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+    needs:
+    - build_d07
+    - screen
+    if: needs.screen.outputs.candidate != ''
+  live_pair:
+    name: Map-4P · actual paired H/M coverage, deadline and continuity gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Bounded numerical dependencies (same pinned NumPy/SciPy)
+      timeout-minutes: 16
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        bash v2/unified_fusion/map4p/numerics.sh 2>&1 | tee evidence/numerics.log
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4M-D07-H-full-repeat
+        path: H
+        run-id: 52902348465
+        github-token: ${{ github.token }}
+    - name: Verify immutable historical artifact metadata and exact extracted trees
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 v2/unified_fusion/map4p/verify.py evidence/locks map4M-D07-H-full-repeat=H
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4P-D07-live-control
+        path: control
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4P-D07-live-candidate
+        path: candidate
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4P-D07-screen
+        path: screen
+    - name: Run live_pair
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 -u v2/unified_fusion/map4p/live_pair.py H control candidate screen evidence 2>&1 | tee evidence/pair.log
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4P-D07-live-pair
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+    needs:
+    - live_control
+    - live_candidate
+    - screen
