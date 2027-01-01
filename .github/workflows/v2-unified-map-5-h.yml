@@ -1,0 +1,103 @@
+name: V2 Unified Map-5-H independent map matching and FPV2 causal LIO shadow
+'on':
+  push:
+    branches:
+    - feature/v2-unified-fusion-baseline
+    paths:
+    - .github/workflows/v2-unified-map-5-h.yml
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  actions: read
+env:
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  DEBIAN_FRONTEND: noninteractive
+  ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+  CMAKE_BUILD_PARALLEL_LEVEL: '2'
+jobs:
+  match:
+    name: Map-5-H · ${{ matrix.case }} / ${{ matrix.scene }} reference-assisted matching
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - case: MAG4D-campus
+          scene: campus
+          map: map5FR1-MAG4D-campus-source-map
+          map_run: 53143120328
+          query: map5G-MAG4D-campus-native-query-tape
+          fpv2: false
+        - case: MAG4D-circle
+          scene: circle
+          map: map5FR1-MAG4D-circle-source-map
+          map_run: 53143120328
+          query: map5G-MAG4D-circle-native-query-tape
+          fpv2: false
+        - case: FPV2-transition
+          scene: campus
+          map: map5F-FPV2-campus-source-map
+          map_run: 53130556583
+          query: map5G-FPV2-transition-native-query-tape
+          fpv2: true
+        - case: FPV2-transition
+          scene: north
+          map: map5F-FPV2-north-source-map
+          map_run: 53130556583
+          query: map5G-FPV2-transition-native-query-tape
+          fpv2: true
+        - case: FPV2-transition
+          scene: parking
+          map: map5F-FPV2-parking-source-map
+          map_run: 53130556583
+          query: map5G-FPV2-transition-native-query-tape
+          fpv2: true
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Install pinned distribution numerical tools
+      run: sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-numpy python3-scipy rclone
+    - uses: actions/download-artifact@v4
+      with:
+        name: ${{ matrix.map }}
+        path: map
+        run-id: ${{ matrix.map_run }}
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: ${{ matrix.query }}
+        path: query
+        run-id: 53143120328
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: v2-c6-f2b1-C1
+        path: lio
+        run-id: 51754956709
+        github-token: ${{ github.token }}
+      if: matrix.fpv2
+    - name: Actual native raw scan matching; fixed guard plus disjoint split; FPV2 causal LIO after assisted anchor
+      env:
+        GH_TOKEN: ${{ github.token }}
+        DRIVE_CONFIG: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+        CASE: ${{ matrix.case }}
+        MAP_NAME: ${{ matrix.map }}
+        QUERY_NAME: ${{ matrix.query }}
+        FPV2: ${{ matrix.fpv2 }}
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        extra=()
+        if [ "$FPV2" = true ]; then extra+=(lio); fi
+        /usr/bin/python3 -u v2/unified_fusion/map5h/seeded_match.py "$CASE" "$MAP_NAME" "$QUERY_NAME" map query evidence "${extra[@]}"
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map5H-${{ matrix.case }}-${{ matrix.scene }}-matching
+        path: evidence/
+        if-no-files-found: warn
+        retention-days: 90
+        compression-level: 3
