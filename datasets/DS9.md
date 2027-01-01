@@ -28,3 +28,12 @@ No cross-dataset magnitude ranking or accuracy promotion. Same frozen evaluator;
 - Evidence/frozen fence, unified discovery/preparation/qualification status and onboarding checks run separately.
 
 The new DS9 request and dispatch_v2 expose six reviewed fusion routes (five native RTK/MSN, one i2Nav compatibility) and four geometry consumer routes. No arbitrary registered sequence, shell or algorithm selection. FPV2/MAG4D remain candidates. The offline plan does not launch jobs; CI consumes the committed request and rechecks case identity. main and frozen algorithms/17-sequence report remain unchanged. Review actual DS9 results before calling the dispatch migration complete.
+
+## DS9 actual review (initial attempt)
+
+- 53075922541: evidence/frozen checks passed (2 jobs); 53075922534: status/onboarding passed; 53075922457: legacy registry regression passed (7 jobs).
+- 53075922542: geometry plan passed, execution intentionally skipped (empty matrix). All observed plan bytes are identical; SHA256 c29c1fef4f4bdcea532f40aa052e3e8e23b347cefd43c0fe2519c0caa980565e.
+- 53075922543: RTK native plan and actual replay passed. 16/16 official causal sparse control points, 3D RMSE 0.13928954 m, 3D relative RMSE 0.06327087 m; 5863 LioAbsolute and 1105 GNSS fixed buffered, zero association/buffer rejects. Historical stamp semantic gate retained, reference excluded during replay. No cross-dataset ranking or promotion.
+- 53075922535: i2Nav plan and case gate passed, but actual replay did not start. Job 164354245617 failed after successful dependency installation on Git dubious checkout ownership inside container. This is not a data or estimator failure. Scoped per-command safe.directory fix (no wildcard, original revision checks preserved) at e21493752a1e77007cfc6edb3f4d0d5c1ba0b0e3 triggers only the i2Nav DS9 workflow; retry run 53117607866. Pending retry receipt; DS9 is not fully closed yet.
+
+Compact original results archived at [preparation/DS9/lock.json](preparation/DS9/lock.json) with verified ZIP/member SHA256; large raw artifacts excluded; status and DS8 outcomes hashes recorded without duplicating those generated files. Final closure requires successful i2Nav actual receipt and gates; no additional experiments planned. No main changes or automatic promotion.
