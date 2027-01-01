@@ -1,0 +1,687 @@
+{
+  "stage": "Map-4W-closeout-and-R1-local-preflight",
+  "run_id": 53075404720,
+  "job_counts": {
+    "success": 5,
+    "failure": 2,
+    "skipped": 9
+  },
+  "failure_sparse_prepare": {
+    "artifact_id": 18376071557,
+    "error": "historical input.json equality mismatch after rm.prepare; exact differing topic/padding bytes not persisted in W; root-byte discrepancy not established",
+    "raw_failure_log": "[INFO] [1798770250.870332705] [rosbag2_storage]: Opened database 'evidence/tapes/m-reconstruction/arm/bag/bag_0.db3' for READ_WRITE.\nTraceback (most recent call last):\n  File \"/__w/slam-cloud-lab/slam-cloud-lab/v2/unified_fusion/map4w/joint_tapes.py\", line 116, in <module>\n    elif mode=='prepare':prepare(*a)\n                         ^^^^^^^^^^^\n  File \"/__w/slam-cloud-lab/slam-cloud-lab/v2/unified_fusion/map4w/joint_tapes.py\", line 38, in prepare\n    qm=read(o/'input.json');assert qm==read(previous/'arm/input.json') and p.fingerprint(p.rows(o/'bag'))==qm\n                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+  },
+  "failure_g_prior": {
+    "artifact_id": 18375807097,
+    "error": "SciPy Slerp empty query ValueError on invalid source bracket",
+    "raw_failure_log": "Traceback (most recent call last):\n  File \"/home/runner/work/slam-cloud-lab/slam-cloud-lab/v2/unified_fusion/map4w/dense_shadow.py\", line 65, in <module>\n    if __name__=='__main__':probe(sys.argv[1],*map(Path,sys.argv[2:]))\n                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/slam-cloud-lab/slam-cloud-lab/v2/unified_fusion/map4w/dense_shadow.py\", line 38, in probe\n    ii,x0,R0=interp(lt[:upper],lp[:upper],np.array([ht[j]],np.int64))\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/slam-cloud-lab/slam-cloud-lab/v2/unified_fusion/map4s/georef.py\", line 20, in interp\n    rot=Slerp((t-t[0])*1e-9,Rotation.from_quat(P[:,3:]))((u-t[0])*1e-9)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"_rotation.pyx\", line 2875, in scipy.spatial.transform._rotation.Slerp.__call__\n  File \"_rotation.pyx\", line 1078, in scipy.spatial.transform._rotation.Rotation.from_rotvec\n  File \"_rotation.pyx\", line 20, in scipy.spatial.transform._rotation._empty2\n  File \"stringsource\", line 154, in View.MemoryView.array.__cinit__\nValueError: Invalid shape in axis 0: 0.\n"
+  },
+  "build": {
+    "runtime_artifact_id": 18376176233,
+    "identity": {
+      "parent_artifact": 18225428931,
+      "changed_only": "rtk_hf_estimator",
+      "unchanged_linked_objects": 147,
+      "executables": {
+        "rtk_hf_estimator": "702e21646d04857016e4edbeec056efe3a6e618e6e935e79b5d5fb2fd5b702ef",
+        "super_lio_node": "e62212f890ad40ff5cf4f7fb11211a3c681f78095cd5d57eb69878f2ad1fba3e"
+      },
+      "recorded_joint_candidate": true,
+      "actual_graph_verified": false,
+      "promotion": false
+    },
+    "new_negative_tests": {
+      "bad_geo": true,
+      "bad_tape": true,
+      "legacy_anchor": true,
+      "old_map_only_diagnostic": true
+    },
+    "legacy_negative_tests": {
+      "implicit_dual": true,
+      "joint_no_gnss": true,
+      "fixture_conflict": true,
+      "anchor_only_with_map": true,
+      "bad_georef": true,
+      "bad_tape": true,
+      "bad_anchor_receipt": true,
+      "incompatible_policy": true
+    },
+    "unit_test": "Map4W exact dataset receipt, anchor, origin, queue, floor and write-once ENU tests passed\n",
+    "actual_joint_graph_verified": false
+  },
+  "geometry": {
+    "fixed": {
+      "stage": "Map-4W-full-span-causal-geometry-shadow",
+      "policy": "fixed",
+      "source_map_mode": "gnss",
+      "map_sha256": "862822209e98b268a7f97e56f7821709248de853fc11b036806632a7aaad096a",
+      "query_manifest_sha256": "e3eb4e9de3383fa231048e64af5a6d44cd068b074998b6315cdcb78a200c3353",
+      "same_roster_sha256": "5538f269662d987b363b8d2e845d60acd85bdd479febbaa40230a414a44ed41f",
+      "summary": {
+        "full": {
+          "attempts": 203,
+          "split_pass": 27,
+          "rate": 0.1330049261083744
+        },
+        "before_longest_fixed_gap": {
+          "attempts": 100,
+          "split_pass": 27,
+          "rate": 0.27
+        },
+        "inside_longest_fixed_gap": {
+          "attempts": 43,
+          "split_pass": 0,
+          "rate": 0.0
+        },
+        "after_longest_fixed_gap": {
+          "attempts": 60,
+          "split_pass": 0,
+          "rate": 0.0
+        }
+      },
+      "largest_fixed_gap_ns": [
+        1762269751000000000,
+        1762269943000000000
+      ],
+      "first_accepted_ns": 1762269397356998443,
+      "last_accepted_ns": 1762269457284042835,
+      "max_unobserved_span_s": 753.526007175,
+      "reason_counts": {
+        "support": 72,
+        "split_reject": 3,
+        "accepted": 27,
+        "seed_disagreement": 62,
+        "rank": 32,
+        "residual": 4,
+        "not_converged": 3
+      },
+      "no_query_survey": true,
+      "no_future_data": true,
+      "no_live_timing_claim": true,
+      "HF_prior_shadow": false,
+      "no_map_factor_feedback_to_HF": true,
+      "formal_accuracy": false,
+      "promotion": false
+    },
+    "feedback": {
+      "stage": "Map-4W-full-span-causal-geometry-shadow",
+      "policy": "feedback",
+      "source_map_mode": "gnss",
+      "map_sha256": "862822209e98b268a7f97e56f7821709248de853fc11b036806632a7aaad096a",
+      "query_manifest_sha256": "e3eb4e9de3383fa231048e64af5a6d44cd068b074998b6315cdcb78a200c3353",
+      "same_roster_sha256": "5538f269662d987b363b8d2e845d60acd85bdd479febbaa40230a414a44ed41f",
+      "summary": {
+        "full": {
+          "attempts": 203,
+          "split_pass": 157,
+          "rate": 0.7733990147783252
+        },
+        "before_longest_fixed_gap": {
+          "attempts": 100,
+          "split_pass": 79,
+          "rate": 0.79
+        },
+        "inside_longest_fixed_gap": {
+          "attempts": 43,
+          "split_pass": 34,
+          "rate": 0.7906976744186046
+        },
+        "after_longest_fixed_gap": {
+          "attempts": 60,
+          "split_pass": 44,
+          "rate": 0.7333333333333333
+        }
+      },
+      "largest_fixed_gap_ns": [
+        1762269751000000000,
+        1762269943000000000
+      ],
+      "first_accepted_ns": 1762269397356998443,
+      "last_accepted_ns": 1762270210810050010,
+      "max_unobserved_span_s": 63.844583511,
+      "reason_counts": {
+        "support": 34,
+        "split_reject": 4,
+        "accepted": 165
+      },
+      "no_query_survey": true,
+      "no_future_data": true,
+      "no_live_timing_claim": true,
+      "HF_prior_shadow": false,
+      "no_map_factor_feedback_to_HF": true,
+      "formal_accuracy": false,
+      "promotion": false
+    },
+    "survey_feedback": {
+      "stage": "Map-4W-full-span-causal-geometry-shadow",
+      "policy": "feedback",
+      "source_map_mode": "survey-fit",
+      "map_sha256": "2fd8c31d07338b014f5d5f11a7f1e13a17a8216123b725094c36202caaf7f03e",
+      "query_manifest_sha256": "e3eb4e9de3383fa231048e64af5a6d44cd068b074998b6315cdcb78a200c3353",
+      "same_roster_sha256": "5538f269662d987b363b8d2e845d60acd85bdd479febbaa40230a414a44ed41f",
+      "summary": {
+        "full": {
+          "attempts": 203,
+          "split_pass": 166,
+          "rate": 0.8177339901477833
+        },
+        "before_longest_fixed_gap": {
+          "attempts": 100,
+          "split_pass": 81,
+          "rate": 0.81
+        },
+        "inside_longest_fixed_gap": {
+          "attempts": 43,
+          "split_pass": 35,
+          "rate": 0.813953488372093
+        },
+        "after_longest_fixed_gap": {
+          "attempts": 60,
+          "split_pass": 50,
+          "rate": 0.8333333333333334
+        }
+      },
+      "largest_fixed_gap_ns": [
+        1762269751000000000,
+        1762269943000000000
+      ],
+      "first_accepted_ns": 1762269397356998443,
+      "last_accepted_ns": 1762270210810050010,
+      "max_unobserved_span_s": 40.593671322,
+      "reason_counts": {
+        "split_reject": 6,
+        "support": 25,
+        "accepted": 172
+      },
+      "no_query_survey": true,
+      "no_future_data": true,
+      "no_live_timing_claim": true,
+      "HF_prior_shadow": false,
+      "no_map_factor_feedback_to_HF": true,
+      "formal_accuracy": false,
+      "promotion": false
+    },
+    "g_prior_fixed_local": {
+      "stage": "Map-4W-R1-full-span-causal-geometry-shadow",
+      "policy": "g-prior",
+      "source_map_mode": "gnss",
+      "map_sha256": "862822209e98b268a7f97e56f7821709248de853fc11b036806632a7aaad096a",
+      "query_manifest_sha256": "e3eb4e9de3383fa231048e64af5a6d44cd068b074998b6315cdcb78a200c3353",
+      "same_roster_sha256": "5538f269662d987b363b8d2e845d60acd85bdd479febbaa40230a414a44ed41f",
+      "summary": {
+        "full": {
+          "attempts": 203,
+          "split_pass": 87,
+          "rate": 0.42857142857142855
+        },
+        "before_longest_fixed_gap": {
+          "attempts": 100,
+          "split_pass": 79,
+          "rate": 0.79
+        },
+        "inside_longest_fixed_gap": {
+          "attempts": 43,
+          "split_pass": 5,
+          "rate": 0.11627906976744186
+        },
+        "after_longest_fixed_gap": {
+          "attempts": 60,
+          "split_pass": 3,
+          "rate": 0.05
+        }
+      },
+      "largest_fixed_gap_ns": [
+        1762269751000000000,
+        1762269943000000000
+      ],
+      "first_accepted_ns": 1762269397356998443,
+      "last_accepted_ns": 1762269966634850263,
+      "max_unobserved_span_s": 244.175199747,
+      "reason_counts": {
+        "support": 35,
+        "accepted": 92,
+        "split_reject": 2,
+        "seed_disagreement": 73,
+        "residual": 1
+      },
+      "no_query_survey": true,
+      "no_future_data": true,
+      "no_live_timing_claim": true,
+      "HF_prior_shadow": true,
+      "no_map_factor_feedback_to_HF": true,
+      "formal_accuracy": false,
+      "promotion": false
+    }
+  },
+  "historical_m_score": {
+    "stage": "Map-4W-post-anchor-independent-diagnostic",
+    "common_ids": [
+      "4400",
+      "4013",
+      "TS001",
+      "TS002",
+      "TS003",
+      "TS004",
+      "4202",
+      "TS005",
+      "TS006",
+      "TS007",
+      "TS008",
+      "4017",
+      "TS009",
+      "TS010",
+      "TS011",
+      "TS012",
+      "TS013",
+      "TS014"
+    ],
+    "excluded_ids": [
+      "4401"
+    ],
+    "source_map_sha256": "862822209e98b268a7f97e56f7821709248de853fc11b036806632a7aaad096a",
+    "map_end_ns": 1762269456269945144,
+    "largest_fixed_gap_ns": [
+      1762269751000000000,
+      1762269943000000000
+    ],
+    "scores": {
+      "LIO": {
+        "all": {
+          "n": 18,
+          "xyz_rmse_m": 1.847592117394031,
+          "horizontal_rmse_m": 0.986000510949794,
+          "vertical_rmse_m": 1.562497879890819,
+          "max_m": 3.114023059211829
+        },
+        "during_map_observations": {
+          "n": 1,
+          "xyz_rmse_m": 0.10179801188049034,
+          "horizontal_rmse_m": 0.02489874050288199,
+          "vertical_rmse_m": 0.09870606842636676,
+          "max_m": 0.10179801188049034
+        },
+        "after_map_observations": {
+          "n": 17,
+          "xyz_rmse_m": 1.9009962797468818,
+          "horizontal_rmse_m": 1.0145681837000746,
+          "vertical_rmse_m": 1.6076188155887627,
+          "max_m": 3.114023059211829
+        },
+        "inside_longest_fixed_gap": {
+          "n": 5,
+          "xyz_rmse_m": 1.7019331759608551,
+          "horizontal_rmse_m": 0.8045214662955544,
+          "vertical_rmse_m": 1.4997738981946092,
+          "max_m": 1.9980887703983683
+        },
+        "after_longest_fixed_gap": {
+          "n": 6,
+          "xyz_rmse_m": 2.638662052875769,
+          "horizontal_rmse_m": 1.4636427682117692,
+          "vertical_rmse_m": 2.195515264430643,
+          "max_m": 3.114023059211829
+        }
+      },
+      "H": {
+        "all": {
+          "n": 18,
+          "xyz_rmse_m": 2.862963720439372,
+          "horizontal_rmse_m": 2.8298310380170926,
+          "vertical_rmse_m": 0.4343012328179088,
+          "max_m": 5.123172164234075
+        },
+        "during_map_observations": {
+          "n": 1,
+          "xyz_rmse_m": 0.1127196909087882,
+          "horizontal_rmse_m": 0.097166974648974,
+          "vertical_rmse_m": 0.05713412076980262,
+          "max_m": 0.1127196909087882
+        },
+        "after_map_observations": {
+          "n": 17,
+          "xyz_rmse_m": 2.9458385107411753,
+          "horizontal_rmse_m": 2.9117767493413775,
+          "vertical_rmse_m": 0.44667739293671965,
+          "max_m": 5.123172164234075
+        },
+        "inside_longest_fixed_gap": {
+          "n": 5,
+          "xyz_rmse_m": 2.4366738616753745,
+          "horizontal_rmse_m": 2.3908815343381153,
+          "vertical_rmse_m": 0.4701754958874396,
+          "max_m": 2.9937339887051695
+        },
+        "after_longest_fixed_gap": {
+          "n": 6,
+          "xyz_rmse_m": 4.345781157753305,
+          "horizontal_rmse_m": 4.310811476591917,
+          "vertical_rmse_m": 0.5501984045479217,
+          "max_m": 5.123172164234075
+        }
+      },
+      "G-native": {
+        "all": {
+          "n": 18,
+          "xyz_rmse_m": 0.7761253164010492,
+          "horizontal_rmse_m": 0.7178243225128749,
+          "vertical_rmse_m": 0.2951249714401695,
+          "max_m": 1.5922212037026482
+        },
+        "during_map_observations": {
+          "n": 1,
+          "xyz_rmse_m": 0.027668973286950182,
+          "horizontal_rmse_m": 0.024390632843412394,
+          "vertical_rmse_m": 0.013064038895066687,
+          "max_m": 0.027668973286950182
+        },
+        "after_map_observations": {
+          "n": 17,
+          "xyz_rmse_m": 0.798598166995015,
+          "horizontal_rmse_m": 0.738611445287659,
+          "vertical_rmse_m": 0.30366456035875045,
+          "max_m": 1.5922212037026482
+        },
+        "inside_longest_fixed_gap": {
+          "n": 5,
+          "xyz_rmse_m": 1.1957987541868347,
+          "horizontal_rmse_m": 1.1902715315157726,
+          "vertical_rmse_m": 0.11484050582387373,
+          "max_m": 1.5922212037026482
+        },
+        "after_longest_fixed_gap": {
+          "n": 6,
+          "xyz_rmse_m": 0.7813231337021966,
+          "horizontal_rmse_m": 0.6007834317051677,
+          "vertical_rmse_m": 0.4995248817093927,
+          "max_m": 0.9143990764745367
+        }
+      },
+      "G-recovery": {
+        "all": {
+          "n": 18,
+          "xyz_rmse_m": 0.7597237198018857,
+          "horizontal_rmse_m": 0.7015580381007192,
+          "vertical_rmse_m": 0.2915415058030059,
+          "max_m": 1.5692918240380822
+        },
+        "during_map_observations": {
+          "n": 1,
+          "xyz_rmse_m": 0.027669762971763903,
+          "horizontal_rmse_m": 0.024391352581779005,
+          "vertical_rmse_m": 0.013064367651935527,
+          "max_m": 0.027669762971763903
+        },
+        "after_map_observations": {
+          "n": 17,
+          "xyz_rmse_m": 0.7817204529659579,
+          "horizontal_rmse_m": 0.7218730260170158,
+          "vertical_rmse_m": 0.29997700060894567,
+          "max_m": 1.5692918240380822
+        },
+        "inside_longest_fixed_gap": {
+          "n": 5,
+          "xyz_rmse_m": 1.1813790412678802,
+          "horizontal_rmse_m": 1.1758311617824018,
+          "vertical_rmse_m": 0.11435697673715908,
+          "max_m": 1.5692918240380822
+        },
+        "after_longest_fixed_gap": {
+          "n": 6,
+          "xyz_rmse_m": 0.7505897985038883,
+          "horizontal_rmse_m": 0.5657244938273449,
+          "vertical_rmse_m": 0.49329589771444676,
+          "max_m": 0.8672939247264376
+        }
+      },
+      "G-sigma050": {
+        "all": {
+          "n": 18,
+          "xyz_rmse_m": 0.4893470623531354,
+          "horizontal_rmse_m": 0.42206568451413407,
+          "vertical_rmse_m": 0.24763098632695157,
+          "max_m": 0.8579446390015354
+        },
+        "during_map_observations": {
+          "n": 1,
+          "xyz_rmse_m": 0.023402190454942184,
+          "horizontal_rmse_m": 0.022978845626247472,
+          "vertical_rmse_m": 0.004431159190829703,
+          "max_m": 0.023402190454942184
+        },
+        "after_map_observations": {
+          "n": 17,
+          "xyz_rmse_m": 0.5035019826637459,
+          "horizontal_rmse_m": 0.4342662458915516,
+          "vertical_rmse_m": 0.2548079163322472,
+          "max_m": 0.8579446390015354
+        },
+        "inside_longest_fixed_gap": {
+          "n": 5,
+          "xyz_rmse_m": 0.6765840836234951,
+          "horizontal_rmse_m": 0.6754511076918887,
+          "vertical_rmse_m": 0.03913851466835785,
+          "max_m": 0.8579446390015354
+        },
+        "after_longest_fixed_gap": {
+          "n": 6,
+          "xyz_rmse_m": 0.5747835882805404,
+          "horizontal_rmse_m": 0.3866513369744967,
+          "vertical_rmse_m": 0.42529626964327816,
+          "max_m": 0.7021186249376675
+        }
+      },
+      "G-sigma050-recovery": {
+        "all": {
+          "n": 18,
+          "xyz_rmse_m": 0.4873232685537154,
+          "horizontal_rmse_m": 0.4218615303873429,
+          "vertical_rmse_m": 0.24396068792558692,
+          "max_m": 0.8722290690756833
+        },
+        "during_map_observations": {
+          "n": 1,
+          "xyz_rmse_m": 0.023401586805514175,
+          "horizontal_rmse_m": 0.0229783642856678,
+          "vertical_rmse_m": 0.004430467218156764,
+          "max_m": 0.023401586805514175
+        },
+        "after_map_observations": {
+          "n": 17,
+          "xyz_rmse_m": 0.5014193848211274,
+          "horizontal_rmse_m": 0.4340561572198771,
+          "vertical_rmse_m": 0.2510311770555824,
+          "max_m": 0.8722290690756833
+        },
+        "inside_longest_fixed_gap": {
+          "n": 5,
+          "xyz_rmse_m": 0.688443498833826,
+          "horizontal_rmse_m": 0.6872918596709678,
+          "vertical_rmse_m": 0.03980390328325773,
+          "max_m": 0.8722290690756833
+        },
+        "after_longest_fixed_gap": {
+          "n": 6,
+          "xyz_rmse_m": 0.557555583710423,
+          "horizontal_rmse_m": 0.3680235506177952,
+          "vertical_rmse_m": 0.4188399397351471,
+          "max_m": 0.6802620088876462
+        }
+      },
+      "M-recorded": {
+        "all": {
+          "n": 18,
+          "xyz_rmse_m": 1.5544647133924439,
+          "horizontal_rmse_m": 1.530078105183937,
+          "vertical_rmse_m": 0.27426545028309,
+          "max_m": 3.098380348774469
+        },
+        "during_map_observations": {
+          "n": 1,
+          "xyz_rmse_m": 0.053438315509525026,
+          "horizontal_rmse_m": 0.039907058469741734,
+          "vertical_rmse_m": 0.03553984030335755,
+          "max_m": 0.053438315509525026
+        },
+        "after_map_observations": {
+          "n": 17,
+          "xyz_rmse_m": 1.5994784841190481,
+          "horizontal_rmse_m": 1.5744076303397248,
+          "vertical_rmse_m": 0.282085155029153,
+          "max_m": 3.098380348774469
+        },
+        "inside_longest_fixed_gap": {
+          "n": 5,
+          "xyz_rmse_m": 1.036190143098093,
+          "horizontal_rmse_m": 0.968434405010351,
+          "vertical_rmse_m": 0.3685441843875635,
+          "max_m": 1.390706452014105
+        },
+        "after_longest_fixed_gap": {
+          "n": 6,
+          "xyz_rmse_m": 2.51303182741846,
+          "horizontal_rmse_m": 2.4932491395806626,
+          "vertical_rmse_m": 0.31470254781055024,
+          "max_m": 3.098380348774469
+        }
+      }
+    },
+    "actual_joint_same_gnss_epochs": false,
+    "GNSS_epoch_comparability": {},
+    "no_query_fit": true,
+    "source_survey_gate_only": true,
+    "formal_accuracy": false,
+    "promotion": false
+  },
+  "local_tape_plan": {
+    "sparse": {
+      "stage": "Map-4W-R1-exact-canonical-sparse",
+      "contract_sha256": "eb7e801ec1c12727ad19b540e487f02aaa2960a11acd2ea4f2c8bc2f0172d83d",
+      "bags": {
+        "M050": {
+          "/livox/imu": {
+            "count": 175191,
+            "sha256": "a4828f4470be8b85eb26a70bacdc4683a706359f1330512b8ebc8da93590cc07"
+          },
+          "/lio/odom": {
+            "count": 8628,
+            "sha256": "e692b84ec1366e3435dc74bd9383e73a90f513b5436a8e19ca33bf82100a6472"
+          },
+          "/map/prior_anchor": {
+            "count": 1,
+            "sha256": "1c4f935a17a952883d0cdddb44169a8742cc55cdbd25f2eaf802d3bad7d1c44b"
+          },
+          "/map/prior_pose": {
+            "count": 17,
+            "sha256": "395adf29893eff8f082274fc01f456bd629348d72e87c142a8c187e28c370d00"
+          }
+        },
+        "G-anchor": {
+          "/livox/imu": {
+            "count": 175191,
+            "sha256": "a4828f4470be8b85eb26a70bacdc4683a706359f1330512b8ebc8da93590cc07"
+          },
+          "/rtk/fixed": {
+            "count": 3540,
+            "sha256": "d6fb144567d385158da1a66d1c7a2c3ce124faa03e1cce89bdf3916ba38083c7"
+          },
+          "/lio/odom": {
+            "count": 8628,
+            "sha256": "e692b84ec1366e3435dc74bd9383e73a90f513b5436a8e19ca33bf82100a6472"
+          },
+          "/map/prior_anchor": {
+            "count": 1,
+            "sha256": "1c4f935a17a952883d0cdddb44169a8742cc55cdbd25f2eaf802d3bad7d1c44b"
+          }
+        },
+        "J050": {
+          "/livox/imu": {
+            "count": 175191,
+            "sha256": "a4828f4470be8b85eb26a70bacdc4683a706359f1330512b8ebc8da93590cc07"
+          },
+          "/rtk/fixed": {
+            "count": 3540,
+            "sha256": "d6fb144567d385158da1a66d1c7a2c3ce124faa03e1cce89bdf3916ba38083c7"
+          },
+          "/lio/odom": {
+            "count": 8628,
+            "sha256": "e692b84ec1366e3435dc74bd9383e73a90f513b5436a8e19ca33bf82100a6472"
+          },
+          "/map/prior_anchor": {
+            "count": 1,
+            "sha256": "1c4f935a17a952883d0cdddb44169a8742cc55cdbd25f2eaf802d3bad7d1c44b"
+          },
+          "/map/prior_pose": {
+            "count": 17,
+            "sha256": "395adf29893eff8f082274fc01f456bd629348d72e87c142a8c187e28c370d00"
+          }
+        }
+      },
+      "clean_map_count": 17,
+      "inside_longest_fixed_gap": 0,
+      "historical_anchor_CDR_exact": true,
+      "exact_previous_M_reconstruction": true,
+      "exact_shared_CDR": true,
+      "formal_accuracy": false,
+      "promotion": false
+    },
+    "dense": {
+      "stage": "Map-4W-R1-exact-canonical-dense",
+      "contract_sha256": "eb7e801ec1c12727ad19b540e487f02aaa2960a11acd2ea4f2c8bc2f0172d83d",
+      "bags": {
+        "M050": {
+          "/livox/imu": {
+            "count": 175191,
+            "sha256": "a4828f4470be8b85eb26a70bacdc4683a706359f1330512b8ebc8da93590cc07"
+          },
+          "/lio/odom": {
+            "count": 8628,
+            "sha256": "e692b84ec1366e3435dc74bd9383e73a90f513b5436a8e19ca33bf82100a6472"
+          },
+          "/map/prior_anchor": {
+            "count": 1,
+            "sha256": "1c4f935a17a952883d0cdddb44169a8742cc55cdbd25f2eaf802d3bad7d1c44b"
+          },
+          "/map/prior_pose": {
+            "count": 152,
+            "sha256": "233fe1e7cd9230b261fa4201e4d1d89117f45a0921d3162d3874308573b8ae01"
+          }
+        },
+        "J050": {
+          "/livox/imu": {
+            "count": 175191,
+            "sha256": "a4828f4470be8b85eb26a70bacdc4683a706359f1330512b8ebc8da93590cc07"
+          },
+          "/rtk/fixed": {
+            "count": 3540,
+            "sha256": "d6fb144567d385158da1a66d1c7a2c3ce124faa03e1cce89bdf3916ba38083c7"
+          },
+          "/lio/odom": {
+            "count": 8628,
+            "sha256": "e692b84ec1366e3435dc74bd9383e73a90f513b5436a8e19ca33bf82100a6472"
+          },
+          "/map/prior_anchor": {
+            "count": 1,
+            "sha256": "1c4f935a17a952883d0cdddb44169a8742cc55cdbd25f2eaf802d3bad7d1c44b"
+          },
+          "/map/prior_pose": {
+            "count": 152,
+            "sha256": "233fe1e7cd9230b261fa4201e4d1d89117f45a0921d3162d3874308573b8ae01"
+          }
+        }
+      },
+      "clean_map_count": 152,
+      "inside_longest_fixed_gap": 34,
+      "historical_anchor_CDR_exact": true,
+      "exact_previous_M_reconstruction": false,
+      "exact_shared_CDR": true,
+      "formal_accuracy": false,
+      "promotion": false
+    }
+  },
+  "canonical_sparse_archive": {
+    "file": "SPARSE_MAP_CDR.json",
+    "sha256": "732d194c497bac0b90c3489e991e81d58ae96a6d99bb52cfac7f4a99e3a9b9af"
+  },
+  "formal_accuracy": false,
+  "promotion": false
+}
