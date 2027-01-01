@@ -1,0 +1,23 @@
+# Map-4V: source-only batch georeferencing, GNSS robustness and recorded M
+
+## Map-4U closeout (run 53000554476)
+11/11 jobs succeeded. Exact upstream archive receipts and member trees in ARTIFACT_LOCK.json. Seq2 (19 same independent survey controls):
+LIO/H/G-native/G-recovery/G-sigma050 3D RMSE 1.798/2.787/0.755/0.739/0.476 m.
+Maximum world-trajectory step in first 5 s after longest fixed-GNSS gap: 1.367/1.086/0.630 m for G-native/recovery/sigma050. All three have 8624 actual buffered LIO factors. None is a formal accuracy or release promotion.
+Seq1 H/G retained 320460 real IMU measurements, 15781 LIO callbacks, 15778 actual LIO factors, 31915 pose outputs per arm. Natural IMU gap 0.334264576 s coincides with HF output gap 0.334264516 s, no additional >0.2 s gaps, replay continued. Original strict continuity criterion remains failed. Map factors absent. G has 8524 actual GNSS factors. Raw G world-to-IMU step 2.052 m vs odom-to-IMU 0.144 m; exact pose composition verified, no smoothing in frozen HF.
+
+The Map-4U full source map from real G trajectory failed independent source georeference (18/18 fitted 0.794/held 0.736 m; direct held 0.764 m). Original source LIO fit/hold 0.407/0.606 m. Do not use these as qualifying global maps. Cross-session guard on prior HF map: 15/47 single-frame independent split pass vs original 0/47.
+
+## Local Map-4V preflight
+Source Seq1-only robust batch trajectory correction. No query measurements or survey coordinates in source optimization. Two explicit diagnostic arms, 20 s correction knots (gravity-aligned translation + yaw), 1 s fixed-GNSS sample, block Cauchy residual, LIO relative translation and yaw-walk constraints, frozen causal prefix transform. Both source gates passed (0.25 train/0.30 heldout m), not wholesale map admission:
+- GNSS-only 0.1295/0.1343 m 3D RMSE, 841275 map points, 21/47 single-frame independent split-pass; 5/15 history 15/14 of 47.
+- Survey-assist **source-only fit IDs** 0.0379/0.0840 m, 834958 map points, 20/47 single-frame, 5/15 history 15/16 of 47. Not blind source GNSS, not a ranking comparison.
+- Heldout 18 controls never used in objective. GNSS arm now also avoids parsing survey numerical coordinates before solving. Source-only heldout success does not imply complete query map coverage, physically calibrated GNSS covariance, or global map admission. GNSS in-sample residuals remain large due to outliers.
+- Same query seed and 47-epoch roster; unchanged K12-MS guard. Accepted geometric observations independently split-tested. No query survey fitting. The sparse accepted observations are concentrated in an early overlap sector; do not infer all-trajectory localization availability.
+- Publication-only shadow limits translation correction to 0.25/0.5 m/s at the current base pose and rotation to 5 deg/s, with actual odom increments. It is not an adapter change; raw graph unchanged. Seq2 sigma050 max global step 0.628 -> 0.099 m; max lag 0.739/0.689 m. Seq1 native 2.048 -> 0.156/0.165 m, but max lag 11.521/11.086 m (unacceptable for unqualified global navigation); separate local control odom and global correction, don't simply smooth away localization failures.
+
+## Workflow DAG
+8 root jobs: 2 source-map rebuilds, prior HF map geometry cross-check, 2 publication shadows, 3 GNSS policy runtime arms. Dependent: two candidate map shadow guards, one actual frozen Seq2 M-only replay, and 2 GNSS ablation scores.
+M uses GNSS-only source map, requires source survey gate and exact map/report binding; selects the first four qualifying query matches, uses fourth as diagnostic anchor only after three prior split-pass validation epochs, approves at actual IMU tick >=300 ms later; only subsequent accepted observations enter the tape (local 17). Same frozen H IMU/LIO CDR and core, map-only; GNSS and fixture off; recorded delivery 200–250 ms after source stamp, not measured online solver latency; provisional map sigma 0.5 m/0.2 rad. Verify exact callbacks, actual map/LIO factor counts, actual optimization updates, innovation/association/anchor trace, no GNSS, max gap/coverage. Failed admission or replay is preserved as evidence, not fabricated.
+GNSS arms: Seq1 sigma050 and combined sigma050+recovery, Seq2 combined. All use archived G CDR, unmodified runtime/core; exact governance, 1x replay. Score only after runtime. No model tune or input changes to frozen R4 and 17-sequence baseline.
+M only is **mechanism verification**, not formal scoring or joint map+GNSS; next compare H/M and G/J under independent geometry coverage, verified georeference and covariance. IMU physical calibration and dataset accuracy permissions remain separate gates. All outputs explicitly false formal_accuracy/promotion.
