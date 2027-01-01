@@ -1,0 +1,1207 @@
+name: V2 Unified Map-4W-R2 · Jazzy writer roundtrip and signed joint replay
+'on':
+  push:
+    branches:
+    - feature/v2-unified-fusion-baseline
+    paths:
+    - .github/workflows/v2-unified-map-4-w-r2.yml
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  actions: read
+env:
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  DEBIAN_FRONTEND: noninteractive
+  ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+  CMAKE_BUILD_PARALLEL_LEVEL: '2'
+jobs:
+  sparse_prepare:
+    name: Map-4W-R2 · independent sparse exact deterministic CDR tape
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    container: ros:jazzy-ros-base@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb
+    defaults:
+      run:
+        shell: bash
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Install pinned Jazzy serialization packages
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        apt-get update
+
+        apt-get install -y --no-install-recommends python3-numpy python3-scipy python3-yaml ros-jazzy-rclpy ros-jazzy-rosbag2-py ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-nav-msgs
+        ros-jazzy-sensor-msgs'
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4T-Seq2-HG-tapes
+        path: tapes
+        run-id: 52972678096
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4V-source-batch-gnss
+        path: batch
+        run-id: 53067247352
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4V-query-shadow-gnss
+        path: shadow
+        run-id: 53067247352
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4V-Seq2-M-recorded
+        path: previous
+        run-id: 53067247352
+        github-token: ${{ github.token }}
+    - name: Verify exact archived artifact metadata and member trees
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        python3 v2/unified_fusion/map4wr1/verify.py evidence/locks map4T-Seq2-HG-tapes=tapes map4V-source-batch-gnss=batch map4V-query-shadow-gnss=shadow map4V-Seq2-M-recorded=previous'
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - name: Verify canonical historical map bytes, decode in ROS and prepare sparse
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        source /opt/ros/jazzy/setup.bash
+
+        python3 -u v2/unified_fusion/map4wr1/tapes.py sparse prepare tapes batch shadow previous evidence/tapes 2>&1 | tee evidence/prepare.log'
+    - uses: actions/upload-artifact@v4
+      with:
+        name: map4WR2-sparse-tapes
+        path: evidence/tapes/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+    - uses: actions/upload-artifact@v4
+      with:
+        name: map4WR2-sparse-tape-evidence
+        path: 'evidence/
+
+          !evidence/tapes/**'
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+      if: always()
+  dense_prepare:
+    name: Map-4W-R2 · independent dense exact deterministic CDR tape
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    container: ros:jazzy-ros-base@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb
+    defaults:
+      run:
+        shell: bash
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Install pinned Jazzy serialization packages
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        apt-get update
+
+        apt-get install -y --no-install-recommends python3-numpy python3-scipy python3-yaml ros-jazzy-rclpy ros-jazzy-rosbag2-py ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-nav-msgs
+        ros-jazzy-sensor-msgs'
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4T-Seq2-HG-tapes
+        path: tapes
+        run-id: 52972678096
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4V-source-batch-gnss
+        path: batch
+        run-id: 53067247352
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4V-query-shadow-gnss
+        path: shadow
+        run-id: 53067247352
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4V-Seq2-M-recorded
+        path: previous
+        run-id: 53067247352
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4W-geometry-feedback
+        path: feedback
+        run-id: 53075404720
+        github-token: ${{ github.token }}
+    - name: Verify exact archived artifact metadata and member trees
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        python3 v2/unified_fusion/map4wr1/verify.py evidence/locks map4T-Seq2-HG-tapes=tapes map4V-source-batch-gnss=batch map4V-query-shadow-gnss=shadow map4V-Seq2-M-recorded=previous
+        map4W-geometry-feedback=feedback'
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - name: Verify canonical historical map bytes, decode in ROS and prepare dense
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        source /opt/ros/jazzy/setup.bash
+
+        python3 -u v2/unified_fusion/map4wr1/tapes.py dense prepare tapes batch shadow previous evidence/tapes feedback 2>&1 | tee evidence/prepare.log'
+    - uses: actions/upload-artifact@v4
+      with:
+        name: map4WR2-dense-tapes
+        path: evidence/tapes/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+    - uses: actions/upload-artifact@v4
+      with:
+        name: map4WR2-dense-tape-evidence
+        path: 'evidence/
+
+          !evidence/tapes/**'
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+      if: always()
+  sparse_g_anchor:
+    name: Map-4W-R2 · G-anchor same GNSS, no map observations
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    container: ros:jazzy-ros-base@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb
+    defaults:
+      run:
+        shell: bash
+    env:
+      ROS_DOMAIN_ID: '77'
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+    needs:
+    - sparse_prepare
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        path: benchmark-control
+        persist-credentials: false
+    - name: Install same signed Jazzy runtime and numerical dependencies
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        apt-get update
+
+        apt-get install -y --no-install-recommends build-essential pkg-config binutils cmake git libeigen3-dev libboost-all-dev libtbb-dev libpcl-dev libgoogle-glog-dev libgflags-dev
+        libyaml-cpp-dev python3-colcon-common-extensions python3-numpy python3-scipy python3-yaml curl zstd ros-jazzy-pcl-conversions ros-jazzy-tf2-eigen ros-jazzy-urdf ros-jazzy-kdl-parser
+        ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-rosidl-default-generators ros-jazzy-visualization-msgs ros-jazzy-rosbag2-transport ros-jazzy-ros2bag ros-jazzy-rclpy ros-jazzy-rosbag2-py
+
+        '
+    - name: Coherent Jazzy ABI and native timer smoke
+      run: 'set -eo pipefail
+
+        here="$(pwd)"
+
+        (cd benchmark-control && bash v2/map/p09b2r/ros_coherent.sh "$here/evidence/ros-abi")
+
+        '
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4W-dataset-joint-runtime
+        path: candidate
+        run-id: 53075404720
+        github-token: ${{ github.token }}
+    - name: Verify exact archived artifact metadata and member trees
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        python3 benchmark-control/v2/unified_fusion/map4wr1/verify.py evidence/locks map4W-dataset-joint-runtime=candidate'
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - name: Verify candidate build contract receipt
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        (cd candidate && sha256sum -c SHA256SUMS)
+
+        cmp candidate/map4w-CONTRACT.json benchmark-control/v2/unified_fusion/map4w/CONTRACT.json
+
+        python3 - <<''PYCODE''
+
+        import json,hashlib
+
+        q=json.load(open(''candidate/map4w-joint-delta.json''))
+
+        assert q[''contract_sha256'']==hashlib.sha256(open(''candidate/map4w-CONTRACT.json'',''rb'').read()).hexdigest() and not q[''hf_core_changed''] and not q[''promotion'']
+
+        PYCODE'
+    - name: Restore candidate adapter with unchanged HF core and verify runtime
+      run: 'set -eo pipefail
+
+        u=benchmark-control/v2/unified_fusion
+
+        test -s candidate/map4f-anchor-delta.json
+
+        (cd candidate && sha256sum -c SHA256SUMS)
+
+        cmp candidate/map1c3b-source-delta.json "$u/map1c3b/LOCAL_DELTA.json"
+
+        tar -C / -I zstd -xf candidate/native.tar.zst
+
+        ldconfig
+
+        tar -I zstd -xf candidate/runtime.tar.zst
+
+        source /opt/ros/jazzy/setup.bash
+
+        source ws/install/setup.bash
+
+        source v2_unified_overlay/install/local_setup.bash
+
+        python3 "$u/p2b/binary_receipt.py" evidence/runtime-before
+
+        python3 "$u/p2b/verify_runtime_identity.py" evidence/runtime-before/runtime-binaries.json candidate/runtime-binaries.json
+
+        ros2 run rtk_hf_adapter rtk_hf_estimator --self-test | tee evidence/adapter-self-test.txt
+
+        '
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4WR2-sparse-tapes
+        path: tapes
+    - name: Select exact input CDR and real replay
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        source /opt/ros/jazzy/setup.bash
+
+        source ws/install/setup.bash
+
+        source v2_unified_overlay/install/local_setup.bash
+
+        cp tapes/prepare-report.json evidence/prepare-report.json
+
+        mv tapes/G-anchor evidence/arm
+
+        rm -rf tapes
+
+        python3 - <<''PYCODE''
+
+        import sys
+
+        from pathlib import Path
+
+        sys.path.insert(0,''benchmark-control/v2/unified_fusion/map1c3b2'')
+
+        import plan as p
+
+        a=Path(''evidence/arm'');q=p.read(a/''input.json'');r=p.read(Path(''evidence/prepare-report.json''))
+
+        assert p.fingerprint(p.rows(a/''bag''))==q and p.compact(q)==r[''bags''][''G-anchor'']
+
+        PYCODE
+
+        python3 -u benchmark-control/v2/unified_fusion/map4w/joint_tapes.py replay evidence/arm 2>&1 | tee evidence/replay.log
+
+        python3 benchmark-control/v2/unified_fusion/p2b/binary_receipt.py evidence/runtime-after
+
+        python3 benchmark-control/v2/unified_fusion/p2b/verify_runtime_identity.py evidence/runtime-after/runtime-binaries.json candidate/runtime-binaries.json
+
+        python3 -u benchmark-control/v2/unified_fusion/map4w/joint_tapes.py audit evidence/arm evidence 2>&1 | tee evidence/audit.log'
+    - uses: actions/upload-artifact@v4
+      with:
+        name: map4WR2-sparse_g_anchor
+        path: 'evidence/
+
+          !evidence/arm/bag/**'
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+      if: always()
+  sparse_j:
+    name: Map-4W-R2 · J sparse 17 actual recorded observations
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    container: ros:jazzy-ros-base@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb
+    defaults:
+      run:
+        shell: bash
+    env:
+      ROS_DOMAIN_ID: '77'
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+    needs:
+    - sparse_prepare
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        path: benchmark-control
+        persist-credentials: false
+    - name: Install same signed Jazzy runtime and numerical dependencies
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        apt-get update
+
+        apt-get install -y --no-install-recommends build-essential pkg-config binutils cmake git libeigen3-dev libboost-all-dev libtbb-dev libpcl-dev libgoogle-glog-dev libgflags-dev
+        libyaml-cpp-dev python3-colcon-common-extensions python3-numpy python3-scipy python3-yaml curl zstd ros-jazzy-pcl-conversions ros-jazzy-tf2-eigen ros-jazzy-urdf ros-jazzy-kdl-parser
+        ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-rosidl-default-generators ros-jazzy-visualization-msgs ros-jazzy-rosbag2-transport ros-jazzy-ros2bag ros-jazzy-rclpy ros-jazzy-rosbag2-py
+
+        '
+    - name: Coherent Jazzy ABI and native timer smoke
+      run: 'set -eo pipefail
+
+        here="$(pwd)"
+
+        (cd benchmark-control && bash v2/map/p09b2r/ros_coherent.sh "$here/evidence/ros-abi")
+
+        '
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4W-dataset-joint-runtime
+        path: candidate
+        run-id: 53075404720
+        github-token: ${{ github.token }}
+    - name: Verify exact archived artifact metadata and member trees
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        python3 benchmark-control/v2/unified_fusion/map4wr1/verify.py evidence/locks map4W-dataset-joint-runtime=candidate'
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - name: Verify candidate build contract receipt
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        (cd candidate && sha256sum -c SHA256SUMS)
+
+        cmp candidate/map4w-CONTRACT.json benchmark-control/v2/unified_fusion/map4w/CONTRACT.json
+
+        python3 - <<''PYCODE''
+
+        import json,hashlib
+
+        q=json.load(open(''candidate/map4w-joint-delta.json''))
+
+        assert q[''contract_sha256'']==hashlib.sha256(open(''candidate/map4w-CONTRACT.json'',''rb'').read()).hexdigest() and not q[''hf_core_changed''] and not q[''promotion'']
+
+        PYCODE'
+    - name: Restore candidate adapter with unchanged HF core and verify runtime
+      run: 'set -eo pipefail
+
+        u=benchmark-control/v2/unified_fusion
+
+        test -s candidate/map4f-anchor-delta.json
+
+        (cd candidate && sha256sum -c SHA256SUMS)
+
+        cmp candidate/map1c3b-source-delta.json "$u/map1c3b/LOCAL_DELTA.json"
+
+        tar -C / -I zstd -xf candidate/native.tar.zst
+
+        ldconfig
+
+        tar -I zstd -xf candidate/runtime.tar.zst
+
+        source /opt/ros/jazzy/setup.bash
+
+        source ws/install/setup.bash
+
+        source v2_unified_overlay/install/local_setup.bash
+
+        python3 "$u/p2b/binary_receipt.py" evidence/runtime-before
+
+        python3 "$u/p2b/verify_runtime_identity.py" evidence/runtime-before/runtime-binaries.json candidate/runtime-binaries.json
+
+        ros2 run rtk_hf_adapter rtk_hf_estimator --self-test | tee evidence/adapter-self-test.txt
+
+        '
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4WR2-sparse-tapes
+        path: tapes
+    - name: Select exact input CDR and real replay
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        source /opt/ros/jazzy/setup.bash
+
+        source ws/install/setup.bash
+
+        source v2_unified_overlay/install/local_setup.bash
+
+        cp tapes/prepare-report.json evidence/prepare-report.json
+
+        mv tapes/J050 evidence/arm
+
+        rm -rf tapes
+
+        python3 - <<''PYCODE''
+
+        import sys
+
+        from pathlib import Path
+
+        sys.path.insert(0,''benchmark-control/v2/unified_fusion/map1c3b2'')
+
+        import plan as p
+
+        a=Path(''evidence/arm'');q=p.read(a/''input.json'');r=p.read(Path(''evidence/prepare-report.json''))
+
+        assert p.fingerprint(p.rows(a/''bag''))==q and p.compact(q)==r[''bags''][''J050'']
+
+        PYCODE
+
+        python3 -u benchmark-control/v2/unified_fusion/map4w/joint_tapes.py replay evidence/arm 2>&1 | tee evidence/replay.log
+
+        python3 benchmark-control/v2/unified_fusion/p2b/binary_receipt.py evidence/runtime-after
+
+        python3 benchmark-control/v2/unified_fusion/p2b/verify_runtime_identity.py evidence/runtime-after/runtime-binaries.json candidate/runtime-binaries.json
+
+        python3 -u benchmark-control/v2/unified_fusion/map4w/joint_tapes.py audit evidence/arm evidence 2>&1 | tee evidence/audit.log'
+    - uses: actions/upload-artifact@v4
+      with:
+        name: map4WR2-sparse_j
+        path: 'evidence/
+
+          !evidence/arm/bag/**'
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+      if: always()
+  sparse_m_regression:
+    name: Map-4W-R2 · M sparse regression new adapter vs exact Map4V M
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    container: ros:jazzy-ros-base@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb
+    defaults:
+      run:
+        shell: bash
+    env:
+      ROS_DOMAIN_ID: '77'
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+    needs:
+    - sparse_prepare
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        path: benchmark-control
+        persist-credentials: false
+    - name: Install same signed Jazzy runtime and numerical dependencies
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        apt-get update
+
+        apt-get install -y --no-install-recommends build-essential pkg-config binutils cmake git libeigen3-dev libboost-all-dev libtbb-dev libpcl-dev libgoogle-glog-dev libgflags-dev
+        libyaml-cpp-dev python3-colcon-common-extensions python3-numpy python3-scipy python3-yaml curl zstd ros-jazzy-pcl-conversions ros-jazzy-tf2-eigen ros-jazzy-urdf ros-jazzy-kdl-parser
+        ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-rosidl-default-generators ros-jazzy-visualization-msgs ros-jazzy-rosbag2-transport ros-jazzy-ros2bag ros-jazzy-rclpy ros-jazzy-rosbag2-py
+
+        '
+    - name: Coherent Jazzy ABI and native timer smoke
+      run: 'set -eo pipefail
+
+        here="$(pwd)"
+
+        (cd benchmark-control && bash v2/map/p09b2r/ros_coherent.sh "$here/evidence/ros-abi")
+
+        '
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4W-dataset-joint-runtime
+        path: candidate
+        run-id: 53075404720
+        github-token: ${{ github.token }}
+    - name: Verify exact archived artifact metadata and member trees
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        python3 benchmark-control/v2/unified_fusion/map4wr1/verify.py evidence/locks map4W-dataset-joint-runtime=candidate'
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - name: Verify candidate build contract receipt
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        (cd candidate && sha256sum -c SHA256SUMS)
+
+        cmp candidate/map4w-CONTRACT.json benchmark-control/v2/unified_fusion/map4w/CONTRACT.json
+
+        python3 - <<''PYCODE''
+
+        import json,hashlib
+
+        q=json.load(open(''candidate/map4w-joint-delta.json''))
+
+        assert q[''contract_sha256'']==hashlib.sha256(open(''candidate/map4w-CONTRACT.json'',''rb'').read()).hexdigest() and not q[''hf_core_changed''] and not q[''promotion'']
+
+        PYCODE'
+    - name: Restore candidate adapter with unchanged HF core and verify runtime
+      run: 'set -eo pipefail
+
+        u=benchmark-control/v2/unified_fusion
+
+        test -s candidate/map4f-anchor-delta.json
+
+        (cd candidate && sha256sum -c SHA256SUMS)
+
+        cmp candidate/map1c3b-source-delta.json "$u/map1c3b/LOCAL_DELTA.json"
+
+        tar -C / -I zstd -xf candidate/native.tar.zst
+
+        ldconfig
+
+        tar -I zstd -xf candidate/runtime.tar.zst
+
+        source /opt/ros/jazzy/setup.bash
+
+        source ws/install/setup.bash
+
+        source v2_unified_overlay/install/local_setup.bash
+
+        python3 "$u/p2b/binary_receipt.py" evidence/runtime-before
+
+        python3 "$u/p2b/verify_runtime_identity.py" evidence/runtime-before/runtime-binaries.json candidate/runtime-binaries.json
+
+        ros2 run rtk_hf_adapter rtk_hf_estimator --self-test | tee evidence/adapter-self-test.txt
+
+        '
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4WR2-sparse-tapes
+        path: tapes
+    - name: Select exact input CDR and real replay
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        source /opt/ros/jazzy/setup.bash
+
+        source ws/install/setup.bash
+
+        source v2_unified_overlay/install/local_setup.bash
+
+        cp tapes/prepare-report.json evidence/prepare-report.json
+
+        mv tapes/M050 evidence/arm
+
+        rm -rf tapes
+
+        python3 - <<''PYCODE''
+
+        import sys
+
+        from pathlib import Path
+
+        sys.path.insert(0,''benchmark-control/v2/unified_fusion/map1c3b2'')
+
+        import plan as p
+
+        a=Path(''evidence/arm'');q=p.read(a/''input.json'');r=p.read(Path(''evidence/prepare-report.json''))
+
+        assert p.fingerprint(p.rows(a/''bag''))==q and p.compact(q)==r[''bags''][''M050'']
+
+        PYCODE
+
+        python3 -u benchmark-control/v2/unified_fusion/map4w/joint_tapes.py replay evidence/arm 2>&1 | tee evidence/replay.log
+
+        python3 benchmark-control/v2/unified_fusion/p2b/binary_receipt.py evidence/runtime-after
+
+        python3 benchmark-control/v2/unified_fusion/p2b/verify_runtime_identity.py evidence/runtime-after/runtime-binaries.json candidate/runtime-binaries.json
+
+        python3 -u benchmark-control/v2/unified_fusion/map4w/joint_tapes.py audit evidence/arm evidence 2>&1 | tee evidence/audit.log'
+    - uses: actions/upload-artifact@v4
+      with:
+        name: map4WR2-sparse_m_regression
+        path: 'evidence/
+
+          !evidence/arm/bag/**'
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+      if: always()
+  dense_m:
+    name: Map-4W-R2 · M extended causal-feedback recorded observations, frozen Map4V adapter
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    container: ros:jazzy-ros-base@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb
+    defaults:
+      run:
+        shell: bash
+    env:
+      ROS_DOMAIN_ID: '77'
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+    needs:
+    - dense_prepare
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        path: benchmark-control
+        persist-credentials: false
+    - name: Install same signed Jazzy runtime and numerical dependencies
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        apt-get update
+
+        apt-get install -y --no-install-recommends build-essential pkg-config binutils cmake git libeigen3-dev libboost-all-dev libtbb-dev libpcl-dev libgoogle-glog-dev libgflags-dev
+        libyaml-cpp-dev python3-colcon-common-extensions python3-numpy python3-scipy python3-yaml curl zstd ros-jazzy-pcl-conversions ros-jazzy-tf2-eigen ros-jazzy-urdf ros-jazzy-kdl-parser
+        ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-rosidl-default-generators ros-jazzy-visualization-msgs ros-jazzy-rosbag2-transport ros-jazzy-ros2bag ros-jazzy-rclpy ros-jazzy-rosbag2-py
+
+        '
+    - name: Coherent Jazzy ABI and native timer smoke
+      run: 'set -eo pipefail
+
+        here="$(pwd)"
+
+        (cd benchmark-control && bash v2/map/p09b2r/ros_coherent.sh "$here/evidence/ros-abi")
+
+        '
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4-B3-diagnostic-anchor-runtime
+        path: candidate
+        run-id: 52715480182
+        github-token: ${{ github.token }}
+    - name: Verify exact archived artifact metadata and member trees
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        python3 benchmark-control/v2/unified_fusion/map4wr1/verify.py evidence/locks map4-B3-diagnostic-anchor-runtime=candidate'
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - name: Verify signed adapter artifact
+      run: 'set -eo pipefail
+
+        python3 benchmark-control/v2/unified_fusion/map4i/verify.py evidence/runtime-lock map4-B3-diagnostic-anchor-runtime=candidate'
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - name: Restore candidate adapter with unchanged HF core and verify runtime
+      run: 'set -eo pipefail
+
+        u=benchmark-control/v2/unified_fusion
+
+        test -s candidate/map4f-anchor-delta.json
+
+        (cd candidate && sha256sum -c SHA256SUMS)
+
+        cmp candidate/map1c3b-source-delta.json "$u/map1c3b/LOCAL_DELTA.json"
+
+        tar -C / -I zstd -xf candidate/native.tar.zst
+
+        ldconfig
+
+        tar -I zstd -xf candidate/runtime.tar.zst
+
+        source /opt/ros/jazzy/setup.bash
+
+        source ws/install/setup.bash
+
+        source v2_unified_overlay/install/local_setup.bash
+
+        python3 "$u/p2b/binary_receipt.py" evidence/runtime-before
+
+        python3 "$u/p2b/verify_runtime_identity.py" evidence/runtime-before/runtime-binaries.json candidate/runtime-binaries.json
+
+        ros2 run rtk_hf_adapter rtk_hf_estimator --self-test | tee evidence/adapter-self-test.txt
+
+        '
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4WR2-dense-tapes
+        path: tapes
+    - name: Select exact input CDR and real replay
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        source /opt/ros/jazzy/setup.bash
+
+        source ws/install/setup.bash
+
+        source v2_unified_overlay/install/local_setup.bash
+
+        cp tapes/prepare-report.json evidence/prepare-report.json
+
+        mv tapes/M050 evidence/arm
+
+        rm -rf tapes
+
+        python3 - <<''PYCODE''
+
+        import sys
+
+        from pathlib import Path
+
+        sys.path.insert(0,''benchmark-control/v2/unified_fusion/map1c3b2'')
+
+        import plan as p
+
+        a=Path(''evidence/arm'');q=p.read(a/''input.json'');r=p.read(Path(''evidence/prepare-report.json''))
+
+        assert p.fingerprint(p.rows(a/''bag''))==q and p.compact(q)==r[''bags''][''M050'']
+
+        PYCODE
+
+        python3 -u benchmark-control/v2/unified_fusion/map4w/joint_tapes.py replay evidence/arm 2>&1 | tee evidence/replay.log
+
+        python3 benchmark-control/v2/unified_fusion/p2b/binary_receipt.py evidence/runtime-after
+
+        python3 benchmark-control/v2/unified_fusion/p2b/verify_runtime_identity.py evidence/runtime-after/runtime-binaries.json candidate/runtime-binaries.json
+
+        python3 -u benchmark-control/v2/unified_fusion/map4w/joint_tapes.py audit evidence/arm evidence 2>&1 | tee evidence/audit.log'
+    - uses: actions/upload-artifact@v4
+      with:
+        name: map4WR2-dense_m
+        path: 'evidence/
+
+          !evidence/arm/bag/**'
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+      if: always()
+  dense_j:
+    name: Map-4W-R2 · J extended causal-feedback recorded observations
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    container: ros:jazzy-ros-base@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb
+    defaults:
+      run:
+        shell: bash
+    env:
+      ROS_DOMAIN_ID: '77'
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+    needs:
+    - dense_prepare
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        path: benchmark-control
+        persist-credentials: false
+    - name: Install same signed Jazzy runtime and numerical dependencies
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        apt-get update
+
+        apt-get install -y --no-install-recommends build-essential pkg-config binutils cmake git libeigen3-dev libboost-all-dev libtbb-dev libpcl-dev libgoogle-glog-dev libgflags-dev
+        libyaml-cpp-dev python3-colcon-common-extensions python3-numpy python3-scipy python3-yaml curl zstd ros-jazzy-pcl-conversions ros-jazzy-tf2-eigen ros-jazzy-urdf ros-jazzy-kdl-parser
+        ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-rosidl-default-generators ros-jazzy-visualization-msgs ros-jazzy-rosbag2-transport ros-jazzy-ros2bag ros-jazzy-rclpy ros-jazzy-rosbag2-py
+
+        '
+    - name: Coherent Jazzy ABI and native timer smoke
+      run: 'set -eo pipefail
+
+        here="$(pwd)"
+
+        (cd benchmark-control && bash v2/map/p09b2r/ros_coherent.sh "$here/evidence/ros-abi")
+
+        '
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4W-dataset-joint-runtime
+        path: candidate
+        run-id: 53075404720
+        github-token: ${{ github.token }}
+    - name: Verify exact archived artifact metadata and member trees
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        python3 benchmark-control/v2/unified_fusion/map4wr1/verify.py evidence/locks map4W-dataset-joint-runtime=candidate'
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - name: Verify candidate build contract receipt
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        (cd candidate && sha256sum -c SHA256SUMS)
+
+        cmp candidate/map4w-CONTRACT.json benchmark-control/v2/unified_fusion/map4w/CONTRACT.json
+
+        python3 - <<''PYCODE''
+
+        import json,hashlib
+
+        q=json.load(open(''candidate/map4w-joint-delta.json''))
+
+        assert q[''contract_sha256'']==hashlib.sha256(open(''candidate/map4w-CONTRACT.json'',''rb'').read()).hexdigest() and not q[''hf_core_changed''] and not q[''promotion'']
+
+        PYCODE'
+    - name: Restore candidate adapter with unchanged HF core and verify runtime
+      run: 'set -eo pipefail
+
+        u=benchmark-control/v2/unified_fusion
+
+        test -s candidate/map4f-anchor-delta.json
+
+        (cd candidate && sha256sum -c SHA256SUMS)
+
+        cmp candidate/map1c3b-source-delta.json "$u/map1c3b/LOCAL_DELTA.json"
+
+        tar -C / -I zstd -xf candidate/native.tar.zst
+
+        ldconfig
+
+        tar -I zstd -xf candidate/runtime.tar.zst
+
+        source /opt/ros/jazzy/setup.bash
+
+        source ws/install/setup.bash
+
+        source v2_unified_overlay/install/local_setup.bash
+
+        python3 "$u/p2b/binary_receipt.py" evidence/runtime-before
+
+        python3 "$u/p2b/verify_runtime_identity.py" evidence/runtime-before/runtime-binaries.json candidate/runtime-binaries.json
+
+        ros2 run rtk_hf_adapter rtk_hf_estimator --self-test | tee evidence/adapter-self-test.txt
+
+        '
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4WR2-dense-tapes
+        path: tapes
+    - name: Select exact input CDR and real replay
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        source /opt/ros/jazzy/setup.bash
+
+        source ws/install/setup.bash
+
+        source v2_unified_overlay/install/local_setup.bash
+
+        cp tapes/prepare-report.json evidence/prepare-report.json
+
+        mv tapes/J050 evidence/arm
+
+        rm -rf tapes
+
+        python3 - <<''PYCODE''
+
+        import sys
+
+        from pathlib import Path
+
+        sys.path.insert(0,''benchmark-control/v2/unified_fusion/map1c3b2'')
+
+        import plan as p
+
+        a=Path(''evidence/arm'');q=p.read(a/''input.json'');r=p.read(Path(''evidence/prepare-report.json''))
+
+        assert p.fingerprint(p.rows(a/''bag''))==q and p.compact(q)==r[''bags''][''J050'']
+
+        PYCODE
+
+        python3 -u benchmark-control/v2/unified_fusion/map4w/joint_tapes.py replay evidence/arm 2>&1 | tee evidence/replay.log
+
+        python3 benchmark-control/v2/unified_fusion/p2b/binary_receipt.py evidence/runtime-after
+
+        python3 benchmark-control/v2/unified_fusion/p2b/verify_runtime_identity.py evidence/runtime-after/runtime-binaries.json candidate/runtime-binaries.json
+
+        python3 -u benchmark-control/v2/unified_fusion/map4w/joint_tapes.py audit evidence/arm evidence 2>&1 | tee evidence/audit.log'
+    - uses: actions/upload-artifact@v4
+      with:
+        name: map4WR2-dense_j
+        path: 'evidence/
+
+          !evidence/arm/bag/**'
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+      if: always()
+  score_sparse_joint:
+    name: Map-4W-R2 · Independent G-anchor/J/M sparse paired scoring
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    needs:
+    - sparse_g_anchor
+    - sparse_j
+    - sparse_m_regression
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Pinned numerical dependencies
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        bash v2/unified_fusion/map4p/numerics.sh 2>&1 | tee evidence/numerics.log'
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4V-Seq2-G-ablation-score
+        path: prior
+        run-id: 53067247352
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4V-Seq2-M-recorded
+        path: previous
+        run-id: 53067247352
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4R-stadtgarten-intake
+        path: intake
+        run-id: 52949292574
+        github-token: ${{ github.token }}
+    - name: Verify exact archived artifact inputs
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        python3 v2/unified_fusion/map4wr1/verify.py evidence/locks map4V-Seq2-G-ablation-score=prior map4V-Seq2-M-recorded=previous map4R-stadtgarten-intake=intake'
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4WR2-sparse_g_anchor
+        path: g_anchor
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4WR2-sparse_j
+        path: j
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4WR2-sparse_m_regression
+        path: m
+    - name: Independent G-anchor/J/M sparse paired scoring
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        curl -fsSL --retry 3 --max-time 90 https://raw.githubusercontent.com/Willyzw/rtk-slam-eval/f2921a58caf5a87c1f4f73b48c6f2a5e35f92924/ground_truth/stadtgarten_seq2.csv -o control.csv
+
+        python3 -u v2/unified_fusion/map4wr1/score.py prior previous control.csv intake evidence g_anchor j m 2>&1 | tee evidence/score.log'
+    - uses: actions/upload-artifact@v4
+      with:
+        name: map4WR2-joint-sparse-score
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+      if: always()
+  score_dense_m:
+    name: Map-4W-R2 · Independent M dense vs M sparse and G scoring
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    needs:
+    - dense_m
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Pinned numerical dependencies
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        bash v2/unified_fusion/map4p/numerics.sh 2>&1 | tee evidence/numerics.log'
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4V-Seq2-G-ablation-score
+        path: prior
+        run-id: 53067247352
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4V-Seq2-M-recorded
+        path: previous
+        run-id: 53067247352
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4R-stadtgarten-intake
+        path: intake
+        run-id: 52949292574
+        github-token: ${{ github.token }}
+    - name: Verify exact archived artifact inputs
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        python3 v2/unified_fusion/map4wr1/verify.py evidence/locks map4V-Seq2-G-ablation-score=prior map4V-Seq2-M-recorded=previous map4R-stadtgarten-intake=intake'
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4WR2-dense_m
+        path: m_dense
+    - name: Independent M dense vs M sparse and G scoring
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        curl -fsSL --retry 3 --max-time 90 https://raw.githubusercontent.com/Willyzw/rtk-slam-eval/f2921a58caf5a87c1f4f73b48c6f2a5e35f92924/ground_truth/stadtgarten_seq2.csv -o control.csv
+
+        python3 -u v2/unified_fusion/map4wr1/score.py prior previous control.csv intake evidence m_dense 2>&1 | tee evidence/score.log'
+    - uses: actions/upload-artifact@v4
+      with:
+        name: map4WR2-M-dense-score
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+      if: always()
+  score_dense_joint:
+    name: Map-4W-R2 · Independent G-anchor/J dense and M dense scoring
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    needs:
+    - sparse_g_anchor
+    - dense_j
+    - dense_m
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Pinned numerical dependencies
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        bash v2/unified_fusion/map4p/numerics.sh 2>&1 | tee evidence/numerics.log'
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4V-Seq2-G-ablation-score
+        path: prior
+        run-id: 53067247352
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4V-Seq2-M-recorded
+        path: previous
+        run-id: 53067247352
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4R-stadtgarten-intake
+        path: intake
+        run-id: 52949292574
+        github-token: ${{ github.token }}
+    - name: Verify exact archived artifact inputs
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        python3 v2/unified_fusion/map4wr1/verify.py evidence/locks map4V-Seq2-G-ablation-score=prior map4V-Seq2-M-recorded=previous map4R-stadtgarten-intake=intake'
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4WR2-sparse_g_anchor
+        path: g_anchor
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4WR2-dense_j
+        path: j_dense
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4WR2-dense_m
+        path: m_dense
+    - name: Independent G-anchor/J dense and M dense scoring
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        curl -fsSL --retry 3 --max-time 90 https://raw.githubusercontent.com/Willyzw/rtk-slam-eval/f2921a58caf5a87c1f4f73b48c6f2a5e35f92924/ground_truth/stadtgarten_seq2.csv -o control.csv
+
+        python3 -u v2/unified_fusion/map4wr1/score.py prior previous control.csv intake evidence g_anchor j_dense m_dense 2>&1 | tee evidence/score.log'
+    - uses: actions/upload-artifact@v4
+      with:
+        name: map4WR2-joint-dense-score
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+      if: always()
+  score_sparse_m:
+    name: Map-4W-R2 · exact sparse M adapter regression and independent score
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    needs:
+    - sparse_m_regression
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Pinned numerical dependencies
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        bash v2/unified_fusion/map4p/numerics.sh 2>&1 | tee evidence/numerics.log'
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4V-Seq2-G-ablation-score
+        path: prior
+        run-id: 53067247352
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4V-Seq2-M-recorded
+        path: previous
+        run-id: 53067247352
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4R-stadtgarten-intake
+        path: intake
+        run-id: 52949292574
+        github-token: ${{ github.token }}
+    - name: Verify exact archived artifact inputs
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        python3 v2/unified_fusion/map4wr1/verify.py evidence/locks map4V-Seq2-G-ablation-score=prior map4V-Seq2-M-recorded=previous map4R-stadtgarten-intake=intake'
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4WR2-sparse_m_regression
+        path: m_sparse
+    - name: Independent M dense vs M sparse and G scoring
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        curl -fsSL --retry 3 --max-time 90 https://raw.githubusercontent.com/Willyzw/rtk-slam-eval/f2921a58caf5a87c1f4f73b48c6f2a5e35f92924/ground_truth/stadtgarten_seq2.csv -o control.csv
+
+        python3 -u v2/unified_fusion/map4wr1/score.py prior previous control.csv intake evidence m_sparse 2>&1 | tee evidence/score.log'
+    - uses: actions/upload-artifact@v4
+      with:
+        name: map4WR2-M-sparse-regression-score
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+      if: always()
