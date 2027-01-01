@@ -1,0 +1,7 @@
+# Map-5-I-R3 / N / O
+
+Parent run 53154832259 (head f6a26ebf3b2464412525ab4c5e51753d9d09ebf5).
+* MAG4D: named Super-LIO Reliable endpoints pass in both runs. Native process aborts after 3/5 scans because the archived, instrumented liblio.so requires HF_E2CR2R2_TRACE_DIR. The receipt filenames lio_lidar_received_ns.txt and lio_imu_received_ns.txt and variable were independently confirmed in archived frozen binary and historic runtime-env-contracts. Set per-run directory, preserve publisher and receiver stamp evidence, retain original coverage gate. No frozen binary/source change.
+* FPV2: Campus fixed 64/71, feedback 71/71; North fixed 62/71, feedback 71/71. Middle-window 6/6 in both, independently probed scans excluded from primary evaluation and feedback update. M confirms source-only geometry association.
+* O: verify historical E1R2 max_end and max_start records and C1 raw Odometry CDR/TUM; confirm declared frames, candidate LiDAR-to-IMU extrinsic, and compare fixed cross-map transform with per-scan actual shadow matches. Record shared-GNSS initialization consistency only (no reference track). Never treat sparse GNSS consistency as independent truth; no production map-to-ENU promotion.
+* N: exact original 7z/bag identity, raw message/PCD hash equality with 99 sparse locked scans, preserve actual unsigned t for subsequent max_end/max_start deskew comparison. Timing convention and candidate extrinsic are not certified yet; both maps will subsequently be evaluated with the same conventions and held-out rows.
