@@ -1,0 +1,92 @@
+name: V2 Unified Map-5-F-R1 shifted source maps and Map-5-G native query tapes
+'on':
+  push:
+    branches:
+    - feature/v2-unified-fusion-baseline
+    paths:
+    - .github/workflows/v2-unified-map-5-f-r1-g.yml
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  actions: read
+env:
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  DEBIAN_FRONTEND: noninteractive
+  ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+  CMAKE_BUILD_PARALLEL_LEVEL: '2'
+jobs:
+  compact:
+    name: Map-5-F-R1 · MAG4D ${{ matrix.case }} reversible local source map
+    runs-on: ubuntu-24.04
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - dataset: MAG4D
+          case: campus
+          artifact: map5BR2-MAG4D-source-inventory
+        - dataset: MAG4D
+          case: circle
+          artifact: map5BR2-MAG4D-source-inventory
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Install bounded numerical and Drive tools
+      run: sudo apt-get update && sudo apt-get install -y --no-install-recommends rclone p7zip-full python3-numpy python3-scipy
+    - uses: actions/download-artifact@v4
+      with:
+        name: ${{ matrix.artifact }}
+        path: prior
+        run-id: 53125078284
+        github-token: ${{ github.token }}
+    - name: Compact exact source map in reversible source-native local frame; offline no-fit audit
+      env:
+        DRIVE_CONFIG: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+        GH_TOKEN: ${{ github.token }}
+      run: |-
+        set -eo pipefail
+        /usr/bin/python3 -u v2/unified_fusion/map5fg/compact_mag.py "${{ matrix.dataset }}" "${{ matrix.case }}" prior evidence
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map5FR1-MAG4D-${{ matrix.case }}-source-map
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 2
+  query:
+    name: Map-5-G · ${{ matrix.case }} sparse actual native raw scan tape
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        case:
+        - FPV2-transition
+        - MAG4D-campus
+        - MAG4D-circle
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Install exact raw message reader and acquisition tools
+      run: |-
+        sudo apt-get update && sudo apt-get install -y --no-install-recommends rclone p7zip-full python3-venv
+        python3 -m venv /tmp/map5g-venv
+        /tmp/map5g-venv/bin/pip install "rosbags==0.10.11" "numpy==1.26.4"
+        df -h /tmp
+    - name: Verify source identity, extract raw sensor-frame scans and retain timing and payload hashes
+      env:
+        DRIVE_CONFIG: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+      run: /tmp/map5g-venv/bin/python -u v2/unified_fusion/map5fg/query_tape.py "${{ matrix.case }}" evidence
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map5G-${{ matrix.case }}-native-query-tape
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: warn
+        compression-level: 2
