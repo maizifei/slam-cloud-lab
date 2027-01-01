@@ -1,0 +1,131 @@
+name: V2 Unified Map-4Z-E closure, Map-5-B-R1 source recovery and Map-5-C input qualification
+'on':
+  push:
+    branches:
+    - feature/v2-unified-fusion-baseline
+    paths:
+    - .github/workflows/v2-unified-map-5-b-r1.yml
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  actions: read
+jobs:
+  close:
+    name: Map-4Z-E · locked independent deadline closure
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4ZD-d200-delay0-score
+        path: scores/d200-delay0
+        run-id: 53118854613
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4ZD-d200-delay40-score
+        path: scores/d200-delay40
+        run-id: 53118854613
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4ZD-d250-delay0-score
+        path: scores/d250-delay0
+        run-id: 53118854613
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4ZD-d250-delay40-score
+        path: scores/d250-delay40
+        run-id: 53118854613
+        github-token: ${{ github.token }}
+    - name: Verify exact score archives and derive candidate disposition
+      run: |-
+        set -eo pipefail
+        python3 -u v2/unified_fusion/map5b_r1/closure.py evidence scores
+      env: &id001
+        GH_TOKEN: ${{ github.token }}
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map4ZE-deadline-closure
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+  maps:
+    name: Map-5-B-R1 · ${{ matrix.dataset }} source fingerprint and map asset qualification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Install rclone
+      run: |-
+        set -eo pipefail
+        sudo apt-get update && sudo apt-get install -y --no-install-recommends rclone
+    - name: Verify source sentinel and list only dataset subtree, hash bounded geometry/metadata
+      run: |-
+        set -eo pipefail
+        python3 -u v2/unified_fusion/map5b_r1/inventory.py "${{ matrix.dataset }}" evidence
+      env:
+        DRIVE_CONFIG: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map5BR1-${{ matrix.dataset }}-source-inventory
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+    strategy:
+      fail-fast: false
+      matrix:
+        dataset:
+        - FPV2
+        - MAG4D
+  geometry:
+    name: Map-5-C · ${{ matrix.dataset }} geometry measurement timing qualification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4-H0-${{ matrix.dataset }}-evidence
+        path: h0
+        run-id: 52669047625
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4-A3-R1-${{ matrix.dataset }}-${{ matrix.case }}
+        path: matcher
+        run-id: 52669047625
+        github-token: ${{ github.token }}
+    - name: Verify original native IMU and exact LIO association; preserve geometry-only candidate roster
+      run: |-
+        set -eo pipefail
+        python3 -u v2/unified_fusion/map5b_r1/geometry.py "${{ matrix.dataset }}" "${{ matrix.case }}" h0 matcher evidence
+      env: *id001
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map5C-${{ matrix.dataset }}-timing-qualification
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - dataset: D03
+          case: normal-priority-26
+        - dataset: D04
+          case: full
