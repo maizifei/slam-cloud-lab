@@ -37,3 +37,20 @@ The new DS9 request and dispatch_v2 expose six reviewed fusion routes (five nati
 - 53075922535: i2Nav plan and case gate passed, but actual replay did not start. Job 164354245617 failed after successful dependency installation on Git dubious checkout ownership inside container. This is not a data or estimator failure. Scoped per-command safe.directory fix (no wildcard, original revision checks preserved) at e21493752a1e77007cfc6edb3f4d0d5c1ba0b0e3 triggers only the i2Nav DS9 workflow; retry run 53117607866. Pending retry receipt; DS9 is not fully closed yet.
 
 Compact original results archived at [preparation/DS9/lock.json](preparation/DS9/lock.json) with verified ZIP/member SHA256; large raw artifacts excluded; status and DS8 outcomes hashes recorded without duplicating those generated files. Final closure requires successful i2Nav actual receipt and gates; no additional experiments planned. No main changes or automatic promotion.
+
+## Final closeout — DS9-D-R1 (2027-01-01)
+
+53117607866 at e21493752a1e77007cfc6edb3f4d0d5c1ba0b0e3 passed both jobs. Fresh OneDrive acquisition, frozen cold conversion, DS4 semantic reconciliation, standard bundle verification, isolated full 1x replay and post-shutdown evaluation all passed. Runtime 15/15 gates; 248858 IMU and 1244 GNSS monitor counts exactly; 12432 LioAbsolute and 880 OEM7 position factors buffered; zero association rejections; max absolute buffered association dt 17.171 ms. Heading locked, 23790 global samples; clean player/node exits. DS4 semantic equality excludes elapsed_s only; historical B2 core payload equality, not full historical B2 recovery or B1 exact callbacks. Reference never exposed to replay UID.
+
+Common diagnostic samples: 11739 (1173.804 s), initial 20 s yaw alignment separately for both trajectories.
+
+| Metric | Pure LIO | HF |
+|---|---:|---:|
+| 3D RMSE (m) | 8.111427 | 2.208087 |
+| Horizontal RMSE (m) | 7.652342 | 0.972664 |
+| Vertical RMSE (m) | 2.690150 | 1.982315 |
+| End error (m) | 18.801890 | 0.271182 |
+
+HF 3D RMSE differs by only -0.005967 m from DS8; both are diagnostic scores, not absolute geodetic accuracy. Verified both retry ZIP SHA256 values, request and case identity, original plan bytes and all four receipt-linked member hashes. Sixteen selected compact members archived under [preparation/DS9/18396016358](preparation/DS9/18396016358) and linked in [lock.json](preparation/DS9/lock.json). Initial failure remains in history.
+
+**DS9 reviewed dispatch migration closed.** Both selected actual replay routes passed; geometry unselected by design. All original regression/evidence/status checks passed. 8 discovery datasets / 83 sequences, 6 actual scoped fusion replays, 4 sampled geometry consumers, 3 candidate outcomes remain separate. No generic execution, new runtime admission, historical accuracy promotion or main merge. FPV2/MAG4D candidate limitations remain. Future work is normal dataset onboarding or algorithm evaluation, not additional infrastructure experiments.

@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "experiment_id": "DS-9-Final-Adapter-Validation",
+  "request_sha256": "b93fea3cbbd1e8b925bcb84dceda4039b5164cbd940172ff49e328416a9efdcb",
+  "reviewed_scope": true,
+  "execution_authorized": false,
+  "generic_execution": false,
+  "promotion": false,
+  "native_matrix": {
+    "include": [
+      {
+        "dataset": "rtk-slam",
+        "hz": 10,
+        "id": "rtk-slam--construction_seq2",
+        "key": "d96c515f6afa0a2486c1e9dc0697ce7ec1af1c6fa1a5c09bd4a27f36f7d02138",
+        "kind": "native",
+        "sequence": "construction_seq2",
+        "snapshot": "042ed37914c387ba1b189786db3a2f1afbf44b94",
+        "transport": "native-10hz",
+        "adapter": "runtime_native"
+      }
+    ]
+  },
+  "geometry_matrix": {
+    "include": []
+  },
+  "i2nav_matrix": {
+    "include": [
+      {
+        "dataset": "i2nav-robot",
+        "sequence": "building00",
+        "key": "1442be563693ed52ae857b8237e6a28dbefdd284d2d66c53136eac2e67605471",
+        "snapshot": "b2e3378c238f8ba184e7be587a6ad7fe7a1e216f",
+        "adapter": "i2nav_compat",
+        "id": "i2nav-robot--building00",
+        "profile": "lio-gnss-hf-i2nav-ds4-cold-compat"
+      }
+    ]
+  },
+  "native_count": 1,
+  "geometry_count": 0,
+  "i2nav_count": 1,
+  "scope": "Explicit reviewed routes only; i2Nav cold compatibility is distinct from historical B2 recovery. Offline plan does not launch jobs."
+}

@@ -74,3 +74,7 @@ python -m datasets.dispatch_v2 plan --request datasets/requests/DS-9-dispatch.js
 离线 plan 仍然不执行。只有明确版本化请求通过 gate 后，对应 Actions 使用其动态矩阵运行并在各 job 重新验明 case/profile/map/receipt；不运行未请求的组合。新的 sequence、参数 profile、map pairing 或任意算法扩展须先通过各自资格与审核。
 
 FPV2 的 GNSS-only 与 MAG4D 的候选 bundle 证据不授予 HF runtime admission；物理时间/标定、参考语义等未闭合限制必须保留。Geometry-only 不授予算法精度或注册资格。所有发现、准备、运行结果都不自动晋级历史正式精度基线。
+
+## 5. 阶段验收（DS9 已收口）
+
+最终请求的 RTK Construction Seq2 原生回放及 i2Nav Building00 兼容回放均通过；未选 geometry 按设计跳过。详见 [DS9 验收记录](DS9.md) 与 [最终证据锁](preparation/DS9/lock.json)。框架进入常规维护阶段，仍只允许已审核的 operation-specific 调度；发现/候选不等于运行准入，历史精度基线不自动晋级。
