@@ -1,0 +1,35 @@
+name: DS9 evidence and frozen fence
+on:
+  push:
+    branches: [feature/dataset-infrastructure]
+    paths: ['.github/workflows/dataset-ds9-closeout.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m unittest datasets.test_dispatch_v2 -v
+          mkdir -p ds9-evidence
+          python3 -m datasets.preparation_ds8 verify > ds9-evidence/ds8-outcomes.json
+          python3 -m datasets.dispatch_v2 plan --request datasets/requests/DS-9-dispatch.json --out ds9-evidence/dispatch-plan.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ds9-evidence-and-review
+          path: ds9-evidence/
+          if-no-files-found: error
+  frozen-fence:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          git diff --exit-code 2d4100b3383decf802b994a4c5e7d66e152797d5 HEAD -- v2 experiments datasets/evidence datasets/baselines datasets/registry.json
+          python3 -m datasets.cli validate --check-doc

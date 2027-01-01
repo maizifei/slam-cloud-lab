@@ -1,0 +1,82 @@
+name: DS9 reviewed dynamic geometry dispatch
+run-name: DS9 · exact requested map/query geometry subset
+on:
+  push:
+    branches: [feature/dataset-infrastructure]
+    paths:
+      - '.github/workflows/dataset-ds9-geometry-dispatch.yml'
+      - 'datasets/requests/DS-9-dispatch.json'
+      - 'datasets/dispatch_v2.py'
+      - 'datasets/geometry_dispatch.py'
+      - 'datasets/test_geometry_dispatch.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      geometry_matrix: ${{ steps.dispatch.outputs.geometry_matrix }}
+      geometry_count: ${{ steps.dispatch.outputs.geometry_count }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify committed reviewed dispatch and selection gates
+        id: dispatch
+        run: |
+          python3 -m unittest datasets.test_geometry_dispatch -v
+          python3 -m datasets.dispatch_v2 plan --request datasets/requests/DS-9-dispatch.json --out ds9-evidence/dispatch-plan.json --github-output
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ds9-geometry-dispatch-plan
+          path: ds9-evidence/
+          retention-days: 90
+  geometry:
+    needs: plan
+    if: ${{ needs.plan.outputs.geometry_count != '0' }}
+    name: DS9 geometry - ${{ matrix.mode }}
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: ${{ fromJSON(needs.plan.outputs.geometry_matrix) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      MODE: ${{ matrix.mode }}
+      DATASET: ${{ matrix.dataset }}
+      SEQUENCE: ${{ matrix.sequence }}
+      MAP_SESSION: ${{ matrix.map_session }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Recheck request, canonical selection and prior DS6 qualification
+        run: |
+          set -euo pipefail
+          python3 -m datasets.dispatch_v2 plan --request datasets/requests/DS-9-dispatch.json --out ds9-evidence/dispatch-plan.json
+          python3 -m datasets.geometry_dispatch case-check --plan ds9-evidence/dispatch-plan.json --request datasets/requests/DS-9-dispatch.json --mode "$MODE" --dataset "$DATASET" --sequence "$SEQUENCE" --map-session "$MAP_SESSION" --out ds9-evidence/case-check.json
+      - name: Install decoder only and create independent consumer UID
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3-numpy
+          sudo useradd --system --no-create-home dataset-consumer
+          /usr/bin/python3 -m unittest datasets.test_asset_geometry -v
+      - name: Real immutable geometry decode in read-only consumer view
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo --preserve-env=GH_TOKEN,GITHUB_REPOSITORY /usr/bin/python3 -m datasets.asset_geometry "$MODE" --out ds9-evidence/geometry-consumer.json
+      - name: Exact compact receipt parity and geometry-only acceptance gate
+        run: |
+          python3 -m datasets.geometry_dispatch finish --plan ds9-evidence/dispatch-plan.json --request datasets/requests/DS-9-dispatch.json --mode "$MODE" --dataset "$DATASET" --sequence "$SEQUENCE" --map-session "$MAP_SESSION" --receipt ds9-evidence/geometry-consumer.json --out ds9-evidence/geometry-dispatch-receipt.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ds9-geometry-${{ matrix.mode }}-attempt-${{ github.run_attempt }}
+          path: ds9-evidence/
+          if-no-files-found: warn
+          retention-days: 90
+

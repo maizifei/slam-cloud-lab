@@ -99,3 +99,16 @@ python -m datasets.dispatch plan --request datasets/requests/DS-8-dispatch.json 
 
 DS8 provides a bounded, reviewed matrix executor. The committed request selects any subset of five verified native replay routes or four sampled geometry consumers; it does not authorize arbitrary registered sequences, candidate fusion, or geometry registration accuracy. The original `benchmark.py` remains the historical DS7 plan-only interface. The committed workflow request triggers actual matrix execution, while running the local plan CLI does not launch jobs. See [DS8.md](DS8.md) and the fillable [dataset onboarding template](templates/DATASET-ONBOARDING.md).
 
+
+
+## DS8 outcomes / DS9 consolidated reviewed execution
+
+Start at [INDEX.md](INDEX.md) for the current entry points, status meanings, and onboarding steps.
+
+```bash
+python -m datasets.preparation_ds8 verify
+python -m datasets.dispatch_v2 plan --request datasets/requests/DS-9-dispatch.json --out /tmp/ds9-plan.json
+```
+
+The new request combines separately reviewed native RTK/MSN, i2Nav cold-compatibility and sampled geometry routes. The DS8 i2Nav result is not historical B2 recovery. No candidate GNSS data is automatically admitted. See [DS9.md](DS9.md).
+

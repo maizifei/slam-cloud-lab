@@ -1,0 +1,42 @@
+name: DS9 dataset status and onboarding dry run
+run-name: DS9 · unified status and discovery draft
+on:
+  push:
+    branches: [feature/dataset-infrastructure]
+    paths:
+      - '.github/workflows/dataset-ds9-status.yml'
+      - 'datasets/status.py'
+      - 'datasets/test_status.py'
+      - 'datasets/onboarding_draft.py'
+      - 'datasets/test_onboarding_draft.py'
+      - 'datasets/INDEX.md'
+      - 'datasets/templates/onboarding-draft.example.json'
+      - 'datasets/schemas/onboarding-draft.schema.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  status:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate archived catalog and status joins
+        run: |
+          python3 -m datasets.cli validate --check-doc
+          python3 -m unittest datasets.test_status datasets.test_onboarding_draft -v
+          python3 -m datasets.status summary --format markdown --out ds9-evidence/status-summary.md
+          python3 -m datasets.status list --format json --out ds9-evidence/status.json
+          python3 -m datasets.status inspect --dataset i2nav-robot --sequence building00
+          python3 -m datasets.status inspect --dataset msn-de --sequence campus_07
+      - name: Discovery-only draft dry run with synthetic fixture
+        run: |
+          python3 -m datasets.onboarding_draft --draft datasets/templates/onboarding-draft.example.json --out ds9-evidence/onboarding-structure.json
+          git diff --exit-code -- datasets/catalog/registry.json datasets/CATALOG.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ds9-dataset-status
+          path: ds9-evidence/
+          retention-days: 90

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Discovery-only onboarding draft (dry run, not registration or admission)",
+  "type": "object",
+  "required": ["schema_version", "draft_only", "dataset", "provenance"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": 1},
+    "draft_only": {"const": true},
+    "dataset": {
+      "allOf": [
+        {"$ref": "registry.schema.json#/properties/datasets/items"},
+        {
+          "properties": {
+            "sequences": {
+              "items": {
+                "properties": {
+                  "stage": {"enum": ["discovered", "inventoried"]},
+                  "tracks": {"type": "object", "maxProperties": 0},
+                  "bundle_route": {"const": null}
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "provenance": {"$ref": "registry.schema.json#/properties/provenance"}
+  }
+}

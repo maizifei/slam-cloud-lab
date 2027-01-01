@@ -68,3 +68,10 @@ No main merge in DS-0/DS-1. This phase consumes no raw cloud datasets or OAuth s
 - DS8 explicit committed request creates separate native and geometry matrices, per-job rechecks before heavy work, original adapters and evaluation scopes, no generic execution. First smoke selects MSN campus06 and D07 / Koide indoor only. Onboarding template records source, sensor/reference semantics, roles, physical qualification, acceptance and evidence.
 - Independent i2Nav Building00 cold compatibility is a new reviewed scope, not historical B2 recovery. Original DS4 compact conversion is byte locked; compare fresh metadata except measured elapsed_s, exact DS4 source and five B2 core payload hashes. Full original runtime/evaluator gates required. Historical B2 conversion unavailable, no historical full byte parity or promotion. [DS8.md](DS8.md).
 
+
+
+## DS8 closeout / DS9 final adapter validation
+- DS8 9/9 jobs passed: MSN campus06 request-selected runtime_extension, D07 and Koide indoor exact compact geometry parity, i2Nav Building00 new cold compatibility full 1x with all 15 gates. The old historical B2 full payload remains unavailable; new qualification is separately scoped.
+- Seven plus one compact artifacts (eight total), 43 selected evidence members archived, DS8 verification returns six native/compatibility routes and four geometry consumers. i2Nav monitor counts are not B1 exact callback traces. Its reference is evaluation-only local ENU alignment.
+- DS9 request selects RTK construction_seq2 via original runtime_native and i2Nav building00 via i2nav_compat. The geometry matrix is empty and must skip execution. Separate lightweight status/registration/onboarding and frozen regression jobs; no candidate promotion or main merge. [DS9.md](DS9.md).
+

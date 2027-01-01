@@ -1,0 +1,418 @@
+{
+  "schema_version": 1,
+  "source_runs": {
+    "native": 52864935651,
+    "closeout": 52864935648,
+    "benchmark": 52864935695,
+    "fpv2": 52864935663
+  },
+  "native": [
+    {
+      "dataset": "rtk-slam",
+      "sequence": "construction_seq2",
+      "status": "verified_frozen_replay",
+      "contract_key": "d96c515f6afa0a2486c1e9dc0697ce7ec1af1c6fa1a5c09bd4a27f36f7d02138",
+      "scope": "official causal sparse control-point score",
+      "replay_pass": true,
+      "runtime_admission": false,
+      "algorithm_revision": "042ed37914c387ba1b189786db3a2f1afbf44b94",
+      "gnss_buffered": 1105,
+      "lio_buffered": 5863,
+      "prepared_db_bytes_match": false,
+      "evaluator_metrics": {
+        "checkpoint_ids": [
+          "GPS0004",
+          "GPS0003",
+          "MS0011",
+          "MS0010",
+          "MS0009",
+          "MS0008",
+          "MS0007",
+          "MS0006",
+          "MS0005",
+          "MS0004",
+          "MS0003",
+          "MS0002",
+          "MS0001",
+          "CP0002",
+          "CP0001",
+          "GPS0002"
+        ],
+        "matched": 16,
+        "rmse_3d": 0.1393013969006968,
+        "rmse_3d_rel": 0.06321510453768252,
+        "total_checkpoints": 16,
+        "trajectory_end": 1764590967.011438,
+        "trajectory_samples": 11446,
+        "trajectory_start": 1764590392.120239
+      },
+      "receipt_artifact": 18285769971,
+      "adapter": "runtime_native",
+      "case": {
+        "dataset": "rtk-slam",
+        "hz": 10,
+        "id": "rtk-slam--construction_seq2",
+        "key": "d96c515f6afa0a2486c1e9dc0697ce7ec1af1c6fa1a5c09bd4a27f36f7d02138",
+        "kind": "native",
+        "sequence": "construction_seq2",
+        "snapshot": "042ed37914c387ba1b189786db3a2f1afbf44b94",
+        "transport": "native-10hz"
+      },
+      "profile": "lio-gnss-hf-legacy-c00",
+      "historical_stamp_parity_claimed": true
+    },
+    {
+      "dataset": "msn-de",
+      "sequence": "07_1128_outdoor_campus",
+      "status": "verified_frozen_replay",
+      "contract_key": "319acd171ef64b7e4bd79fe96e465f3a1fe90318bca1f08d3232ee3179857e93",
+      "scope": "Conditional ENU antenna reference; RTK-only translation; not independent ground truth",
+      "replay_pass": true,
+      "runtime_admission": false,
+      "algorithm_revision": "042ed37914c387ba1b189786db3a2f1afbf44b94",
+      "gnss_buffered": 281,
+      "lio_buffered": 5902,
+      "prepared_db_bytes_match": true,
+      "evaluator_metrics": {
+        "reference": {
+          "n": 560,
+          "p95_3d": 3.688663495755707,
+          "rmse_3d": 1.8174943834363662,
+          "rmse_xy": 1.7204834348611633,
+          "rmse_z": 0.5858520156072436
+        },
+        "fixed_reference": {
+          "n": 326,
+          "p95_3d": 0.7686907264251865,
+          "rmse_3d": 0.7335466345452087,
+          "rmse_xy": 0.7284387838418656,
+          "rmse_z": 0.08641529521783763
+        }
+      },
+      "receipt_artifact": 18287232428,
+      "adapter": "runtime_native",
+      "case": {
+        "dataset": "msn-de",
+        "hz": 1,
+        "id": "msn-de--07_1128_outdoor_campus",
+        "key": "319acd171ef64b7e4bd79fe96e465f3a1fe90318bca1f08d3232ee3179857e93",
+        "kind": "run13",
+        "sequence": "07_1128_outdoor_campus",
+        "snapshot": "042ed37914c387ba1b189786db3a2f1afbf44b94",
+        "transport": "native-1hz"
+      },
+      "profile": "lio-gnss-hf-legacy-c00",
+      "historical_stamp_parity_claimed": true
+    },
+    {
+      "dataset": "rtk-slam",
+      "sequence": "construction_seq1",
+      "status": "verified_frozen_replay",
+      "contract_key": "bdbf391d2cb1df97e08988dfcff09c76f9cc7ff9a63974e6ebe9adf9308faa34",
+      "scope": "official causal sparse control-point score",
+      "runtime_admission": false,
+      "replay_pass": true,
+      "algorithm_revision": "042ed37914c387ba1b189786db3a2f1afbf44b94",
+      "adapter": "runtime_extension",
+      "case": {
+        "dataset": "rtk-slam",
+        "hz": 10,
+        "id": "rtk-slam--construction_seq1",
+        "key": "bdbf391d2cb1df97e08988dfcff09c76f9cc7ff9a63974e6ebe9adf9308faa34",
+        "kind": "native",
+        "sequence": "construction_seq1",
+        "snapshot": "042ed37914c387ba1b189786db3a2f1afbf44b94",
+        "transport": "native-10hz"
+      },
+      "profile": "lio-gnss-hf-legacy-c00-ds5-archive-replay",
+      "historical_stamp_parity_claimed": false,
+      "prepared_db_bytes_match": false,
+      "gnss_buffered": 1651,
+      "lio_buffered": 7271,
+      "evaluator_metrics": {
+        "checkpoint_ids": [
+          "GPS0004",
+          "GPS0003",
+          "GPS0001",
+          "CP0001",
+          "CP0002",
+          "MS0001",
+          "MS0002",
+          "MS0003",
+          "MS0004",
+          "MS0005",
+          "MS0006",
+          "MS0007",
+          "MS0008",
+          "MS0009",
+          "MS0010",
+          "MS0011"
+        ],
+        "matched": 16,
+        "rmse_3d": 0.2942377505269247,
+        "rmse_3d_rel": 0.2303501730958403,
+        "total_checkpoints": 16,
+        "trajectory_end": 1764590352.3593915,
+        "trajectory_samples": 14401,
+        "trajectory_start": 1764589632.311704
+      },
+      "receipt_artifact": 18289089814
+    },
+    {
+      "dataset": "rtk-slam",
+      "sequence": "stadtgarten_seq1",
+      "status": "verified_frozen_replay",
+      "contract_key": "6d38372e9a986d92067eb60c34126bdbf23496ea82d18592210ad8b550b1349b",
+      "scope": "official causal sparse control-point score",
+      "runtime_admission": false,
+      "replay_pass": true,
+      "algorithm_revision": "042ed37914c387ba1b189786db3a2f1afbf44b94",
+      "adapter": "runtime_extension",
+      "case": {
+        "dataset": "rtk-slam",
+        "hz": 10,
+        "id": "rtk-slam--stadtgarten_seq1",
+        "key": "6d38372e9a986d92067eb60c34126bdbf23496ea82d18592210ad8b550b1349b",
+        "kind": "native",
+        "sequence": "stadtgarten_seq1",
+        "snapshot": "042ed37914c387ba1b189786db3a2f1afbf44b94",
+        "transport": "native-10hz"
+      },
+      "profile": "lio-gnss-hf-legacy-c00-ds5-archive-replay",
+      "historical_stamp_parity_claimed": false,
+      "prepared_db_bytes_match": false,
+      "gnss_buffered": 8225,
+      "lio_buffered": 15778,
+      "evaluator_metrics": {
+        "checkpoint_ids": [
+          "4000",
+          "4201",
+          "4206",
+          "TS001",
+          "TS002",
+          "TS003",
+          "TS004",
+          "TS005",
+          "TS006",
+          "TS007",
+          "4001",
+          "4002",
+          "4207",
+          "TS008",
+          "TS009",
+          "TS010",
+          "TS011",
+          "TS012",
+          "TS013",
+          "TS014",
+          "TS015",
+          "TS016",
+          "4017",
+          "TS017",
+          "TS018",
+          "TS019",
+          "TS020",
+          "4202",
+          "TS021",
+          "TS022",
+          "TS023",
+          "TS024",
+          "4013",
+          "4400",
+          "4401",
+          "4300"
+        ],
+        "matched": 36,
+        "rmse_3d": 0.7462528173152401,
+        "rmse_3d_rel": 0.73546891271881,
+        "total_checkpoints": 36,
+        "trajectory_end": 1762269092.244394,
+        "trajectory_samples": 31596,
+        "trajectory_start": 1762267506.9986129
+      },
+      "receipt_artifact": 18291382373
+    },
+    {
+      "dataset": "msn-de",
+      "sequence": "06_1128_outdoor_campus",
+      "status": "verified_frozen_replay",
+      "contract_key": "cda30bb6bfbb6d1116927a7762c4c0a8b399b444520cce180e643473a68abd0a",
+      "scope": "Conditional ENU antenna reference; RTK-only translation; not independent ground truth",
+      "runtime_admission": false,
+      "replay_pass": true,
+      "algorithm_revision": "042ed37914c387ba1b189786db3a2f1afbf44b94",
+      "adapter": "runtime_extension",
+      "case": {
+        "dataset": "msn-de",
+        "hz": 1,
+        "id": "msn-de--06_1128_outdoor_campus",
+        "key": "cda30bb6bfbb6d1116927a7762c4c0a8b399b444520cce180e643473a68abd0a",
+        "kind": "run13",
+        "sequence": "06_1128_outdoor_campus",
+        "snapshot": "042ed37914c387ba1b189786db3a2f1afbf44b94",
+        "transport": "native-1hz"
+      },
+      "profile": "lio-gnss-hf-legacy-c00-ds5-archive-replay",
+      "historical_stamp_parity_claimed": false,
+      "prepared_db_bytes_match": true,
+      "gnss_buffered": 287,
+      "lio_buffered": 6279,
+      "evaluator_metrics": {
+        "reference": {
+          "n": 582,
+          "p95_3d": 1.6710304212553617,
+          "rmse_3d": 0.8761075767398615,
+          "rmse_xy": 0.8593918794775759,
+          "rmse_z": 0.17032346728795772
+        },
+        "fixed_reference": {
+          "n": 326,
+          "p95_3d": 0.7669496310464148,
+          "rmse_3d": 0.4785978434154647,
+          "rmse_xy": 0.4630588643152361,
+          "rmse_z": 0.12096439104553634
+        }
+      },
+      "receipt_artifact": 18289542944
+    }
+  ],
+  "geometry": [
+    {
+      "dataset": "mag4d",
+      "sequence": "circle_day_fwd_rev_02",
+      "mode": "d07",
+      "map_session": "circle_day_fwd_rev_06",
+      "query_count": 32,
+      "labeled_or_hypothesis_count": 32,
+      "map_points": 1804373,
+      "query_points": 639744,
+      "scope": "frozen sampled geometry and evaluator hypotheses; not full raw query or verified frame",
+      "status": "verified_geometry_consumer",
+      "runtime_admission": false,
+      "receipt_artifact": 18284253072
+    },
+    {
+      "dataset": "jeplo",
+      "sequence": "EIL_Mask2",
+      "mode": "jeplo",
+      "map_session": "EIL_Mask1",
+      "query_count": 24,
+      "labeled_or_hypothesis_count": 17,
+      "map_points": 55522,
+      "query_points": 115681,
+      "scope": "frozen single-scan geometry; registration-derived or unverified frame, no formal accuracy",
+      "status": "verified_geometry_consumer",
+      "runtime_admission": false,
+      "receipt_artifact": 18284849513
+    },
+    {
+      "dataset": "koide",
+      "sequence": "outdoor_kidnap_a",
+      "mode": "koide-outdoor",
+      "map_session": "outdoor_map",
+      "query_count": 24,
+      "labeled_or_hypothesis_count": 23,
+      "map_points": 1981707,
+      "query_points": 215533,
+      "scope": "frozen single-scan geometry; registration-derived or unverified frame, no formal accuracy",
+      "status": "verified_geometry_consumer",
+      "runtime_admission": false,
+      "receipt_artifact": 18285825499
+    },
+    {
+      "dataset": "koide",
+      "sequence": "indoor_kidnap_02",
+      "mode": "koide-indoor",
+      "map_session": "indoor_map",
+      "query_count": 24,
+      "labeled_or_hypothesis_count": 23,
+      "map_points": 429894,
+      "query_points": 3301372,
+      "scope": "frozen single-scan geometry; registration-derived or unverified frame, no formal accuracy",
+      "status": "verified_geometry_consumer",
+      "runtime_admission": false,
+      "receipt_artifact": 18285357351
+    }
+  ],
+  "candidate": [
+    {
+      "dataset": "mag4d",
+      "sequence": "campus_day_fwd_01",
+      "status": "verified_candidate_bundle",
+      "source_verified": true,
+      "data_preparation_pass": true,
+      "runtime_admission": false,
+      "topic_counts": {
+        "/livox/lidar": 12039,
+        "/livox/imu": 240805,
+        "/ublox_gps_node/fix": 1204
+      },
+      "valid_gnss": 1203,
+      "contract_key": "051ca73f75ea04c43143678ab2d2503ff5a90ad98f4cfd0b809bf9a71b3bf1d0",
+      "scope": "candidate LiDAR/IMU/raw GNSS bundle",
+      "raw_gnss_rtk": false,
+      "receipt_artifact": 18285046877
+    },
+    {
+      "dataset": "mag4d",
+      "sequence": "circle_day_fwd_rev_06",
+      "status": "verified_candidate_bundle",
+      "source_verified": true,
+      "data_preparation_pass": true,
+      "runtime_admission": false,
+      "topic_counts": {
+        "/livox/lidar": 7631,
+        "/livox/imu": 152603,
+        "/ublox_gps_node/fix": 1288
+      },
+      "valid_gnss": 224,
+      "contract_key": "a1138d716f6675f1ba4216aa7486289e2fc99fdf13378457a006fcf374d6efbe",
+      "scope": "candidate LiDAR/IMU/raw GNSS bundle",
+      "raw_gnss_rtk": false,
+      "receipt_artifact": 18285422695
+    },
+    {
+      "dataset": "fpv2",
+      "sequence": "ugv_transition00",
+      "status": "verified_gnss_candidate",
+      "source_verified": true,
+      "data_preparation_pass": true,
+      "runtime_admission": false,
+      "receipt_artifact": 18288981163,
+      "prior_failure_artifact": 18285877635,
+      "scope": "GNSS-only candidate preflight; no actual LiDAR/IMU conversion in this case",
+      "fixed_candidate_counts": {
+        "left": 159,
+        "right": 209
+      }
+    }
+  ],
+  "blocked": [
+    {
+      "changed_payload": {
+        "conversion.json": {
+          "historical_sha256": "9d3f8df565225c376cfeaf59f7c810bbecea5c79e9b49a63217c87419a20eebf",
+          "prepared_sha256": "f0d0b922335ba1560a7df97d48aa8435363e5546f3f04d8dc41cbfff4d4277fc"
+        }
+      },
+      "dataset": "i2nav-robot",
+      "historical_artifact": {
+        "digest": "sha256:9dcbd62ba89eae75b8b7d6763e9c00ccc8a3755cb6f1ae85b9faf28cf93d45af",
+        "expires_at": "2026-12-22T14:16:18Z",
+        "id": 17313891155,
+        "name": "i2nav-building00-full-d1-18ba620bc46de1260",
+        "run_id": 50497642432
+      },
+      "promotion": false,
+      "runtime_scheduled": false,
+      "scope": "DS4 preparation verified, B2 requires exact historic normalized payload; no gate relaxation",
+      "sequence": "building00",
+      "status": "blocked_immutable_B2_recovery_payload_mismatch"
+    }
+  ],
+  "completed_jobs": 8,
+  "passed_jobs": 8,
+  "failed_jobs": 0,
+  "generic_execution": false,
+  "promotion": false
+}

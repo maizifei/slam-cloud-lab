@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "draft_only": true,
+  "dataset": {
+    "id": "synthetic-onboarding-example",
+    "name": "Synthetic documentation example — NOT a real registered dataset",
+    "provider": "unresolved",
+    "source": {
+      "url": "https://example.invalid/synthetic",
+      "secret_names": [],
+      "lock": "synthetic_example_source"
+    },
+    "evidence": ["synthetic_example_source"],
+    "notes": "This fixture contains invented placeholder hashes and paths for dry-run testing only.",
+    "sequences": [
+      {
+        "id": "example_seq_01",
+        "aliases": ["example_alias"],
+        "stage": "discovered",
+        "evidence": ["synthetic_example_source"],
+        "tracks": {},
+        "bundle_route": null,
+        "notes": "Synthetic example: no source, calibration or actual runtime evidence."
+      }
+    ]
+  },
+  "provenance": {
+    "synthetic_example_source": {
+      "branch": "synthetic-example",
+      "commit": "0000000000000000000000000000000000000000",
+      "path": "example/source-lock.json",
+      "blob_sha": "0000000000000000000000000000000000000000",
+      "review": "path_inventory_only"
+    }
+  }
+}

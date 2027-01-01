@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "experiment_id": "DS-8-Reviewed-Dispatch-Smoke",
+  "request_sha256": "0efa3ae9c698f444780af87c3b49efce4f0db41e77529decb1305f7b0e302735",
+  "reviewed_scope": true,
+  "execution_authorized": false,
+  "generic_execution": false,
+  "promotion": false,
+  "native_matrix": {
+    "include": [
+      {
+        "dataset": "msn-de",
+        "hz": 1,
+        "id": "msn-de--06_1128_outdoor_campus",
+        "key": "cda30bb6bfbb6d1116927a7762c4c0a8b399b444520cce180e643473a68abd0a",
+        "kind": "run13",
+        "sequence": "06_1128_outdoor_campus",
+        "snapshot": "042ed37914c387ba1b189786db3a2f1afbf44b94",
+        "transport": "native-1hz",
+        "adapter": "runtime_extension"
+      }
+    ]
+  },
+  "geometry_matrix": {
+    "include": [
+      {
+        "dataset": "mag4d",
+        "sequence": "circle_day_fwd_rev_02",
+        "map_session": "circle_day_fwd_rev_06",
+        "mode": "d07"
+      },
+      {
+        "dataset": "koide",
+        "sequence": "indoor_kidnap_02",
+        "map_session": "indoor_map",
+        "mode": "koide-indoor"
+      }
+    ]
+  },
+  "native_count": 1,
+  "geometry_count": 2,
+  "scope": "Explicit reviewed routes only. Offline plan does not launch jobs; committed workflow request selects matrix jobs."
+}
