@@ -3,7 +3,7 @@ run-name: DS9 · request-selected reviewed i2Nav cold compatibility
 on:
   push:
     branches: [feature/dataset-infrastructure]
-    paths: ['datasets/requests/DS-9-dispatch.json']
+    paths: ['datasets/requests/DS-9-dispatch.json', '.github/workflows/dataset-ds9-i2nav-dispatch.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -91,7 +91,8 @@ jobs:
           apt-get update 2>&1 | tee evidence/apt-update.txt
           apt-get install -y --no-install-recommends build-essential cmake git libeigen3-dev libboost-all-dev libtbb-dev libpcl-dev libgoogle-glog-dev libgflags-dev libyaml-cpp-dev python3-colcon-common-extensions python3-numpy python3-yaml curl zstd ros-jazzy-pcl-conversions ros-jazzy-tf2-eigen ros-jazzy-urdf ros-jazzy-kdl-parser ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-rosidl-default-generators ros-jazzy-visualization-msgs 2>&1 | tee evidence/dependencies.txt
           df -h . | tee evidence/disk-after-deps.txt
-          test "$(git rev-parse HEAD)" = "$CASE_SNAPSHOT"
+          # Container checkout may be owned by the host runner; scope trust to this checked-out directory only.
+          test "$(git -c safe.directory="$(pwd -P)" rev-parse HEAD)" = "$CASE_SNAPSHOT"
       - name: Fetch pinned algorithm sources
         run: |
           set -eo pipefail
@@ -284,7 +285,7 @@ jobs:
           apt-get install -y --no-install-recommends python3-venv rclone
           python3 -m venv dataset-work/.data-venv --system-site-packages
           dataset-work/.data-venv/bin/pip install 'rosbags==0.11.11' 'numpy==2.5.5' 'PyYAML==6.0.2'
-          test "$(git -C dataset-work rev-parse HEAD)" = b2e3378c238f8ba184e7be587a6ad7fe7a1e216f
+          test "$(git -c safe.directory="$(realpath dataset-work)" -C dataset-work rev-parse HEAD)" = b2e3378c238f8ba184e7be587a6ad7fe7a1e216f
           rm -rf dataset-work/config dataset-work/adapter
       - name: Actual new Onedrive source acquire under locked manifest
         working-directory: dataset-work
