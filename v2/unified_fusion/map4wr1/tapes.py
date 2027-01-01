@@ -42,12 +42,44 @@ def report(mode,z,data):
         for k in (I,L,G,A):assert bags['G-anchor'][k]==bags['J050'][k]
     r=dict(stage='Map-4W-R1-exact-canonical-'+mode,contract_sha256=sha(H.parent/'map4w/CONTRACT.json'),bags=bags,clean_map_count=z['clean_map_count'],inside_longest_fixed_gap=z.get('map_observations_inside_largest_fixed_gap',0),historical_anchor_CDR_exact=True,exact_previous_M_reconstruction=mode=='sparse',exact_shared_CDR=True,formal_accuracy=False,promotion=False)
     return r
+def write_exact_bag(rb,path,topics,rows):
+    """Internal row contract (topic, delivery_ns, CDR); Jazzy writer takes (topic, CDR, delivery_ns)."""
+    w=rb.SequentialWriter();w.open(rb.StorageOptions(uri=str(path),storage_id='sqlite3'),rb.ConverterOptions('',''))
+    for n in topics:
+        w.create_topic(rb.TopicMetadata(id=0,name=n,type='sensor_msgs/msg/Imu' if n==I else 'sensor_msgs/msg/NavSatFix' if n==G else 'nav_msgs/msg/Odometry',serialization_format='cdr'))
+    for n,t,b in rows:
+        assert isinstance(n,str) and isinstance(t,int) and isinstance(b,bytes), (n,type(t),type(b))
+        w.write(n,b,t)
+    del w
+    actual=list(p.rows(path))
+    assert actual==rows and p.fingerprint(actual)==p.fingerprint(rows), 'ROS2 actual read-back differs from canonical rows'
+    return actual
+
+def writer_smoke(rb,data,out):
+    """Exercise actual Jazzy bindings and SQLite readback on one real CDR row per topic per arm."""
+    import tempfile
+    results={}
+    with tempfile.TemporaryDirectory(prefix='map4wr2-writer-') as tmp:
+        for arm,(topics,rows,q) in data.items():
+            seen=set();sample=[]
+            for r in rows:
+                if r[0] not in seen:
+                    sample.append(r);seen.add(r[0])
+                if seen==set(topics):break
+            assert seen==set(topics)
+            actual=write_exact_bag(rb,Path(tmp)/arm,topics,sample)
+            results[arm]=p.compact(p.fingerprint(actual))
+    write(out,dict(stage='Map-4W-R2-real-Jazzy-writer-smoke',api='write(topic,cdr_bytes,delivery_ns)',all_arms_real_first_topic_rows_exact=True,arms=results))
 def prepare(mode,tapes,batch,shadow,previous,out,feedback=None):
     import rosbag2_py as rb
     from sensor_msgs.msg import NavSatFix
     from rclpy.serialization import deserialize_message
     c=jt.contract();z,amap,grow,data=bundle(mode,tapes,batch,shadow,previous,feedback);out.mkdir(parents=True,exist_ok=False)
     cdr.verify_ros(amap,z,out/'map-cdr-semantic-and-native-comparator.json')
+    # Keep these receipts outside the bag tree so failure uploads retain them.
+    shutil.copyfile(out/'map-cdr-semantic-and-native-comparator.json',out.parent/'map-cdr-semantic-and-native-comparator.json')
+    writer_smoke(rb,data,out/'writer-smoke.json')
+    shutil.copyfile(out/'writer-smoke.json',out.parent/'writer-smoke.json')
     gnss=[]
     for n,d,b in grow:
         m=deserialize_message(b,NavSatFix);t=p.epoch(b);assert m.header.frame_id=='gnss_antenna' and m.status.status==0 and m.position_covariance_type==2
@@ -61,11 +93,7 @@ def prepare(mode,tapes,batch,shadow,previous,out,feedback=None):
         if arm!='M050':
             a.update(enable_gnss=True,enable_map=arm=='J050',map_recorded_prior_only=arm=='J050',map_anchor_mode='dataset_joint_diagnostic',joint_map_enu_mode='dataset_joint' if arm=='J050' else 'dataset_anchor_only',joint_georef_sha256=sha(H.parent/'map4w/CONTRACT.json'),joint_gnss_tape_sha256=c['gnss_cdr_sha256'])
             assert a['gnss_quality_mode']=='off'
-        w=rb.SequentialWriter();w.open(rb.StorageOptions(uri=str(d/'bag'),storage_id='sqlite3'),rb.ConverterOptions('',''))
-        for n in topics:w.create_topic(rb.TopicMetadata(id=0,name=n,type='sensor_msgs/msg/Imu' if n==I else 'sensor_msgs/msg/NavSatFix' if n==G else 'nav_msgs/msg/Odometry',serialization_format='cdr'))
-        for n,t,b in rows:w.write(n,t,b)
-        del w
-        actual=list(p.rows(d/'bag'));assert actual==rows and p.fingerprint(actual)==q
+        actual=write_exact_bag(rb,d/'bag',topics,rows);assert p.fingerprint(actual)==q
         write(d/'input.json',q);write(d/'map-plan.json',z);write(d/'common-input.json',p.compact({k:q[k] for k in (I,L)}))
         write(d/'source.json',dict(arm=arm,source_bootstrap=z['source_bootstrap'],map_rows=z['map_rows'] if M in topics else [],gnss_rows=gnss if G in topics else []))
         for k in ('plan.json','lio-roster.json','core.yaml'):shutil.copyfile(prior/k,d/k)
@@ -73,7 +101,7 @@ def prepare(mode,tapes,batch,shadow,previous,out,feedback=None):
         (d/'adapter.yaml').write_text(yaml.safe_dump(cfg));(d/'qos.yaml').write_text(yaml.safe_dump({k:dict(history='keep_last',depth=512 if k==I else 100,reliability='reliable',durability='volatile') for k in topics}))
         if mode=='dense':
             write(d/'dense-source.json',dict(shadow_sha256=z['dense_feedback_shadow_sha256'],map_fingerprint=p.compact(q)[M],map_count=z['clean_map_count'],inside_longest_fixed_gap=z['map_observations_inside_largest_fixed_gap'],source_map_sha256=z['map_sha256'],exact_prior_anchor=True,formal_accuracy=False,promotion=False))
-    r=report(mode,z,data);r['ROS_semantic_check']=sha(out/'map-cdr-semantic-and-native-comparator.json');write(out/'prepare-report.json',r);print(r,flush=True)
+    r=report(mode,z,data);r['ROS_semantic_check']=sha(out/'map-cdr-semantic-and-native-comparator.json');r['ROS_writer_smoke']=sha(out/'writer-smoke.json');write(out/'prepare-report.json',r);print(r,flush=True)
 if __name__=='__main__':
     mode,method,*args=sys.argv[1:];a=list(map(Path,args))
     if method=='plan':
