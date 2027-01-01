@@ -1,0 +1,215 @@
+name: V2 Unified Map-5-D-R1 canonical H/M and Map-5-F source map preparation
+'on':
+  push:
+    branches:
+    - feature/v2-unified-fusion-baseline
+    paths:
+    - .github/workflows/v2-unified-map-5-d-r1.yml
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  actions: read
+env:
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  DEBIAN_FRONTEND: noninteractive
+  ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+  CMAKE_BUILD_PARALLEL_LEVEL: '2'
+jobs:
+  pair:
+    name: Map-5-D-R1 · ${{ matrix.dataset }} actual canonical H/M paired diagnostic
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    container: ros:jazzy-ros-base@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb
+    defaults:
+      run:
+        shell: bash
+    env:
+      ROS_DOMAIN_ID: '77'
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        path: benchmark-control
+        persist-credentials: false
+    - name: Install same signed Jazzy runtime and numerical dependencies
+      run: |
+        set -eo pipefail
+        mkdir -p evidence
+        apt-get update
+        apt-get install -y --no-install-recommends build-essential pkg-config binutils cmake git libeigen3-dev libboost-all-dev libtbb-dev libpcl-dev libgoogle-glog-dev libgflags-dev libyaml-cpp-dev python3-colcon-common-extensions python3-numpy python3-scipy python3-yaml curl zstd ros-jazzy-pcl-conversions ros-jazzy-tf2-eigen ros-jazzy-urdf ros-jazzy-kdl-parser ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-rosidl-default-generators ros-jazzy-visualization-msgs ros-jazzy-rosbag2-transport ros-jazzy-ros2bag ros-jazzy-rclpy ros-jazzy-rosbag2-py
+    - name: Coherent Jazzy ABI and native timer smoke
+      run: |
+        set -eo pipefail
+        here="$(pwd)"
+        (cd benchmark-control && bash v2/map/p09b2r/ros_coherent.sh "$here/evidence/ros-abi")
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4Y-profile-runtime
+        path: candidate
+        run-id: 53106824292
+        github-token: ${{ github.token }}
+    - name: Verify exact archived artifact metadata/member trees
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 benchmark-control/v2/unified_fusion/map4zc/verify.py evidence/candidate-lock map4Y-profile-runtime=candidate
+    - name: Verify candidate build contract receipt
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        (cd candidate && sha256sum -c SHA256SUMS)
+        cmp candidate/map4w-CONTRACT.json benchmark-control/v2/unified_fusion/map4w/CONTRACT.json
+        python3 - <<'PYCODE'
+        import json,hashlib
+        q=json.load(open('candidate/map4w-joint-delta.json'))
+        assert q['contract_sha256']==hashlib.sha256(open('candidate/map4w-CONTRACT.json','rb').read()).hexdigest() and not q['hf_core_changed'] and not q['promotion']
+        PYCODE
+        python3 - <<'PYCODE'
+        import json
+        q=json.load(open('candidate/map4y-weight-delta.json'));r=json.load(open('candidate/source-receipt.json'));w=json.load(open('candidate/map4w-joint-delta.json'))
+        assert r['source_files']==q['candidate_source'] and w['candidate_source']==q['parent_source'] and q['base_contract_sha256']==w['contract_sha256'] and q['allowed_scales']==[1,2,4] and not q['hf_core_changed']
+        PYCODE
+    - name: Restore candidate adapter with unchanged HF core and verify runtime
+      run: |
+        set -eo pipefail
+        u=benchmark-control/v2/unified_fusion
+        test -s candidate/map4f-anchor-delta.json
+        (cd candidate && sha256sum -c SHA256SUMS)
+        cmp candidate/map1c3b-source-delta.json "$u/map1c3b/LOCAL_DELTA.json"
+        tar -C / -I zstd -xf candidate/native.tar.zst
+        ldconfig
+        tar -I zstd -xf candidate/runtime.tar.zst
+        source /opt/ros/jazzy/setup.bash
+        source ws/install/setup.bash
+        source v2_unified_overlay/install/local_setup.bash
+        python3 "$u/p2b/binary_receipt.py" evidence/runtime-before
+        python3 "$u/p2b/verify_runtime_identity.py" evidence/runtime-before/runtime-binaries.json candidate/runtime-binaries.json
+        ros2 run rtk_hf_adapter rtk_hf_estimator --self-test | tee evidence/adapter-self-test.txt
+    - uses: actions/download-artifact@v4
+      with:
+        name: map2-B1-H-evidence
+        path: template
+        run-id: 52500694524
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4-A2-${{ matrix.dataset }}-native
+        path: original
+        run-id: 52663212015
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4-H0-${{ matrix.dataset }}-evidence
+        path: oldh
+        run-id: 52669047625
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4-A3-R1-${{ matrix.dataset }}-${{ matrix.case }}
+        path: matcher
+        run-id: 52669047625
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map5C-${{ matrix.dataset }}-timing-qualification
+        path: qual
+        run-id: 53121487332
+        github-token: ${{ github.token }}
+    - name: Verify original native archives plus exact map timing qualification
+      run: |
+        set -eo pipefail
+        u=benchmark-control/v2/unified_fusion/map5d
+        python3 "$u/verify.py" evidence/input-locks map4c:map2-B1-H-evidence:template "map4c:map4-A2-${{ matrix.dataset }}-native:original" "map4zc:map4-H0-${{ matrix.dataset }}-evidence:oldh" "map5b_r1:map4-A3-R1-${{ matrix.dataset }}-${{ matrix.case }}:matcher" "map5d:map5C-${{ matrix.dataset }}-timing-qualification:qual"
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - name: Prepare identical native sensor CDR and diagnostic map-only arm
+      run: |
+        set -eo pipefail
+        source /opt/ros/jazzy/setup.bash
+        source ws/install/setup.bash
+        source v2_unified_overlay/install/local_setup.bash
+        python3 -u benchmark-control/v2/unified_fusion/map5d_r1/replay_pair.py prepare "${{ matrix.dataset }}" original template oldh qual matcher evidence/pair
+    - name: Actual one-times native H then map-only M replay, audit real graph and continuity
+      run: |
+        set -eo pipefail
+        source /opt/ros/jazzy/setup.bash
+        source ws/install/setup.bash
+        source v2_unified_overlay/install/local_setup.bash
+        u=benchmark-control/v2/unified_fusion
+        python3 -u "$u/map4c/hf_control.py" replay evidence/pair/H
+        python3 -u "$u/map4c/hf_control.py" replay evidence/pair/M
+        python3 -u "$u/map5d_r1/replay_pair.py" audit evidence/pair
+        python3 "$u/p2b/binary_receipt.py" evidence/runtime-after
+        python3 "$u/p2b/verify_runtime_identity.py" evidence/runtime-after/runtime-binaries.json candidate/runtime-binaries.json
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map5DR1-${{ matrix.dataset }}-pair
+        path: |-
+          evidence/
+          !evidence/pair/H/bag/**
+          !evidence/pair/M/bag/**
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 3
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - dataset: D03
+          case: normal-priority-26
+        - dataset: D04
+          case: full
+  compact:
+    name: Map-5-F · ${{ matrix.dataset }} ${{ matrix.case }} source-only map compaction
+    runs-on: ubuntu-24.04
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - dataset: FPV2
+          case: campus
+          artifact: map5E-FPV2-campus-official-map
+        - dataset: FPV2
+          case: north
+          artifact: map5E-FPV2-north-official-map
+        - dataset: FPV2
+          case: parking
+          artifact: map5E-FPV2-parking-official-map
+        - dataset: MAG4D
+          case: campus
+          artifact: map5BR2-MAG4D-source-inventory
+        - dataset: MAG4D
+          case: circle
+          artifact: map5BR2-MAG4D-source-inventory
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Install bounded numerical and Drive tools
+      run: sudo apt-get update && sudo apt-get install -y --no-install-recommends rclone p7zip-full python3-numpy python3-scipy
+    - uses: actions/download-artifact@v4
+      with:
+        name: ${{ matrix.artifact }}
+        path: prior
+        run-id: 53125078284
+        github-token: ${{ github.token }}
+    - name: Reacquire exact source asset; produce deterministic 25cm/50cm maps and separate MAG4D no-fit geometry check
+      env:
+        DRIVE_CONFIG: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+        GH_TOKEN: ${{ github.token }}
+      run: |-
+        set -eo pipefail
+        /usr/bin/python3 -u v2/unified_fusion/map5d_r1/compact_map.py "${{ matrix.dataset }}" "${{ matrix.case }}" prior evidence
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map5F-${{ matrix.dataset }}-${{ matrix.case }}-source-map
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: error
+        compression-level: 2
