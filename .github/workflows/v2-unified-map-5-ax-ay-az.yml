@@ -1,0 +1,348 @@
+name: V2 Unified Map-5 AX / AY / AZ · causal startup gate, stationary restart light
+  map, actual matcher timing
+'on':
+  push:
+    branches:
+    - feature/v2-unified-fusion-baseline
+    paths:
+    - .github/workflows/v2-unified-map-5-ax-ay-az.yml
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  actions: read
+env:
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  DEBIAN_FRONTEND: noninteractive
+  ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+  CMAKE_BUILD_PARALLEL_LEVEL: '2'
+jobs:
+  startup-gate:
+    name: Map-5-AX · ${{ matrix.dataset }} ${{ matrix.sequence }} past-only startup
+      gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - dataset: MAG4D
+          sequence: campus_day_fwd_09
+          scene: campus
+          source: map5AJ-MAG4D-campus_day_fwd_09-native-LIO
+        - dataset: MAG4D
+          sequence: circle_day_fwd_rev_02
+          scene: circle
+          source: map5AJ-MAG4D-circle_day_fwd_rev_02-native-LIO
+        - dataset: FPV2
+          sequence: ugv_parking00
+          source: map5AFR1-FPV2-ugv_parking00-native-LIO
+        - dataset: FPV2
+          sequence: ugv_campus00
+          source: map5AFR1-FPV2-ugv_campus00-native-LIO
+        - dataset: FPV2
+          sequence: ugv_campus01
+          source: map5AFR1-FPV2-ugv_campus01-native-LIO
+        - dataset: FPV2
+          sequence: ugv_transition01
+          source: map5AFR1-FPV2-ugv_transition01-native-LIO
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Install numerical dependencies
+      run: sudo apt-get update && sudo apt-get install -y --no-install-recommends
+        python3-numpy python3-scipy python3-yaml
+    - uses: actions/download-artifact@v4
+      with:
+        name: ${{ matrix.source }}
+        path: native
+        run-id: 53252788366
+        github-token: ${{ github.token }}
+    - name: Replay admission decision uses only arrived native IMU and LIO
+      run: /usr/bin/python3 -u v2/unified_fusion/map5ax/gate.py "$DATASET" "$SEQUENCE"
+        native evidence
+      env:
+        GH_TOKEN: ${{ github.token }}
+        DATASET: ${{ matrix.dataset }}
+        SEQUENCE: ${{ matrix.sequence }}
+        ARM: ${{ matrix.arm }}
+        SCENE: ${{ matrix.scene }}
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map5AX-${{ matrix.dataset }}-${{ matrix.sequence }}-startup-gate
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: warn
+        compression-level: 2
+  light-map:
+    name: Map-5-AY · MAG4D Campus09 ${{ matrix.arm }} actual HF light map
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    container: ros:jazzy-ros-base@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb
+    defaults:
+      run:
+        shell: bash
+    env:
+      ROS_DOMAIN_ID: '77'
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        path: benchmark-control
+        persist-credentials: false
+    - name: Install same signed Jazzy runtime and numerical dependencies
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        apt-get update
+
+        apt-get install -y --no-install-recommends build-essential pkg-config binutils
+        cmake git libeigen3-dev libboost-all-dev libtbb-dev libpcl-dev libgoogle-glog-dev
+        libgflags-dev libyaml-cpp-dev python3-colcon-common-extensions python3-numpy
+        python3-scipy python3-yaml curl zstd ros-jazzy-pcl-conversions ros-jazzy-tf2-eigen
+        ros-jazzy-urdf ros-jazzy-kdl-parser ros-jazzy-rosbag2-storage-default-plugins
+        ros-jazzy-rosidl-default-generators ros-jazzy-visualization-msgs ros-jazzy-rosbag2-transport
+        ros-jazzy-ros2bag ros-jazzy-rclpy ros-jazzy-rosbag2-py
+
+
+        apt-get install -y --no-install-recommends rclone'
+    - name: Coherent Jazzy ABI and native timer smoke
+      run: 'set -eo pipefail
+
+        here="$(pwd)"
+
+        (cd benchmark-control && bash v2/map/p09b2r/ros_coherent.sh "$here/evidence/ros-abi")
+
+        '
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4Y-profile-runtime
+        path: candidate
+        run-id: 53106824292
+        github-token: ${{ github.token }}
+    - name: Verify exact archived artifact metadata/member trees
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        python3 benchmark-control/v2/unified_fusion/map4zc/verify.py evidence/candidate-lock
+        map4Y-profile-runtime=candidate'
+    - name: Verify candidate build contract receipt
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        (cd candidate && sha256sum -c SHA256SUMS)
+
+        cmp candidate/map4w-CONTRACT.json benchmark-control/v2/unified_fusion/map4w/CONTRACT.json
+
+        python3 - <<''PYCODE''
+
+        import json,hashlib
+
+        q=json.load(open(''candidate/map4w-joint-delta.json''))
+
+        assert q[''contract_sha256'']==hashlib.sha256(open(''candidate/map4w-CONTRACT.json'',''rb'').read()).hexdigest()
+        and not q[''hf_core_changed''] and not q[''promotion'']
+
+        PYCODE
+
+        python3 - <<''PYCODE''
+
+        import json
+
+        q=json.load(open(''candidate/map4y-weight-delta.json''));r=json.load(open(''candidate/source-receipt.json''));w=json.load(open(''candidate/map4w-joint-delta.json''))
+
+        assert r[''source_files'']==q[''candidate_source''] and w[''candidate_source'']==q[''parent_source'']
+        and q[''base_contract_sha256'']==w[''contract_sha256''] and q[''allowed_scales'']==[1,2,4]
+        and not q[''hf_core_changed'']
+
+        PYCODE'
+    - name: Restore candidate adapter with unchanged HF core and verify runtime
+      run: 'set -eo pipefail
+
+        u=benchmark-control/v2/unified_fusion
+
+        test -s candidate/map4f-anchor-delta.json
+
+        (cd candidate && sha256sum -c SHA256SUMS)
+
+        cmp candidate/map1c3b-source-delta.json "$u/map1c3b/LOCAL_DELTA.json"
+
+        tar -C / -I zstd -xf candidate/native.tar.zst
+
+        ldconfig
+
+        tar -I zstd -xf candidate/runtime.tar.zst
+
+        source /opt/ros/jazzy/setup.bash
+
+        source ws/install/setup.bash
+
+        source v2_unified_overlay/install/local_setup.bash
+
+        python3 "$u/p2b/binary_receipt.py" evidence/runtime-before
+
+        python3 "$u/p2b/verify_runtime_identity.py" evidence/runtime-before/runtime-binaries.json
+        candidate/runtime-binaries.json
+
+        ros2 run rtk_hf_adapter rtk_hf_estimator --self-test | tee evidence/adapter-self-test.txt
+
+        '
+    - uses: actions/download-artifact@v4
+      with:
+        name: map5AJ-MAG4D-campus_day_fwd_09-native-LIO
+        path: source
+        run-id: 53252788366
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map5AN-MAG4D-campus_day_fwd_09-motion-match
+        path: match
+        run-id: 53268621210
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map5AK-MAG4D-campus_day_fwd_09-H
+        path: h
+        run-id: 53260694248
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map5AU-MAG4D-campus09-M-restart
+        path: control
+        run-id: 53286757623
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map5AU-campus09-paired-score
+        path: paired
+        run-id: 53286757623
+        github-token: ${{ github.token }}
+    - name: Causal source window matches AU; exact anchor and sensor CDR; only thin
+        map factors
+      run: 'set -eo pipefail
+
+        source /opt/ros/jazzy/setup.bash
+
+        source ws/install/setup.bash
+
+        source v2_unified_overlay/install/local_setup.bash
+
+        u=benchmark-control/v2/unified_fusion
+
+        python3 -u "$u/map5ax/coverage.py" prep "$ARM" source match h control evidence/arm'
+      env:
+        GH_TOKEN: ${{ github.token }}
+        DATASET: ${{ matrix.dataset }}
+        SEQUENCE: ${{ matrix.sequence }}
+        ARM: ${{ matrix.arm }}
+        SCENE: ${{ matrix.scene }}
+    - name: Actual frozen HF replay plus exact graph and paired score audits
+      run: 'set -eo pipefail
+
+        source /opt/ros/jazzy/setup.bash
+
+        source ws/install/setup.bash
+
+        source v2_unified_overlay/install/local_setup.bash
+
+        u=benchmark-control/v2/unified_fusion
+
+        python3 -u "$u/map5ak/replay.py" replay evidence/arm
+
+        python3 "$u/p2b/binary_receipt.py" evidence/runtime-after
+
+        python3 "$u/p2b/verify_runtime_identity.py" evidence/runtime-after/runtime-binaries.json
+        candidate/runtime-binaries.json
+
+        python3 -u "$u/map5at/restart.py" audit "$ARM" evidence/arm h
+
+        python3 -u "$u/map5ax/coverage.py" score "$ARM" evidence/arm control paired
+
+        '
+      env:
+        GH_TOKEN: ${{ github.token }}
+        DATASET: ${{ matrix.dataset }}
+        SEQUENCE: ${{ matrix.sequence }}
+        ARM: ${{ matrix.arm }}
+        SCENE: ${{ matrix.scene }}
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map5AY-MAG4D-campus09-${{ matrix.arm }}
+        path: 'evidence/
+
+          !evidence/arm/bag/**'
+        retention-days: 90
+        if-no-files-found: warn
+        compression-level: 2
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - arm: M-restart-gap180
+        - arm: M-restart-sparse20
+  matcher-latency:
+    name: Map-5-AZ · MAG4D ${{ matrix.sequence }} actual single-worker matcher timing
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - dataset: MAG4D
+          sequence: campus_day_fwd_09
+          scene: campus
+          source: map5AJ-MAG4D-campus_day_fwd_09-native-LIO
+        - dataset: MAG4D
+          sequence: circle_day_fwd_rev_02
+          scene: circle
+          source: map5AJ-MAG4D-circle_day_fwd_rev_02-native-LIO
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Install numerical dependencies
+      run: sudo apt-get update && sudo apt-get install -y --no-install-recommends
+        python3-numpy python3-scipy python3-yaml
+    - uses: actions/download-artifact@v4
+      with:
+        name: ${{ matrix.source }}
+        path: native
+        run-id: 53252788366
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map5FR1-MAG4D-${{ matrix.scene }}-source-map
+        path: map
+        run-id: 53143120328
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map5AN-MAG4D-${{ matrix.sequence }}-motion-match
+        path: prior
+        run-id: 53268621210
+        github-token: ${{ github.token }}
+    - name: Actual isolated matcher computation plus source record FIFO deadline model
+      run: /usr/bin/python3 -u v2/unified_fusion/map5ax/latency.py "$SCENE" "$SEQUENCE"
+        map native prior evidence
+      env:
+        GH_TOKEN: ${{ github.token }}
+        DATASET: ${{ matrix.dataset }}
+        SEQUENCE: ${{ matrix.sequence }}
+        ARM: ${{ matrix.arm }}
+        SCENE: ${{ matrix.scene }}
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map5AZ-MAG4D-${{ matrix.sequence }}-latency
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: warn
+        compression-level: 2
