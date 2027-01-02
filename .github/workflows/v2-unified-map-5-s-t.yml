@@ -1,0 +1,409 @@
+name: V2 Unified Map-5-S/T native sensor HF map-only diagnostics
+'on':
+  push:
+    branches:
+    - feature/v2-unified-fusion-baseline
+    paths:
+    - .github/workflows/v2-unified-map-5-s-t.yml
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  actions: read
+env:
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  DEBIAN_FRONTEND: noninteractive
+  ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+  CMAKE_BUILD_PARALLEL_LEVEL: '2'
+jobs:
+  mag-hf:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb
+    defaults:
+      run:
+        shell: bash
+    env:
+      ROS_DOMAIN_ID: '77'
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+    name: Map-5-S · MAG4D ${{ matrix.scene }} ${{ matrix.arm }} actual HF replay
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      matrix:
+        scene:
+        - campus
+        - circle
+        arm:
+        - H
+        - M
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        path: benchmark-control
+        persist-credentials: false
+    - name: Install same signed Jazzy runtime and numerical dependencies
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        apt-get update
+
+        apt-get install -y --no-install-recommends build-essential pkg-config binutils
+        cmake git libeigen3-dev libboost-all-dev libtbb-dev libpcl-dev libgoogle-glog-dev
+        libgflags-dev libyaml-cpp-dev python3-colcon-common-extensions python3-numpy
+        python3-scipy python3-yaml curl zstd ros-jazzy-pcl-conversions ros-jazzy-tf2-eigen
+        ros-jazzy-urdf ros-jazzy-kdl-parser ros-jazzy-rosbag2-storage-default-plugins
+        ros-jazzy-rosidl-default-generators ros-jazzy-visualization-msgs ros-jazzy-rosbag2-transport
+        ros-jazzy-ros2bag ros-jazzy-rclpy ros-jazzy-rosbag2-py
+
+
+        apt-get install -y --no-install-recommends rclone'
+    - name: Coherent Jazzy ABI and native timer smoke
+      run: 'set -eo pipefail
+
+        here="$(pwd)"
+
+        (cd benchmark-control && bash v2/map/p09b2r/ros_coherent.sh "$here/evidence/ros-abi")
+
+        '
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4Y-profile-runtime
+        path: candidate
+        run-id: 53106824292
+        github-token: ${{ github.token }}
+    - name: Verify exact archived artifact metadata/member trees
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        python3 benchmark-control/v2/unified_fusion/map4zc/verify.py evidence/candidate-lock
+        map4Y-profile-runtime=candidate'
+    - name: Verify candidate build contract receipt
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        (cd candidate && sha256sum -c SHA256SUMS)
+
+        cmp candidate/map4w-CONTRACT.json benchmark-control/v2/unified_fusion/map4w/CONTRACT.json
+
+        python3 - <<''PYCODE''
+
+        import json,hashlib
+
+        q=json.load(open(''candidate/map4w-joint-delta.json''))
+
+        assert q[''contract_sha256'']==hashlib.sha256(open(''candidate/map4w-CONTRACT.json'',''rb'').read()).hexdigest()
+        and not q[''hf_core_changed''] and not q[''promotion'']
+
+        PYCODE
+
+        python3 - <<''PYCODE''
+
+        import json
+
+        q=json.load(open(''candidate/map4y-weight-delta.json''));r=json.load(open(''candidate/source-receipt.json''));w=json.load(open(''candidate/map4w-joint-delta.json''))
+
+        assert r[''source_files'']==q[''candidate_source''] and w[''candidate_source'']==q[''parent_source'']
+        and q[''base_contract_sha256'']==w[''contract_sha256''] and q[''allowed_scales'']==[1,2,4]
+        and not q[''hf_core_changed'']
+
+        PYCODE'
+    - name: Restore candidate adapter with unchanged HF core and verify runtime
+      run: 'set -eo pipefail
+
+        u=benchmark-control/v2/unified_fusion
+
+        test -s candidate/map4f-anchor-delta.json
+
+        (cd candidate && sha256sum -c SHA256SUMS)
+
+        cmp candidate/map1c3b-source-delta.json "$u/map1c3b/LOCAL_DELTA.json"
+
+        tar -C / -I zstd -xf candidate/native.tar.zst
+
+        ldconfig
+
+        tar -I zstd -xf candidate/runtime.tar.zst
+
+        source /opt/ros/jazzy/setup.bash
+
+        source ws/install/setup.bash
+
+        source v2_unified_overlay/install/local_setup.bash
+
+        python3 "$u/p2b/binary_receipt.py" evidence/runtime-before
+
+        python3 "$u/p2b/verify_runtime_identity.py" evidence/runtime-before/runtime-binaries.json
+        candidate/runtime-binaries.json
+
+        ros2 run rtk_hf_adapter rtk_hf_estimator --self-test | tee evidence/adapter-self-test.txt
+
+        '
+    - uses: actions/download-artifact@v4
+      with:
+        name: map5R-FPV2-H-HF-control
+        path: baseline
+        run-id: 53221546063
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map5IR3-MAG4D-${{ matrix.scene }}-native-tape
+        path: source
+        run-id: 53160575667
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map5P-MAG4D-${{ matrix.scene }}-motion-match
+        path: match
+        run-id: 53221546063
+        github-token: ${{ github.token }}
+    - name: Prepare exact sensor and causally delayed map inputs
+      run: 'set -eo pipefail
+
+        source /opt/ros/jazzy/setup.bash
+
+        source ws/install/setup.bash
+
+        source v2_unified_overlay/install/local_setup.bash
+
+        u=benchmark-control/v2/unified_fusion
+
+        python3 -u "$u/map5st/map_replay.py" prepare "$DATASET" "$SCENE" "$ARM" source
+        match baseline evidence/arm
+
+        '
+      env:
+        DATASET: MAG4D
+        SCENE: ${{ matrix.scene }}
+        ARM: ${{ matrix.arm }}
+        GH_TOKEN: ${{ github.token }}
+    - name: Actual 1x HF replay and factor lifecycle audit
+      run: 'set -eo pipefail
+
+        source /opt/ros/jazzy/setup.bash
+
+        source ws/install/setup.bash
+
+        source v2_unified_overlay/install/local_setup.bash
+
+        u=benchmark-control/v2/unified_fusion
+
+        python3 -u "$u/map5st/map_replay.py" replay evidence/arm
+
+        python3 "$u/p2b/binary_receipt.py" evidence/runtime-after
+
+        python3 "$u/p2b/verify_runtime_identity.py" evidence/runtime-after/runtime-binaries.json
+        candidate/runtime-binaries.json
+
+        python3 -u "$u/map5st/map_replay.py" audit evidence/arm baseline
+
+        '
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map5S-MAG4D-${{ matrix.scene }}-${{ matrix.arm }}-HF-map-diagnostic
+        path: 'evidence/
+
+          !evidence/arm/bag/**'
+        retention-days: 90
+        if-no-files-found: warn
+        compression-level: 2
+  fpv2-map-hf:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb
+    defaults:
+      run:
+        shell: bash
+    env:
+      ROS_DOMAIN_ID: '77'
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+    name: Map-5-T · FPV2 ${{ matrix.scene }} real map-only HF replay
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      matrix:
+        scene:
+        - campus
+        - north
+        arm:
+        - M
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        path: benchmark-control
+        persist-credentials: false
+    - name: Install same signed Jazzy runtime and numerical dependencies
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        apt-get update
+
+        apt-get install -y --no-install-recommends build-essential pkg-config binutils
+        cmake git libeigen3-dev libboost-all-dev libtbb-dev libpcl-dev libgoogle-glog-dev
+        libgflags-dev libyaml-cpp-dev python3-colcon-common-extensions python3-numpy
+        python3-scipy python3-yaml curl zstd ros-jazzy-pcl-conversions ros-jazzy-tf2-eigen
+        ros-jazzy-urdf ros-jazzy-kdl-parser ros-jazzy-rosbag2-storage-default-plugins
+        ros-jazzy-rosidl-default-generators ros-jazzy-visualization-msgs ros-jazzy-rosbag2-transport
+        ros-jazzy-ros2bag ros-jazzy-rclpy ros-jazzy-rosbag2-py
+
+
+        apt-get install -y --no-install-recommends rclone'
+    - name: Coherent Jazzy ABI and native timer smoke
+      run: 'set -eo pipefail
+
+        here="$(pwd)"
+
+        (cd benchmark-control && bash v2/map/p09b2r/ros_coherent.sh "$here/evidence/ros-abi")
+
+        '
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4Y-profile-runtime
+        path: candidate
+        run-id: 53106824292
+        github-token: ${{ github.token }}
+    - name: Verify exact archived artifact metadata/member trees
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        python3 benchmark-control/v2/unified_fusion/map4zc/verify.py evidence/candidate-lock
+        map4Y-profile-runtime=candidate'
+    - name: Verify candidate build contract receipt
+      run: 'set -eo pipefail
+
+        mkdir -p evidence
+
+        (cd candidate && sha256sum -c SHA256SUMS)
+
+        cmp candidate/map4w-CONTRACT.json benchmark-control/v2/unified_fusion/map4w/CONTRACT.json
+
+        python3 - <<''PYCODE''
+
+        import json,hashlib
+
+        q=json.load(open(''candidate/map4w-joint-delta.json''))
+
+        assert q[''contract_sha256'']==hashlib.sha256(open(''candidate/map4w-CONTRACT.json'',''rb'').read()).hexdigest()
+        and not q[''hf_core_changed''] and not q[''promotion'']
+
+        PYCODE
+
+        python3 - <<''PYCODE''
+
+        import json
+
+        q=json.load(open(''candidate/map4y-weight-delta.json''));r=json.load(open(''candidate/source-receipt.json''));w=json.load(open(''candidate/map4w-joint-delta.json''))
+
+        assert r[''source_files'']==q[''candidate_source''] and w[''candidate_source'']==q[''parent_source'']
+        and q[''base_contract_sha256'']==w[''contract_sha256''] and q[''allowed_scales'']==[1,2,4]
+        and not q[''hf_core_changed'']
+
+        PYCODE'
+    - name: Restore candidate adapter with unchanged HF core and verify runtime
+      run: 'set -eo pipefail
+
+        u=benchmark-control/v2/unified_fusion
+
+        test -s candidate/map4f-anchor-delta.json
+
+        (cd candidate && sha256sum -c SHA256SUMS)
+
+        cmp candidate/map1c3b-source-delta.json "$u/map1c3b/LOCAL_DELTA.json"
+
+        tar -C / -I zstd -xf candidate/native.tar.zst
+
+        ldconfig
+
+        tar -I zstd -xf candidate/runtime.tar.zst
+
+        source /opt/ros/jazzy/setup.bash
+
+        source ws/install/setup.bash
+
+        source v2_unified_overlay/install/local_setup.bash
+
+        python3 "$u/p2b/binary_receipt.py" evidence/runtime-before
+
+        python3 "$u/p2b/verify_runtime_identity.py" evidence/runtime-before/runtime-binaries.json
+        candidate/runtime-binaries.json
+
+        ros2 run rtk_hf_adapter rtk_hf_estimator --self-test | tee evidence/adapter-self-test.txt
+
+        '
+    - uses: actions/download-artifact@v4
+      with:
+        name: map5R-FPV2-H-HF-control
+        path: baseline
+        run-id: 53221546063
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: v2-c6-f2b1-C1
+        path: source
+        run-id: 51754956709
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map5Q-FPV2-${{ matrix.scene }}-motion-match
+        path: match
+        run-id: 53221546063
+        github-token: ${{ github.token }}
+    - name: Prepare exact sensor and causally delayed map inputs
+      run: 'set -eo pipefail
+
+        source /opt/ros/jazzy/setup.bash
+
+        source ws/install/setup.bash
+
+        source v2_unified_overlay/install/local_setup.bash
+
+        u=benchmark-control/v2/unified_fusion
+
+        python3 -u "$u/map5st/map_replay.py" prepare "$DATASET" "$SCENE" "$ARM" source
+        match baseline evidence/arm
+
+        '
+      env:
+        DATASET: FPV2
+        SCENE: ${{ matrix.scene }}
+        ARM: ${{ matrix.arm }}
+        GH_TOKEN: ${{ github.token }}
+    - name: Actual 1x HF replay and factor lifecycle audit
+      run: 'set -eo pipefail
+
+        source /opt/ros/jazzy/setup.bash
+
+        source ws/install/setup.bash
+
+        source v2_unified_overlay/install/local_setup.bash
+
+        u=benchmark-control/v2/unified_fusion
+
+        python3 -u "$u/map5st/map_replay.py" replay evidence/arm
+
+        python3 "$u/p2b/binary_receipt.py" evidence/runtime-after
+
+        python3 "$u/p2b/verify_runtime_identity.py" evidence/runtime-after/runtime-binaries.json
+        candidate/runtime-binaries.json
+
+        python3 -u "$u/map5st/map_replay.py" audit evidence/arm baseline
+
+        '
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map5T-FPV2-${{ matrix.scene }}-M-HF-map-diagnostic
+        path: 'evidence/
+
+          !evidence/arm/bag/**'
+        retention-days: 90
+        if-no-files-found: warn
+        compression-level: 2
