@@ -1,0 +1,77 @@
+/rtk_hf_estimator:
+  ros__parameters:
+    adapter:
+      align_sigma:
+      - 0.05
+      - 0.05
+      - 0.1
+      - 0.3
+      - 0.3
+      - 0.5
+      alignment_policy: baseline
+      antenna:
+      - 0.0
+      - 0.0
+      - 0.0
+      base:
+      - 0.0
+      - 0.0
+      - 0.0
+      c1_diagnostics: true
+      enable_gnss: true
+      enable_map: false
+      factor_delay_s: 0.08
+      fallback_sigma:
+      - 0.05
+      - 0.05
+      - 0.1
+      gnss_covariance_policy: causal_report_history
+      gnss_gate_profile: standalone_1hz
+      gnss_huber: 3.0
+      gnss_quality_mode: 'off'
+      gnss_rate_hz: 1.0
+      joint_map_enu_mode: 'off'
+      lio_huber: 3.0
+      map_fixture_only: false
+      map_recorded_prior_only: false
+      max_dt: 0.06
+      max_rmse: 0.6
+      max_yaw_delta_deg: 12.0
+      min_samples: 10
+      min_sigma:
+      - 0.03
+      - 0.03
+      - 0.06
+      min_span: 5.0
+      motion_heading_policy: covariance_weighted_v1
+      output_dir: /__w/slam-cloud-lab/slam-cloud-lab/evidence/arm/run
+      pose_sigma:
+      - 0.03
+      - 0.03
+      - 0.03
+      - 0.1
+      - 0.1
+      - 0.15
+      recovery: 3
+      standalone_max_sigma_m: 10.0
+      walk:
+      - 0.005
+      - 0.005
+      - 0.01
+      - 0.03
+      - 0.03
+      - 0.05
+    common_params:
+      logLatencyAndUpdateDurationToMemory: false
+      logRealTimeStateToMemory: false
+      odomNotJumpAtStart: false
+      verbosity: 0
+    extrinsics:
+      baseLinkFrame: base_center
+      imuFrame: imu
+      initializeZeroYawAndPositionOfFrame: imu
+      odomFrame: hf_odom
+      worldFrame: hf_world
+    name_ids:
+      referenceFrameAligned: _holistic_fusion_aligned
+      sensorFrameCorrected: _corrected
