@@ -1,0 +1,305 @@
+name: V2 Unified Map-5 AF/AG/AH native LIO and GNSS source expansion
+'on':
+  push:
+    branches:
+    - feature/v2-unified-fusion-baseline
+    paths:
+    - .github/workflows/v2-unified-map-5-af-ag-ah.yml
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  actions: read
+env:
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  DEBIAN_FRONTEND: noninteractive
+  ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+  CMAKE_BUILD_PARALLEL_LEVEL: '2'
+jobs:
+  native-lio:
+    name: Map-5-AF · FPV2 ${{ matrix.sequence }} full native Super-LIO and causal
+      query tape
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    container: ros:jazzy-ros-base@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb
+    defaults:
+      run:
+        shell: bash
+    env:
+      ROS_DOMAIN_ID: '81'
+    strategy:
+      fail-fast: false
+      matrix:
+        sequence:
+        - ugv_campus00
+        - ugv_campus01
+        - ugv_transition01
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        path: benchmark-control
+        persist-credentials: false
+    - uses: actions/checkout@v4
+      with:
+        path: legacy
+        ref: 6f716ca170060c5d07ec2657e1878d01e7100e04
+        persist-credentials: false
+    - name: Install pinned Jazzy build and native source dependencies
+      run: 'set -eo pipefail
+
+        mkdir -p evidence/build
+
+        apt-get update -o Acquire::Retries=3
+
+        apt-get install -y --no-install-recommends git gh rclone p7zip-full python3-yaml
+        python3-lz4 python3-numpy python3-scipy python3-venv python3-colcon-common-extensions
+        build-essential cmake libeigen3-dev libboost-all-dev libtbb-dev libpcl-dev
+        libgoogle-glog-dev libgflags-dev libyaml-cpp-dev ros-jazzy-pcl-conversions
+        ros-jazzy-tf2-eigen ros-jazzy-visualization-msgs ros-jazzy-rosidl-default-generators
+        ros-jazzy-rosbag2-py ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-ros2bag
+
+        apt-get clean
+
+        python3 -m venv --system-site-packages /tmp/map5af-venv
+
+        /tmp/map5af-venv/bin/pip install rosbags==0.10.11
+
+        df -h /tmp'
+    - name: Rebuild historically qualified Ouster max_end runtime without fusion changes
+      run: 'set -eo pipefail
+
+        here="$PWD"
+
+        cd legacy
+
+        source /opt/ros/jazzy/setup.bash
+
+        test "$(git rev-parse HEAD)" = 6f716ca170060c5d07ec2657e1878d01e7100e04
+
+        git clone --branch ros2 --single-branch https://github.com/Liansheng-Wang/Super-LIO.git
+        consumer-source
+
+        git -C consumer-source checkout --detach c13c5de2b7c714f1a7242fb9867d41a9ead53c74
+
+        test "$(git -C consumer-source rev-parse HEAD)" = c13c5de2b7c714f1a7242fb9867d41a9ead53c74
+
+        python3 v2/data/fpv2/patch_ouster_reliable.py consumer-source/src/super_lio/src/ros/ROSWrapper.cpp
+
+        echo "eae9d55f9407bc72c25048a9970e30d5e192539d82766775e3bf260c55c06bb2  consumer-source/src/super_lio/src/ros/ROSWrapper.cpp"
+        | sha256sum -c -
+
+        export CMAKE_BUILD_PARALLEL_LEVEL=2 MAKEFLAGS=-j2
+
+        bash v2/data/setup_rtk.sh
+
+        source msg_ws/install/setup.bash
+
+        colcon --log-base fpv2-build-log build --base-paths consumer-source/src --build-base
+        fpv2-build --install-base fpv2-install --packages-up-to super_lio --executor
+        sequential --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF 2>&1
+        | tee "$here/evidence/build/build.log"
+
+        test -x fpv2-install/super_lio/lib/super_lio/super_lio_node
+
+        sha256sum fpv2-install/super_lio/lib/super_lio/super_lio_node consumer-source/src/super_lio/src/ros/ROSWrapper.cpp
+        > "$here/evidence/build/binary-sha256.txt"
+
+        git -C consumer-source rev-parse HEAD > "$here/evidence/build/source-revisions.txt"
+
+        rm -rf fpv2-build fpv2-build-log msg_ws/build msg_ws/log
+
+        df -h /tmp'
+    - uses: actions/download-artifact@v4
+      with:
+        name: map5BR1-FPV2-source-inventory
+        path: inventory
+        run-id: 53121487332
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map5AC-FPV2-${{ matrix.sequence }}-native-qualified
+        path: qualified
+        run-id: 53246144720
+        github-token: ${{ github.token }}
+    - name: Reacquire source exact, stream native LiDAR and IMU and record actual
+        LIO and timed scans
+      run: 'set -eo pipefail
+
+        source /opt/ros/jazzy/setup.bash
+
+        source legacy/msg_ws/install/setup.bash
+
+        source legacy/fpv2-install/setup.bash
+
+        export ROS_LOG_DIR="$PWD/evidence/ros-log"
+
+        mkdir -p "$ROS_LOG_DIR"
+
+        /tmp/map5af-venv/bin/python -u benchmark-control/v2/unified_fusion/map5af/native.py
+        "$CASE" inventory qualified evidence/native legacy/fpv2-install/super_lio/lib/super_lio/super_lio_node
+
+        python3 -c "import json; q=json.load(open(''evidence/native/report.json''));
+        assert q[''stage'']==''completed'' and q[''native_lio_delivery_gate'']"
+
+        (cd legacy && sha256sum -c ../evidence/build/binary-sha256.txt)'
+      env:
+        GH_TOKEN: ${{ github.token }}
+        CASE: ${{ matrix.sequence }}
+        DRIVE_CONFIG: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map5AF-FPV2-${{ matrix.sequence }}-native-LIO
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: warn
+        compression-level: 2
+  mag-source-retry:
+    name: Map-5-AG · MAG4D ${{ matrix.sequence }} corrected native source qualification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Install pinned native ROS readers and Drive tools
+      run: 'sudo apt-get update && sudo apt-get install -y --no-install-recommends
+        python3-venv python3-numpy python3-scipy python3-yaml rclone p7zip-full
+
+        python3 -m venv --system-site-packages /tmp/map5ac-venv
+
+        /tmp/map5ac-venv/bin/pip install rosbags==0.10.11
+
+        df -h /tmp'
+    - uses: actions/download-artifact@v4
+      with:
+        name: map5BR2-MAG4D-source-inventory
+        path: inventory
+        run-id: 53125078284
+        github-token: ${{ github.token }}
+    - name: Verify entire native database and actual GNSS status/covariance and native
+        sensor overlap
+      run: '/tmp/map5ac-venv/bin/python -u v2/unified_fusion/map5af/source_qual.py
+        source MAG4D "$CASE" inventory evidence
+
+        python3 -c "import json; assert json.load(open(''evidence/report.json''))[''stage'']==''completed''"'
+      env:
+        GH_TOKEN: ${{ github.token }}
+        CASE: ${{ matrix.sequence }}
+        DRIVE_CONFIG: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map5AG-MAG4D-${{ matrix.sequence }}-native-qualified
+        path: 'evidence/
+
+          !evidence/arm/bag/**'
+        retention-days: 90
+        if-no-files-found: warn
+        compression-level: 2
+    strategy:
+      fail-fast: false
+      matrix:
+        sequence:
+        - campus_day_fwd_09
+        - circle_day_fwd_rev_02
+  parking-retry:
+    name: Map-5-AG · FPV2 parking archive member qualification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Install pinned native ROS readers and Drive tools
+      run: 'sudo apt-get update && sudo apt-get install -y --no-install-recommends
+        python3-venv python3-numpy python3-scipy python3-yaml rclone p7zip-full
+
+        python3 -m venv --system-site-packages /tmp/map5ac-venv
+
+        /tmp/map5ac-venv/bin/pip install rosbags==0.10.11
+
+        df -h /tmp'
+    - uses: actions/download-artifact@v4
+      with:
+        name: map5BR1-FPV2-source-inventory
+        path: inventory
+        run-id: 53121487332
+        github-token: ${{ github.token }}
+    - name: Verify official full payload, inspect raw GNSS/IMU/LiDAR and common time
+        support
+      run: '/tmp/map5ac-venv/bin/python -u v2/unified_fusion/map5af/source_qual.py
+        source FPV2 "$CASE" inventory evidence
+
+        python3 -c "import json; assert json.load(open(''evidence/report.json''))[''stage'']==''completed''"'
+      env:
+        GH_TOKEN: ${{ github.token }}
+        CASE: ${{ matrix.sequence }}
+        DRIVE_CONFIG: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map5AG-FPV2-${{ matrix.sequence }}-native-qualified
+        path: 'evidence/
+
+          !evidence/arm/bag/**'
+        retention-days: 90
+        if-no-files-found: warn
+        compression-level: 2
+    strategy:
+      fail-fast: false
+      matrix:
+        sequence:
+        - ugv_parking00
+  antenna-reference:
+    name: Map-5-AH · FPV2 ${{ matrix.sequence }} dual-antenna and held-out reference
+      diagnostic
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Install pinned native ROS readers and Drive tools
+      run: 'sudo apt-get update && sudo apt-get install -y --no-install-recommends
+        python3-venv python3-numpy python3-scipy python3-yaml rclone p7zip-full
+
+        python3 -m venv --system-site-packages /tmp/map5ac-venv
+
+        /tmp/map5ac-venv/bin/pip install rosbags==0.10.11
+
+        df -h /tmp'
+    - uses: actions/download-artifact@v4
+      with:
+        name: map5BR1-FPV2-source-inventory
+        path: inventory
+        run-id: 53121487332
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map5AC-FPV2-${{ matrix.sequence }}-native-qualified
+        path: qualified
+        run-id: 53246144720
+        github-token: ${{ github.token }}
+    - name: Audit exact GNSS payloads, antenna baseline and disjoint reference support
+      run: /tmp/map5ac-venv/bin/python -u v2/unified_fusion/map5af/diagnose.py "$CASE"
+        inventory qualified evidence
+      env:
+        GH_TOKEN: ${{ github.token }}
+        CASE: ${{ matrix.sequence }}
+        DRIVE_CONFIG: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map5AH-FPV2-${{ matrix.sequence }}-gnss-contract
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: warn
+        compression-level: 2
+    strategy:
+      fail-fast: false
+      matrix:
+        sequence:
+        - ugv_campus00
+        - ugv_campus01
+        - ugv_transition01
