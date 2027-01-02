@@ -1,0 +1,243 @@
+name: V2 Unified Map-5-P/Q motion compensation and Map-5-R FPV2 frozen-HF controls
+'on':
+  push:
+    branches:
+    - feature/v2-unified-fusion-baseline
+    paths:
+    - .github/workflows/v2-unified-map-5-p-q-r.yml
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  actions: read
+env:
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  DEBIAN_FRONTEND: noninteractive
+  ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+  CMAKE_BUILD_PARALLEL_LEVEL: '2'
+jobs:
+  mag-motion:
+    name: "Map-5-P \xB7 MAG4D ${{ matrix.scene }} fully bracketed causal map matching"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        scene:
+        - campus
+        - circle
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Install numerical dependencies
+      run: sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-numpy python3-scipy python3-yaml
+        rclone
+    - uses: actions/download-artifact@v4
+      with:
+        name: map5IR3-MAG4D-${{ matrix.scene }}-native-tape
+        path: native
+        run-id: 53160575667
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map5FR1-MAG4D-${{ matrix.scene }}-source-map
+        path: map
+        run-id: 53143120328
+        github-token: ${{ github.token }}
+    - name: Full scan motion bracketing and causal fixed/feedback geometry
+      run: /usr/bin/python3 -u v2/unified_fusion/map5p/mag_motion.py "$CASE" map native evidence
+      env:
+        CASE: MAG4D-${{ matrix.scene }}
+        GH_TOKEN: ${{ github.token }}
+        DRIVE_CONFIG: ${{ secrets.GOOGLEDRIVE_RCLONE_CONFIG }}
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map5P-MAG4D-${{ matrix.scene }}-motion-match
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: warn
+        compression-level: 2
+  fpv2-motion:
+    name: "Map-5-Q \xB7 FPV2 ${{ matrix.scene }} max_end/max_start motion-compensated matching"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        scene:
+        - campus
+        - north
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Install numerical dependencies
+      run: 'sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-numpy python3-scipy python3-yaml '
+    - uses: actions/download-artifact@v4
+      with:
+        name: map5F-FPV2-${{ matrix.scene }}-source-map
+        path: map
+        run-id: 53130556583
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map5N-FPV2-native-timed-query
+        path: timed
+        run-id: 53160575667
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: v2-c6-e1r2-ugv_transition00
+        path: native
+        run-id: 51573906357
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map5K-FPV2-${{ matrix.scene }}-binding
+        path: binding
+        run-id: 53152379280
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map5O-FPV2-clock-frame-gnss-contract
+        path: contract
+        run-id: 53160575667
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: map5L-FPV2-${{ matrix.scene }}-causal-probe
+        path: prior
+        run-id: 53154832259
+        github-token: ${{ github.token }}
+    - name: Same held-out roster and guarded matching using both archived clock hypotheses
+      run: /usr/bin/python3 -u v2/unified_fusion/map5p/fpv2_motion.py "$CASE" map timed native binding contract prior evidence
+      env:
+        CASE: ${{ matrix.scene }}
+        GH_TOKEN: ${{ github.token }}
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map5Q-FPV2-${{ matrix.scene }}-motion-match
+        path: evidence/
+        retention-days: 90
+        if-no-files-found: warn
+        compression-level: 2
+  fpv2-hf:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb
+    defaults:
+      run:
+        shell: bash
+    env:
+      ROS_DOMAIN_ID: '77'
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+    name: "Map-5-R \xB7 FPV2 ${{ matrix.arm }} identical recorded CDR frozen HF control"
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      matrix:
+        arm:
+        - H
+        - G-native
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        path: benchmark-control
+        persist-credentials: false
+    - name: Install same signed Jazzy runtime and numerical dependencies
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        apt-get update
+        apt-get install -y --no-install-recommends build-essential pkg-config binutils cmake git libeigen3-dev libboost-all-dev libtbb-dev libpcl-dev libgoogle-glog-dev libgflags-dev libyaml-cpp-dev python3-colcon-common-extensions python3-numpy python3-scipy python3-yaml curl zstd ros-jazzy-pcl-conversions ros-jazzy-tf2-eigen ros-jazzy-urdf ros-jazzy-kdl-parser ros-jazzy-rosbag2-storage-default-plugins ros-jazzy-rosidl-default-generators ros-jazzy-visualization-msgs ros-jazzy-rosbag2-transport ros-jazzy-ros2bag ros-jazzy-rclpy ros-jazzy-rosbag2-py
+
+        apt-get install -y --no-install-recommends rclone
+    - name: Coherent Jazzy ABI and native timer smoke
+      run: |
+        set -eo pipefail
+        here="$(pwd)"
+        (cd benchmark-control && bash v2/map/p09b2r/ros_coherent.sh "$here/evidence/ros-abi")
+    - uses: actions/download-artifact@v4
+      with:
+        name: map4Y-profile-runtime
+        path: candidate
+        run-id: 53106824292
+        github-token: ${{ github.token }}
+    - name: Verify exact archived artifact metadata/member trees
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        python3 benchmark-control/v2/unified_fusion/map4zc/verify.py evidence/candidate-lock map4Y-profile-runtime=candidate
+    - name: Verify candidate build contract receipt
+      run: |-
+        set -eo pipefail
+        mkdir -p evidence
+        (cd candidate && sha256sum -c SHA256SUMS)
+        cmp candidate/map4w-CONTRACT.json benchmark-control/v2/unified_fusion/map4w/CONTRACT.json
+        python3 - <<'PYCODE'
+        import json,hashlib
+        q=json.load(open('candidate/map4w-joint-delta.json'))
+        assert q['contract_sha256']==hashlib.sha256(open('candidate/map4w-CONTRACT.json','rb').read()).hexdigest() and not q['hf_core_changed'] and not q['promotion']
+        PYCODE
+        python3 - <<'PYCODE'
+        import json
+        q=json.load(open('candidate/map4y-weight-delta.json'));r=json.load(open('candidate/source-receipt.json'));w=json.load(open('candidate/map4w-joint-delta.json'))
+        assert r['source_files']==q['candidate_source'] and w['candidate_source']==q['parent_source'] and q['base_contract_sha256']==w['contract_sha256'] and q['allowed_scales']==[1,2,4] and not q['hf_core_changed']
+        PYCODE
+    - name: Restore candidate adapter with unchanged HF core and verify runtime
+      run: |
+        set -eo pipefail
+        u=benchmark-control/v2/unified_fusion
+        test -s candidate/map4f-anchor-delta.json
+        (cd candidate && sha256sum -c SHA256SUMS)
+        cmp candidate/map1c3b-source-delta.json "$u/map1c3b/LOCAL_DELTA.json"
+        tar -C / -I zstd -xf candidate/native.tar.zst
+        ldconfig
+        tar -I zstd -xf candidate/runtime.tar.zst
+        source /opt/ros/jazzy/setup.bash
+        source ws/install/setup.bash
+        source v2_unified_overlay/install/local_setup.bash
+        python3 "$u/p2b/binary_receipt.py" evidence/runtime-before
+        python3 "$u/p2b/verify_runtime_identity.py" evidence/runtime-before/runtime-binaries.json candidate/runtime-binaries.json
+        ros2 run rtk_hf_adapter rtk_hf_estimator --self-test | tee evidence/adapter-self-test.txt
+    - uses: actions/download-artifact@v4
+      with:
+        name: v2-c6-f2b1-C1
+        path: c1
+        run-id: 51754956709
+        github-token: ${{ github.token }}
+    - name: Prepare same historical actual sensor CDR and frozen candidate control
+      run: |-
+        set -eo pipefail
+        source /opt/ros/jazzy/setup.bash
+        source ws/install/setup.bash
+        source v2_unified_overlay/install/local_setup.bash
+        python3 -u benchmark-control/v2/unified_fusion/map5p/fpv2_hf_control.py prepare "$ARM" c1 evidence/arm
+      env:
+        ARM: ${{ matrix.arm }}
+        GH_TOKEN: ${{ github.token }}
+    - name: Real one-times HF replay and actual graph factors
+      run: |-
+        set -eo pipefail
+        source /opt/ros/jazzy/setup.bash
+        source ws/install/setup.bash
+        source v2_unified_overlay/install/local_setup.bash
+        u=benchmark-control/v2/unified_fusion
+        python3 -u "$u/map5p/fpv2_hf_control.py" replay evidence/arm
+        python3 "$u/p2b/binary_receipt.py" evidence/runtime-after
+        python3 "$u/p2b/verify_runtime_identity.py" evidence/runtime-after/runtime-binaries.json candidate/runtime-binaries.json
+        python3 -u "$u/map5p/fpv2_hf_control.py" audit evidence/arm
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: map5R-FPV2-${{ matrix.arm }}-HF-control
+        path: |-
+          evidence/
+          !evidence/arm/bag/**
+        retention-days: 90
+        if-no-files-found: warn
+        compression-level: 2
